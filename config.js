@@ -4,24 +4,24 @@ import { fileURLToPath } from 'url'
 
 global.config = {
     /*============== INFO LINK ==============*/
-    instagram: 'https://instagram.com/rizki_hr4',
-    github: 'https://github.com/RyHarJr',
-    group: 'https://chat.whatsapp.com/KPCiAVogxIzLlbelxzmdXP',
-    website: 'https://linktr.ee/ryhar',
+    instagram: '',
+    github: '',
+    group: '',
+    website: '',
 
     /*============== PAYMENT ==============*/
-    dana: '0895419520808',
-    ovo: '0895419520808',
-    gopay: '0895419520808',
-    pulsa: '089508188642',
+    dana: '',
+    ovo: '',
+    gopay: '',
+    pulsa: '',
 
     /*============== STAFF ==============*/
     owner: [
-        ['6283173904146', 'Ry', true]
+        ['62xxx', 'Name', true]
     ],
 
     /*============= PAIRING =============*/
-    pairingNumber: "6282250527267",
+    pairingNumber: "62xxx",
     pairingAuth: true,
 
     /*============== API ==============*/
@@ -33,29 +33,29 @@ global.config = {
     },
 
     APIKeys: {
-        'https://api.lolhuman.xyz': 'RyAPI',
-        'https://api.itsrose.rest': 'Rk-f5d4b183e7dd3dd0a44653678ba5107c',
-        'https://skizo.tech': 'RyHar',
-        'https://api.botcahx.eu.org': 'RyAPI'
+        'https://api.lolhuman.xyz': '',
+        'https://api.itsrose.rest': '',
+        'https://skizo.tech': '',
+        'https://api.botcahx.eu.org': ''
     },
 
     /*============== TEXT ==============*/
-    watermark: 'Elaina - MultiDevice',
-    author: 'RyHar',
-    loading: 'Mohon ditunggu...',
+    watermark: '',
+    author: '',
+    loading: 'Please Wait...',
     errorMsg: 'Error :)',
 
     stickpack: 'Made With',
-    stickauth: 'Elaina-BOT',
+    stickauth: '',
 
     digi: {
-        username: "noniwigv08BD",
-        apikey: "83c77f69-2b5b-5147-bc85-beb5fd3ce800"
+        username: "",
+        apikey: ""
     },
 
     OK: {
-        ID: "OK1892804",
-        Apikey: "217376717181861711892804OKCTB7FED7C7038478F58ECCB677DC356B02"
+        ID: "",
+        Apikey: ""
     },
     
     taxRate: 0.05,
