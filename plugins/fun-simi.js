@@ -1,17 +1,13 @@
-import { simi } from "../lib/scrape.js"
+import chatsimsimi from 'chats-simsimi'
+
 let handler = async (m, { conn, text }) => {
-    if (!text) return m.reply('Mau ngomong apa kak sama simi?')
-    try {
-        let teks = await simi(text, 'id')
-        m.reply(teks, false, false, { smlcap: false })
-    } catch (e) {
-        console.error(e)
-        m.reply('Maaf kak aku ga paham hehehe...')
-    }
+    let res = await chatsimsimi(text, 'id')
+    console.log(res)
+    //await m.reply(res)
 }
 handler.help = ['simi']
 handler.tags = ['fun']
 handler.command = /^(simi)$/i
-handler.onlyprem = true
 handler.limit = true
+handler.onlyprem = true
 export default handler
