@@ -647,6 +647,8 @@ export async function handler(chatUpdate) {
                     chat.store = {}
                 if (!('member' in chat))
                     chat.member = {}
+                if (!('blacklist' in chat))
+                    chat.blacklist = []
             } else global.db.data.chats[m.chat] = {
                 isBanned: false,
                 isBannedTime: false,
@@ -690,7 +692,8 @@ export async function handler(chatUpdate) {
                 notifExpired: false,
 
                 store: {},
-                member: {}
+                member: {},
+                blacklist: [],
             }
             let settings = global.db.data.settings[this.user.jid]
             if (typeof settings !== 'object') global.db.data.settings[this.user.jid] = {}
@@ -766,7 +769,6 @@ export async function handler(chatUpdate) {
             if (typeof member !== 'object') global.db.data.chats[m.chat].member[m.sender] = {}
             if (member) {
                 if (!isNumber(member.warn)) member.warn = 0
-                if (!('blacklist' in member)) member.blacklist = false
                 if (!('banned' in member)) member.banned = false
                 if (!isNumber(member.bannedTime)) member.bannedTime = 0
                 if (!isNumber(member.chat)) member.chat = 0
@@ -776,7 +778,6 @@ export async function handler(chatUpdate) {
                 if (!isNumber(member.lastseen)) member.lastseen = 0
             } else global.db.data.chats[m.chat].member[m.sender] = {
                 warn: 0,
-                blacklist: false,
                 banned: false,
                 bannedTime: 0,
                 chat: 0,
@@ -1181,6 +1182,10 @@ export async function participantsUpdate( { id, participants, action }) {
             if (!chat.welcome) return
             let groupMetadata = await this.groupMetadata(id) || (conn.chats[id] || {}).metadata
             for (let user of participants) {
+                if (chat.blacklist.includes(user)) {
+                    await this.groupParticipantsUpdate(id, [user], 'remove')
+                    continue
+                }
                 let name = global.db.data.users?.[user]?.registered ? global.db.data.users?.[user]?.name : this.getName(user)
                 let pp = await this.profilePictureUrl(user, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
                 let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
