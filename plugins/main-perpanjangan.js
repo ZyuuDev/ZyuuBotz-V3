@@ -2,7 +2,7 @@ import moment from "moment-timezone"
 import fs from "fs"
 let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let [type, hari, deposit] = text.split("|")
         let user = global.db.data.users[m.sender]
         let chat = global.db.data.chats[m.chat]
@@ -127,7 +127,7 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
             await conn.textOptions(m.chat, "Kamu ingin perpanjang apa?", false, [[".perpanjangan premium", "Premium"], [".perpanjangan sewa", "Sewa"]], m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["perpanjangan"]

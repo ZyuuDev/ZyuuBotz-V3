@@ -3,7 +3,7 @@ import axios from "axios"
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Silahkan masukan nama character! \n\nContoh: \n${usedPrefix + command} Shiroko`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         const { data } = await axios.get(API("https://api-blue-archive.vercel.app", "/api/characters/students", { name: text }))
         if (data.data.length === 0) return m.reply("Nama tidak ditemukan")
         const { names, age, birthday, school, hobbies, height, weapon, background, image, photoUrl } = data.data[0]
@@ -20,7 +20,7 @@ ${background}`.trim()
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

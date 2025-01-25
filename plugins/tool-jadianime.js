@@ -8,12 +8,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply(`Kirim/Balas Foto Dengan Caption ${usedPrefix + command}`)
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await q.download()
         let result = await toanime(img)
         await conn.sendFile(m.chat, result.image_data, 'anime.png', 'Nih Kak', m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['jadianime']

@@ -12,7 +12,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
         if (!/image\/(jpe?g|png)|opus|webp/i.test(mime)) return m.reply("Hanya Support Image Dan Sticker!")
         if (q.isAnimated) return m.reply("Not Supported!")
 
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let media = await q.download()
 
         if (/opus|webp/.test(mime)) {
@@ -29,7 +29,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
             await conn.sendFile(m.chat, stiker, '', '', m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

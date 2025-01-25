@@ -7,7 +7,7 @@ import FormData from "form-data"
 let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
     try {
         if (!text) return m.reply(`Masukan judul lagu atau link spotify! \n\nContoh : \n${usedPrefix + command} rewrite the star \n${usedPrefix + command} https://open.spotify.com/track/65fpYBrI8o2cfrwf2US4gq`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/http(s)?:\/\/open.spotify.com\/track\/[-a-zA-Z0-9]/i.test(text)) {
             let input = text.replace('https://', '').split('/')[2]
             let spotify = await SpotifyAPI()
@@ -51,7 +51,7 @@ Album Info :
             })
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['spotify']

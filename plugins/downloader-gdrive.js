@@ -7,14 +7,14 @@ let formatSize = sizeFormatter({
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     try {
         if (!args[0]) return m.reply(`Masukan link Gdrive! \n\nContoh : \n${usedPrefix + command} https://drive.google.com/file/d/1A65dgGvA18X_6ns5uN5yLW8FOWrq1i2d/view?usp=drivesdk`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         GDriveDl(args[0]).then(async (res) => {
             await conn.sendMessage(m.chat, { document: { url: res.downloadUrl }, fileName: res.fileName, mimetype: res.mimetype }, { quoted: m })
         })
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['gdrive']

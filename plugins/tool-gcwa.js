@@ -2,7 +2,7 @@ import { groupsor } from "../lib/scrape.js"
 let handler = async (m, { text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan nama group! \n\nContoh : \n${usedPrefix + command} anime`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/link/i.test(command)) {
             let link = await groupsor.link(text)
             await m.reply(link)
@@ -15,7 +15,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
             await conn.textList(m.chat, `Terdapat *${data.length} Group* \nSilahkan pilih mana group yang anda cari`, false, list, m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['gcwa']

@@ -35,7 +35,7 @@ let handler = async function (m, { conn, text, usedPrefix, command }) {
         if (age > 70) return m.reply('WOI TUA (。-`ω´-)')
         if (age < 5) return m.reply('Halah dasar bocil')
         if (name.split('').length > 30) return m.reply('Nama Maksimal 30 Karakter')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         user.name = name.trim()
         user.age = age
         user.regTime = + new Date
@@ -54,7 +54,7 @@ Pendaftaran Selesai!
 `.trim()
         await conn.sendFile(m.chat, pp, name + '.jpeg', cap, m, false, false, { smlcap: true, except: [sn] })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['daftar']

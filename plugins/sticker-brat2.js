@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename)
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan text! \n\nContoh : \n${usedPrefix + command} Aku sayank hu tao bjir`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         const words = text.split(" ")
         const tempDir = path.join(process.cwd(), "tmp")
         if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir)
@@ -50,7 +50,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         fs.unlinkSync(fileListPath)
         fs.unlinkSync(outputVideoPath)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

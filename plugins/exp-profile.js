@@ -3,7 +3,7 @@ import fs from 'fs'
 import moment from 'moment-timezone'
 const handler = async (m, { conn }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         const d = new Date(new Date + 3600000)
         const locale = 'id'
         const weton = ['Pahing', 'Pon', 'Wage', 'Kliwon', 'Legi'][Math.floor(d / 84600000) % 5]
@@ -60,7 +60,7 @@ const handler = async (m, { conn }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['profile']

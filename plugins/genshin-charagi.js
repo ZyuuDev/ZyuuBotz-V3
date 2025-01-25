@@ -2,7 +2,7 @@ import axios from 'axios'
 let handler = async(m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Nama Character!\n\nContoh :\n${usedPrefix + command} Hu Tao`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let { data } = await axios.get(API("https://genshin-db-api.vercel.app", "/api/v5/characters", { query: text }, false))
         let txt = `
 ❃ Name: ${data.name}
@@ -28,7 +28,7 @@ _• Korean ~ ${data.cv.korean}_
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['charagenshin']

@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         switch (command) {
             case 'komiku': {
                 if (!text) return m.reply(`Masukan nama komik yang kamu cari! \n\nContoh: \n${usedPrefix + command} solo leveling`)
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komiku.search(text)
                 if (result.length == 0) return m.reply(`Tidak dapat menemukan *${text}*`)
                 let list = result.map((v, i) => {
@@ -16,7 +16,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             }
                 break
             case "komiku-detail": {
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komiku.getDetails(text)
                 let caption = `
 ${Object.entries(result.info).map(v => {
@@ -37,7 +37,7 @@ ${result.synopsis}
                 break
             case "komiku-chapter": {
                 let [link, title] = text.split("|")
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komiku.getChapterImages(link)
                 let { data } = await conn.getFile(result[0])
                 let jpegThumbnail = await extractImageThumb(data)
@@ -48,7 +48,7 @@ ${result.synopsis}
             default:
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["komiku"]

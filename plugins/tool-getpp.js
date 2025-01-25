@@ -1,7 +1,7 @@
 import fs from "fs"
 let handler = async(m) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let who
         if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0]: m.sender
         else who = m.sender
@@ -10,7 +10,7 @@ let handler = async(m) => {
     } catch (e) {
         m.reply("Tidak dapat mengambil PP")
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['getprofile']

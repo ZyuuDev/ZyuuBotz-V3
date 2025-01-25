@@ -1,7 +1,7 @@
 import fetch from 'node-fetch'
 let handler = async (m, { conn, usedPrefix }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let res = await fetch('https://api.waifu.pics/sfw/waifu')
         if (!res.ok) throw await res.text()
         let json = await res.json()
@@ -9,7 +9,7 @@ let handler = async (m, { conn, usedPrefix }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['waifu']

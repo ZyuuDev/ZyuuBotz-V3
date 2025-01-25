@@ -14,7 +14,7 @@ Level ${user[m.sender].level} 📊
 Kurang *${max - user[m.sender].exp}* lagi! ✨
 `.trim())
         }
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let before = user[m.sender].level * 1
         while (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) user[m.sender].level++
         if (before !== user[m.sender].level) {
@@ -43,7 +43,7 @@ Kurang *${max - user[m.sender].exp}* lagi! ✨
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

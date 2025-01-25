@@ -7,11 +7,11 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
         if (!isValidURL(args[0])) return m.reply("Link Tidak Valid!")
         let screen = type.filter(v => v.type === args[1])
         if (!screen.length) return m.reply("Masukan tipe layar\n\n" + type.map(v => { return `*•* ${v.type}` }).join("\n"))
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let screenshot = await screenshotWeb(args[0], { width: screen[0].width, height: screen[0].height }, 2000)
         await conn.sendFile(m.chat, screenshot, false, `Link : ${args[0]}`, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['ssweb']

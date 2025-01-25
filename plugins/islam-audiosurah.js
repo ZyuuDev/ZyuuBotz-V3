@@ -122,13 +122,13 @@ List Surah:
     try {
         if (isNaN(text)) return m.reply(wrong)
         if (text < 1 || text > 114) return m.reply(wrong)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let audio = API('lol', '/api/quran/audio/' + text, false, 'apikey')
         conn.sendFile(m.chat, audio, 'audio.mp3', '', m)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['audiosurah']

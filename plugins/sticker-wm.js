@@ -8,12 +8,12 @@ let handler = async (m, { conn, text }) => {
         author = (author || []).join('|')
         let mime = m.quoted.mimetype || ''
         if (!/webp/.test(mime)) return m.reply('Reply sticker!')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await m.quoted.download()
         stiker = await addExif(img, packname || '', author || '')
         await conn.sendFile(m.chat, stiker, 'wm.webp', '', m, false, { asSticker: true })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['wm']

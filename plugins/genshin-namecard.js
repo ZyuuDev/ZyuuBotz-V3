@@ -8,7 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!mime) return m.reply('Fotonya Mana? Reply gambar atau upload')
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
         if (!(username || birthday)) return m.reply(`Masukan Format Dengan Benar\n\nContoh :\n${usedPrefix + command} RyHar|20-1-2000`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await q.download()
         let files = await uploadImage(img)
         let image = API('https://some-random-api.com', '/canvas/misc/namecard', { avatar: files, birthday: birthday, username: username }, false)
@@ -16,7 +16,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['namecard']

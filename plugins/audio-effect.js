@@ -34,7 +34,7 @@ let handler = async (m, { conn, args, __dirname, usedPrefix, command }) => {
         if (!set) return m.reply(`*[INFO] respond to the audio or voice note which will be modified, use the command ${usedPrefix + command}*`)
 
         if (/audio/.test(mime)) {
-            await global.loading(m, conn)
+            await conn.loading(m, conn)
             let filename = join(__dirname, `../tmp/${getRandom('.mp3')}`)
             let media = await q.download(true)
             exec(`ffmpeg -i ${media} ${set} ${filename}`, async (err, stderr, stdout) => {
@@ -47,7 +47,7 @@ let handler = async (m, { conn, args, __dirname, usedPrefix, command }) => {
             m.reply(`*[INFO] respond to the audio or voice note which will be modified, use the command ${usedPrefix + command}*`)
         }
     } finally {
-        global.loading(m, conn, true)
+        conn.loading(m, conn, true)
     }
 }
 

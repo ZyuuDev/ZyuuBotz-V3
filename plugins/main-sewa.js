@@ -1,7 +1,7 @@
 import fs from 'fs'
 let handler = async (m, { conn }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let teks = `
 ❏ *_Harga Sewa_*
 ❃ _10 Hari 5k / Group_
@@ -29,7 +29,7 @@ https://wa.me/${jid}
 `.trim()
         await conn.adReply(m.chat, teks, 'S E W A - B O T', '', fs.readFileSync('./media/thumbnail.jpg'), global.config.website, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['sewabot']

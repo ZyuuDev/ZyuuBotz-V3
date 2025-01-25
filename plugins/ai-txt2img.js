@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         switch (command) {
             case "txt2img":
                 if (!text) return m.reply(`Masukan prompt! \n\nContoh: \n${usedPrefix + command} 1girl, in a bed, staring at me`)
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 const result = await novita.txt2img(Apikey, text, "(worst quality:1.4) , poorly drawn hands, poorly drawn feet, poorly drawn face, extra limbs, disfigured, deformed, blurry, bad anatomy, blurred, (not blushing:1.4)",
                     customModel?.model_name || "meinahentai_v4_70340.safetensors",
                     customModel?.sampler_name || null,
@@ -24,7 +24,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
                 await conn.textList(m.chat, `Terdapat *${result.length} Foto* \nSilahkan pilih Foto mana saja yang ingin Kamu lihat`, result[0].image_url, list, m, { noList: true })
                 break
             case "txt2img-download":
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 await conn.sendFile(m.chat, text, "", "", m)
                 break
             case "set-txt2img":
@@ -40,7 +40,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             default:
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["txt2img", "set-txt2img"]

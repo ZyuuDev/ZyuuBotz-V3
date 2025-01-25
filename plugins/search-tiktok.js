@@ -3,7 +3,7 @@ import fs from 'fs'
 let handler = async(m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Judul Video!\n\nContoh : \n${usedPrefix + command} Hu Tao Amv`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let user = global.db.data.users[m.sender]
         let name = user.registered ? user.name : await conn.getName(m.sender)
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
@@ -33,7 +33,7 @@ let handler = async(m, { conn, text, usedPrefix, command }) => {
             }
         })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['tiktok-search']

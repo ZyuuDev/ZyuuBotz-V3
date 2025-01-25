@@ -9,7 +9,7 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
             return m.reply("URL Tidak Valid, Masukkan URL Video Facebook yang Valid")
         }
         let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let { media, title }= await facebook(args[0])
         let { data } = await conn.getFile(media)
         let sizeMB = data.byteLength / (1024 * 1024)
@@ -20,7 +20,7 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
             await conn.sendFile(m.chat, data, false, title, m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['facebook']

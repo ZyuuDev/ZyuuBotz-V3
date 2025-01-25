@@ -14,12 +14,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         await conn.textList(m.chat, `Terdapat *${result.length} Model* \nSilahkan pilih Model mana yang ingin Kamu Gunakan`, false, list, m)
     } else {
         try {
-            await global.loading(m, conn)
+            await conn.loading(m, conn)
             let translated = await translate(text[1], null, "ja")
             let result = await speech.generate(translated.translation, text[1], "ja")
             await conn.sendFile(m.chat, result.url, "", "", m, true)
         } finally {
-            await global.loading(m, conn, true)
+            await conn.loading(m, conn, true)
         }
     }
 }

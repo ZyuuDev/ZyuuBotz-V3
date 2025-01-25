@@ -2,7 +2,7 @@ import { ytSearch } from "../lib/scrape.js"
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} Alan walker faded`)
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let result = await ytSearch(text)
         let list = result.map((v, i) => {
             return [`${usedPrefix}play ${v.title}`, (i + 1).toString(), `${v.title} \nDuration : ${v.duration} \nUploaded : ${v.uploaded}`]
@@ -22,7 +22,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
             }
         })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['ytsearch']

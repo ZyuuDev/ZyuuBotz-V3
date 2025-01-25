@@ -7,7 +7,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ''
         if (!mime && args[0] !== '?') return m.reply('Fotonya Mana?')
         if (!/image\/(jpe?g|png)/.test(mime) && args[0] !== '?') return m.reply(`_*Mime ${mime} tidak didukung!*_`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (args[0] == '?') return await conn.sendFile(m.chat, fs.readFileSync("./media/ktp.jpg"), '', `Silahkan isi nomor foto diatas dengan data yang sesuai \n\nContoh: \n${usedPrefix + command} 1|2|3|4|5|6|7|8|9|10|11|12|13|14|15`, m)
         let img = await q.download()
         let files = await uploadImage(img)
@@ -34,7 +34,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['ktp']

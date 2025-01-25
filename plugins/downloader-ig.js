@@ -6,7 +6,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         if (!args[0]) return m.reply(`Masukan Urls!\n\nContoh:\n${usedPrefix + command} https://www.instagram.com/p/Cq8o8QZupaE/?igshid=YmMyMTA2M2Y=`)
         let isLink = args[0].match(regex)
         if (!isLink && !/instagram-download/i.test(command)) return m.reply("Itu bukan link instagram!")
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/instagram-download/i.test(command)) {
             await conn.sendFile(m.chat, args[0], "", "", m)
             return
@@ -31,7 +31,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         console.error(e)
         m.reply("Terjadi error saat mendownload video, silahkan coba lagi nanti atau gunakan link lain.")
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['instagram']

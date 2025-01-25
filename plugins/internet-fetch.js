@@ -12,7 +12,7 @@ let handler = async (m, { text, conn, usedPrefix, command }) => {
             text = text
         }
 
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
 
         let _url = new URL(text)
         let url = global.API(_url.origin, _url.pathname, Object.fromEntries(_url.searchParams.entries()), "APIKEY")
@@ -108,7 +108,7 @@ let handler = async (m, { text, conn, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

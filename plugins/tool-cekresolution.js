@@ -7,7 +7,7 @@ let handler = async (m, { conn, usedPrefix }) => {
         let q = m.quoted ? m.quoted: m
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply("where the media?")
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
 
         let media = await q.download()
         let isMedia = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
@@ -26,7 +26,7 @@ let handler = async (m, { conn, usedPrefix }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['cekresolution']

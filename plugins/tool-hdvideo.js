@@ -27,7 +27,7 @@ let handler = async (m, { conn, text, usedPrefix, args, command }) => {
             '-q:v',
             '60'
         ]
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
 
         const videoBuffer = await q.download()
         const buff = await videoConvert(videoBuffer, additionalFFmpegOptions)
@@ -43,7 +43,7 @@ let handler = async (m, { conn, text, usedPrefix, args, command }) => {
         throw e
     } finally {
         delete conn.hdvid[m.sender]
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['hdvideo']

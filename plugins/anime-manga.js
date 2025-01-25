@@ -3,7 +3,7 @@ import { manga } from '../lib/scrape.js'
 let handler = async(m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Nama Manga! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let data = await manga(text)
         let caption = `
 Title : ${data.title}
@@ -23,7 +23,7 @@ ${data.related.map(v => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['mangainfo']

@@ -1,7 +1,7 @@
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan nama chara!\n\nExample\n${usedPrefix + command} Bronya`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let name = text.toLowerCase()
         switch (name) {
             case 'trailblazer':
@@ -118,7 +118,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['buildhsr']

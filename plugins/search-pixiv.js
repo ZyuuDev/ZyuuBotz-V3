@@ -2,7 +2,7 @@ import fetch from 'node-fetch'
 let handler = async(m, { conn, text, command, usedPrefix }) => {
     try {
         if (!text) return m.reply(`Masukan nama atau kode! \n\nContoh: \n${usedPrefix + command} Elaina`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         switch (command) {
             case 'pixiv':
                 if (isNaN(text)) {
@@ -29,7 +29,7 @@ let handler = async(m, { conn, text, command, usedPrefix }) => {
     } catch (e) {
         m.reply(`Tidak dapat menemukan *${text}*`)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['pixiv']

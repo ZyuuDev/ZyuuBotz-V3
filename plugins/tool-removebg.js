@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (!mime) return m.reply('Fotonya Mana?')
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
         let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await q.download()
         let files = await uploadImage(img)
         switch (command) {
@@ -32,7 +32,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['removebg', 'changebg']

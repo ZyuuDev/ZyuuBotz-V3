@@ -6,7 +6,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan uid genshin! \n\nContoh : \n${usedPrefix + command} 828342426`)
         if (isNaN(text)) return m.reply('Hanya berupa angka!')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let src = await(await fetch(`https://enka.network/api/uid/${text}/`)).json()
         let teks = `
 ❃ Nickname : ${src.playerInfo.nickname}
@@ -25,7 +25,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let crop = await image.crop(15, 300, 990, 410).getBufferAsync('image/png')
         await conn.sendFile(m.chat, crop, 'profilgenshin.jpg', teks, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['profilgi']

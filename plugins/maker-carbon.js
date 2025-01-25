@@ -3,7 +3,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         text = m.quoted ? m.quoted.text: text
         if (!text) return m.reply(`Masukan Text Yang Ingin Dibuat\n\nContoh:\n${usedPrefix + command} print(hello world)`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let { data } = await axios({
             url: 'https://carbonara.solopov.dev/api/cook',
             method: 'post',
@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['carbon']

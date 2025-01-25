@@ -3,7 +3,7 @@ let regex = /https:\/\/m\.gsmarena\.com\/[\w-]+-\d+\.php/i
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (text.match(regex)) {
-            await global.loading(m, conn)
+            await conn.loading(m, conn)
             let data = await GSMArena.detail(text)
             let caption = Object.entries(data.specs).map(v => { return `${v[0]} : ${v[1]}` }).join("\n")
             await conn.sendFile(m.chat, data.imageUrl, null, caption, m)
@@ -11,7 +11,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             if (!text) {
                 return m.reply(`Masukan Nama! \n\nContoh: \n${usedPrefix + command} Xiaomi`)
             }
-            await global.loading(m, conn)
+            await conn.loading(m, conn)
             let data = await GSMArena.search(text)
             if (data.length == 0) {
                 return m.reply(`Tidak dapat menemukan *${text}*`)
@@ -22,7 +22,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             await conn.textList(m.chat, `Terdapat *${data.length} Result!*`, data[0].imageUrl, list, m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["gsmarena"]

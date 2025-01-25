@@ -6,14 +6,14 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!text) return m.reply(`Masukan Query!\n\nContoh:\n${usedPrefix + command} Elaina`)
         let isHentai = isHent.exec(text)
         if (isHentai) return m.reply('Jangan Mencari Hal Aneh!, Ketahuan Owner Bakal Di Banned')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let res = await googleImage(text)
         let image = res.getRandom()
         conn.sendFile(m.chat, 'https://external-content.duckduckgo.com/iu/?u=' + image, text + '.jpeg', `🔎 *Result:* ${text}\n🌎 *Source:* Google`, m, false)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['gimage']

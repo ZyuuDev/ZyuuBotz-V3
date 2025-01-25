@@ -6,7 +6,7 @@ import { otakudesu } from '../lib/scrape.js'
 let handler = async(m, { conn, usedPrefix, command, text, isPrems }) => {
     try {
         if (!text) return m.reply(`Masukan Query Atau Link!\n\nContoh :\n${usedPrefix + command} Tonikaku Kawai\n${usedPrefix + command} https://otakudesu.lol/anime/tonikaku-ni-kawaii-sub-indo/`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let d = new Date(new Date + 3600000)
         let locale = 'id'
         let date = d.toLocaleDateString(locale, {
@@ -58,7 +58,7 @@ ${result.synopsis}` : ""}
             await conn.textList(m.chat, `Terdapat *${result.length} Result*`, false, list, m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['otakudesu']

@@ -4,7 +4,7 @@ let handler = async (m) => {
         let q = m.quoted ? m.quoted: m
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply('No media found')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let media = await q.download()
         let files = await uploadImage(media)
         await m.reply(`📮 *L I N K :*
@@ -14,7 +14,7 @@ ${files}
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['tourl']

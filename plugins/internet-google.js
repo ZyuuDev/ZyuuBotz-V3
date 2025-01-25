@@ -3,7 +3,7 @@ import { screenshotWeb } from '../lib/scrape.js'
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return conn.reply(m.chat, `Masukan Text Yang Ingin Dicari\n\nContoh :\n${usedPrefix + command} Kapan Google Dibuat`, m)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let url = 'https://google.com/search?q=' + encodeURIComponent(text)
         let ss = await screenshotWeb(url, { width: 1024, height: 768 })
         let data = await google(text)
@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         }
         await conn.adReply(m.chat, mes, "Google Search",  "", ss, url, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['google']

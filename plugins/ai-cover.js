@@ -20,13 +20,13 @@ Contoh:
 ${usedPrefix + command} zeta
 `.trim())
         if (typeof conn.coverai[m.sender] !== "undefined") return m.reply("Audiomu masih diproses!")
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         conn.coverai[m.sender] = "proses"
         let media = await q.download()
         let cover = await aiCover(char, media)
         await conn.sendFile(m.chat, cover.base64, "", "", m, true)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
         delete conn.coverai[m.sender]
     }
 }

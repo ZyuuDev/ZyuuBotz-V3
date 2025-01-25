@@ -11,7 +11,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
         if (isHentai) {
             return m.reply('Jangan Mencari Hal Aneh!, Ketahuan Owner Bakal Di Banned')
         }
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let result = await pinterest(text)
         let { data, mime } = await conn.getFile(result)
         if (/image/i.test(mime)) {
@@ -23,7 +23,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
         console.error(e)
         m.reply(`Tidak dapat menemukan *${text}*`)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['pinterest']

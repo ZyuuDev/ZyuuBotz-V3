@@ -3,7 +3,7 @@ import { anime } from '../lib/scrape.js'
 let handler = async(m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Nama Anime! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let data = await anime(text)
         let caption = `
 Title : ${data.title}
@@ -26,7 +26,7 @@ ${data.trailer}
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['animeinfo']

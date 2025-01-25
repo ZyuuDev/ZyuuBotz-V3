@@ -44,7 +44,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         case 'cai-search':
             if (!text) return m.reply(`Masukan nama character! \n\nContoh: \n${usedPrefix + command} Elaina`)
             try {
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 if (!characterAI?.isAuthenticated()) {
                     await characterAI.authenticateWithToken(token)
                 }
@@ -78,7 +78,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
                 console.error(error)
                 m.reply('Terjadi kesalahan saat mencari karakter. Silakan coba lagi nanti.')
             } finally {
-                await global.loading(m, conn, true)
+                await conn.loading(m, conn, true)
             }
             break
         default:

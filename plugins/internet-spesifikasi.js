@@ -3,7 +3,7 @@ import { spesifikasi } from '../lib/scrape.js'
 let handler = async (m, { conn, text, command, usedPrefix }) => {
     try {
         if (!text) return m.reply(`Masukan nama handphone! \n\nContoh : \n${usedPrefix + command} Poco x3 pro`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let name = await spesifikasi.search(text)
         let setting = global.db.data.settings[conn.user.jid]
         let { image, unggulan, fitur } = await spesifikasi.detail(name[0].link)
@@ -24,7 +24,7 @@ ${fitur.map(v => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['spesifikasi']

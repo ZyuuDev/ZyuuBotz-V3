@@ -2,7 +2,7 @@ import { ytSearch } from "../lib/scrape.js"
 let handler = async (m, { conn, text, isPrems, isOwner, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let { title, uploaded, duration, views, url, thumbnail } = (await ytSearch(text))[0]
         let caption = `
 *––––––『 P L A Y 』––––––*
@@ -34,7 +34,7 @@ let handler = async (m, { conn, text, isPrems, isOwner, usedPrefix, command }) =
     	m.reply(`Tidak dapat menemukan query "${text}"`)
     	console.error(e)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['play']

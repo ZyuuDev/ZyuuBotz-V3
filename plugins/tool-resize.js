@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, args }) => {
         if (!mime) return m.reply("where the media?")
         let isMedia = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
         if (!isMedia) return m.reply(`Mime ${mime} tidak didukung`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let media = await q.download()
         let link = await uploadFile(conn, media, 'tele')
 
@@ -48,7 +48,7 @@ let handler = async (m, { conn, usedPrefix, args }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['resize']

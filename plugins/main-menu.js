@@ -27,7 +27,7 @@ const defaultMenu = {
 }
 let handler = async (m, { conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let tags
         let teks = `${args[0]}`.toLowerCase()
         let arrayMenu = ['all',
@@ -349,7 +349,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
         //await conn.sendFile(m.chat, fs.readFileSync('./media/thumbnail.jpg'), null, text.trim(), m)
         await conn.adReply(m.chat, text.trim(), wish() + ' ' + name, '', fs.readFileSync('./media/thumbnail.jpg'), global.config.website, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['menu']

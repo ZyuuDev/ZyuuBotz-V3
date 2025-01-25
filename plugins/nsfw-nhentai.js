@@ -7,7 +7,7 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan kode nuclear! \n\nContoh: \n${usedPrefix + command} 405397`)
         if (isNumber(text)) return m.reply(`Hanya nomor!`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let result = await nhentai.getDoujin(text)
         let { data } = await conn.getFile(result.images.pages[0])
         let jpegThumbnail = await extractImageThumb(data)
@@ -20,7 +20,7 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
     } catch {
     	m.reply(`Tidak dapat menemukan kode *${text}*`)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['nhentai']

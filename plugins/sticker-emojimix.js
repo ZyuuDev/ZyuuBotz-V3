@@ -8,7 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let [l, r] = text.split("+")
         if (!l) return m.reply('emoji1 tidak boleh kosong')
         if (!r) return m.reply('emoji2 tidak boleh kosong')
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let url = await fetch(`https://tenor.googleapis.com/v2/featured?key=AIzaSyAyimkuYQYF_FXVALexPuGQctUWRURdCYQ&contentfilter=high&media_filter=png_transparent&component=proactive&collection=emoji_kitchen_v5&q=${encodeURIComponent(l)}_${encodeURIComponent(r)}`)
         let json = await url.json()
         let ztick = fs.readFileSync(`./media/thumbnail.jpg`)
@@ -20,7 +20,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
             await conn.sendFile(m.chat, ztick, 'sticker.webp', '', m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 

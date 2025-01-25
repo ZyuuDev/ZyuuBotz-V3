@@ -1,6 +1,6 @@
 var handler = async (m, { conn }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (!/viewOnce/.test(m.quoted?.mtype)) return m.reply('Itu Bukan Pesan ViewOnce')
         let mtype = Object.keys(m.quoted.message)[0]
         let buffer = await m.quoted.download()
@@ -12,7 +12,7 @@ var handler = async (m, { conn }) => {
         
         await conn.sendFile(m.chat, buffer, null, caption, m)
     } finally {
-        global.loading(m, conn, true)
+        conn.loading(m, conn, true)
     }
 }
 handler.help = ['read']

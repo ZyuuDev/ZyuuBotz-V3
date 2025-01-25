@@ -8,7 +8,7 @@ let handler = async (m, { conn, __dirname, args, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ''
         if (!/audio/.test(mime)) return m.reply(`Balas vn/audio yang ingin diubah dengan caption *${usedPrefix + command}*`)
         if (!args[0] || !args[1]) return m.reply(`example: ${usedPrefix + command} 00:00:30 00:00:30`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let ran = '.mp3'
         let filename = join(__dirname, '../tmp/' + ran)
         let media = await q.download(true)
@@ -21,7 +21,7 @@ let handler = async (m, { conn, __dirname, args, usedPrefix, command }) => {
             })
         })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['cutaudio']

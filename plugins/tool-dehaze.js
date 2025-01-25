@@ -7,14 +7,14 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply('Fotonya Mana? Reply gambar atau upload')
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await q.download()
         let image = await dehaze(img)
         await conn.sendFile(m.chat, image, '', '', m)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['dehaze']

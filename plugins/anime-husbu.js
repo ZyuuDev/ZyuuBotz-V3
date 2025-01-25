@@ -1,12 +1,12 @@
 let handler = async (m, { conn, command }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let url = API('lol', '/api/random/husbu', null, 'apikey')
         conn.sendFile(m.chat, url, 'husbu.jpeg', 'Ini Dia Kak', m)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.command = /^(husbu)$/i

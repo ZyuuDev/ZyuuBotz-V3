@@ -1,14 +1,14 @@
 import axios from 'axios'
 let handler = async (m, { conn, command }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let url = await axios.get('https://raw.githubusercontent.com/veann-xyz/result-daniapi/main/cecan/cecan.json')
         let image = url.data.getRandom()
         conn.sendFile(m.chat, image, 'cecan.jpeg', null, m, false)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['cecan']

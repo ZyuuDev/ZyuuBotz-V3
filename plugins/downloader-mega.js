@@ -11,7 +11,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         if (m.sender in conn.mega) {
             return m.reply('Kamu Masih Mendownload!')
         }
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         conn.mega[m.sender] = true
         let file = File.fromURL(args[0])
         file = await file.loadAttributes()
@@ -19,7 +19,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         let mimetype = await fileTypeFromBuffer(data)
         await conn.sendMessage(m.chat, { document: data, fileName: file.name, mimetype }, { quoted: m, ephemeralExpiration: ephemeral })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
         delete conn.mega[m.sender]
     }
 }

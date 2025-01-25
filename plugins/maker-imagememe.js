@@ -113,14 +113,14 @@ Contoh:
 ${usedPrefix + command} id|teks1|teks2
 `.trim()
         if (!(args[0] || args[1] || args[2])) return m.reply(caption)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let res = await fetch(`https://api.imgflip.com/caption_image?template_id=${args[0]}&username=Wudysoft&password=Wudysoft&text0=${args[1]}&urut[1]=${args[2]}`)
         let x = await res.json()
         await conn.sendFile(m.chat, x.data.url, null, `Result from *${command}*`, m)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['memaker']

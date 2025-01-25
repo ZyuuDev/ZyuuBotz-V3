@@ -62,14 +62,6 @@ global.config = {
     taxMax: 2000
 }
 
-global.loading = (m, conn, back = false) => {
-    if (!back) {
-        return conn.sendReact(m.chat, "🕒", m.key)
-    } else {
-        return conn.sendReact(m.chat, "", m.key)
-    }
-}
-
 /*============== EMOJI ==============*/
 global.rpg = {
     emoticon(string) {

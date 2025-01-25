@@ -8,14 +8,14 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (!text.match(regex)) {
             return m.reply("Itu bukan link Likee!")
         }
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let result = await LikeDown(text)
         if (result.status !== 200) {
             return m.reply("Error :)")
         }
         await conn.sendFile(m.chat, result.no_watermark, null, result.title, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["likee"]

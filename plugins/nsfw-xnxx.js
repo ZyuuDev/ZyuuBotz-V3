@@ -4,7 +4,7 @@ import moment from 'moment-timezone'
 let handler = async(m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan nama! \n\nContoh: \n${usedPrefix + command} Korean`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let user = global.db.data.users[m.sender]
         let name = user.registered ? user.name : await conn.getName(m.sender)
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
@@ -47,7 +47,7 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
             })
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['xnxx']

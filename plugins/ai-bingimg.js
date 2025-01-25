@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             return m.reply(`Masukan Prompt! \n\nContoh: \n${usedPrefix + command} dog`)
         }
         
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/bingimg-download/i.test(command)) {
             return await conn.sendFile(m.chat, text, null, null, m)
         }
@@ -28,7 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         })
         await conn.textList(m.chat, `Terdapat *${res.result.images.length} Foto*`, res.result.images[0], list, m, { noList: true })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["bingimg"]

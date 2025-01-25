@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (!text) return m.reply(`Masukan link tiktok! \n\nContoh: \n${usedPrefix + command} https://vt.tiktok.com/ZSFxYcCdr/`)
         let isLink = text.match(regex)?.[0]
         if (!isLink && !/tiktok-imgdl/i.test(command)) return m.reply("Itu bukan link tiktok!")
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/tiktok-imgdl/i.test(command)) return await conn.sendFile(m.chat, text, "", "", m)
         let { data } = await tiktok(isLink)
         if (data?.images) {
@@ -28,7 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         console.error(e)
         m.reply("Terjadi error saat mendownload video, silahkan coba lagi nanti atau gunakan link lain.")
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["tiktok"]

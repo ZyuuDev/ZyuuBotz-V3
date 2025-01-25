@@ -2,7 +2,7 @@ import fetch from 'node-fetch'
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Nama Character!\n\nExample\n${usedPrefix + command} Hu Tao`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let api = await fetch(`https://genshin-db-api.vercel.app/api/characters?query=${text}&matchCategories=true&dumpResult=true&queryLanguages=English&resultLanguage=Indonesian`)
         let { match } = await api.json()
         let footer = '\n\n_*Note :* Build Bisa Berubah Kapan Saja Sesuai Dengan Patch_'
@@ -291,7 +291,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['buildgi']

@@ -4,12 +4,12 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     try {
         text = m.quoted && !text ? m.quoted.text: text
         if (!text) return m.reply(`Masukan Text! \n\nContoh : \n${usedPrefix + command} Elaina Waifu Saya`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let image = global.API('lol', '/api/ttp', { text: text }, 'apikey')
         let stiker = await sticker(image, false, global.config.stickpack, global.config.stickauth)
         await conn.sendFile(m.chat, stiker, '', '', m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['ttp']

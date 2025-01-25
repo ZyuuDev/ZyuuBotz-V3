@@ -12,7 +12,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
         let isLink = args[0].match(regex)
         if (!isLink) return m.reply("Itu bukan link youtube!")
         if (typeof conn.youtube[m.sender] !== "undefined") return m.reply("Kamu masih download!")
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         conn.youtube[m.sender] = "loading"
         let agent = ytdl.createAgent(cookies)
         let { videoDetails } = await ytdl.getInfo(args[0], { agent })
@@ -34,7 +34,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
         if (sizeMB > 50000) return m.reply("Size audio terlalu besar!")
         await conn.sendFile(m.chat, audio.data, null, null, chat, false, { mimetype: "audio/mpeg" })
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
         delete conn.youtube[m.sender]
     }
 }

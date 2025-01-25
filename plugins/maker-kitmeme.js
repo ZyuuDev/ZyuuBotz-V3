@@ -14,13 +14,13 @@ List Tema:
 Contoh:
 ${usedPrefix + command} kucing lucu
 `.trim())
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let res = `https://ik.imagekit.io/aygemuy/tr:ot-${txt},ots-400,otc-ffff00,or-50/${args[0]}.jpg`
         await conn.sendFile(m.chat, res, false, '', m, false)
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['kitmeme']

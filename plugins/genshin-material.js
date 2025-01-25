@@ -2,7 +2,7 @@ import axios from "axios"
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan nama material! \n\nContoh: \n${usedPrefix + command} Glaze Lily`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let { data } = await axios.get(API("https://genshin-db-api.vercel.app", "/api/v5/materials", { query: text }, false))
         let caption = `
 Name: ${data.name}
@@ -19,7 +19,7 @@ ${data.sources.map(v => { return v }).join("\n")}
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["gimaterial"]

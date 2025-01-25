@@ -7,7 +7,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!conn.nvidia) conn.nvidia = {}
         if (!text) return m.reply(`Masukan text! \n\nContoh : \n${usedPrefix + command} siapa kamu`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (!(m.sender in conn.nvidia)) {
             conn.nvidia[m.sender] = {
                 timeOut: setTimeout(() => {
@@ -47,7 +47,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             delete conn.nvidia[m.sender]
         }, 600000)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['nvidia', 'openai']

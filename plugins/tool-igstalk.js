@@ -1,7 +1,7 @@
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     try {
         if (!args[0]) return m.reply(`Masukan username instagram! \n\nContoh : \n${usedPrefix + command} @ryhar.store`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         args = args[0].startsWith('@') ? args[0].replace('@', '') : args[0]
         let res = await global.fetch(API('lol', '/api/stalkig/' + args, null, 'apikey'))
         let { result } = await res.json()
@@ -16,7 +16,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 `.trim()
         await conn.sendFile(m.chat, result.photo_profile, '', caption, m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['stalkig']

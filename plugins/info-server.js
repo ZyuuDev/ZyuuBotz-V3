@@ -3,7 +3,7 @@ import os from "os"
 
 let handler = async (m) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         const response = await axios.get("http://ip-api.com/json/")
         const serverInfo = response.data
         let serverMessage = `•  S E R V E R\n\n`
@@ -38,7 +38,7 @@ let handler = async (m) => {
 
         await m.reply(serverMessage)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["server"]

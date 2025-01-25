@@ -3,7 +3,7 @@ import { BukaLapak } from '../lib/scrape.js'
 let handler  = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan nama barang yang ingin dicari \n\nContoh : \n${usedPrefix + command} Case handphone poco x3 pro`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let setting = global.db.data.settings[conn.user.jid]
         let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
 
@@ -38,7 +38,7 @@ Link : ${data[text[1]].link}
             default:
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['bukalapak']

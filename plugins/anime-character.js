@@ -3,7 +3,7 @@ import { character } from '../lib/scrape.js'
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Nama Character! \n\nContoh : \n${usedPrefix + command} Elaina`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         const { name, image, detail, voice_actor, animeography, mangaography } = await character(text)
         const caption = `
 Name : ${name}
@@ -24,7 +24,7 @@ ${voice_actor.map(v => `• ${v.name} ( ${v.origin} )`).join('\n')}
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['character']

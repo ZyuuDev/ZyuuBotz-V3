@@ -6,7 +6,7 @@ import { spawn } from 'child_process'
 let fontPath = 'src/font/Zahraaa.ttf'
 let handler = async (m, { conn, args }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (!global.support.convert && !global.support.magick && !global.support.gm) return handler.disabled = true // Disable if doesnt support
         let inputPath = 'src/kertas/magernulis1.jpg'
         let d = new Date()
@@ -62,7 +62,7 @@ let handler = async (m, { conn, args }) => {
         })
         .stdout.on('data', chunk => bufs.push(chunk))
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['nulis']

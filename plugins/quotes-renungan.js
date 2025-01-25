@@ -1,9 +1,9 @@
 let handler = async(m, { conn }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         await conn.sendFile(m.chat, pickRandom(renungan), 'renungan.jpeg', 'Nih renunganmu, jangan lupa dijadikan pelajaran yah buat masa depan nanti...', m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['renungan']

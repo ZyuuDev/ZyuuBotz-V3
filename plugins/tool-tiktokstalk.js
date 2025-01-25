@@ -1,7 +1,7 @@
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     try {
         if (!args[0]) return m.reply(`Masukan username tiktok \n\nContoh: \n${usedPrefix + command} undefined9364`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         args = args[0].startsWith('@') ? args[0].replace('@', '') : args[0]
         let res = await global.fetch(API('lol', '/api/stalktiktok/' + args, false, 'apikey'))
         let { result } = await res.json()
@@ -19,7 +19,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     } catch {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['tiktokstalk']

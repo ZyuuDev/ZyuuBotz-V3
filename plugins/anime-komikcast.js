@@ -7,7 +7,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         switch (command) {
             case 'komikcast': {
                 if (!text) return m.reply(`Masukan nama komik yang kamu cari! \n\nContoh: \n${usedPrefix + command} solo leveling`)
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komikcast.search(text)
                 if (result.length == 0) return m.reply(`Tidak dapat menemukan *${text}* silahkan periksa kembali kata kunci anda`)
                 let list = result.map((v, i) => {
@@ -17,7 +17,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             }
                 break
             case "komikcast-detail": {
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komikcast.detail(text)
                 let caption = `
 Title : ${result.title}
@@ -37,7 +37,7 @@ ${result.synopsis}
             }
                 break
             case "komikcast-chapter": {
-                await global.loading(m, conn)
+                await conn.loading(m, conn)
                 let result = await komikcast.chapter(text)
                 let images = result.images.map(v => {
                     return "https://external-content.duckduckgo.com/iu/?u=" + v
@@ -51,7 +51,7 @@ ${result.synopsis}
             default:
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["komikcast"]

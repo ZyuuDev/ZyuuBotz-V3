@@ -2,11 +2,11 @@ import axios from "axios"
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan text! \n\n${usedPrefix + command} How to center a div`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let result = await blackbox(text)
         await m.reply(result.trim())
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["blackbox"]

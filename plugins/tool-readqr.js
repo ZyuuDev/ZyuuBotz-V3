@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply('Fotonya Mana? Reply gambarnya aja')
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await q.download?.()
         let url = await uploadFile(conn, img, 'tele')
         let res = await global.fetch(API('lol', '/api/read-qr', { img: url }, 'apikey'))
@@ -15,7 +15,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
     }
 }
 handler.help = ['readqr']

@@ -1,6 +1,6 @@
 let handler = async (m, { conn, args }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let text = args.slice(1).join(' ')
         let who = m.quoted ? m.quoted.sender: m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: m.sender
         await conn.sendFile(m.chat, API('https://some-random-api.com', '/canvas/its-so-stupid', {
@@ -9,7 +9,7 @@ let handler = async (m, { conn, args }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['sostupid']

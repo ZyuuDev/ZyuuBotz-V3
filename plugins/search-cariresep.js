@@ -2,7 +2,7 @@ import { resep } from '../lib/scrape.js'
 let handler = async(m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return conn.reply(m.chat, `Masukan Format Dengan Benar\n\nContoh: \n${usedPrefix + command} Ayam Geprek`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         switch (command) {
             case 'cariresep':
             case 'resep': {
@@ -53,7 +53,7 @@ ${data.langkah_langkah}
             default:
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['cariresep']

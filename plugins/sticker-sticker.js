@@ -9,7 +9,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         let q = m.quoted ? m.quoted : m
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply(`Balas Gambar/Video/Sticker Dengan Command ${usedPrefix + command}`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         if (/webp/g.test(mime)) {
             let img = await q.download()
             stiker = await addExif(img, global.config.stickpack || '', global.config.stickauth || '')
@@ -28,7 +28,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
             await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)
         }
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['sticker']

@@ -4,11 +4,11 @@ import { join } from 'path'
 
 let handler = async (m, { conn, text }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let img = await ht(text ? text : ':v')
         await conn.sendFile(m.chat, img, 'Harta Tahta.png', '*© Nurutomo*\nMade with FFmpeg', m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['tahta']

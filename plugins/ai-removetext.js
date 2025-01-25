@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
         let mime = (q.msg || q).mimetype || ""
         if (!mime) return m.reply("Fotonya Mana? Reply gambar atau upload")
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let download = await q.download()
         let params = {
             image_file: download.toString("base64")
@@ -16,7 +16,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
         let { image_file } = await novitaClient.removeText(params)
         await conn.sendFile(m.chat, Buffer.from(image_file, "base64"), "", "", m)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["removetext"]

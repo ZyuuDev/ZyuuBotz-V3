@@ -4,7 +4,7 @@ import { sticker } from '../lib/sticker.js'
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         if (!text) return m.reply(`Masukan Query! \n\nContoh: \n${usedPrefix + command} Anime`)
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let data = await stickerTele(text)
         if (typeof data == "undefined") {
             data = await stickerTele(text)
@@ -13,7 +13,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let stiker = await sticker(false, result.stickers.getRandom(), global.config.stickpack, global.config.stickauth)
         m.reply(stiker)
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ["stele"]

@@ -1,7 +1,7 @@
 import fetch from 'node-fetch'
 let handler = async(m, { conn }) => {
     try {
-        await global.loading(m, conn)
+        await conn.loading(m, conn)
         let res = await(await fetch('https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json')).json()
         let data = res.Infogempa.gempa
         let teks = `乂 *Info Gempa*
@@ -17,7 +17,7 @@ let handler = async(m, { conn }) => {
     } catch (e) {
         throw e
     } finally {
-        await global.loading(m, conn, true)
+        await conn.loading(m, conn, true)
     }
 }
 handler.help = ['infogempa']
