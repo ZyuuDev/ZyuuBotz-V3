@@ -15,10 +15,7 @@ export async function before(m) {
     let room = Object.values(this.tictactoe).find(room => room.id && room.game && room.state && room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(m.sender) && room.state == 'PLAYING')
     if (room) {
         let setting = global.db.data.settings[conn.user.jid]
-        if (setting.composing)
-            await this.sendPresenceUpdate('composing', m.chat)
-        if (setting.autoread)
-            await this.readMessages([m.key])
+        conn.readAndComposing(m)
         // m.reply(`[DEBUG]\n${parseInt(m.text)}`)
         if (!/^([1-9]|(me)?nyerah|surr?ender)$/i.test(m.text))
             return !0

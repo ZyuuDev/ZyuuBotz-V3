@@ -12,10 +12,7 @@ export async function before(m) {
             return m.reply('Not allowed by user')
         }
         
-        if (setting.composing)
-            await this.sendPresenceUpdate('composing', m.chat)
-        if (setting.autoread)
-            await this.readMessages([m.key])
+        conn.readAndComposing(m)
 
         await this.sendFile(m.chat, buffer, null, caption, m)
     }

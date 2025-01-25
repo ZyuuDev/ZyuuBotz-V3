@@ -6,10 +6,7 @@ export async function before(m) {
 
     let isGroupToxic = linkRegex.exec(m.text)
     if (chat.antiToxic && isGroupToxic && m.isGroup) {
-        if (setting.composing)
-            await this.sendPresenceUpdate('composing', m.chat)
-        if (setting.autoread)
-            await this.readMessages([m.key])
+        conn.readAndComposing(m)
         await m.reply('Ｊａｎｇａｎ Ｔｏｘｉｃ ｙａ！！')
     }
     return !0

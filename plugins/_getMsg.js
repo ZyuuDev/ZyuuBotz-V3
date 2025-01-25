@@ -11,10 +11,7 @@ export async function before(m) {
         return
     if (typeof chat.store[m.text] !== 'undefined') {
         let { media, caption } = chat.store[m.text]
-        if (setting.composing)
-            await this.sendPresenceUpdate('composing', m.chat)
-        if (setting.autoread)
-            await this.readMessages([m.key])
+        conn.readAndComposing(m)
 
         if (media) {
             await conn.sendFile(m.chat, media, false, caption, m)

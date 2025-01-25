@@ -18,10 +18,7 @@ export async function before(m, { isAdmin, isBotAdmin }) {
                 if (m.text.includes(linkThisGroup)) return !0
             }
             if (chat.teks) {
-                if (setting.composing)
-                    await this.sendPresenceUpdate('composing', m.chat)
-                if (setting.autoread)
-                    await this.readMessages([m.key])
+                conn.readAndComposing(m)
 
                 await m.reply(`_*乂 Link Group Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
             }
@@ -37,10 +34,7 @@ export async function before(m, { isAdmin, isBotAdmin }) {
     if (chat.antiLinkWa && m.isGroup) {
         if (isLinkWa && !isAdmin) {
             if (chat.teks) {
-                if (setting.composing)
-                    await this.sendPresenceUpdate('composing', m.chat)
-                if (setting.autoread)
-                    await this.readMessages([m.key])
+                conn.readAndComposing(m)
 
                 await m.reply(`_*乂 Link Whatsapp Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
             }
@@ -56,10 +50,7 @@ export async function before(m, { isAdmin, isBotAdmin }) {
     if (chat.antiLinks && m.isGroup) {
         if (isLink && !isAdmin) {
             if (chat.teks) {
-                if (setting.composing)
-                    await this.sendPresenceUpdate('composing', m.chat)
-                if (setting.autoread)
-                    await this.readMessages([m.key])
+                conn.readAndComposing(m)
 
                 await m.reply(`_*乂 Link Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
             }

@@ -10,10 +10,7 @@ export async function before(m) {
         let timeout = 180000
         let json = this.tebakbom[id][1].find(v => v.position == body)
         let setting = global.db.data.settings[conn.user.jid]
-        if (setting.composing)
-            await this.sendPresenceUpdate('composing', m.chat)
-        if (setting.autoread)
-            await this.readMessages([m.key])
+        conn.readAndComposing(m)
         if (!json) return this.reply(m.chat, `Untuk membuka kotak kirim angka 1 - 9`, m)
         if (json.emot == '💥') {
             json.state = true

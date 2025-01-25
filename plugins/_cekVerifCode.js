@@ -8,8 +8,7 @@ export async function before(m) {
     let setting = global.db.data.settings[this.user.jid]
 
     if (this.verif[m.sender].codeEmail && m.text === this.verif[m.sender].codeEmail) {
-        if (setting.autoread) await this.readMessages([m.key])
-        if (setting.composing) await this.sendPresenceUpdate('composing', m.chat)
+        conn.readAndComposing(m)
 
         if (Date.now() - this.verif[m.sender].lastCode > 180000) {
             return m.reply("Kode verifikasi telah Expired!")

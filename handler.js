@@ -910,8 +910,7 @@ export async function handler(chatUpdate) {
                 if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "_orderProses.js" && name != 'fun-suitpvp_ans.js' && name != '_cekVerifCode.js' && name != 'game-werewolf_ans.js' && name != 'rpg-referal.js' && name != 'main-sewa.js' && name != 'main-premium.js' && name != 'info-owner.js' && name != "exp-daftar.js" && name != 'exp-verified.js' && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
                     return
                 if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "_orderProses.js" && name != 'fun-suitpvp_ans.js' && name != '_cekVerifCode.js' && name != 'game-werewolf_ans.js' && name != 'rpg-referal.js' && name != 'main-sewa.js' && name != 'main-premium.js' && name != 'info-owner.js' && name != "exp-daftar.js" && name != 'exp-verified.js' && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
-                    if (setting.composing) await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-                    if (setting.autoread) await this.readMessages([m.key]).catch(() => {})
+                    this.readAndComposing(m)
                     return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium*`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
                         user.pc = Date.now()
                     })

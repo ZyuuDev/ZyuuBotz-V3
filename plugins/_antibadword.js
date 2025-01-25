@@ -10,10 +10,7 @@ export async function before(m, { isBotAdmin, isAdmin }) {
         if (!isAdmin) {
             user.warning += 1
             await conn.sendMessage(m.chat, { delete: m.key })
-            if (setting.composing)
-                await this.sendPresenceUpdate('composing', m.chat)
-            if (setting.autoread)
-                await this.readMessages([m.key])
+            conn.readAndComposing(m)
 
             await m.reply(`${user.warning >= 5 ? '*📮 Warning Kamu Sudah Mencapai 5 Maka Kamu Akan Dikick!*' : '*📮 Kata Kata Toxic Terdeteksi*'}
 

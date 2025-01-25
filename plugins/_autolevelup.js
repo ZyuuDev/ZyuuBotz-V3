@@ -14,11 +14,7 @@ export async function before(m) {
         return
     if (chat.autolevelup || user[m.sender].autolevelup) {
         if (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) {
-            if (setting.composing)
-                await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-
-            if (setting.autoread)
-                await this.readMessages([m.key]).catch(() => {})
+            conn.readAndComposing(m)
 
             let before = user[m.sender].level * 1
             while (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) user[m.sender].level++

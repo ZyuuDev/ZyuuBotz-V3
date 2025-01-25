@@ -19,8 +19,7 @@ export async function before(m, { isPrems }) {
             if (!(m.sender in this.autodownload)) {
                 try {
                     this.autodownload[m.sender] = true
-                    if (setting.composing) await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-                    if (setting.autoread) await this.readMessages([m.key]).catch(() => {})
+                    this.readAndComposing(m)
                     await conn.loading(m, conn)
                     let { data } = await tiktok(link)
                     if (data.images) {
@@ -41,8 +40,7 @@ export async function before(m, { isPrems }) {
             if (!(m.sender in this.autodownload)) {
                 try {
                     this.autodownload[m.sender] = true
-                    if (setting.composing) await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-                    if (setting.autoread) await this.readMessages([m.key]).catch(() => {})
+                    this.readAndComposing(m)
                     await conn.loading(m, conn)
                     let media = await getInstagramStories(link)
                     await this.sendFile(m.chat, media[0], false, link, m)
