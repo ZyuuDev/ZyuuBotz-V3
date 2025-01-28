@@ -709,6 +709,9 @@ export async function handler(chatUpdate) {
                 if (!('adReply' in settings)) settings.adReply = false
                 if (!('smlcap' in settings)) settings.smlcap = false
                 if (!('noerror' in settings)) settings.noerror = false
+                if (!('nsfw' in settings)) settings.nsfw = true
+                if (!('rpg' in settings)) settings.rpg = true
+                if (!('game' in settings)) settings.game = true
             } else global.db.data.settings[this.user.jid] = {
                 self: false,
                 autoread: true,
@@ -720,7 +723,10 @@ export async function handler(chatUpdate) {
                 anticall: true,
                 adReply: false,
                 smlcap: false,
-                noerror: false
+                noerror: false,
+                nsfw: true,
+                rpg: true,
+                game: true
             }
 
             let bot = global.db.data.bots
@@ -910,7 +916,7 @@ export async function handler(chatUpdate) {
                 if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "_orderProses.js" && name != 'fun-suitpvp_ans.js' && name != '_cekVerifCode.js' && name != 'game-werewolf_ans.js' && name != 'rpg-referal.js' && name != 'main-sewa.js' && name != 'main-premium.js' && name != 'info-owner.js' && name != "exp-daftar.js" && name != 'exp-verified.js' && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
                     return
                 if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "_orderProses.js" && name != 'fun-suitpvp_ans.js' && name != '_cekVerifCode.js' && name != 'game-werewolf_ans.js' && name != 'rpg-referal.js' && name != 'main-sewa.js' && name != 'main-premium.js' && name != 'info-owner.js' && name != "exp-daftar.js" && name != 'exp-verified.js' && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
-                    this.readAndComposing(m)
+                    conn.readAndComposing(m)
                     return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium*`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
                         user.pc = Date.now()
                     })
@@ -927,8 +933,7 @@ export async function handler(chatUpdate) {
                     if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "main-premium.js" && name != "main-sewa.js" && name != "info-owner.js" && name != "_orderProses.js" && name != 'exp-daftar.js' && name != 'exp-verified.js' && name != 'info-limit.js' && user.command >= user.commandLimit && !isPrems && Date.now() - user.cmdLimitMsg < 600000)
                         return
                     if (!name.startsWith("topup") && name != "exp-login.js" && name != "exp-logout.js" && name != "main-premium.js" && name != "main-sewa.js" && name != "info-owner.js" && name != "_orderProses.js" && name != 'exp-daftar.js' && name != 'exp-verified.js' && name != 'info-limit.js' && user.command >= user.commandLimit && !isPrems && Date.now() - user.cmdLimitMsg > 600000) {
-                        if (setting.composing) await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-                        if (setting.autoread) await this.readMessages([m.key]).catch(() => {})
+                        conn.readAndComposing(m)
                         return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
                             user.cmdLimitMsg = Date.now()
                         })
@@ -944,10 +949,7 @@ export async function handler(chatUpdate) {
                     user.lastCmd = Date.now()
                 }
 
-                if (setting.composing)
-                    await this.sendPresenceUpdate('composing', m.chat).catch(() => {})
-                if (setting.autoread)
-                    await this.readMessages([m.key]).catch(() => {})
+                conn.readAndComposing(m)
 
                 this.spam = this.spam || {}
                 if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 5000) {
@@ -1003,18 +1005,19 @@ export async function handler(chatUpdate) {
                     fail('onlyprem', m, this)
                     continue
                 }
-                if (plugin.rpg && m.isGroup && !global.db.data.chats[m.chat].rpg) {
+                if (plugin.rpg && m.isGroup && !chat.rpg) {
                     fail('rpg', m, this)
                     continue
                 }
-                if (plugin.game && m.isGroup && !global.db.data.chats[m.chat].game) {
+                if (plugin.game && m.isGroup && !chat.game) {
                     fail('game', m, this)
                     continue
                 }
-                if (plugin.nsfw && m.isGroup && !global.db.data.chats[m.chat].nsfw) {
+                if (plugin.nsfw && m.isGroup && !chat.nsfw) {
                     fail('nsfw', m, this)
                     continue
                 }
+                
                 m.isCommand = true
                 let xp = 'exp' in plugin ? parseInt(plugin.exp): 17
                 if (xp > 200)
@@ -1035,6 +1038,10 @@ export async function handler(chatUpdate) {
                 }
                 if (plugin.age > _user.age) {
                     this.adReply(m.chat, `Untuk menggunakan fitur ini, kamu harus berumur ${plugin.age} Tahun`, 'ＡＫＳＥＳ ＤＩＴＯＬＡＫ', global.config.watermark, fs.readFileSync('./media/denied.jpg'), global.config.website, m, false)
+                    continue
+                }
+                if ((plugin.nsfw && !setting.nsfw) || (plugin.rpg && !setting.rpg) || (plugin.game && !setting.game)) {
+                    this.adReply(m.chat, 'Fitur ini sedang DI-Nonaktifkan oleh Owner!', 'ＡＫＳＥＳ ＤＩＴＯＬＡＫ', global.config.watermark, fs.readFileSync('./media/denied.jpg'), global.config.website, m, false)
                     continue
                 }
                 let extra = {

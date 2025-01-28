@@ -49,6 +49,9 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • noprint ${opts.noprint ? '*( ON )*' : '*( OFF )*'}
 • adreply ${bot.adReply ? '*( ON )*' : '*( OFF )*'}
 • noerror ${bot.noerror ? '*( ON )*' : '*( OFF )*'}
+• allrpg ${bot.rpg ? '*( ON )*' : '*( OFF )*'}
+• allnsfw ${bot.nsfw ? '*( ON )*' : '*( OFF )*'}
+• allgame ${bot.game ? '*( ON )*' : '*( OFF )*'}
 
 ` : ""}
 ––––––––––––––––––––––––
@@ -261,6 +264,7 @@ ${usedPrefix + command} adminonly
             } else return global.dfail('group', m, conn)
             break
         case 'composing':
+            isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
                 return false
@@ -268,13 +272,39 @@ ${usedPrefix + command} adminonly
             bot.composing = isEnable
             break
         case 'adreply':
+            isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
                 return false
             }
             bot.adReply = isEnable
             break
+        case 'allnsfw':
+            isAll = true
+            if (!isOwner) {
+                global.dfail('owner', m, conn)
+                return false
+            }
+            bot.nsfw = isEnable
+            break
+        case 'allrpg':
+            isAll = true
+            if (!isOwner) {
+                global.dfail('owner', m, conn)
+                return false
+            }
+            bot.rpg = isEnable
+            break
+        case 'allgame':
+            isAll = true
+            if (!isOwner) {
+                global.dfail('owner', m, conn)
+                return false
+            }
+            bot.game = isEnable
+            break
         case 'loading':
+            isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
                 return false
@@ -282,6 +312,7 @@ ${usedPrefix + command} adminonly
             bot.loading = isEnable
             break
         case 'noerror':
+            isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
                 return false
@@ -334,6 +365,7 @@ ${usedPrefix + command} adminonly
             } else return global.dfail('group', m, conn)
             break
         case 'anticall':
+            isAll = true
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
@@ -343,6 +375,7 @@ ${usedPrefix + command} adminonly
             bot.anticall = isEnable
             break
         case 'whitelistmycontacts':
+            isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
                 return false
