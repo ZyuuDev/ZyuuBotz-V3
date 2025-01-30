@@ -28,7 +28,7 @@ ${premiumTime > 0 ? `${clockString (premiumTime - new Date() * 1)}` : '┊ *EXPI
 }
 handler.help = ['premlist']
 handler.tags = ['info']
-handler.command = /^(listprem|premlist)$/i
+handler.command = /^(list(prem|premium)|(prem|premium)list)$/i
 
 export default handler
 
