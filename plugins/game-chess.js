@@ -1,9 +1,10 @@
 import { Chess } from 'chess.js'
 
-const handler = async (m, { conn, args }) => {
+const handler = async (m, { conn, args, usedPrefix, command }) => {
     const key = m.chat
     conn.chess = conn.chess || {}
     let chessData = conn.chess[key] || {
+        chat: null,
         gameData: null,
         fen: null,
         currentTurn: null,
@@ -76,12 +77,12 @@ const handler = async (m, { conn, args }) => {
             const flipParam2 = senderId === gameData.black ? '': '-flip'
             const boardUrl = `https://www.chess.com/dynboard?fen=${encodedFen}&board=graffiti&piece=graffiti&size=3&coordinates=inside${flipParam}`
             try {
-                await conn.sendFile(m.chat, boardUrl, '', giliran, m, false, {
+                chessData.chat = await conn.sendFile(m.chat, boardUrl, '', giliran, m, false, {
                     mentions: [gameData.white]
                 })
             } catch (error) {
                 const boardUrl2 = `https://chessboardimage.com/${encodedFen + flipParam2}.png`
-                await conn.sendFile(m.chat, boardUrl2, '', giliran, m, false, {
+                chessData.chat = await conn.sendFile(m.chat, boardUrl2, '', giliran, m, false, {
                     mentions: [gameData.black]
                 })
             }
@@ -124,6 +125,7 @@ const handler = async (m, { conn, args }) => {
         try {
             chess.move({ from, to, promotion: 'q' })
         } catch (e) {
+            console.log(e)
             return conn.reply(m.chat, '❌ *Langkah tidak valid.*', m)
         }
         chessData.fen = chess.fen()
@@ -137,12 +139,14 @@ const handler = async (m, { conn, args }) => {
         const flipParam2 = senderId === gameData.black ? '': '-flip'
         const boardUrl = `https://www.chess.com/dynboard?fen=${encodedFen}&board=graffiti&piece=graffiti&size=3&coordinates=inside${flipParam}`
         try {
-            await conn.sendFile(m.chat, boardUrl, '', giliran, m, false, {
+            await conn.sendMessage(m.chat, { delete: chessData.chat.key })
+            chessData.chat = await conn.sendFile(m.chat, boardUrl, '', giliran, m, false, {
                 mentions: [chessData.currentTurn]
             })
         } catch (error) {
+            await conn.sendMessage(m.chat, { delete: chessData.chat.key })
             const boardUrl2 = `https://chessboardimage.com/${encodedFen + flipParam2}.png`
-            await conn.sendFile(m.chat, boardUrl2, '', giliran, m, false, {
+            chessData.chat = await conn.sendFile(m.chat, boardUrl2, '', giliran, m, false, {
                 mentions: [chessData.currentTurn]
             })
         }
@@ -154,21 +158,21 @@ const handler = async (m, { conn, args }) => {
         return conn.reply(m.chat, `
 🌟 *Perintah Permainan Catur:*
 
-*chess create* - Mulai permainan catur
-*chess join* - Bergabung dalam permainan catur yang sedang menunggu
-*chess start* - Memulai permainan catur jika ada dua pemain yang sudah bergabung
-*chess delete* - Menghentikan permainan catur
-*chess [dari] [ke]* - Melakukan langkah dalam permainan catur
+*${usedPrefix + command} create* - Mulai permainan catur
+*${usedPrefix + command} join* - Bergabung dalam permainan catur yang sedang menunggu
+*${usedPrefix + command} start* - Memulai permainan catur jika ada dua pemain yang sudah bergabung
+*${usedPrefix + command} delete* - Menghentikan permainan catur
+*${usedPrefix + command} [dari] [ke]* - Melakukan langkah dalam permainan catur
 
 *Contoh:*
-Ketik *chess create* untuk memulai permainan catur.
-Ketik *chess join* untuk bergabung dalam permainan catur yang sedang menunggu.
+Ketik *${usedPrefix + command} create* untuk memulai permainan catur.
+Ketik *${usedPrefix + command} join* untuk bergabung dalam permainan catur yang sedang menunggu.
 `, m)
     }
     return conn.reply(m.chat, '❓ Perintah tidak valid. Gunakan *"chess help"* untuk melihat bantuan.', m)
 }
 
-handler.help = ['chess']
+handler.help = ['catur']
 handler.tags = ['game']
 handler.command = /^(chess|catur)$/i
 handler.game = true

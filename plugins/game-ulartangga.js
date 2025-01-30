@@ -1,5 +1,3 @@
-import Jimp from 'jimp';
-import axios from 'axios';
 import GameSession from "../lib/ulartangga.js"
 
 let handler = async (m, { args, conn, usedPrefix, command }) => {
