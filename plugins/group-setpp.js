@@ -1,4 +1,4 @@
-import { URL_REGEX } from '@adiwajshing/baileys'
+import { URL_REGEX } from '@whiskeysockets/baileys'
 
 let handler = async (m, { conn, usedPrefix, command }) => {
     let q = m.quoted ? m.quoted : m

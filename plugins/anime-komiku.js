@@ -1,5 +1,5 @@
 import { komiku } from '../lib/scrape.js'
-import { extractImageThumb } from "@adiwajshing/baileys"
+import { extractImageThumb } from "@whiskeysockets/baileys"
 import { toPDF } from '../lib/converter.js'
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {

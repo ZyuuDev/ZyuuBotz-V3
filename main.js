@@ -27,7 +27,7 @@ import { makeWASocket, protoType, serialize } from './lib/simple.js'
 import { Low, JSONFile } from 'lowdb'
 import pino from 'pino'
 import { mongoDB, mongoDBV2 } from './lib/mongoDB.js'
-const { PHONENUMBER_MCC, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@adiwajshing/baileys')
+const { PHONENUMBER_MCC, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys')
 const { CONNECTING } = ws
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -148,18 +148,18 @@ if (!opts['test']) {
 
     cron.schedule('*/5 * * * *', async () => {
         await updateSaham()
-        await checkGempa()
         await OtakuNews()
         await addProduk()
         await newChartCrypto()
         await newChartSaham()
+        await checkGempa()
     }, { scheduled: true, timezone: "Asia/Jakarta" })
 
     cron.schedule('* * * * *', async () => {
         await updateCrypto()
-        await checkSholat()
         await checkSewa()
         await checkPremium()
+        await checkSholat()
     }, { scheduled: true, timezone: "Asia/Jakarta" })
 }
 

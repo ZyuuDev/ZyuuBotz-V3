@@ -1,5 +1,5 @@
 import { Komikcast } from "../lib/scrape.js"
-import { extractImageThumb } from "@adiwajshing/baileys"
+import { extractImageThumb } from "@whiskeysockets/baileys"
 import { toPDF } from '../lib/converter.js'
 let komikcast = new Komikcast()
 let handler = async (m, { conn, usedPrefix, command, text }) => {
