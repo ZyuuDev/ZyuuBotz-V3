@@ -2,7 +2,7 @@ process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'
 import './config.js'
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
 import { createRequire } from "module"
 import path, { join } from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
@@ -129,36 +129,45 @@ if (!opts['test']) {
     }, 10000)
 
     cron.schedule('0 0 * * *', async () => {
-        await resetAll()
-        await resetCryptoPrice()
-        await resetSahamPrice()
-        await resetVolumeSaham()
-        await resetVolumeCrypto()
+        setTimeout(async () => {
+            await resetAll()
+            await resetCryptoPrice()
+            await resetSahamPrice()
+            await resetVolumeSaham()
+            await resetVolumeCrypto()
+        }, 20000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
-
+    
     cron.schedule('0 */5 * * *', async () => {
-        await Backup()
+        setTimeout(async () => {
+            await Backup()
+        }, 15000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
-
+    
     cron.schedule('0 * * * *', async () => {
-        await clearTmp()
-        await clearMemory()
-        await cekSaldoDG()
+        setTimeout(async () => {
+            await clearTmp()
+            await clearMemory()
+            await cekSaldoDG()
+        }, 10000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
-
+    
     cron.schedule('*/5 * * * *', async () => {
-        await updateSaham()
-        await OtakuNews()
-        await addProduk()
-        await newChartCrypto()
-        await newChartSaham()
-        await checkGempa()
+        setTimeout(async () => {
+            await updateSaham()
+            await OtakuNews()
+            await addProduk()
+            await newChartCrypto()
+            await newChartSaham()
+            await checkGempa()
+        }, 5000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
-
+    
     cron.schedule('* * * * *', async () => {
         await updateCrypto()
         await checkSewa()
         await checkPremium()
+        await openAndCloseGC()
         await checkSholat()
     }, { scheduled: true, timezone: "Asia/Jakarta" })
 }

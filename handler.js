@@ -643,6 +643,11 @@ export async function handler(chatUpdate) {
                 if (!('notifExpired' in chat))
                     chat.notifExpired = false
 
+                if (!('opentime' in chat))
+                    chat.opentime = ''
+                if (!('closetime' in chat))
+                    chat.closetime = ''
+
                 if (!('store' in chat))
                     chat.store = {}
                 if (!('member' in chat))
@@ -690,6 +695,9 @@ export async function handler(chatUpdate) {
                 autodownload: false,
                 expired: 0,
                 notifExpired: false,
+
+                opentime: '',
+                closetime: '',
 
                 store: {},
                 member: {},
