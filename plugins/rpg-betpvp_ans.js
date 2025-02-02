@@ -2,7 +2,7 @@ export async function before(m) {
     this.judipvp = this.judipvp ? this.judipvp: {}
     let room = Object.values(this.judipvp).find(room => room.id.startsWith('judipvp') && room.status && [room.p, room.p2].includes(m.sender))
     let user = global.db.data.users
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     let score = (Math.ceil(Math.random() * 100)) * 1
     let score2 = (Math.ceil(Math.random() * 100)) * 1
     if (room) {

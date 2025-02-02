@@ -6,7 +6,7 @@ export async function before(m) {
     let user = global.db.data.users
     let chat = global.db.data.chats[m.chat]
     let setting = global.db.data.settings[this.user.jid]
-    if (m.isBaileys || m.fromMe) 
+    if (m.fromMe) 
         return
     if (chat.mute || chat.isBanned || user[m.sender].banned)
         return

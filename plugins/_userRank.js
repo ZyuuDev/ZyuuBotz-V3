@@ -1,5 +1,5 @@
 export async function before(m) {
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     let user = global.db.data.users[m.sender]
     if (user.historyTrx.length < 0) return
     let totalSpend = user.historyTrx.reduce((a, c) => {

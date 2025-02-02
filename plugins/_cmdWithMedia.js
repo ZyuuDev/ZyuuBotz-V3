@@ -7,7 +7,7 @@ export async function before(m, chatUpdate) {
         const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)
         const isPrems =  isOwner || new Date() - user.premiumTime < 0
 
-        if (m.isBaileys || m.fromMe || !m.message || !isPrems || !m.msg.fileSha256) return
+        if (m.fromMe || !m.message || !isPrems || !m.msg.fileSha256) return
 
         global.db.data.users[m.sender].sticker = global.db.data.users[m.sender].sticker || {}
 

@@ -1,7 +1,7 @@
 import { sKata, cKata } from '../lib/sambung-kata.js'
 export async function before(m) {
     let id = m.chat
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     this.skata = this.skata ? this.skata : {}
     if (!(id in this.skata)) return !0
     let room = this.skata[id]

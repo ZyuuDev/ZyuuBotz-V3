@@ -1,5 +1,5 @@
 export async function before(m, { isAdmin, isBotAdmin }) {
-    if (m.isBaileys || m.fromMe) return 
+    if (m.fromMe) return 
     let chat = global.db.data.chats[m.chat]
     let isSticker = m.mtype
     if (chat.antiSticker && isSticker === "stickerMessage" && m.isGroup) {

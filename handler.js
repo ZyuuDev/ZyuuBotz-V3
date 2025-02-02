@@ -5,10 +5,8 @@ import path, { join } from 'path'
 import { unwatchFile, watchFile } from 'fs'
 import chalk from 'chalk'
 import fs from 'fs'
-import fetch from 'node-fetch'
 import moment from 'moment-timezone'
 import canvafy from "canvafy"
-import { cekSaldo } from './lib/digiflazz.js'
 const printMessage = (await import('./lib/print.js')).default
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
@@ -820,7 +818,7 @@ export async function handler(chatUpdate) {
             }, time)
         }
 
-        if (m.isBaileys || m.fromMe)
+        if (m.fromMe)
             return
         m.exp += Math.ceil(Math.random() * 10)
 

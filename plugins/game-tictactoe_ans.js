@@ -10,7 +10,7 @@ export async function before(m) {
     let isWin = !1
     let isTie = !1
     let isSurrender = !1
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     conn.tictactoe = conn.tictactoe ? conn.tictactoe : {}
     let room = Object.values(this.tictactoe).find(room => room.id && room.game && room.state && room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(m.sender) && room.state == 'PLAYING')
     if (room) {

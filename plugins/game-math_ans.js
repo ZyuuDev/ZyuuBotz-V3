@@ -1,7 +1,7 @@
 export async function before(m) {
     if (!/^-?[0-9]+(\.[0-9]+)?$/.test(m.text)) return !0
     let id = m.chat
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     if (!m.quoted || !m.quoted.fromMe || !m.text || !/^Berapa hasil dari|ʙᴇʀᴀᴘᴀ ʜᴀꜱɪʟ ᴅᴀʀɪ/i.test(m.quoted.text)) return !0
     this.math = this.math ? this.math : {}
     let setting = global.db.data.settings[conn.user.jid]

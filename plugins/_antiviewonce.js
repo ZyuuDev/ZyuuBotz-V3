@@ -1,14 +1,11 @@
 export async function before(m) {
-    if (m.isBaileys || m.fromMe) return
+    if (m.isGroup || m.fromMe) return
     let chat = global.db.data.chats[m.chat]
-    let setting = global.db.data.settings[this.user.jid]
-    if (!m.isGroup) return
-    if (chat.viewonce && /viewOnce/.test(m.mtype)) {
-        let mtype = Object.keys(m.quoted.message)[0]
+    if (m.message?.viewOnce || m?.viewOnce) {
         let buffer = await m.download()
-        let caption = m.message[mtype].caption || ''
+        let caption = m.message.viewOnce || m.viewOnce || ''
         
-        if (caption.toLowerCase().includes('×')) {
+        if (caption.toLowerCase().includes('x')) {
             return m.reply('Not allowed by user')
         }
         

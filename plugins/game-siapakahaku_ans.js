@@ -2,7 +2,7 @@ import similarity from 'similarity'
 const threshold = 0.72
 export async function before(m) {
     let id = m.chat
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     if (!m.quoted || !m.quoted.fromMe || !m.text || !/Ketik.*(who|hint)|ᴋᴇᴛɪᴋ.*(ᴡʜᴏ|ʜɪɴᴛ)/i.test(m.quoted.text) || /.*(who|hint)|.*(ᴡʜᴏ|ʜɪɴᴛ)/i.test(m.text)) return !0
     this.siapakahaku = this.siapakahaku ? this.siapakahaku : {}
     let setting = global.db.data.settings[conn.user.jid]

@@ -3,7 +3,7 @@ const threshold = 0.72 // semakin tinggi nilai, semakin mirip
 export async function before(m) {
     this.family = this.family ? this.family : {}
     let id = m.chat
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     if (!(id in this.family))
         return !0
     let room = this.family[id]

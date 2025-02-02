@@ -1,6 +1,6 @@
 export async function before(m) {
     if (!this.verif) this.verif = {}
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     if (!(m.sender in this.verif)) return
 
     let user = global.db.data.users

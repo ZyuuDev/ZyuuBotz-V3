@@ -3,7 +3,7 @@ const walinkRegex = /wa.me\/([0-9])/gi
 const linkRegex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
 
 export async function before(m, { isAdmin, isBotAdmin }) {
-    if (m.isBaileys || m.fromMe) return 
+    if (m.fromMe) return 
     let chat = global.db.data.chats[m.chat]
     let setting = global.db.data.settings[conn.user.jid]
 

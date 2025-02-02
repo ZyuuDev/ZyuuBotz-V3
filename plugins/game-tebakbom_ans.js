@@ -2,7 +2,7 @@ import fs from 'fs'
 export async function before(m) {
     let id = m.chat
     let reward = 9999
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     let body = typeof m.text == 'string' ? m.text: false
     this.tebakbom = this.tebakbom ? this.tebakbom: {}
     if (!(id in this.tebakbom) && m.quoted && /❏  *B O M B*|❏  *ʙ ᴏ ᴍ ʙ*/i.test(m.quoted.text)) return this.reply(m.chat, `Sesi telah berakhir, silahkan kirim .tebakbom untuk membuat sesi baru.`, m)

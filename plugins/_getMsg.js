@@ -5,7 +5,7 @@ export async function before(m) {
 
     if (!m.isGroup)
         return
-    if (m.isBaileys || m.fromMe) 
+    if (m.fromMe) 
         return
     if (chat.isBanned || chat.mute || user.banned)
         return

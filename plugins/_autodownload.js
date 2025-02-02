@@ -6,7 +6,7 @@ export async function before(m, { isPrems }) {
     let setting = global.db.data.settings[this.user.jid]
 
     if (!m.text) return
-    if (m.isBaileys || m.fromMe) return
+    if (m.fromMe) return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/')) return
     if (chat.mute || chat.isBanned || user.banned) return
 
