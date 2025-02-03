@@ -1,10 +1,10 @@
 var handler = async (m, { conn }) => {
     try {
         await conn.loading(m, conn)
-        if (!/viewOnce/.test(m.quoted?.mtype)) return m.reply('Itu Bukan Pesan ViewOnce')
-        let mtype = Object.keys(m.quoted.message)[0]
+        if (!m.quoted) return m.reply('Balas Pesan ViewOnce')
+        if (!m.quoted.viewOnce) return m.reply('Itu Bukan Pesan ViewOnce')
         let buffer = await m.quoted.download()
-        let caption = m.quoted.message[mtype].caption || ''
+        let caption = m.quoted.caption || ''
         
         if (caption.toLowerCase().includes('×')) {
             return m.reply('Not allowed by user')
