@@ -1200,12 +1200,12 @@
    "jawaban": "Harley Davidson"
  },
 {
-    "index": "502",
-    "type": "gambar",
-     "deskripsi": "Merek Minuman Kopi dari Swiss",
-     "img": "https://raw.githubusercontent.com/yesh0907/Logoquiz-3.0/master/public/img/q_nescafe.png",
-    "answerType": "text",
-     "jawaban": "Nescafe"
+  "index": "502",
+  "type": "gambar",
+   "deskripsi": "Merek Minuman Kopi dari Swiss",
+   "img": "https://raw.githubusercontent.com/yesh0907/Logoquiz-3.0/master/public/img/q_nescafe.png",
+  "answerType": "text",
+   "jawaban": "Nescafe"
 },
 {
 "index": "438",

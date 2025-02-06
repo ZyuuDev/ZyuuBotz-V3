@@ -56,7 +56,6 @@ Contoh Penggunaan:
         case 'buy': {
             let price = coin[1].harga * total
             if (price > user.bank) return m.reply("Saldo bank kamu kurang untuk membeli koin ini")
-            if (total > 5000000) return m.reply("Maksimal 5.000.000 untuk sekali pembelian")
 
             let average = await calculateAverage(user.invest[coinName].harga, user.invest[coinName].stock, coin[1].harga, total)
             user.bank -= price
@@ -77,7 +76,6 @@ Contoh Penggunaan:
         case 'sell': {
             if (user.invest[coinName].stock < total) return m.reply(`Kamu hanya memiliki ${toRupiah(user.invest[coinName].stock)} ${capitalize(coinName)} ${emot(coinName)}`)
             let price = coin[1].harga * total
-            if (total > 5000000) return m.reply("Maksimal 5.000.000 untuk sekali penjualan")
             if (user.fullatm < user.bank + price) return m.reply(`Kapasitas Bank kamu telah penuh, silakan upgrade terlebih dahulu!`)
 
             let average = await calculateAverage(user.invest[coinName].harga, user.invest[coinName].stock, coin[1].harga, total)

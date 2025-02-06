@@ -1,33 +1,33 @@
 import { anime } from '../lib/scrape.js'
 
 let handler = async(m, { conn, text, usedPrefix, command }) => {
-    try {
-        if (!text) return m.reply(`Masukan Nama Anime! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
-        await conn.loading(m, conn)
-        let data = await anime(text)
-        let caption = `
+  try {
+    if (!text) return m.reply(`Masukan Nama Anime! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
+    await conn.loading(m, conn)
+    let data = await anime(text)
+    let caption = `
 Title : ${data.title}
 
 Synopsis : ${data.synopsis}
 
 ${data.info.map(v => {
-    return `${v.type} : ${v.result}`.trim()
+  return `${v.type} : ${v.result}`.trim()
 }).join('\n')}
 
 Related :
 ${data.related.map(v => {
-    return `• ${v.name} ( ${v.type.replace(':', '')} )`.trim()
+  return `• ${v.name} ( ${v.type.replace(':', '')} )`.trim()
 }).join('\n')}
 
 Trailer :
 ${data.trailer}
 `.trim()
-        conn.sendFile(m.chat, data.image, false, caption, m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+    conn.sendFile(m.chat, data.image, false, caption, m)
+  } catch (e) {
+    throw e
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
 handler.help = ['animeinfo']
 handler.tags = ['anime']

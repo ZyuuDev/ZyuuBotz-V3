@@ -1,13 +1,13 @@
 import axios from "axios"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
-    try {
-        if (!text) return m.reply(`Silahkan masukan nama character! \n\nContoh: \n${usedPrefix + command} Shiroko`)
-        await conn.loading(m, conn)
-        const { data } = await axios.get(API("https://api-blue-archive.vercel.app", "/api/characters/students", { name: text }))
-        if (data.data.length === 0) return m.reply("Nama tidak ditemukan")
-        const { names, age, birthday, school, hobbies, height, weapon, background, image, photoUrl } = data.data[0]
-        const characterInfo = `*[ CHARA BLUE ARCHIVE INFO ]*
+  try {
+    if (!text) return m.reply(`Silahkan masukan nama character! \n\nContoh: \n${usedPrefix + command} Shiroko`)
+    await conn.loading(m, conn)
+    const { data } = await axios.get(API("https://api-blue-archive.vercel.app", "/api/characters/students", { name: text }))
+    if (data.data.length === 0) return m.reply("Nama tidak ditemukan")
+    const { names, age, birthday, school, hobbies, height, weapon, background, image, photoUrl } = data.data[0]
+    const characterInfo = `*[ CHARA BLUE ARCHIVE INFO ]*
 *• Name :* ${names.japanName} *[ ${names.firstName} ${names.lastName} ]*
 *• Age :* ${age} TH
 *• Birthday :* ${birthday}
@@ -16,12 +16,12 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *• Height:* ${height}
 *• Use Weapon :* ${weapon}
 ${background}`.trim()
-        await conn.sendFile(m.chat, image || photoUrl, "", characterInfo, m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+    await conn.sendFile(m.chat, image || photoUrl, "", characterInfo, m)
+  } catch (e) {
+    throw e
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
 
 handler.help = ["bluearchive"]

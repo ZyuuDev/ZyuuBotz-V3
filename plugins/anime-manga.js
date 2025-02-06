@@ -1,30 +1,30 @@
 import { manga } from '../lib/scrape.js'
 
 let handler = async(m, { conn, text, usedPrefix, command }) => {
-    try {
-        if (!text) return m.reply(`Masukan Nama Manga! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
-        await conn.loading(m, conn)
-        let data = await manga(text)
-        let caption = `
+  try {
+    if (!text) return m.reply(`Masukan Nama Manga! \n\nContoh : \n${usedPrefix + command} Majo No Tabitabi`)
+    await conn.loading(m, conn)
+    let data = await manga(text)
+    let caption = `
 Title : ${data.title}
 
 Synopsis : ${data.synopsis}
 
 ${data.info.filter(v => v.type != 'Genres').map(v => {
-    return `${v.type} : ${v.result}`.trim()
+  return `${v.type} : ${v.result}`.trim()
 }).join('\n')}
 
 Related :
 ${data.related.map(v => {
-    return `• ${v.name} ( ${v.type.replace(':', '')} )`.trim()
+  return `• ${v.name} ( ${v.type.replace(':', '')} )`.trim()
 }).join('\n')}
 `.trim()
-        conn.sendFile(m.chat, data.image, false, caption, m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+    conn.sendFile(m.chat, data.image, false, caption, m)
+  } catch (e) {
+    throw e
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
 handler.help = ['mangainfo']
 handler.tags = ['anime']
