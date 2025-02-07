@@ -25,6 +25,7 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • antiviewonce ${chat.viewonce ? '*( ON )*' : '*( OFF )*'}
 • antisticker ${chat.antiSticker ? '*( ON )*' : '*( OFF )*'}
 • antivirtex ${chat.antiVirtex ? '*( ON )*' : '*( OFF )*'}
+• anticustomtext ${chat.antiCustomText ? '*( ON )*' : '*( OFF )*'}
 • restrict ${chat.pembatasan ? '*( ON )*' : '*( OFF )*'}
 • game ${chat.game ? '*( ON )*' : '*( OFF )*'}
 • rpg ${chat.rpg ? '*( ON )*' : '*( OFF )*'}
@@ -124,6 +125,15 @@ ${usedPrefix + command} adminonly
                     return false
                 }
                 chat.adminOnly = isEnable
+            } else return global.dfail('group', m, conn)
+            break
+        case 'anticustomtext':
+            if (m.isGroup) {
+                if (!(isAdmin || isOwner)) {
+                    global.dfail('admin', m, conn)
+                    return false
+                }
+                chat.antiCustomText = isEnable
             } else return global.dfail('group', m, conn)
             break
         case 'autodownload':
