@@ -1,6 +1,6 @@
 {
-  "name": "RyHar Bot",
-  "version": "5.0.0",
+  "name": "ryhar-bot",
+  "version": "6.0.0",
   "description": "A whatsapp multi purpose bot.",
   "main": "index.js",
   "type": "module",

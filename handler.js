@@ -5,10 +5,10 @@ import path, { join } from 'path'
 import { unwatchFile, watchFile } from 'fs'
 import chalk from 'chalk'
 import fs from 'fs'
-import fetch from 'node-fetch'
+import Helper from './lib/helper.js'
 import moment from 'moment-timezone'
 import canvafy from "canvafy"
-import { cekSaldo } from './lib/digiflazz.js'
+import { plugins } from './lib/plugins.js'
 const printMessage = (await import('./lib/print.js')).default
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
@@ -843,8 +843,8 @@ export async function handler(chatUpdate) {
         const isBotAdmin = bot?.admin || false
 
         const ___dirname = path.join(path.dirname(fileURLToPath(import.meta.url)), './plugins')
-        for (let name in global.plugins) {
-            let plugin = global.plugins[name]
+        for (let name in plugins) {
+            let plugin = plugins[name]
             if (!plugin)
                 continue
             if (plugin.disabled)
@@ -1299,7 +1299,7 @@ global.dfail = (type, m, conn) => {
     }
 }
 
-let file = global.__filename(import.meta.url, true)
+let file = Helper.__filename(import.meta.url, true)
 watchFile(file, async () => {
     unwatchFile(file)
     console.log(chalk.redBright("Update 'handler.js'"))
