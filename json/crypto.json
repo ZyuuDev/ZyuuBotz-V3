@@ -10,7 +10,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "polygon": {
             "name": "Polygon",
@@ -21,7 +26,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "dogecoin": {
             "name": "Dogecoin",
@@ -32,7 +42,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "etherium": {
             "name": "Etherium",
@@ -43,7 +58,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "solana": {
             "name": "Solana",
@@ -54,7 +74,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         }
     }
 }

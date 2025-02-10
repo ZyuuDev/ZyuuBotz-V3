@@ -10,7 +10,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "BBCA": {
             "name": "BBCA",
@@ -21,7 +26,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "BBNI": {
             "name": "BBNI",
@@ -32,7 +42,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "CUAN": {
             "name": "CUAN",
@@ -43,7 +58,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "BBRI": {
             "name": "BBRI",
@@ -54,7 +74,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         },
         "MSTI": {
             "name": "MSTI",
@@ -65,7 +90,12 @@
             "volumeBuy": 0,
             "volumeSell": 0,
             "trade": [],
-            "marketcap": 0
+            "marketcap": 0,
+            "high": 0,
+            "low": 0,
+            "chartNow": 0,
+            "chart": {},
+            "open": 0
         }
     }
 }
