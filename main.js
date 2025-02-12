@@ -40,7 +40,7 @@ global.timestamp = {
 const __dirname = Helper.__dirname(import.meta.url)
 
 global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
-global.db = new Low(/https?:\/\//.test(opts['db'] || '') ? new cloudDBAdapter(opts['db']) : /mongodb(\+srv)?:\/\//i.test(opts['db']) ? (opts['mongodbv2'] ? new mongoDBV2(opts['db']): new mongoDB(opts['db'])) : new JSONFile(`${opts._[0] ? opts._[0] + '_': ''}database.json`))
+global.db = new Low(/https?:\/\//.test(global.config.database || '') ? new cloudDBAdapter(global.config.database) : /mongodb(\+srv)?:\/\//i.test(global.config.database) ? (global.config.mongoDBV2 ? new mongoDBV2(global.config.database) : new mongoDB(global.config.database)) : new JSONFile(`${global.config.nameDB ? global.config.nameDB + '_' : ''}database.json`))
 
 global.loadDatabase = async function loadDatabase() {
   if (global.db.READ) return new Promise((resolve) => setInterval(async function () {

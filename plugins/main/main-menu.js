@@ -243,7 +243,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
 
 *INFO BOT*
 ▧ Name : ${conn.user.name}
-▧ Database : ${opts["mongodb"] ? "MongoDB" : `Local ( ${bytesToMB(fs.readFileSync("./database.json").byteLength)} MB )`}
+▧ Database : ${global.config.mongoDBV2 ? "MongoDB" : `Local ( ${bytesToMB(fs.readFileSync("./database.json").byteLength)} MB )`}
 ▧ Total Fitur : ${totalf}
 ▧ Command Today : ${commandToday}
 ▧ Rating Bot : ${averageRating.toFixed(2)}/5.00 ( ${listRate.length} Users )

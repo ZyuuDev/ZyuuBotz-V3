@@ -48,16 +48,24 @@ global.config = {
     stickpack: 'Made With',
     stickauth: '',
 
+    /*============== DATABASE ==============*/
+    database: '',
+    mongoDBV2: false,
+    nameDB: '',
+
+    /*============== DIGIFLAZZ ==============*/
     digi: {
         username: "",
         apikey: ""
     },
 
+    /*============== ORDERKUOTA ==============*/
     OK: {
         ID: "",
         Apikey: ""
     },
     
+    /*============== TAX ==============*/
     taxRate: 0.05,
     taxMax: 2000
 }
