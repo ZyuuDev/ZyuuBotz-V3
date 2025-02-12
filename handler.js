@@ -933,9 +933,9 @@ export async function handler(chatUpdate) {
                 if (opts['pconly'] && m.isGroup)
                     return
 
-                if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(text) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
+                if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
                     return
-                if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(text) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
+                if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
                     conn.readAndComposing(m)
                     return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium*`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
                         user.pc = Date.now()
@@ -1045,11 +1045,11 @@ export async function handler(chatUpdate) {
                 else
                     m.exp += xp
                 if (plugin.limit && !isPrems && _user.limit < plugin.limit * 1) {
-                	fail('limitExp', m, this)
+                    fail('limitExp', m, this)
                     continue
                 }
                 if (plugin.energy && _user.energy < plugin.energy * 1) {
-                	fail('energy', m, this)
+                    fail('energy', m, this)
                     continue
                 }
                 if (plugin.level > _user.level) {
