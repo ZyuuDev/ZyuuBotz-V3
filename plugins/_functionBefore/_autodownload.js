@@ -3,12 +3,9 @@ import puppeteer from "puppeteer"
 export async function before(m, { isPrems }) {
     let user = global.db.data.users[m.sender]
     let chat = global.db.data.chats[m.chat]
-    let setting = global.db.data.settings[this.user.jid]
 
-    if (!m.text) return
-    if (m.fromMe) return
+    if (!m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/')) return
-    if (chat.mute || chat.isBanned || user.banned) return
 
     let text = m.text.replace(/\n+/g, ' ')
     if ((chat.autodownload || user.autodownload) && text.match(regex)) {
@@ -66,8 +63,8 @@ async function tiktok(url) {
     return res.data
 }
 
-let regex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
-let delay = time => new Promise(res => setTimeout(res, time))
+const regex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
+const delay = time => new Promise(res => setTimeout(res, time))
 
 const getInstagramStories = async (instagramStoriesURL) => {
     let browser

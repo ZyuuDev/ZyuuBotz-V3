@@ -1,13 +1,8 @@
 export async function before(m) {
     let chat = global.db.data.chats[m.chat]
     let user = global.db.data.users[m.sender]
-    let setting = global.db.data.settings[conn.user.jid]
 
-    if (!m.isGroup)
-        return
-    if (m.fromMe) 
-        return
-    if (chat.isBanned || chat.mute || user.banned)
+    if (m.fromMe || !m.isGroup || chat.isBanned || chat.mute || user.banned)
         return
     if (typeof chat.store[m.text] !== 'undefined') {
         let { media, caption } = chat.store[m.text]

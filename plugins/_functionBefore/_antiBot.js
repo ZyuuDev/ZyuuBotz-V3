@@ -1,8 +1,6 @@
 export async function before(m, { conn, isAdmin, isBotAdmin }) {
-    if (!m.isGroup) return
+    if (!m.fromMe || !m.isGroup) return
     let chat = global.db.data.chats[m.chat]
-    let setting = global.db.data.settings[this.user.jid] || {}
-    if (m.fromMe) return
 
     if (m.id.startsWith('BAE5') || m.id.startsWith('3EB0')) {
         if (chat.antiBot) {

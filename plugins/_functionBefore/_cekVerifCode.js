@@ -1,11 +1,9 @@
 export async function before(m) {
     if (!this.verif) this.verif = {}
-    if (m.fromMe) return
-    if (!(m.sender in this.verif)) return
+    if (!(m.sender in this.verif) || m.fromMe) return
 
     let user = global.db.data.users
     let bot = global.db.data.bots.users
-    let setting = global.db.data.settings[this.user.jid]
 
     if (this.verif[m.sender].codeEmail && m.text === this.verif[m.sender].codeEmail) {
         conn.readAndComposing(m)

@@ -713,6 +713,28 @@ export async function handler(chatUpdate) {
                     member: {},
                     blacklist: [],
                 }
+
+                let member = global.db.data.chats[m.chat].member[m.sender]
+                if (typeof member !== 'object') global.db.data.chats[m.chat].member[m.sender] = {}
+                if (member) {
+                    if (!isNumber(member.warn)) member.warn = 0
+                    if (!('banned' in member)) member.banned = false
+                    if (!isNumber(member.bannedTime)) member.bannedTime = 0
+                    if (!isNumber(member.chat)) member.chat = 0
+                    if (!isNumber(member.chatTotal)) member.chatTotal = 0
+                    if (!isNumber(member.command)) member.command = 0
+                    if (!isNumber(member.commandTotal)) member.commandTotal = 0
+                    if (!isNumber(member.lastseen)) member.lastseen = 0
+                } else global.db.data.chats[m.chat].member[m.sender] = {
+                    warn: 0,
+                    banned: false,
+                    bannedTime: 0,
+                    chat: 0,
+                    chatTotal: 0,
+                    command: 0,
+                    commandTotal: 0,
+                    lastseen: 0
+                }
             }
             
             let settings = global.db.data.settings[this.user.jid]
@@ -789,28 +811,6 @@ export async function handler(chatUpdate) {
                 saham: JSON.parse(fs.readFileSync('./json/saham.json', 'utf-8')),
                 rumah: JSON.parse(fs.readFileSync('./json/rumah.json', 'utf-8')),
                 jadwalsholat: JSON.parse(fs.readFileSync('./json/jadwalsholat.json', 'utf-8'))
-            }
-
-            let member = global.db.data.chats[m.chat].member[m.sender]
-            if (typeof member !== 'object') global.db.data.chats[m.chat].member[m.sender] = {}
-            if (member) {
-                if (!isNumber(member.warn)) member.warn = 0
-                if (!('banned' in member)) member.banned = false
-                if (!isNumber(member.bannedTime)) member.bannedTime = 0
-                if (!isNumber(member.chat)) member.chat = 0
-                if (!isNumber(member.chatTotal)) member.chatTotal = 0
-                if (!isNumber(member.command)) member.command = 0
-                if (!isNumber(member.commandTotal)) member.commandTotal = 0
-                if (!isNumber(member.lastseen)) member.lastseen = 0
-            } else global.db.data.chats[m.chat].member[m.sender] = {
-                warn: 0,
-                banned: false,
-                bannedTime: 0,
-                chat: 0,
-                chatTotal: 0,
-                command: 0,
-                commandTotal: 0,
-                lastseen: 0
             }
 
         } catch (e) {

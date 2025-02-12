@@ -5,10 +5,7 @@ import fs from "fs"
 export async function before(m) {
     let user = global.db.data.users
     let chat = global.db.data.chats[m.chat]
-    let setting = global.db.data.settings[this.user.jid]
-    if (m.fromMe) 
-        return
-    if (chat.mute || chat.isBanned || user[m.sender].banned)
+    if (m.fromMe || !m.isGroup || chat.mute || chat.isBanned || user[m.sender].banned)
         return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/'))
         return

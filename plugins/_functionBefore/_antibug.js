@@ -44,4 +44,11 @@ export async function before(m) {
     } else if (user.dog < 0) {
         user.dog = 0
     }
+
+    const data = Object.keys(user).filter(v => !['age', 'regTime', 'afk'].includes(v))
+    for (let i of data) {
+        if (user[i] < 0) {
+            user[i] = 0
+        }
+    }
 }

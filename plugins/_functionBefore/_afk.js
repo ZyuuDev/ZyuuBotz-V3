@@ -1,5 +1,5 @@
 export async function before(m) {
-    if (m.fromMe) return
+    if (m.fromMe || !m.isGroup) return
     if (!m.text && !/sticker|image/i.test(m.mediaType)) return
     let user = global.db.data.users[m.sender]
     let setting = global.db.data.settings[conn.user.jid]
