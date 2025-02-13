@@ -925,6 +925,7 @@ export async function handler(chatUpdate) {
                 let userGroup = global.db.data.chats[m.chat]?.member?.[m.sender]
                 let chat = global.db.data.chats[m.chat]
                 let setting = global.db.data.settings[this.user.jid]
+                let bot = global.db.data.bots
 
                 if (typeof m.text !== 'string')
                     m.text = ''
@@ -988,6 +989,12 @@ export async function handler(chatUpdate) {
                     this.spam[m.sender] = {
                         count: 1,
                         lastSpam: Date.now()
+                    }
+                }
+
+                for (let id in Object.keys(bot.replyText)) {
+                    if (Date.now - bot.replyText[id]?.time > 86400000) {
+                        delete bot.replyText[id]
                     }
                 }
 

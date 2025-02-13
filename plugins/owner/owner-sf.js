@@ -1,13 +1,22 @@
+import * as os from 'os'
 import fs from 'fs'
-let handler = async (m, { text, usedPrefix, command }) => {
-    if (!text) return m.reply(`Kodenya Mana?\n\nContoh :\n${usedPrefix + command} plugins/menu.js`)
-    if (!m.quoted) return m.reply(`balas pesan nya!`)
-    let path = `${text}`
-    await fs.writeFileSync(path, m.quoted.text)
-    m.reply(`tersimpan di ${path}`)
+import path from 'path'
+
+let handler = async (m, { usedPrefix, command, text, __dirname }) => {
+	if (!text) return m.reply(`Mau disimpan kemana?\n\n*Contoh:*\n${usedPrefix + command} group/afk.js`)
+	if (!m.quoted?.text) return m.reply(`Balas pesan nya!`)
+	let dir = path.join(__dirname, /\.[a-zA-Z0-9]+$/.test(text) ? `./../${text}` : `./${text}.js`)
+	try {
+		await fs.promises.writeFile(dir, m.quoted.text)
+		m.reply(`Disimpan di '${dir.replace(__dirname, `${os.platform() == 'win32' ? '\\' : '/'}plugins`)}'`)
+	} catch (e) {
+		console.log(e)
+		return m.reply(`Error: ENOENT: no such file or directory, open '${dir}'`)
+	}
 }
-handler.help = ['savefile']
-handler.tags = ['owner']
-handler.command = /^sf|savefile$/i
+
+handler.help = ['saveplugin']
+handler.tags = ['mods']
+handler.command = /^((save|sf)(plugins?)?|pluginsave)$/i
 handler.mods = true
 export default handler

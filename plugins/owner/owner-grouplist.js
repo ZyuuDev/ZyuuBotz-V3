@@ -1,19 +1,30 @@
 let handler = async (m, { conn }) => {
+    let now = Date.now()
+    let groups = Object.entries(conn.chats).filter(([jid, chat]) => 
+        jid.endsWith('@g.us') && chat?.isChats && !chat?.metadata?.read_only && !chat?.metadata?.announce && 
+        !chat?.isCommunity && !chat?.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce
+    )
+    
+    let txt = await Promise.all(groups.map(async ([jid]) => {
+        let user = global.db.data.chats[jid]?.member || {}
+        let members = Object.entries(user)
+            .filter(([, data]) => data?.jid !== conn.user.jid)
+            .sort(([, a], [, b]) => (b.chat || 0) - (a.chat || 0))
 
-    let now = new Date() * 1
-    let groups = Object.entries(conn.chats).filter(([jid, chat]) => jid.endsWith('@g.us') && chat.isChats && !chat.metadata?.read_only && !chat.metadata?.announce && !chat.isCommunity && !chat.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce)
-    let txt = ''
-    let chats = global.db.data.chats
+        let chatToday = members.reduce((sum, [, { chat }]) => sum + (chat || 0), 0)
+        let chatTotal = members.reduce((sum, [, { chatTotal }]) => sum + (chatTotal || 0), 0)
+        
+        let groupName = await conn.getName(jid)
+        let groupStatus = conn.chats[jid]?.metadata?.read_only ? 'Left' : 'Joined'
+        let expiration = global.db.data.chats[jid]?.expired
+        let expiredText = (typeof expiration === 'number' && expiration > now)
+            ? msToDate(expiration - now)
+            : '*Tidak Diatur Expired Group*'
+        
+        return `${groupName}\n${jid} [${groupStatus}]\n${expiredText}\nTotal chat group hari ini: ${toRupiah(chatToday)} \nTotal semua chat: ${toRupiah(chatTotal)} \n\n`
+    }))
 
-    for (let [jid] of groups.sort((a, b) => chats[a[0]].expired - chats[b[0]].expired))
-        txt += `${await conn.getName(jid)}\n${jid} [${conn.chats[jid].metadata?.read_only ? 'Left': 'Joined'}]\n${chats[jid] == undefined ? (chats[jid] = { isBanned: false, welcome: false, antiLink: false, delete: true }, '*Tidak Diatur Expired Group*') : msToDate(chats[jid].expired - now)}\n\n`
-    m.reply(`List Groups:
-Total Group: ${groups.length}
-
-${txt}
-
-`.trim())
-
+    m.reply(`List Groups:\nTotal Group: ${groups.length}\n\n${txt.join('')}`.trim())
 }
 
 handler.help = ['grouplist']
@@ -23,13 +34,12 @@ handler.owner = true
 export default handler
 
 function msToDate(ms) {
-    let temp = ms
-    let days = Math.floor(ms / (24 * 60 * 60 * 1000));
-    let daysms = ms % (24 * 60 * 60 * 1000);
-    let hours = Math.floor((daysms) / (60 * 60 * 1000));
-    let hoursms = ms % (60 * 60 * 1000);
-    let minutes = Math.floor((hoursms) / (60 * 1000));
-    let minutesms = ms % (60 * 1000);
-    let sec = Math.floor((minutesms) / (1000));
-    return days + " Days \n" + hours + " Hours \n" + minutes + " Minute ";
+    let days = Math.floor(ms / (24 * 60 * 60 * 1000))
+    let hours = Math.floor((ms % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000))
+    let minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000))
+    return `${days} Days \n${hours} Hours \n${minutes} Minute`
+}
+
+function toRupiah(number) {
+    return new Intl.NumberFormat('id-ID').format(number)
 }
