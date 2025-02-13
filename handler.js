@@ -754,6 +754,8 @@ export async function handler(chatUpdate) {
                 if (!('nsfw' in settings)) settings.nsfw = true
                 if (!('rpg' in settings)) settings.rpg = true
                 if (!('game' in settings)) settings.game = true
+                if (!('loading' in settings)) settings.loading = false
+                if (!('loadingText' in settings)) settings.loadingText = false
             } else global.db.data.settings[this.user.jid] = {
                 self: false,
                 autoread: true,
@@ -768,7 +770,9 @@ export async function handler(chatUpdate) {
                 noerror: false,
                 nsfw: true,
                 rpg: true,
-                game: true
+                game: true,
+                loading: false,
+                loadingText: false
             }
 
             let bot = global.db.data.bots

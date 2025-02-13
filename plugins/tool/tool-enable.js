@@ -53,6 +53,8 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • allrpg ${bot.rpg ? '*( ON )*' : '*( OFF )*'}
 • allnsfw ${bot.nsfw ? '*( ON )*' : '*( OFF )*'}
 • allgame ${bot.game ? '*( ON )*' : '*( OFF )*'}
+• loading ${bot.loading ? '*( ON )*' : '*( OFF )*'}
+• loadingText ${bot.loadingText ? '*( ON )*' : '*( OFF )*'}
 
 ` : ""}
 ––––––––––––––––––––––––
@@ -151,7 +153,7 @@ ${usedPrefix + command} adminonly
                 user.autodownload = isEnable
             }
             break
-          case 'autolevelup':
+        case 'autolevelup':
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
@@ -288,6 +290,22 @@ ${usedPrefix + command} adminonly
                 return false
             }
             bot.adReply = isEnable
+            break
+        case 'loading':
+            isAll = true
+            if (!isOwner) {
+                global.dfail('owner', m, conn)
+                return false
+            }
+            bot.loading = isEnable
+            break
+        case 'loadingText':
+            isAll = true
+            if (!isOwner) {
+                global.dfail('owner', m, conn)
+                return false
+            }
+            bot.loadingText = isEnable
             break
         case 'allnsfw':
             isAll = true
