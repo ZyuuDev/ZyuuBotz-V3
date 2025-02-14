@@ -1,11 +1,14 @@
 export async function before(m, { conn, isAdmin, isBotAdmin }) {
   if (!m.isGroup || isAdmin || m.fromMe) return
+  if (!conn.customText) conn.customText = {}
   let chat = global.db.data.chats[m.chat]
   let text = m.text.toLowerCase()
   for (let i = 0; i < chat.customText.length; i++) {
     let customText = new RegExp(chat.customText[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     if (customText.test(text)) {
-      if (chat.antiCustomText) {
+      if (!chat.antiCustomText || conn.customText[m.sender]) continue
+      conn.customText[m.sender] = true
+      if (chat.teks) {
         conn.readAndComposing(m)
         await m.reply(`_*乂 Pesan ${chat.customText[i]} Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }
@@ -17,4 +20,5 @@ export async function before(m, { conn, isAdmin, isBotAdmin }) {
       }
     }
   }
+  if (conn.customText[m.sender]) delete conn.customText[m.sender]
 }

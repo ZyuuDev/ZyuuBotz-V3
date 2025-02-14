@@ -823,7 +823,7 @@ export async function handler(chatUpdate) {
 
         const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)
         const isOwner = m.fromMe || isMods || global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)
-        const isPrems =  isOwner || new Date() - global.db.data.users[m.sender].premiumTime < 0
+        const isPrems =  isOwner || new Date() - global.db.data.users[m.sender]?.premiumTime < 0
 
         if (opts['queque'] && m.text && !(isMods || isPrems)) {
             let queque = this.msgqueque,
