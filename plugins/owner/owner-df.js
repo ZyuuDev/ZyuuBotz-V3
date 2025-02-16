@@ -1,13 +1,11 @@
 import { join } from 'path'
-import {
-    unlinkSync,
-    existsSync
-} from 'fs'
+import { unlinkSync, existsSync } from 'fs'
+import { plugins } from '../../lib/plugins.js'
 
 let handler = async (m, { conn, usedPrefix, __dirname, args, text, command }) => {
     let setting = global.db.data.settings[conn.user.jid]
     let ar = Object.keys(plugins)
-    let ar1 = ar.map(v => v.replace('.js', ''))
+    let ar1 = ar.map(v => v.replace('.js', '').replace('plugins/', ''))
 
     if (!text) return m.reply(`Uhm... where the text?\n\nExample:\n${usedPrefix + command} main/afk`)
     if (!ar1.includes(args[0])) return conn.sendMessage(m.chat, { text: `${setting.smlcap ? conn.smlcap("*🗃️ NOT FOUND!*") : "*🗃️ NOT FOUND!"}\n==================================\n\n${ar1.map(v => ' ' + v).join`\n`}` }, { quoted: m })
