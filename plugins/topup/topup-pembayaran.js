@@ -48,6 +48,7 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
             let refID = generateRefID()
             let item = await getProduk(code)
             let harga = Number(item.price)
+            let name = user.registered ? user.name : m.name
 
             if (user.deposit < item.price) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
             if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
@@ -61,6 +62,7 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
                     caption = await getCaption(status, refID, produk, harga, v.data.sn)
                     await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
                     user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
+                    return
                 }
                 if (status == "Sukses") {
                     image = await imageTransaksi(status)
@@ -68,11 +70,13 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
                     await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
                     user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
                     user.deposit -= harga
+                    return
                 } else if (status == "Gagal") {
                     image = await imageTransaksi(status)
                     caption = await getCaption(status, refID, produk, harga, v.data.sn)
                     await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
                     user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
+                    return
                 }
                 await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
                 while (status !== "Sukses" && status !== "Gagal") {

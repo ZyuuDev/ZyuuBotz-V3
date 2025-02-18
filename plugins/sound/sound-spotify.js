@@ -1,8 +1,8 @@
 import { SpotifyAPI } from '../../lib/spotify.js'
 import fs from "fs"
-import axios from "axios"
-import cheerio from "cheerio"
-import FormData from "form-data"
+import { toAudio } from '../../lib/converter.js'
+import ytdl from '@distube/ytdl-core'
+import { ytSearch } from "../../lib/scrape.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
     try {
@@ -26,12 +26,11 @@ Album Info :
 • Id : ${album.id}
 `.trim()
             let chat = await conn.sendFile(m.chat, 'https://external-content.duckduckgo.com/iu/?u=' + album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [id, album.id] })
-            let audio = await spotifyAudio(text)
-            await conn.sendFile(m.chat, audio.music, null, null, chat, false, { mimetype: "audio/mpeg" })
+            let audio = await getAudio(`${name} - ${artists[0].name}`)
+            await conn.sendFile(m.chat, audio.data, null, null, chat, false, { mimetype: "audio/mpeg" })
         } else {
             let spotify = await SpotifyAPI()
             let { tracks } = await spotify.trackSearch(text)
-            let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
             let list = tracks.items.map((v, i) => {
                 return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
             })
@@ -68,89 +67,38 @@ function convertMsToMinSec(ms) {
     return `${minutes}:${remainingSeconds}`
 }
 
-
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
-// ? Scrape
-/**
- * Scraped By Kaviaann
- * Protected By MIT LICENSE
- * Whoever caught removing wm will be sued
- * @description Any Request? Contact me : vielynian@gmail.com
- * @author Kaviaann 2024
- * @copyright https://whatsapp.com/channel/0029Vac0YNgAjPXNKPXCvE2e
- */
-async function spotifyAudio(url) {
-    return __awaiter(this, void 0, void 0, function* () {
-        return new Promise((resolve, reject) => __awaiter(this, void 0, void 0, function* () {
-            try {
-                const a = cheerio.load((yield axios.get("https://spotifymate.com/en", {
-                    headers: {
-                        cookie: "session_data=o8079end5j9oslm5a7bou84rqc;",
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-                    },
-                })).data);
-                const b = {
-                    name: a("form#get_video").find('input[type="hidden"]').attr("name") || "",
-                    value: a("form#get_video").find('input[type="hidden"]').attr("value") || "",
-                };
-                const d = new FormData();
-                d.append("url", url);
-                d.append(b.name, b.value);
-                let s = yield axios.post("https://spotifymate.com/action", d, {
-                    headers: Object.assign(Object.assign({ origin: "https://spotifymate.com/en" }, d.getHeaders()), { cookie: "session_data=o8079end5j9oslm5a7bou84rqc;", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36" }),
-                });
-                if (s.statusText !== "OK")
-                    return reject("Fail Fetching");
-                const c = cheerio.load(s.data);
-                const e = {
-                    title: c(".dlvideos").find('h3[itemprop="name"]').text().trim(),
-                    author: c(".dlvideos")
-                        .find(".spotifymate-downloader-middle > p > span")
-                        .text()
-                        .trim(),
-                    thumbnail: c(".dlvideos").find("img").attr("src") || "",
-                    cover: c(".dlvideos")
-                        .find(".spotifymate-downloader-right")
-                        .find("#none")
-                        .eq(1)
-                        .find("a")
-                        .attr("href") ||
-                        c(".dlvideos")
-                            .find(".spotifymate-downloader-right")
-                            .find("#pop")
-                            .eq(1)
-                            .find("a")
-                            .attr("href") ||
-                        "",
-                    music: c(".dlvideos")
-                        .find(".spotifymate-downloader-right")
-                        .find("#none")
-                        .eq(0)
-                        .find("a")
-                        .attr("href") ||
-                        c(".dlvideos")
-                            .find(".spotifymate-downloader-right")
-                            .find("#pop")
-                            .eq(0)
-                            .find("a")
-                            .attr("href") ||
-                        "",
-                    link: url,
-                };
-                resolve(e);
-            }
-            catch (e) {
-                reject(e);
-            }
-        }));
-    });
+async function getAudio(text) {
+    let { url } = (await ytSearch(text))[0]
+    let randomName = new Date() * 1 + '.mp4'
+    let agent = ytdl.createAgent(cookies)
+    let stream = ytdl(url, {
+        filter: (info) => (info.itag == 22 || info.itag == 18),
+        agent
+    }).pipe(fs.createWriteStream(`./tmp/${randomName}`))
+    await new Promise((resolve, reject) => {
+        stream.on('error', reject)
+        stream.on('finish', resolve)
+    })
+    let audio = await toAudio(fs.readFileSync("./tmp/" + randomName), 'mp4')
+    return audio
 }
+
+const cookies = [
+    { name: "__Secure-1PAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
+    { name: "__Secure-1PSID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsLdecO-zeEpzoE-yyfCk4dgACgYKAQcSARQSFQHGX2Mi1MqASXpFt5nVy9HyGTiC8xoVAUF8yKpw6RMEseFUoaawIPoZthwq0076" },
+    { name: "__Secure-1PSIDCC", value: "AKEyXzWsHM-vIlTlZ34ZJD7Fs7GPgKEeU1kMv6jsVhbFzzaf99c9svisdSUBgugbb6U8Z26u" },
+    { name: "__Secure-1PSIDTS", value: "sidts-CjIBmiPuTWM6FhLCEVDUOmO2S26kyfSguhRhzXepmK-ulpd8cm5144ERmrgU12uWrJwvQxAA" },
+    { name: "__Secure-3PAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
+    { name: "__Secure-3PSID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsf13zZxYDfs6nVZFpFKUZkAACgYKAcMSARQSFQHGX2Mi44dp9P-R-r0p21tLm79oERoVAUF8yKrlS2kR2lte8GPFzeSqTxP50076" },
+    { name: "__Secure-3PSIDCC", value: "AKEyXzXd-DzCunqq-RcPD9Kw9a9yojCzvLticSQXumRS0KjgQhNymGAdy6CZ8zRCkMNX75Ew" },
+    { name: "__Secure-3PSIDTS", value: "sidts-CjIBmiPuTWM6FhLCEVDUOmO2S26kyfSguhRhzXepmK-ulpd8cm5144ERmrgU12uWrJwvQxAA" },
+    { name: "APISID", value: "SD99dKneqBAIz4Q9/AXu42hk90YI67SKgA" },
+    { name: "GPS", value: "1" },
+    { name: "HSID", value: "A5r6nMEkDufdfw2OD" },
+    { name: "LOGIN_INFO", value: "AFmmF2swRQIgOweAzmKdFCR2_iF8lWd1betVKYRT1TSBWsw97g0xI-8CIQCkKNovcHwVJKVgls2oJSJtwDzpsY8VT3zYquGb-9IXNw:QUQ3MjNmelREUGVMeW1mTk5fUjBYTjNmdzI0eUZTMl9sMTNHdGE1QWotSGNvQkxiUVVNcWh0OGQzZHdyVUdBNnRJYjA3M3FZRDlCQXVDZE5kVV9JLUpKRkhpakY5cURaejcxZWktMnBBTTh0T1pFa0ZyeXJLWHJwZENQZ1R4Yno2ZWtWUGlqZzYyb1piZG5KWE1TSnVOOG1LUktDOVVWaU9B" },
+    { name: "PREF", value: "f6=40000000&tz=Asia.Jakarta" },
+    { name: "SAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
+    { name: "SID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsjBESFAl9NCb8drYA7OgPLAACgYKAaESARQSFQHGX2Mi9UjtcY4nG6KnYHhLwHmqAhoVAUF8yKrztmL8yGMNZ_Q1VXj7WfCr0076" },
+    { name: "SIDCC", value: "AKEyXzUXLQ9TwZT08BwP49m1eLPhXvsn9C8PMfVpIqJ0Uw6fw9rBj_mhs4rZ3Rmo2VkSwZCn" },
+    { name: "SSID", value: "AKTzmqL1eH-FU77LS" },
+];
