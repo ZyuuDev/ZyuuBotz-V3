@@ -1,5 +1,8 @@
 export async function before(m) {
+    if (m.fromMe || !m.sender.endsWith('s.whatsapp.net')) return
+
     let user = global.db.data.users[m.sender]
+
 
     //Sword
     if (user.sword > 0) {

@@ -977,7 +977,7 @@ export async function handler(chatUpdate) {
                 conn.readAndComposing(m)
 
                 this.spam = this.spam || {}
-                if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 5000) {
+                if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 10000) {
                     this.spam[m.sender].count++
                     if (this.spam[m.sender].count >= 2) {
                         m.reply("No Spam Commands! Silahkan gunakan command 30 Detik lagi.")

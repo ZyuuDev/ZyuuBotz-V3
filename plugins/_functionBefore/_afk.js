@@ -1,8 +1,7 @@
 export async function before(m) {
-    if (m.fromMe || !m.isGroup) return
+    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return
     if (!m.text && !/sticker|image/i.test(m.mediaType)) return
     let user = global.db.data.users[m.sender]
-    let setting = global.db.data.settings[conn.user.jid]
 
     if (user.afk > -1) {
         conn.readAndComposing(m)

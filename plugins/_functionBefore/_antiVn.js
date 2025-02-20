@@ -1,5 +1,5 @@
 export async function before(m, { isAdmin, isBotAdmin }) {
-    if (m.fromMe || !m.isGroup) return
+    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return
     let isVn = m.mtype
     let chat = global.db.data.chats[m.chat]
     if (chat.antiVn) {

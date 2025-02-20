@@ -1,10 +1,10 @@
 import axios from "axios"
 import puppeteer from "puppeteer"
-export async function before(m, { isPrems }) {
+export async function before(m) {
     let user = global.db.data.users[m.sender]
     let chat = global.db.data.chats[m.chat]
 
-    if (!m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
+    if (!m.sender.endsWith('s.whatsapp.net') || !m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/')) return
 
     let text = m.text.replace(/\n+/g, ' ')

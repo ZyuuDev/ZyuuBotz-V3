@@ -1,5 +1,5 @@
 export async function before(m, { conn, isAdmin, isBotAdmin }) {
-  if (!m.isGroup || isAdmin || m.fromMe) return
+  if (!m.sender.endsWith('s.whatsapp.net') || !m.isGroup || isAdmin || m.fromMe) return
   if (!conn.customText) conn.customText = {}
   let chat = global.db.data.chats[m.chat]
   let text = m.text.toLowerCase()
