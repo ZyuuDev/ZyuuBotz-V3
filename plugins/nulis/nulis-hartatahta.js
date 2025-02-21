@@ -7,7 +7,7 @@ let handler = async (m, { conn, text }) => {
     try {
         await conn.loading(m, conn)
         let img = await ht(text ? text : ':v')
-        await conn.sendFile(m.chat, img, 'Harta Tahta.png', '*© Nurutomo*\nMade with FFmpeg', m)
+        await conn.sendFile(m.chat, img, 'Harta Tahta.png', 'Nih Kak', m)
     } finally {
         await conn.loading(m, conn, true)
     }
@@ -21,8 +21,8 @@ handler.limit = true
 export default handler
 
 let __dirname = Helper.__dirname(import.meta.url)
-let src = join(__dirname, '../src/')
-let tmp = join(__dirname, '../tmp/')
+let src = join(__dirname, '../../src/')
+let tmp = join(__dirname, '../../tmp/')
 let _font = join(src, 'font')
 let aesthetic = join(src, 'Aesthetic')
 
