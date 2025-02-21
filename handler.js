@@ -779,6 +779,7 @@ export async function handler(chatUpdate) {
             if (typeof bot !== 'object') global.db.data.bots = {}
             if (bot) {
                 if (!('cekSaldoDG' in bot)) bot.cekSaldoDG = false
+                if (!('refID' in bot)) bot.refID = {}
                 if (!('replyText' in bot)) bot.replyText = {}
                 if (!('rating' in bot)) bot.rating = {}
                 if (!('users' in bot)) bot.users = {}
@@ -798,9 +799,10 @@ export async function handler(chatUpdate) {
                 if (!('jadwalsholat' in bot)) bot.jadwalsholat = JSON.parse(fs.readFileSync('./json/jadwalsholat.json', 'utf-8'))
             } else global.db.data.bots = {
                 cekSaldoDG: false,
+                refID: {},
                 replyText: {},
-            	rating: {},
-            	users: {},
+                rating: {},
+                users: {},
                 menfess: {},
                 anonymous: {},
                 absen: {},
@@ -977,7 +979,7 @@ export async function handler(chatUpdate) {
                 conn.readAndComposing(m)
 
                 this.spam = this.spam || {}
-                if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 10000) {
+                if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 10000 && !/topup/i.test(name)) {
                     this.spam[m.sender].count++
                     if (this.spam[m.sender].count >= 2) {
                         m.reply("No Spam Commands! Silahkan gunakan command 30 Detik lagi.")

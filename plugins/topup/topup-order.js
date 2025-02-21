@@ -10,7 +10,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
         let metadata = toSHA256(m.quoted?.text || "")
         let replyText = global.db.data.bots.replyText[metadata] || {}
-        let head = `ID : ${number}`
+        let head = `${number.startsWith("08") ? "Nomor" : "ID"} : ${number}`
 
         if (/MOBILE LEGENDS/i.test(item.brand)) {
             try {
@@ -66,7 +66,8 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let item = await getProduk(code)
         if (!item) return m.reply("Kode Produk Tersebut Tidak Ditemukan!")
         if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
-        let footer = `
+        let footer = `${/MOBILE LEGEND/i.test(item.brand) ? "Contoh ID : 12345678 (2314)" : ""}
+
 Silahkan Balas/Reply pesan ini dengan ID/Nomor kamu!
 _*Note :* Pastikan ID/Nomor sesuai sebelum melakukan transaksi._
 `.trim()
