@@ -4,10 +4,10 @@ let handler = async (m, { conn }) => {
         await conn.loading(m, conn)
         let teks = `
 ❏ *_Harga Sewa_*
-❃ _7 Hari 5k / Group_
-❃ _14 Hari 10k / Group_
-❃ _21 Hari 15k / Group_
-❃ _28 Hari 20k / Group_
+❃ _10 Hari 5k / Group_
+❃ _20 Hari 10k / Group_
+❃ _30 Hari 15k / Group_
+❃ _40 Hari 20k / Group_
 
 ❏ *_Fitur_*
 ❃ _Antilink_

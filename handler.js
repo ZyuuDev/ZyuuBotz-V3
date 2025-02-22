@@ -1189,9 +1189,11 @@ export async function handler(chatUpdate) {
 
         let chat = global.db.data.chats[m.chat]
 
-        user.chat++
-        user.chatTotal++
-        user.lastseen = Date.now()
+        if (m.sender.endsWith('@s.whatsapp.net')) {
+            user.chat++
+            user.chatTotal++
+            user.lastseen = Date.now()
+        }
 
         if (m.isGroup) {
             chat.member[m.sender].chat++

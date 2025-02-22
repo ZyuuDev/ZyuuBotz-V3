@@ -1,6 +1,7 @@
 const handler = m => m;
 
 handler.before = function (m) {
+    if (!m.sender.endsWith('s.whatsapp.net')) return
     const user = global.db.data.users[m.sender];
     const levels = [
         { min: 0, max: 2, role: 'Newbie ㋡' },

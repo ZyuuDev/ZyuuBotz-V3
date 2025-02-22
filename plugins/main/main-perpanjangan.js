@@ -34,7 +34,7 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
                 user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: `Perpanjangan Group ${groupName} ${hari} Hari`, time: Date.now() })
             } else if (hari && !deposit) {
                 hari = hari.match(/\d+/g).join('')
-                if (!/7|14|21|28|35|42|49|56|63|70|77|84|91|98/i.test(hari)) return m.reply(`Kamu ingin perpanjang group berapa hari? \n\nContoh: \n${usedPrefix + command} 10`)
+                if (!/10|20|30|40|50|60|70|80|90|100/i.test(hari)) return m.reply(`Kamu ingin perpanjang group berapa hari? \n\nContoh: \n${usedPrefix + command} 10`)
                 let harga = calculateValueSewa(hari)
                 let head = `Nama Group : ${groupName}\nExpired : \n${msToDate(chat.expired - Date.now())}`
                 await conn.textList(m.chat, `${head} \n\nSilahkan Pilih Metode Pembayaran Kamu!`, false, [
@@ -44,10 +44,10 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
             } else {
                 let caption = `
 ❏ *_Harga Perpanjangan_*
-❃ _7 Hari 4,5k / Group_
-❃ _14 Hari 9k / Group_
-❃ _21 Hari 13,5k / Group_
-❃ _28 Hari 18k / Group_
+❃ _10 Hari 4,5k / Group_
+❃ _20 Hari 9k / Group_
+❃ _30 Hari 13,5k / Group_
+❃ _40 Hari 18k / Group_
     
 ❏ *_Fitur_*
 ❃ _Antilink_
@@ -59,10 +59,10 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
 ❃ _Dan Lain Lain_
 `.trim()
                 let list = [
-                    [".perpanjangan sewa|7", "1", "Perpanjangan Sewa 10 Hari"],
-                    [".perpanjangan sewa|14", "2", "Perpanjangan Sewa 20 Hari"],
-                    [".perpanjangan sewa|21", "3", "Perpanjangan Sewa 30 Hari"],
-                    [".perpanjangan sewa|28", "4", "Perpanjangan Sewa 40 Hari"]
+                    [".perpanjangan sewa|10", "1", "Perpanjangan Sewa 10 Hari"],
+                    [".perpanjangan sewa|20", "2", "Perpanjangan Sewa 20 Hari"],
+                    [".perpanjangan sewa|30", "3", "Perpanjangan Sewa 30 Hari"],
+                    [".perpanjangan sewa|40", "4", "Perpanjangan Sewa 40 Hari"]
                 ]
                 await conn.textList(m.chat, caption, fs.readFileSync("./media/thumbnail.jpg"), list, m)
                 //await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/thumbnail.jpg"), global.config.website, m)
@@ -103,10 +103,10 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
             } else {
                 let caption = `
 ❏ *_Harga Premium_*
-❃ _15 Hari / 4,5k_
-❃ _30 Hari / 9k_
-❃ _45 Hari / 13,5k_
-❃ _60 Hari / 18k_
+❃ _10 Hari / 4,5k_
+❃ _20 Hari / 9k_
+❃ _30 Hari / 13,5k_
+❃ _40 Hari / 18k_
         
 ❏ *_Fitur_*
 ❃ _Unlimited Limit_
