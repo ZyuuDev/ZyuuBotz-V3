@@ -1,5 +1,6 @@
 import axios from "axios"
-import puppeteer from "puppeteer"
+import { Instagram } from "../../lib/scrape.js"
+const ig = new Instagram()
 export async function before(m) {
     let user = global.db.data.users[m.sender]
     let chat = global.db.data.chats[m.chat]
@@ -39,8 +40,8 @@ export async function before(m) {
                     this.autodownload[m.sender] = true
                     this.readAndComposing(m)
                     await conn.loading(m, conn)
-                    let media = await getInstagramStories(link)
-                    await this.sendFile(m.chat, media[0], false, link, m)
+                    let media = await ig.download(link)
+                    await this.sendFile(m.chat, media.url[0].url, false, link, m)
                 } catch {
                     return !0
                 } finally {
@@ -65,67 +66,3 @@ async function tiktok(url) {
 
 const regex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
 const delay = time => new Promise(res => setTimeout(res, time))
-
-const getInstagramStories = async (instagramStoriesURL) => {
-    let browser
-    let page
-    let downloadLinks = []
-    try {
-        browser = await puppeteer.launch({
-            args: ['--no-sandbox'],
-            headless: "new"
-        })
-        page = await browser.newPage()
-
-        const userAgents = [
-            "Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-            "Mozilla/5.0 (Macintosh Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15",
-            "Mozilla/5.0 (Windows NT 10.0 Win64 x64 rv:89.0) Gecko/20100101 Firefox/89.0",
-            "Mozilla/5.0 (Macintosh Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-            "Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36 Edg/91.0.864.48",
-        ]
-
-        const randomUserAgent = userAgents[Math.floor(Math.random() * userAgents.length)]
-        console.log("UserAgent : " + randomUserAgent)
-        await page.setUserAgent(randomUserAgent)
-
-        const WebsiteURL = "https://fastdl.app/story-saver"
-
-        await page.goto(WebsiteURL, {
-            waitUntil: "networkidle2", timeout: 60000
-        })
-
-        await page.waitForSelector("#search-form-input")
-
-        await page.$eval("#search-form-input", (el, value) => {
-            el.value = value
-            el.dispatchEvent(new Event("input", {
-                bubbles: true
-            }))
-        }, instagramStoriesURL)
-
-        await page.click(".search-form__button")
-
-        await page.waitForSelector(".output-list__item", {
-            timeout: 60000
-        })
-
-        const downloadLinks = await page.$$eval(
-            ".button.button--filled.button__download",
-            (elements) => elements.map((el) => el.href)
-        )
-
-        return downloadLinks
-    } catch (error) {
-        if (page) {
-            await page.screenshot({
-                path: "error_screenshot.png"
-            })
-        }
-        console.error(error)
-    } finally {
-        if (browser) {
-            await browser.close()
-        }
-    }
-}
