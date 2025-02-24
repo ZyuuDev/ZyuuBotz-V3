@@ -271,7 +271,9 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
         text += ` • ww exit\n`
         text += ` • ww delete\n`
         text += ` • ww player\n`
-        text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`.trim()
+        text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.\n\n`
+        text += `_*Note:*_\n`
+        text += `_Silahkan chat bot di private chat terlebih dahulu sebelum memulai Werewolf, Untuk menghindari System Whatsapp yang mendeteksi Spam!_`.trim()
         conn.adReply(m.chat, text, 'W E R E - W O L F', '', await resize(thumb, 300, 175), false, m)
     }
 }
