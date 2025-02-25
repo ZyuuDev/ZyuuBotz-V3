@@ -1,23 +1,24 @@
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     try {
-        if (!args[0]) return m.reply(`Masukan username tiktok \n\nContoh: \n${usedPrefix + command} undefined9364`)
+        if (!args[0]) return m.reply(`Masukan username tiktok \n\nContoh: \n${usedPrefix + command} @ryhar_123`)
         await conn.loading(m, conn)
         args = args[0].startsWith('@') ? args[0].replace('@', '') : args[0]
-        let res = await global.fetch(API('lol', '/api/stalktiktok/' + args, false, 'apikey'))
-        let { result } = await res.json()
+        let res = await global.fetch(API('https://api.ryzendesu.vip', '/api/stalk/tiktok', { username: args }))
+        let { userInfo } = await res.json()
         let caption = `
-❃ Nickname: ${result.nickname}
-❃ Username: ${result.username}
-❃ Followers: ${result.followers}
-❃ Following: ${result.followings}
-❃ Likes: ${result.likes}
-❃ Upload: ${result.video}
+Username: ${userInfo.username}
+Name: ${userInfo.name}
 
-❃ Bio: ${result.bio}
+Followers: ${toRupiah(userInfo.totalFollowers)}
+Following: ${toRupiah(userInfo.totalFollowing)}
+
+Likes: ${toRupiah(userInfo.totalLikes)}
+Videos: ${toRupiah(userInfo.totalVideos)}
+Friends: ${toRupiah(userInfo.totalFriends)}
+${userInfo.bio ? `
+Bio: ${userInfo.bio}` : ''}
 `.trim()
-        await conn.sendFile(m.chat, result.user_picture, '', caption, m)
-    } catch {
-        throw e
+        await conn.sendFile(m.chat, userInfo.avatar, '', caption, m)
     } finally {
         await conn.loading(m, conn, true)
     }
@@ -27,3 +28,7 @@ handler.tags = ['tools']
 handler.command = /^((tt|tiktok)stalk|stalk(tt|tiktok))$/i
 handler.limit = true
 export default handler
+
+function toRupiah(number) {
+    return new Intl.NumberFormat('id-ID').format(number)
+}
