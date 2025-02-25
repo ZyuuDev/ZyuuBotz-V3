@@ -982,12 +982,12 @@ export async function handler(chatUpdate) {
                 if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 10000 && !/topup|main-premium|main-sewa/i.test(name)) {
                     this.spam[m.sender].count++
                     if (this.spam[m.sender].count >= 2) {
-                        m.reply("No Spam Commands! Silahkan gunakan command 30 Detik lagi.")
+                        m.reply("*Spam Detect!* \n_Kamu Di Mute Selama 1 Menit!_ \n\n_*Note:* Gunakan Command Dengan Delay 10 Detik per Command_")
                         user.banned = true
                         if (Date.now() < (user.bannedTime || 0)) {
-                            user.bannedTime += 30000
+                            user.bannedTime += 60000
                         } else {
-                            user.bannedTime = Date.now() + 30000
+                            user.bannedTime = Date.now() + 60000
                         }
                         return
                     }
