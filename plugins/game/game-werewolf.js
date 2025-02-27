@@ -262,6 +262,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
             text += `(${ww[chat].player[i].number}) @${ww[chat].player[i].id.replace("@s.whatsapp.net", "")} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : "" }\n`
             player.push(ww[chat].player[i].id)
         }
+        text += "\n\n_Silahkan Chat Bot terlebih dahulu sebelum memainkan game ini untuk menghindari spam!_"
         conn.adReply(m.chat, text, 'W E R E - W O L F', '', await resize(thumb, 300, 175), false, m)
     } else {
         let text = `\n*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini\n\n*⌂ C O M M A N D*\n`
@@ -271,9 +272,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
         text += ` • ww exit\n`
         text += ` • ww delete\n`
         text += ` • ww player\n`
-        text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.\n\n`
-        text += `_*Note:*_\n`
-        text += `_Silahkan chat bot di private chat terlebih dahulu sebelum memulai Werewolf, Untuk menghindari System Whatsapp yang mendeteksi Spam!_`.trim()
+        text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`
         conn.adReply(m.chat, text, 'W E R E - W O L F', '', await resize(thumb, 300, 175), false, m)
     }
 }
