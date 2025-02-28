@@ -1,99 +1,60 @@
-import axios from 'axios'
-import fs from 'fs'
-import moment from 'moment-timezone'
-import { otakudesu } from '../../lib/scrape.js'
+import axios from "axios"
 
-let handler = async(m, { conn, usedPrefix, command, text, isPrems }) => {
-  try {
-    if (!text) return m.reply(`Masukan Query Atau Link!\n\nContoh :\n${usedPrefix + command} Tonikaku Kawai\n${usedPrefix + command} https://otakudesu.lol/anime/tonikaku-ni-kawaii-sub-indo/`)
-    await conn.loading(m, conn)
-    let d = new Date(new Date + 3600000)
-    let locale = 'id'
-    let date = d.toLocaleDateString(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    })
-    let url = text.startsWith('http') ? text.replace(/http(s)?:\/\//i, '').split('/')[1]: text
-    let user = global.db.data.users[m.sender]
-    let name = user.registered ? user.name : await conn.getName(m.sender)
-    let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
-    if (/^anime/i.test(url)) {
-      let result = await otakudesu.detail(text)
-      let teks = `
-Title : ${result.title.indonesia}
-Produser : ${result.producer}
-Status : ${result.status}
-Total Eps : ${result.total_eps}
-Durasi : ${result.duration}
-Release : ${result.release}
-Studio : ${result.studio}
-Genre : ${result.genre}
-${result.synopsis ? `
-Synopsis : 
-${result.synopsis}` : ""}
-`.trim()
-      let list = result.link_eps.map((v, i) => {
-        return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), `${v.episode} \nUpload At ${v.upload_at}`]
-      })
-      await conn.textList(m.chat, teks, result.thumbnail, list, m)
-    } else if (/^episode/i.test(url)) {
-      let result = await otakudesu.download(text)
-
-      let res720p = await originalUrl(result.link_mp4.find(v => v.type.trim() == "Mega" && /Mp4 720p/i.test(v.resolusi)).link)
-      let res480p = await originalUrl(result.link_mp4.find(v => v.type.trim() == "Mega" && /Mp4 480p/i.test(v.resolusi)).link)
-      let res360p = await originalUrl(result.link_mp4.find(v => v.type.trim() == "Mega" && /Mp4 360p/i.test(v.resolusi)).link)
-
-      let list = [
-        [`${usedPrefix}mega ${res360p}`, "1", "Download Resolusi 360p"],
-        [`${usedPrefix}mega ${res480p}`, "2", "Download Resolusi 480p"],
-        [`${usedPrefix}mega ${res720p}`, "3", "Download Resolusi 720p"]
-      ]
-      await conn.textList(m.chat, `Terdapat *3 Resolusi*`, false, list, m)
-    } else {
-      let result = await otakudesu.search(text)
-      let list = result.map((v, i) => {
-        return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), `${v.title.length > 50 ? `${v.title.slice(0, 50)}..` : v.title} \nGenre : ${v.genres} \nStatus : ${v.status}`]
-      })
-      await conn.textList(m.chat, `Terdapat *${result.length} Result*`, false, list, m)
+let handler = async (m, { conn, command, usedPrefix, text }) => {
+    try {
+        switch (command) {
+            case "otakudesu": {
+                if (!text) return m.reply(`Masukan judul anime atau link otakudesu! \n\nContoh: \n${usedPrefix + command} Naruto Shippuden`)
+                    await conn.loading(m, conn)
+                if (/http(s)?:\/\/otakudesu.cloud/i.test(text)) {
+                    let result = await axios.get(global.API("https://api.siputzx.my.id", "/api/anime/otakudesu/detail", { url: text }))
+                    if (!result.data.status) return m.reply("Link yang kamu kirim tidak valid!")
+                    const data = result.data.data.animeInfo
+                    const episodes = result.data.data.episodes
+                    const caption = Object.entries(data).map(([key, value]) => {
+                        return `${capitalize(key)}: ${value ?? "Not Available"}`
+                    }).join("\n")                    
+                    const list = episodes.map((v, i) => {
+                        return [`${usedPrefix}otakudesu-download ${v.link}|${v.title}`, (i + 1).toString(), `${v.title} ( ${v.date} )`]
+                    })
+                    return conn.textList(m.chat, caption, data.imageUrl, list, m)
+                }
+                let result = await axios.get(global.API("https://api.siputzx.my.id", "/api/anime/otakudesu/search", { s: text }))
+                if (!result.data.status) return m.reply("Judul tidak ditemukan!")
+                const data = result.data.data
+                const list = data.map((v, i) => {
+                    return [`${usedPrefix}otakudesu ${v.link}`, (i + 1).toString(), `*${v.title}* \nGenres: ${v.genres} \nRating: ${v.rating} \nStatus: ${v.status}`]
+                })
+                await conn.textList(m.chat, `Terdapat *${data.length} Result!*`, false, list, m)
+                break
+            }
+            case "otakudesu-download": {
+                if (!/http(s)?:\/\/otakudesu.cloud/i.test(text)) return m.reply("Format yang dimasukan tidak valid!")
+                const result = await axios.get(global.API("https://api.siputzx.my.id", "/api/anime/otakudesu/download", { url: text }))
+                const data = result.data.data
+                const megaLink = data.downloads.filter(v => v.host.trim() == "Mega")
+                const list = await Promise.all(megaLink.map(async (v, i) => {
+                    return [`${usedPrefix}mega ${await originalUrl(v.link)}`, (i + 1).toString(), `Resolusi ${v.quality}`]
+                }))
+                await conn.textList(m.chat, data.title, false, list, m)
+                break
+            }
+        }
+    } finally {
+        await conn.loading(m, conn)
     }
-  } finally {
-    await conn.loading(m, conn, true)
-  }
 }
-handler.help = ['otakudesu']
-handler.tags = ['anime']
-handler.command = /^(otakudesu)$/i
-handler.limit = true
+handler.help = ["otakudesu"]
+handler.tags = ["anime"]
+handler.command = /^(otakudesu(-download)?)$/i
 export default handler
 
-async function originalUrl(url) {
-  return (await axios(url)).request.res.responseUrl
+function capitalize(str) {
+    return str.split(' ').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
 }
 
-const delay = time => new Promise(res => setTimeout(res, time))
-
-function wish() {
-  let wishloc = ''
-  const time = moment.tz('Asia/Jakarta').format('HH')
-  wishloc = ('Hi')
-  if (time >= 0) {
-    wishloc = ('Selamat Malam')
-  }
-  if (time >= 4) {
-    wishloc = ('Selamat Pagi')
-  }
-  if (time >= 11) {
-    wishloc = ('Selamat Siang')
-  }
-  if (time >= 15) {
-    wishloc = ('️Selamat Sore')
-  }
-  if (time >= 18) {
-    wishloc = ('Selamat Malam')
-  }
-  if (time >= 23) {
-    wishloc = ('Selamat Malam')
-  }
-  return wishloc
+async function originalUrl(url) {
+    return (await axios(url)).request.res.responseUrl
 }
