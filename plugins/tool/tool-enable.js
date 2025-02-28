@@ -35,7 +35,6 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • autodownload ${chat.autodownload ? '*( ON )*' : '*( OFF )*'}
 • notifgempa ${chat.notifgempa ? '*( ON )*' : '*( OFF )*'}
 • notifazan ${chat.notifazan ? '*( ON )*' : '*( OFF )*'}
-• otakunews ${chat.otakuNews ? '*( ON )*' : '*( OFF )*'}
 
 ` : ""} ${isOwner ? `
 *OWNER COMMAND :*
