@@ -22,7 +22,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let screenshot = await screenshotWeb(`https://enka.network/u/${text}`, { width: 1024, height: 2236 }, 2000)
         let { filename } = await conn.getFile(screenshot, true)
         let image = await Jimp.read(filename)
-        let crop = await image.crop(15, 300, 990, 410).getBufferAsync('image/png')
+        // x, y, width, height
+        let crop = await image.crop(15, 380, 990, 410).getBufferAsync('image/png')
         await conn.sendFile(m.chat, crop, 'profilgenshin.jpg', teks, m)
     } finally {
         await conn.loading(m, conn, true)
