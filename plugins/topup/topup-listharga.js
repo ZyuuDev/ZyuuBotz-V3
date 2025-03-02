@@ -28,7 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         await conn.textList(m.chat, `Silahkan Pilih Jenis Brand Yang Kamu Cari.`, false, list, m)
     }
 }
-handler.help = ["listharga <category> <brand> <type>"]
+handler.help = ["listharga"]
 handler.tags = ["topup"]
 handler.command = /^(listharga)/i
 export default handler
