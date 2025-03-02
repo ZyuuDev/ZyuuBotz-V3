@@ -34,7 +34,7 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • autolevelup ${chat.autolevelup ? '*( ON )*' : '*( OFF )*'}
 • autodownload ${chat.autodownload ? '*( ON )*' : '*( OFF )*'}
 • notifgempa ${chat.notifgempa ? '*( ON )*' : '*( OFF )*'}
-• notifazan ${chat.notifazan ? '*( ON )*' : '*( OFF )*'}
+• notifadzan ${chat.notifAdzan ? '*( ON )*' : '*( OFF )*'}
 
 ` : ""} ${isOwner ? `
 *OWNER COMMAND :*
@@ -74,13 +74,13 @@ ${usedPrefix + command} adminonly
                 chat.welcome = isEnable
             } else return global.dfail('group', m, conn)
             break
-        case 'notifazan':
+        case 'notifadzan':
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
                     return false
                 }
-                chat.notifazan = isEnable
+                chat.notifAdzan = isEnable
             } else return global.dfail('group', m, conn)
             break
         case 'antibot':
