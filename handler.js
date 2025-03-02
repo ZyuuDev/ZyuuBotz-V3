@@ -635,6 +635,10 @@ export async function handler(chatUpdate) {
                         chat.teks = false
                     if (!('notifgempa' in chat))
                         chat.notifgempa = false
+                    if (!('notifAdzan' in chat))
+                        chat.notifAdzan = false
+                    if (!('notifSholat' in chat))
+                        chat.notifSholat = {}
                     if (!('gempaDateTime' in chat))
                         chat.gempaDateTime = ''
 
@@ -698,6 +702,8 @@ export async function handler(chatUpdate) {
                     teks: true,
                     notifgempa: false,
                     gempaDateTime: '',
+                    notifAdzan: false,
+                    notifSholat: {},
 
                     autolevelup: false,
                     autodownload: false,
@@ -796,7 +802,6 @@ export async function handler(chatUpdate) {
                 if (!('stock' in bot)) bot.stock = JSON.parse(fs.readFileSync('./json/stock.json', 'utf-8'))
                 if (!('rumah' in bot)) bot.rumah = JSON.parse(fs.readFileSync('./json/rumah.json', 'utf-8'))
                 if (!('saham' in bot)) bot.saham = JSON.parse(fs.readFileSync('./json/saham.json', 'utf-8'))
-                if (!('jadwalsholat' in bot)) bot.jadwalsholat = JSON.parse(fs.readFileSync('./json/jadwalsholat.json', 'utf-8'))
             } else global.db.data.bots = {
                 cekSaldoDG: false,
                 refID: {},
@@ -816,7 +821,6 @@ export async function handler(chatUpdate) {
                 stock: JSON.parse(fs.readFileSync('./json/stock.json', 'utf-8')),
                 saham: JSON.parse(fs.readFileSync('./json/saham.json', 'utf-8')),
                 rumah: JSON.parse(fs.readFileSync('./json/rumah.json', 'utf-8')),
-                jadwalsholat: JSON.parse(fs.readFileSync('./json/jadwalsholat.json', 'utf-8'))
             }
 
         } catch (e) {
