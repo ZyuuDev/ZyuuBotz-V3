@@ -5,7 +5,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     let user = global.db.data.users
     let bot = global.db.data.bots
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.sender
-    let name = user.registered ? user.name : await conn.getName(m.sender)
+    let name = user[m.sender].registered ? user[m.sender].name : await conn.getName(m.sender)
     let hwaifu = JSON.parse(await fs.promises.readFile('./json/hwaifu.json', 'utf-8'))
     
     switch (command) {
