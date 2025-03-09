@@ -139,14 +139,14 @@ function calculateValueSewa(days) {
     const valuePer15Days = 4500
     const valuePerDay = valuePer15Days / 7
     const totalValue = days * valuePerDay
-    return totalValue
+    return parseInt(totalValue)
 }
 
 function calculateValuePremium(days) {
     const valuePer15Days = 4500
     const valuePerDay = valuePer15Days / 10
     const totalValue = days * valuePerDay
-    return totalValue
+    return parseInt(totalValue)
 }
 
 function toRupiah(number) {
