@@ -14,7 +14,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         } catch {
             try {
                 let res = await pinterest('wallpaper ' + text)
-                conn.sendFile(m.chat, res, null, `Result from: *${capitalize(text)}*`, m)
+                let img = res.getRandom()
+                conn.sendFile(m.chat, img.imageURL, null, `Result from: *${capitalize(text)}*`, m)
             } catch {
                 try {
                     let res = await googleImage('wallpaper ' + text)
@@ -24,8 +25,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
                 }
             }
         }
-    } catch (e) {
-        throw e
     } finally {
         await conn.loading(m, conn, true)
     }
