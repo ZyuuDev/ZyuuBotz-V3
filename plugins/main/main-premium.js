@@ -143,7 +143,7 @@ function calculateValue(days) {
     const valuePer15Days = 5000
     const valuePerDay = valuePer15Days / 10
     const totalValue = days * valuePerDay
-    return totalValue
+    return parseInt(totalValue)
 }
 
 function toRupiah(number) {
