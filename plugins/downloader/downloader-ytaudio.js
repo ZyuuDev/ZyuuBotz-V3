@@ -32,7 +32,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
         let audio = await getAudio(args[0])
         let sizeMB = audio.byteLength / (1024 * 1024)
         if (sizeMB > 50000) return m.reply("Size audio terlalu besar!")
-        await conn.sendFile(m.chat, audio.data, null, null, chat, false, { mimetype: "audio/mpeg" })
+        await conn.sendFile(m.chat, audio, null, null, chat, false, { mimetype: "audio/mpeg" })
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[m.sender]
@@ -55,8 +55,8 @@ async function getAudio(url) {
         stream.on('error', reject)
         stream.on('finish', resolve)
     })
-    let audio = await toAudio(fs.readFileSync("./tmp/" + randomName), 'mp4')
-    return audio
+    let audio = await toAudio(fs.readFileSync("./tmp/" + randomName))
+    return audio.data
 }
 
 let getRandom = (ext) => {
@@ -66,21 +66,21 @@ let getRandom = (ext) => {
 let toRupiah = number => parseInt(number).toLocaleString().replace(/,/g, ".")
 
 const cookies = [
-  { name: "__Secure-1PAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
-  { name: "__Secure-1PSID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsLdecO-zeEpzoE-yyfCk4dgACgYKAQcSARQSFQHGX2Mi1MqASXpFt5nVy9HyGTiC8xoVAUF8yKpw6RMEseFUoaawIPoZthwq0076" },
-  { name: "__Secure-1PSIDCC", value: "AKEyXzWsHM-vIlTlZ34ZJD7Fs7GPgKEeU1kMv6jsVhbFzzaf99c9svisdSUBgugbb6U8Z26u" },
-  { name: "__Secure-1PSIDTS", value: "sidts-CjIBmiPuTWM6FhLCEVDUOmO2S26kyfSguhRhzXepmK-ulpd8cm5144ERmrgU12uWrJwvQxAA" },
-  { name: "__Secure-3PAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
-  { name: "__Secure-3PSID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsf13zZxYDfs6nVZFpFKUZkAACgYKAcMSARQSFQHGX2Mi44dp9P-R-r0p21tLm79oERoVAUF8yKrlS2kR2lte8GPFzeSqTxP50076" },
-  { name: "__Secure-3PSIDCC", value: "AKEyXzXd-DzCunqq-RcPD9Kw9a9yojCzvLticSQXumRS0KjgQhNymGAdy6CZ8zRCkMNX75Ew" },
-  { name: "__Secure-3PSIDTS", value: "sidts-CjIBmiPuTWM6FhLCEVDUOmO2S26kyfSguhRhzXepmK-ulpd8cm5144ERmrgU12uWrJwvQxAA" },
-  { name: "APISID", value: "SD99dKneqBAIz4Q9/AXu42hk90YI67SKgA" },
-  { name: "GPS", value: "1" },
-  { name: "HSID", value: "A5r6nMEkDufdfw2OD" },
-  { name: "LOGIN_INFO", value: "AFmmF2swRQIgOweAzmKdFCR2_iF8lWd1betVKYRT1TSBWsw97g0xI-8CIQCkKNovcHwVJKVgls2oJSJtwDzpsY8VT3zYquGb-9IXNw:QUQ3MjNmelREUGVMeW1mTk5fUjBYTjNmdzI0eUZTMl9sMTNHdGE1QWotSGNvQkxiUVVNcWh0OGQzZHdyVUdBNnRJYjA3M3FZRDlCQXVDZE5kVV9JLUpKRkhpakY5cURaejcxZWktMnBBTTh0T1pFa0ZyeXJLWHJwZENQZ1R4Yno2ZWtWUGlqZzYyb1piZG5KWE1TSnVOOG1LUktDOVVWaU9B" },
-  { name: "PREF", value: "f6=40000000&tz=Asia.Jakarta" },
-  { name: "SAPISID", value: "Zu2p9n9nyYorUEJK/AOBH4VHCZTzadN9SG" },
-  { name: "SID", value: "g.a000swixZeey1nn8oNomZF2fssqCAaE--6Me_7pPzslBog2drHEsjBESFAl9NCb8drYA7OgPLAACgYKAaESARQSFQHGX2Mi9UjtcY4nG6KnYHhLwHmqAhoVAUF8yKrztmL8yGMNZ_Q1VXj7WfCr0076" },
-  { name: "SIDCC", value: "AKEyXzUXLQ9TwZT08BwP49m1eLPhXvsn9C8PMfVpIqJ0Uw6fw9rBj_mhs4rZ3Rmo2VkSwZCn" },
-  { name: "SSID", value: "AKTzmqL1eH-FU77LS" },
-];
+    { name: "__Secure-1PAPISID", value: "QFd4gI3I3y-I6FEL/A-SXpFgk2vhrSvG3m" },
+    { name: "__Secure-1PSID", value: "g.a000uQixZXyXxBeBR1IU4-c5oF84B5UKJxnH8ykpCFeIuhQ7OTgk8iEnRDzBx_-ka8TWy6x4NAACgYKAQ4SARQSFQHGX2Mit6NZY9OsgQkTlzooqxh_hxoVAUF8yKo-6JvA9yXdnFjv61mn3idb0076" },
+    { name: "__Secure-1PSIDCC", value: "AKEyXzUNzDjdwuS4aNPaYm4dchWcj6pHtOMT5IPYVd6i8R2WxX4Av3JoaMaqtBojfzR-G_NvBg" },
+    { name: "__Secure-1PSIDTS", value: "sidts-CjIBEJ3XV9vWm98DhgUg_Wdp6xuX-yGr4gmHJWXR6ru0fNnlJh7puyQL_gzpLANJMLnIWRAA" },
+    { name: "__Secure-3PAPISID", value: "QFd4gI3I3y-I6FEL/A-SXpFgk2vhrSvG3m" },
+    { name: "__Secure-3PSID", value: "g.a000uQixZXyXxBeBR1IU4-c5oF84B5UKJxnH8ykpCFeIuhQ7OTgkiJNc1n2vQg0DnzBqXJSbOwACgYKAX0SARQSFQHGX2MiPJlalIAodNA2mAB9bgCwAhoVAUF8yKoFYR-3qrf_fjHmNG4QjpRX0076" },
+    { name: "__Secure-3PSIDCC", value: "AKEyXzWctmsfTkAC5d1Qq5mWpxZyNQ0ZvzsJWCloYlT1nQcZnvUJ0NIl2i9dUbhc0-AK8pOO" },
+    { name: "__Secure-3PSIDTS", value: "sidts-CjIBEJ3XV9vWm98DhgUg_Wdp6xuX-yGr4gmHJWXR6ru0fNnlJh7puyQL_gzpLANJMLnIWRAA" },
+    { name: "APISID", value: "ipVtATCvytVLYyEz/AH8lpVpOle_ifJFHu" },
+    { name: "GPS", value: "1" },
+    { name: "HSID", value: "AOHv-EPPZF4RpVrld" },
+    { name: "LOGIN_INFO", value: "AFmmF2swRAIgRk3oMYXGChG5l4Hq69IUGE0gqrnbMYD9PrGrpt251OgCIHuZhy6iKr3eoC6AGOYJmVXifuUHwWibsMxqcYc8NZoC:QUQ3MjNmd18yNnZ1Y1pQaVo1UkFpMDVKcVQ1cmNTQnhLck1fUVliVFRvNWs3bE9zRzFJeFlnNXNEck9uX0trMTZ4UENzYWdLaTRZTVY5aVF0TFdLTXdNNWZLeElsWXpreEt0aVE5ak03VjR1ZzRkblZWdElEQTVJQnd2MjJ5bDhrMS1MZ1JiZzdLZnFKbXZhWUJJc1VQeHVHLVgtZXdQQ3d3" },
+    { name: "PREF", value: "f6=40000000&tz=Asia.Jakarta" },
+    { name: "SAPISID", value: "QFd4gI3I3y-I6FEL/A-SXpFgk2vhrSvG3m" },
+    { name: "SID", value: "g.a000uQixZXyXxBeBR1IU4-c5oF84B5UKJxnH8ykpCFeIuhQ7OTgkdCxrMoqchtEvV3PRghKwhwACgYKAcMSARQSFQHGX2MiJMPKiRr49iiachaAI1BGjxoVAUF8yKoBmsGctLR2SDyIKMea6JZp0076" },
+    { name: "SIDCC", value: "AKEyXzWm2_TwfxJEIGq_kW1s4OACUa1GD0jC99Njd3XQN3B3nB9jocVxh7Jo3nPECJnqzWN-pA" },
+    { name: "SSID", value: "AthA4d8Gw7w5daMnr" },
+]
