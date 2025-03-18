@@ -22,5 +22,61 @@
     {
         "name": "Arlecchino",
         "url": ["https://static.icy-veins.com/images/genshin-impact/character-cards/arlecchino.webp"]
+    },
+    {
+        "name": "Baizhu",
+        "url": ["https://keqingmains.com/wp-content/uploads/2025/01/Baizhu_5.3_-_lapsy_cege-2048x1638.png"]
+    },
+    {
+        "name": "Barbara",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/11/Barbara-Infographic-5.2-2048x1638.png"]
+    },
+    {
+        "name": "Beidou",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/01/Beidou_5.3_-_kol-2048x1638.png"]
+    },
+    {
+        "name": "Bennett",
+        "url": ["https://keqingmains.com/wp-content/uploads/2025/01/Bennett_5.3_-_cote-2048x1638.png"]
+    },
+    {
+        "name": "Candace",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/11/Candace-Support-Infographic-5.1-2048x1638.png", "https://keqingmains.com/wp-content/uploads/2024/10/Candace-On-Field-DPS-Infographic-1-2048x1638.png", "https://keqingmains.com/wp-content/uploads/2024/12/Candace_Bloom_5.2_-_euphorysm__cote-2048x1638.png"]
+    },
+    {
+        "name": "Charlotte",
+        "url": ["https://keqingmains.com/wp-content/uploads/2023/12/Charlotte_5.0_-_Lapsy__cote-2048x1638.png"]
+    },
+    {
+        "name": "Chasca",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/11/Chasca-Infographic-2048x1638.png"]
+    },
+    {
+        "name": "Chevreuse",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/12/Chevreuse_Support_5.3_-_cote-2048x1638.png", "https://keqingmains.com/wp-content/uploads/2024/12/Chevreuse_Support__Quickswap_DPS_5.3_-_cote-2048x1638.png"]
+    },
+    {
+        "name": "Chiori",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/10/Chiori-Infographic-1-2048x1638.png"]
+    },
+    {
+        "name": "Chongyun",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/04/Chongyun_5.0_-_cote-2048x1638.png"]
+    },
+    {
+        "name": "Citlali",
+        "url": ["https://static.icy-veins.com/images/genshin-impact/character-cards/citlali.webp"]
+    },
+    {
+        "name": "Clorinde",
+        "url": ["https://upload-os-bbs.hoyolab.com/upload/2024/06/05/91809382/52adecd961c0d967c906caef11fdd58a_2943059211080753010.jpg"]
+    },
+    {
+        "name": "Collei",
+        "url": ["https://keqingmains.com/wp-content/uploads/2024/11/Collei-Infographic-5.1-2048x1638.png"]
+    },
+    {
+        "name": "Cyno",
+        "url": ["https://staticg.sportskeeda.com/editor/2022/09/1e05f-16643169522368-1920.jpg"]
     }
 ]
