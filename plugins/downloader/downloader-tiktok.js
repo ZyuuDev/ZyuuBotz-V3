@@ -21,7 +21,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         } else {
             let download = await conn.getFile(data.play)
             let vid = await conn.sendFile(m.chat, download.data, "", `Nickname : ${data.author.nickname} \nDuration : ${data.duration} \n\n${data.title}`.trim(), m)
-            let audio = await toAudio(download.data, "mp4")
+            let audio = await toAudio(download.data)
             await conn.sendFile(m.chat, audio.data, "", "", vid, false, { mimetype: "audio/mpeg" })
         }
     } catch (e) {
