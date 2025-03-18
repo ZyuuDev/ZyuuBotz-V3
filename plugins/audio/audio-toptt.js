@@ -1,4 +1,4 @@
-import { toPTT } from '../../lib/converter.js'
+import { toAudio } from '../../lib/converter.js'
 
 let handler = async (m, { conn, usedPrefix, command }) => {
   try {
@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     await conn.loading(m, conn)
     let media = await q.download?.()
     if (!media) return m.reply('Can\'t download media')
-    let audio = await toPTT(media, 'mp4')
+    let audio = await toAudio(media, 'ogg')
     if (!audio.data) return m.reply('Can\'t convert media to audio')
     await conn.sendFile(m.chat, audio.data, 'audio.mp3', '', m, true)
   } finally {
