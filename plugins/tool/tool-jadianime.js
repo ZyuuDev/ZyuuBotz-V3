@@ -1,17 +1,18 @@
-import axios from 'axios'
-import Jimp from 'jimp'
-import FormData from 'form-data'
+import uploadImage from '../../lib/uploadImage.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
+        let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
+        let setting = global.db.data.settings[conn.user.jid]
         let q = m.quoted ? m.quoted : m
         let mime = (q.msg || q).mimetype || ''
         if (!mime) return m.reply(`Kirim/Balas Foto Dengan Caption ${usedPrefix + command}`)
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
         await conn.loading(m, conn)
         let img = await q.download()
-        let result = await toanime(img)
-        await conn.sendFile(m.chat, result.image_data, 'anime.png', 'Nih Kak', m)
+        let files = await uploadImage(img)
+        let { result } = await global.API("https://api.malik-jmk.web.id", "/api/ai/image/ai-filter", { action: "img2img", input: files })
+        await conn.sendMessage(m.chat, { image: { url: result[0].origin }, fileName: 'toanime.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral })
     } finally {
         await conn.loading(m, conn, true)
     }
@@ -22,38 +23,3 @@ handler.command = /^(jadi|to)anime$/i
 handler.limit = true
 handler.onlyprem = true
 export default handler
-
-async function toanime(input) {
-    const image = await Jimp.read(input)
-    const buffer = await new Promise((resolve, reject) => {
-        image.getBuffer(Jimp.MIME_JPEG, (err, buf) => {
-            if (err) {
-                reject('Terjadi Error Saat Mengambil Data......')
-            } else {
-                resolve(buf)
-            }
-        })
-    })
-    const form = new FormData()
-    form.append('image', buffer, {
-        filename: 'toanime.jpg'
-    })
-    try {
-        const { data } = await axios.post(`https://tools.betabotz.eu.org/ai/toanime`, form, {
-                headers: {
-                    ...form.getHeaders(),
-                    'accept': 'application/json',
-                },
-            })
-        var res = {
-            image_data: data.result,
-            image_size: data.size
-        }
-        return res
-    } catch (error) {
-        console.error('Identifikasi Gagal:', error)
-        return {
-            status: false
-        }
-    }
-}
