@@ -22,7 +22,7 @@ Bonus: ${poin} XP
             delete conn.tebaklagu[id]
         }, timeout)
     ]
-    await conn.sendFile(m.chat, json.lagu, 'tebaklagu.mp3', '', conn.tebaklagu[id][0])
+    await conn.sendMessage(m.chat, { audio: { url: json.lagu }, fileName: 'tebaklagu.mp3', mimetype: 'audio/mpeg' }, { quoted: conn.tebaklagu[id][0] })
 }
 handler.help = ['tebaklagu']
 handler.tags = ['game']
