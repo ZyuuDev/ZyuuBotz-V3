@@ -8,14 +8,14 @@ let handler = async (m, { conn, usedPrefix, command }) => {
             let media = await q.download()
             let result = await toVideo(media)
             await conn.sendFile(m.chat, result.data, 'video.mp4', '', m)
-        } else if (/sticker/.test(mime)) {
+        } else if (/webp/.test(mime) && q.isAnimated) {
             await conn.loading(m, conn)
             let media = await q.download(true)
             let { result } = await webp2mp4File(media)
             let { data } = await conn.getFile(result)
             await conn.sendFile(m.chat, data, '', '', m)
         } else {
-            m.reply(`Kirim/Balas Sticker/Audio Dengan Command *${usedPrefix + command}*`)
+            m.reply(`Kirim/Balas Sticker Gif/Audio Dengan Command *${usedPrefix + command}*`)
         }
     } finally {
         await conn.loading(m, conn, true)
