@@ -15,10 +15,10 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (/MOBILE LEGENDS/i.test(item.brand)) {
             try {
                 let numbers = number.match(/\d+/g)
+                if (numbers.length < 2) return m.reply(`ID Mobile Legends tidak valid!`).then(() => replyText.input = false)
                 let req = await fetch(global.API("lol", `/api/mobilelegend/${numbers[0]}/${numbers[1]}`, null, "apikey"))
                 let json = await req.json()
-                if (json.result == "error") return m.reply(`Tidak dapat menemukan ID ${item.brand}`).then(() => replyText.input = false)
-                head = `Nickname : ${json.result}`
+                head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
                 number = numbers.join('')
             } catch (error) {
                 console.error(error)
@@ -28,8 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             try {
                 let req = await fetch(global.API("lol", `/api/freefire/${number}`, null, "apikey"))
                 let json = await req.json()
-                if (json.result == "error") return m.reply(`Tidak dapat menemukan ID ${item.brand}`).then(() => replyText.input = false)
-                head = `Nickname : ${json.result}`
+                head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
             } catch (error) {
                 console.error(error)
                 return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => replyText.input = false)
@@ -48,8 +47,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             try {
                 let req = await fetch(global.API("lol", `/api/codm/${number}`, null, "apikey"))
                 let json = await req.json()
-                if (json.result == "error") return m.reply(`Tidak dapat menemukan ID ${item.brand}`).then(() => replyText.input = false)
-                head = `Nickname : ${json.result}`
+                head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
             } catch (error) {
                 console.error(error)
                 return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => replyText.input = false)
