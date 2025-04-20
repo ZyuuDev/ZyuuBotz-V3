@@ -137,7 +137,7 @@ export default handler
 
 function calculateValueSewa(days) {
     const valuePer15Days = 4500
-    const valuePerDay = valuePer15Days / 7
+    const valuePerDay = valuePer15Days / 10
     const totalValue = days * valuePerDay
     return parseInt(totalValue)
 }
