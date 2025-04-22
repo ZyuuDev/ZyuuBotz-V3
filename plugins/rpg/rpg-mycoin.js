@@ -5,36 +5,47 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
     let bot = global.db.data.bots
     let user = global.db.data.users[m.sender]
     let name = user.registered ? user.name : conn.getName(m.sender)
-    let invest = Object.entries(user.invest).filter(v => v[1].stock != 0)
+    let cryptoBot = bot.invest.item
+
+    // Filter hanya crypto yang tidak disuspend
+    let activeItems = Object.entries(cryptoBot)
+        .filter(([key, val]) => val.suspend === false)
+        .map(([key]) => key)
+
+    // Ambil data crypto user yang valid dan aktif
+    let invest = Object.entries(user.invest || {})
+        .filter(([key, val]) => val.stock > 0 && activeItems.includes(key))
+
+    if (invest.length === 0) {
+        return conn.reply(m.chat, `Kamu belum memiliki crypto aktif saat ini.`, m)
+    }
+
     const hargaSebelumnyas = await Hitung(invest)
-    const hargaSekarangs = await HitungProfit(invest, bot)
+    const hargaSekarangs = await HitungProfit(invest, cryptoBot)
+    const keuntungans = ((hargaSekarangs - hargaSebelumnyas) / hargaSebelumnyas) * 100
 
-    const keuntungans = ((hargaSekarangs - hargaSebelumnyas) / hargaSebelumnyas) * 100;
-    let cap = invest.length > 0 ? `
-*Market Bot ${conn.user.name}*
-*Investor :* ${user.registered ? user.name : await conn.getName(m.sender)}
+    let cap = `
+*📈 Market Bot ${conn.user.name}*
+*👤 Investor:* ${name}
 
-*Total Investasi :* ${toRupiah(hargaSebelumnyas)}
-*Total Investasi Sekarang :* ${toRupiah(hargaSekarangs)}
-*Total Profit :* ${(hargaSekarangs - hargaSebelumnyas) > 0 ? `+${toRupiah(hargaSekarangs - hargaSebelumnyas)}` : toRupiah(hargaSekarangs - hargaSebelumnyas)} ( ${keuntungans.toFixed(2)}% )
+💰 *Total Investasi :* ${toRupiah(hargaSebelumnyas)}
+📊 *Investasi Sekarang :* ${toRupiah(hargaSekarangs)}
+📈 *Total Profit :* ${toRupiah(hargaSekarangs - hargaSebelumnyas)} (${keuntungans.toFixed(2)}%)
 
-${invest.map((v, i) => {
-    const hargaSebelumnya = v[1].harga;
-    const hargaSekarang = bot.invest.item[v[0]].harga;
+${invest.map(([key, val], i) => {
+    const hargaSekarang = cryptoBot[key].harga
+    const keuntungan = ((hargaSekarang - val.harga) / val.harga) * 100
+    const profit = hargaSekarang - val.harga
 
-    const keuntungan = ((hargaSekarang - hargaSebelumnya) / hargaSebelumnya) * 100;
-    const profit = bot.invest.item[v[0]].harga - v[1].harga
-    return `
-*${i + 1}.* ${global.rpg.emoticon(v[0])} ${capitalize(v[0])} 
-Avarage : ${toRupiah(v[1].harga)}
-Harga : ${toRupiah(bot.invest.item[v[0]].harga)}
-Stock : ${toRupiah(v[1].stock)}
-Investasi : ${toRupiah(v[1].stock * v[1].harga)}
-Investasi Sekarang : ${toRupiah(v[1].stock * bot.invest.item[v[0]].harga)}
-Profit : ${profit > 0 ? `+${toRupiah(profit * v[1].stock)}` : toRupiah(profit * v[1].stock)} ( ${keuntungan.toFixed(2)}% )
-` .trim()
-}).join("\n\n")}
-`.trim() : ""
+    return `*${i + 1}.* ${global.rpg.emoticon(key)} ${capitalize(key)}
+- Avarage: ${toRupiah(val.harga)}
+- Harga: ${toRupiah(hargaSekarang)}
+- Investasi: ${toRupiah(val.stock * val.harga)}
+- Investasi Sekarang: ${toRupiah(val.stock * hargaSekarang)}
+- Profit: ${profit > 0 ? `+${toRupiah(profit * val.stock)}` : toRupiah(profit * val.stock)} (${keuntungan.toFixed(2)}%)`
+}).join('\n\n')}
+`.trim()
+
     await conn.adReply(m.chat, cap, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/chart.jpg"), global.config.website, m)
 }
 handler.help = ["mycoin"]
@@ -44,49 +55,24 @@ handler.rpg = true
 handler.group = true
 export default handler
 
-const toRupiah = number => parseInt(number).toLocaleString().replace(/,/g, ".")
+const toRupiah = number => Number(number).toLocaleString("id-ID", { style: "currency", currency: "IDR" })
 
 async function Hitung(invest) {
-    let result = 0
-    for (let v of invest) {
-        result += v[1].stock * v[1].harga
-    }
-    return result
+    return invest.reduce((acc, [_, val]) => acc + (val.stock * val.harga), 0)
 }
 
-async function HitungProfit(invest, investBot) {
-    let result = 0
-    for (let v of invest) {
-        result += v[1].stock * investBot.invest.item[v[0]].harga
-    }
-    return result
+async function HitungProfit(invest, cryptoBot) {
+    return invest.reduce((acc, [key, val]) => acc + (val.stock * cryptoBot[key].harga), 0)
 }
 
 function capitalize(word) {
-    return word.charAt(0).toUpperCase() + word.substr(1)
+    return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
 function wish() {
-    let wishloc = ''
-    const time = moment.tz('Asia/Jakarta').format('HH')
-    wishloc = ('Hi')
-    if (time >= 0) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 4) {
-        wishloc = ('Selamat Pagi')
-    }
-    if (time >= 11) {
-        wishloc = ('Selamat Siang')
-    }
-    if (time >= 15) {
-        wishloc = ('️Selamat Sore')
-    }
-    if (time >= 18) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 23) {
-        wishloc = ('Selamat Malam')
-    }
-    return wishloc
+    const time = moment.tz('Asia/Jakarta').hour()
+    if (time >= 4 && time < 11) return 'Selamat Pagi'
+    if (time >= 11 && time < 15) return 'Selamat Siang'
+    if (time >= 15 && time < 18) return 'Selamat Sore'
+    return 'Selamat Malam'
 }
