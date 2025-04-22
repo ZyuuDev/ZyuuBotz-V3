@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
     let name = user.registered ? user.name : conn.getName(m.sender)
     let emot = v => global.rpg.emoticon(v)
 
-    let invest = Object.entries(bot.invest.item).sort((a, b) => {
+    let invest = Object.entries(bot.invest.item).filter(([key, val]) => !val.suspend).sort((a, b) => {
         let totalA = a[1].marketcap * a[1].harga
         let totalB = b[1].marketcap * b[1].harga
         return totalB - totalA
@@ -20,98 +20,113 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
 ${invest.map((v, i) => {
     let hargaSebelumnya = v[1].hargaBefore
     let hargaSekarang = v[1].harga
-
     let keuntungan = ((hargaSekarang - hargaSebelumnya) / hargaSebelumnya) * 100
-    let update = v[1].harga - hargaSebelumnya
+    let update = hargaSekarang - hargaSebelumnya
+
     return `
 *${i + 1}.* ${emot(v[0])} ${v[1].name}
-Harga: ${toRupiah(v[1].harga)}
+Harga: ${toRupiah(hargaSekarang)}
 Update: ${update > 0 ? `+${toRupiah(update)}` : toRupiah(update)} (${keuntungan.toFixed(2)}%)
-Market Cap: ${toRupiah(v[1].marketcap * v[1].harga)}
+Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
 `.trim()
 }).join("\n\n")}
 
 Contoh Penggunaan:
 > Untuk Membeli Crypto
 > ${usedPrefix}crypto-buy bitcoin 100
-> Untuk Menjual Saham
+> Untuk Menjual Crypto
 > ${usedPrefix}crypto-sell bitcoin 100
 `.trim()
 
-    let commands = command.split("-")[1]
+    let commands = (command.split("-")[1] || '').toLowerCase()
     let coinName = (args[0] || '').toLowerCase()
+
     if (!coinName || !commands) {
         return conn.adReply(m.chat, cap, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/chart.jpg"), global.config.website, m)
     }
 
-    let coin = Object.entries(bot.invest.item).find(v => v[1].name.toLowerCase() === coinName)
-    if (!coin) {
+    let coinEntry = Object.entries(bot.invest.item).find(
+        ([key, val]) => (val.name.toLowerCase() === coinName || key === coinName) && !val.suspend
+    )
+
+    if (!coinEntry) {
         return m.reply(`Nama koin tidak ditemukan!\n*List koin:* \n\n${invest.map(v => `*•* ${v[1].name}`).join("\n")}`)
     }
 
-    user.invest[coinName] = user.invest[coinName] || { harga: 0, stock: 0 }
-    let total = Math.floor(isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 1), Number.MAX_SAFE_INTEGER) : 1)
+    let [coinKey, coinData] = coinEntry
+    let { harga } = coinData
+
+    if (!user.invest[coinKey]) {
+        user.invest[coinKey] = { harga: 0, stock: 0 }
+    }
+
+    let total = parseInt(args[1])
+    if (isNaN(total) || total < 1) total = 1
 
     switch (commands) {
         case 'buy': {
-            let price = coin[1].harga * total
+            let price = harga * total
             if (price > user.bank) return m.reply("Saldo bank kamu kurang untuk membeli koin ini")
 
-            let average = await calculateAverage(user.invest[coinName].harga, user.invest[coinName].stock, coin[1].harga, total)
+            let average = await calculateAverage(user.invest[coinKey].harga, user.invest[coinKey].stock, harga, total)
             user.bank -= price
-            user.invest[coinName].stock += total
-            user.invest[coinName].harga = average
+            user.invest[coinKey].stock += total
+            user.invest[coinKey].harga = average
 
-            bot.invest.item[coinName].marketcap += total
-            bot.invest.item[coinName].volumeBuy += total
-            bot.invest.item[coinName].trade.push({
-                user: m.sender,
-                total: total,
-                type: "buy"
-            })
+            coinData.marketcap += total
+            coinData.volumeBuy += total
+            coinData.trade.push({ user: m.sender, total, type: "buy" })
 
-            m.reply(`Berhasil membeli ${toRupiah(total)} ${capitalize(coinName)} ${emot(coinName)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil membeli ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'sell': {
-            if (user.invest[coinName].stock < total) return m.reply(`Kamu hanya memiliki ${toRupiah(user.invest[coinName].stock)} ${capitalize(coinName)} ${emot(coinName)}`)
-            let price = coin[1].harga * total
-            if (user.fullatm < user.bank + price) return m.reply(`Kapasitas Bank kamu telah penuh, silakan upgrade terlebih dahulu!`)
+            if (user.invest[coinKey].stock < total) {
+                return m.reply(`Kamu hanya memiliki ${user.invest[coinKey].stock} ${capitalize(coinKey)} ${emot(coinKey)}`)
+            }
 
-            let average = await calculateAverage(user.invest[coinName].harga, user.invest[coinName].stock, coin[1].harga, total)
+            let price = harga * total
+            if (user.fullatm < user.bank + price) {
+                return m.reply("Kapasitas Bank kamu telah penuh, silakan upgrade terlebih dahulu!")
+            }
+
             user.bank += price
-            user.invest[coinName].stock -= total
-            user.invest[coinName].harga = average
+            user.invest[coinKey].stock -= total
+            // Tidak perlu update average saat jual
 
-            bot.invest.item[coinName].marketcap -= total
-            bot.invest.item[coinName].volumeSell += total
-            bot.invest.item[coinName].trade.push({
-                user: m.sender,
-                total: total,
-                type: "sell"
-            })
+            coinData.marketcap -= total
+            coinData.volumeSell += total
+            coinData.trade.push({ user: m.sender, total, type: "sell" })
 
-            m.reply(`Berhasil menjual ${toRupiah(total)} ${capitalize(coinName)} ${emot(coinName)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil menjual ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'history': {
-            let footer = `${bot.invest.item[coinName].name} Trade History\n\n`
-            let cap = bot.invest.item[coinName].trade.reverse().slice(0, 19).map(v => {
-                return `> (${conn.getName(v.user).slice(0, 5)}..) ${v.type === "buy" ? "_Membeli_" : "_Menjual_"} *${toRupiah(v.total)}* ${emot(coinName)} ${bot.invest.item[coinName].name}`
+            let tradeData = [...coinData.trade].reverse().slice(0, 19)
+            let footer = `${coinData.name} Trade History\n\n`
+            let cap = tradeData.map(v => {
+                let username = conn.getName(v.user).slice(0, 5)
+                let action = v.type === "buy" ? "_Membeli_" : "_Menjual_"
+                return `> (${username}..) ${action} *${v.total}* ${emot(coinKey)} ${coinData.name}`
             }).join("\n")
             m.reply(footer + cap)
             break
         }
-        case 'candle':
-        case 'chart': {
+        case 'chart':
+        case 'candle': {
+            if (!coinData.chart || Object.keys(coinData.chart).length === 0) {
+                return m.reply("Chart belum tersedia.")
+            }
+
             let caption = `
 Harga 1 Jam Terakhir :
-Open : ${toRupiah(bot.invest.item[coinName].open)}
-Highest : ${toRupiah(bot.invest.item[coinName].high)}
-Lowest : ${toRupiah(bot.invest.item[coinName].low)}
-Close : ${toRupiah(bot.invest.item[coinName].harga)}
+Open   : ${toRupiah(coinData.open)}
+Highest: ${toRupiah(coinData.high)}
+Lowest : ${toRupiah(coinData.low)}
+Close  : ${toRupiah(coinData.harga)}
 `.trim()
-            let chart = await chartImage(Object.values(bot.invest.item[coinName].chart).slice(-100))
+
+            let chart = await chartImage(Object.values(coinData.chart).slice(-100))
             await conn.sendFile(m.chat, chart, null, caption, m)
             break
         }
@@ -127,17 +142,19 @@ handler.rpg = true
 handler.group = true
 export default handler
 
-async function calculateAverage(hargaNew, stockNew, harga, stock) {
-    let totalBiaya = (harga * stock) + (hargaNew * stockNew)
-    let totalStock = stock + stockNew
-    return totalBiaya / totalStock
+async function calculateAverage(hargaOld, stockOld, hargaBaru, stockBaru) {
+    let totalBiaya = (hargaOld * stockOld) + (hargaBaru * stockBaru)
+    let totalStock = stockOld + stockBaru
+    return totalStock === 0 ? 0 : totalBiaya / totalStock
 }
 
 function isNumber(value) {
     return !isNaN(parseInt(value))
 }
 
-let toRupiah = number => parseInt(number).toLocaleString('id-ID')
+function toRupiah(number) {
+    return parseInt(number).toLocaleString('id-ID')
+}
 
 function wish() {
     let time = moment.tz('Asia/Jakarta').format('HH')
