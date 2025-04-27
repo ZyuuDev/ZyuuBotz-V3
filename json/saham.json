@@ -15,7 +15,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         },
         "BBCA": {
             "name": "BBCA",
@@ -31,7 +32,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         },
         "BBNI": {
             "name": "BBNI",
@@ -47,7 +49,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         },
         "CUAN": {
             "name": "CUAN",
@@ -63,7 +66,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         },
         "BBRI": {
             "name": "BBRI",
@@ -79,7 +83,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         },
         "MSTI": {
             "name": "MSTI",
@@ -95,7 +100,8 @@
             "low": 0,
             "chartNow": 0,
             "chart": {},
-            "open": 0
+            "open": 0,
+            "suspend": false
         }
     }
 }
