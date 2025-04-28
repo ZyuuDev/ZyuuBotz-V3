@@ -28,16 +28,15 @@ ${saham.map((v, i) => {
 Harga: ${toRupiah(hargaSekarang)}
 Update: ${update > 0 ? `+${toRupiah(update)}` : toRupiah(update)} (${keuntungan.toFixed(2)}%)
 Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
-Harga Per/Lembar : ${toRupiah(v[1].harga)}
 Harga Per/Lot : ${toRupiah(v[1].harga * 100)}
 `.trim()
 }).join("\n\n")}
 
 Contoh Penggunaan:
 > Untuk Membeli Saham
-> ${usedPrefix}saham-buy bitcoin 100
+> ${usedPrefix}saham-buy bitcoin 1
 > Untuk Menjual Saham
-> ${usedPrefix}saham-sell bitcoin 100
+> ${usedPrefix}saham-sell bitcoin 1
 `.trim()
 
     let commands = (command.split("-")[1] || '').toLowerCase()
@@ -67,40 +66,40 @@ Contoh Penggunaan:
 
     switch (commands) {
         case 'buy': {
-            let price = harga * total
+            let price = harga * total * 100
             if (price > user.bank) return m.reply("Saldo bank kamu kurang untuk membeli koin ini")
 
             let average = await calculateAverage(user.saham[coinKey].harga, user.saham[coinKey].stock, harga, total)
             user.bank -= price
-            user.saham[coinKey].stock += total
+            user.saham[coinKey].stock += total * 100
             user.saham[coinKey].harga = average
 
-            coinData.marketcap += total
-            coinData.volumeBuy += total
+            coinData.marketcap += total * 100
+            coinData.volumeBuy += total * 100
             coinData.trade.push({ user: m.sender, total, type: "buy" })
 
-            m.reply(`Berhasil membeli ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil membeli ${total} lot ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'sell': {
-            if (user.saham[coinKey].stock < total) {
+            if (user.saham[coinKey].stock < total * 100) {
                 return m.reply(`Kamu hanya memiliki ${user.saham[coinKey].stock} ${capitalize(coinKey)} ${emot(coinKey)}`)
             }
 
-            let price = harga * total
+            let price = harga * total * 100
             if (user.fullatm < user.bank + price) {
                 return m.reply("Kapasitas Bank kamu telah penuh, silakan upgrade terlebih dahulu!")
             }
 
             user.bank += price
-            user.saham[coinKey].stock -= total
+            user.saham[coinKey].stock -= total * 100
             // Tidak perlu update average saat jual
 
-            coinData.marketcap -= total
-            coinData.volumeSell += total
+            coinData.marketcap -= total * 100
+            coinData.volumeSell += total * 100
             coinData.trade.push({ user: m.sender, total, type: "sell" })
 
-            m.reply(`Berhasil menjual ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil menjual ${total} lot ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'history': {
