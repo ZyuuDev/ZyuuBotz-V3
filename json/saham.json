@@ -16,7 +16,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "⚖️"
         },
         "BBCA": {
             "name": "BBCA",
@@ -33,7 +34,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "💵"
         },
         "BBNI": {
             "name": "BBNI",
@@ -50,7 +52,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "💴"
         },
         "CUAN": {
             "name": "CUAN",
@@ -67,7 +70,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "🧱"
         },
         "BBRI": {
             "name": "BBRI",
@@ -84,7 +88,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "💶"
         },
         "MSTI": {
             "name": "MSTI",
@@ -101,7 +106,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "📡"
         }
     }
 }
