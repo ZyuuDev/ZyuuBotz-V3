@@ -659,6 +659,8 @@ export async function handler(chatUpdate) {
                         chat.opentime = ''
                     if (!('closetime' in chat))
                         chat.closetime = ''
+                    if (!('antiImage' in chat))
+                        chat.antiImage = false
 
                     if (!('store' in chat))
                         chat.store = {}
@@ -714,6 +716,7 @@ export async function handler(chatUpdate) {
 
                     opentime: '',
                     closetime: '',
+                    antiImage: false,
 
                     store: {},
                     member: {},
