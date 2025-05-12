@@ -162,16 +162,22 @@ let handler = async (m, { conn }) => {
   let isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
   let isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
   let isPrems =  isOwner || new Date() - user.premiumTime < 0
+  const bot = global.db.data.bots
+  let activeItemsCrypto = Object.entries(bot.invest.item)
+        .filter(([key, val]) => val.suspend === false)
+        .map(([key]) => key)
+  let activeItemsSaham = Object.entries(bot.saham.item)
+        .filter(([key, val]) => val.suspend === false)
+        .map(([key]) => key)
 
   let limit = isPrems ? 'Unlimited' : toRupiah(user.limit)
   let tools = Object.keys(inventory.tools).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${typeof inventory.tools[v] === 'object' ? inventory.tools[v][user[v]?.toString()] : `Level(s) ${toRupiah(user[v])}`}`).filter(v => v).join('\n').trim()
   let items = Object.keys(inventory.items).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
-  let dura = Object.keys(inventory.durabi).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
   let crates = Object.keys(inventory.crates).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
   let pets = Object.keys(inventory.pets).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${user[v] >= inventory.pets[v] ? 'Max Levels' : `Level(s) ${toRupiah(user[v])}`}`).filter(v => v).join('\n').trim()
   let cooldowns = Object.entries(inventory.cooldowns).map(([cd, { name, time }]) => cd in user && `*✧ ${name}*: ${new Date() - user[cd] >= time ? '✅' : '❌'}`).filter(v => v).join('\n').trim()
-  let crypto = Object.entries(user.invest).filter(v => v[1].stock != 0).map(v => `*${global.rpg.emoticon(v[0])} ${v[0]}:* ${toRupiah(v[1].stock)}`).join("\n").trim()
-  let saham = Object.entries(user.saham).filter(v => v[1].stock != 0).map(v => `*${global.rpg.emoticon(v[0])} ${v[0]}:* ${toRupiah(v[1].stock / 100)}`).join("\n").trim()
+  let crypto = Object.entries(user.invest).filter(v => v[1].stock != 0 && activeItemsCrypto.includes(v[0])).map(v => `*${bot.invest.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock)}`).join("\n").trim()
+  let saham = Object.entries(user.saham).filter(v => v[1].stock != 0 && activeItemsSaham.includes(v[0])).map(v => `*${bot.saham.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock / 100)}`).join("\n").trim()
   let caption = `
 🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(who)}* ${user.level ? `
 ➠ ${global.rpg.emoticon('level')} level: ${toRupiah(user.level)}` : ''} ${user.limit ? `
