@@ -37,7 +37,7 @@ ${invest.map(([key, val], i) => {
     const keuntungan = ((hargaSekarang - val.harga) / val.harga) * 100
     const profit = hargaSekarang - val.harga
 
-    return `*${i + 1}.* ${global.rpg.emoticon(key)} ${capitalize(key)}
+    return `*${i + 1}.* ${sahamBot[key].symbol} ${capitalize(key)}
 - Avarage: ${toRupiah(val.harga)}
 - Harga/lembar: ${toRupiah(hargaSekarang)}
 - Harga/lot: ${toRupiah(hargaSekarang * 100)}
@@ -58,7 +58,9 @@ handler.rpg = true
 handler.group = true
 export default handler
 
-const toRupiah = number => Number(number).toLocaleString("id-ID", { style: "currency", currency: "IDR" })
+function toRupiah(number) {
+    return parseInt(number).toLocaleString('id-ID')
+}
 
 async function Hitung(invest) {
     return invest.reduce((acc, [_, val]) => acc + (val.stock * val.harga), 0)
