@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     } else if (/tidak/i.test(text)) {
         m.reply("Tidak jadi logout!")
     } else {
-        if (!user.verif) {
+        if (!user.email) {
             return m.reply("Email kamu belum terverifikasi! tidak bisa logout")
         }
         await conn.textOptions(m.chat, `Apa kamu yakin ingin logout?`, false, [[".logout iya", "iya"], [".logout tidak", "tidak"]], m)
