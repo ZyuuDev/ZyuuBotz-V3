@@ -15,16 +15,14 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 *ADMIN COMMAND :*
 • adminonly ${chat.adminOnly ? '*( ON )*' : '*( OFF )*'}
 • antilink ${chat.antiLinks ? '*( ON )*' : '*( OFF )*'}
-• antibot ${chat.antiBot ? '*( ON )*' : '*( OFF )*'}
 • antivn ${chat.antiVn ? '*( ON )*' : '*( OFF )*'}
 • antilinkgc ${chat.antiLinkGc ? '*( ON )*' : '*( OFF )*'}
 • antilinkwa ${chat.antiLinkWa ? '*( ON )*' : '*( OFF )*'}
 • antitoxic ${chat.antiToxic ? '*( ON )*' : '*( OFF )*'}
 • antibadword ${chat.antiBadword ? '*( ON )*' : '*( OFF )*'}
 • antidelete ${chat.antidelete ? '*( ON )*' : '*( OFF )*'}
-• antiviewonce ${chat.viewonce ? '*( ON )*' : '*( OFF )*'}
 • antisticker ${chat.antiSticker ? '*( ON )*' : '*( OFF )*'}
-• antivirtex ${chat.antiVirtex ? '*( ON )*' : '*( OFF )*'}
+• antiimage ${chat.antiImage ? '*( ON )*' : '*( OFF )*'}
 • anticustomtext ${chat.antiCustomText ? '*( ON )*' : '*( OFF )*'}
 • restrict ${chat.pembatasan ? '*( ON )*' : '*( OFF )*'}
 • game ${chat.game ? '*( ON )*' : '*( OFF )*'}
@@ -108,6 +106,15 @@ ${usedPrefix + command} adminonly
                     return false
                 }
                 chat.komikuNews = isEnable
+            } else return global.dfail('group', m, conn)
+            break
+        case 'antiimage':
+            if (m.isGroup) {
+                if (!(isAdmin || isOwner)) {
+                    global.dfail('admin', m, conn)
+                    return false
+                }
+                chat.antiImage = isEnable
             } else return global.dfail('group', m, conn)
             break
         case 'notifgempa':
