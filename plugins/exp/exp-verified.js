@@ -8,10 +8,10 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
     let user = global.db.data.users
     let bot = global.db.data.bots.users
-    let dataUser = Object.keys(user).find(v => user[v].email == text && user[v].verif)
+    let dataUser = Object.keys(user).find(v => user[v].email == text)
     let dataBot = Object.keys(bot).find(v => bot[text])
 
-    if (user[m.sender].verif) {
+    if (user[m.sender].email) {
         return m.reply("Kamu sudah terdaftar!")
     }
 
@@ -37,7 +37,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         await transport.sendMail(mailOptions)
         await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
-        user.email = text
+        user[m.sender].email = text
         conn.verif[m.sender] = {
             codeEmail: code,
             login: false,
