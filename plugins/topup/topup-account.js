@@ -9,7 +9,7 @@ let handler = async (m, { conn, user }) => {
 Name : ${name}
 Rank : ${user.rank}
 UID : ${m.sender.split("@")[0]}
-Email : ${user.verif ? user.email : "Belum Terdaftar"}
+Email : ${user.email ? user.email : "Belum Terdaftar"}
 Saldo : Rp ${toRupiah(user.deposit)}
 Tanggal Pembuatan Akun : 
 ${accountCreated}
