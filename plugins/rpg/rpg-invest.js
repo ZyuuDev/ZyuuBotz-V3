@@ -24,7 +24,7 @@ ${invest.map((v, i) => {
     let update = hargaSekarang - hargaSebelumnya
 
     return `
-*${i + 1}.* ${emot(v[0])} ${v[1].name}
+*${i + 1}.* ${v[1].symbol} ${v[1].name}
 Harga: ${toRupiah(hargaSekarang)}
 Update: ${update > 0 ? `+${toRupiah(update)}` : toRupiah(update)} (${keuntungan.toFixed(2)}%)
 Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
@@ -77,12 +77,12 @@ Contoh Penggunaan:
             coinData.volumeBuy += total
             coinData.trade.push({ user: m.sender, total, type: "buy" })
 
-            m.reply(`Berhasil membeli ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil membeli ${total} ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'sell': {
             if (user.invest[coinKey].stock < total) {
-                return m.reply(`Kamu hanya memiliki ${user.invest[coinKey].stock} ${capitalize(coinKey)} ${emot(coinKey)}`)
+                return m.reply(`Kamu hanya memiliki ${user.invest[coinKey].stock} ${capitalize(coinKey)} ${coinData.symbol}`)
             }
 
             let price = harga * total
@@ -98,7 +98,7 @@ Contoh Penggunaan:
             coinData.volumeSell += total
             coinData.trade.push({ user: m.sender, total, type: "sell" })
 
-            m.reply(`Berhasil menjual ${total} ${capitalize(coinKey)} ${emot(coinKey)} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
+            m.reply(`Berhasil menjual ${total} ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
         }
         case 'history': {
@@ -107,7 +107,7 @@ Contoh Penggunaan:
             let cap = tradeData.map(v => {
                 let username = conn.getName(v.user).slice(0, 5)
                 let action = v.type === "buy" ? "_Membeli_" : "_Menjual_"
-                return `> (${username}..) ${action} *${v.total}* ${emot(coinKey)} ${coinData.name}`
+                return `> (${username}..) ${action} *${v.total}* ${coinData.symbol} ${coinData.name}`
             }).join("\n")
             m.reply(footer + cap)
             break
