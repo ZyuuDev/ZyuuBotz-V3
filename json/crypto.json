@@ -16,7 +16,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "☸️"
         },
         "polygon": {
             "name": "Polygon",
@@ -33,7 +34,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "☪️"
         },
         "dogecoin": {
             "name": "Dogecoin",
@@ -50,7 +52,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "☯️"
         },
         "etherium": {
             "name": "Etherium",
@@ -67,7 +70,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "⚛️"
         },
         "solana": {
             "name": "Solana",
@@ -84,7 +88,8 @@
             "chartNow": 0,
             "chart": {},
             "open": 0,
-            "suspend": false
+            "suspend": false,
+            "symbol": "✡️"
         }
     }
 }
