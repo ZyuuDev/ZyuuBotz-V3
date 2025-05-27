@@ -16,7 +16,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         result.push({
             jid: number,
             total
-       })
+        })
     }
 
     result = result.filter(v => v.total > 0)
