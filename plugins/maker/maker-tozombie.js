@@ -1,4 +1,5 @@
 import uploadImage from '../../lib/uploadImage.js'
+import axios from 'axios'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
@@ -11,15 +12,15 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         await conn.loading(m, conn)
         let img = await q.download()
         let files = await uploadImage(img)
-        let { result } = await global.API("https://api.malik-jmk.web.id", "/api/ai/image/ai-filter", { action: "img2img", input: files })
-        await conn.sendMessage(m.chat, { image: { url: result[0].origin }, fileName: 'toanime.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral })
+        let { data } = await axios.get(global.API('botcahx', '/api/maker/jadizombie', { url: files }, 'apikey'))
+        await conn.sendMessage(m.chat, { image: { url: data.result }, fileName: 'tozombie.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral })
     } finally {
         await conn.loading(m, conn, true)
     }
 }
-handler.help = ['jadianime']
-handler.tags = ['tools']
-handler.command = /^(jadi|to)anime$/i
+handler.help = ['tozombie']
+handler.tags = ['maker']
+handler.command = /^(jadi|to)zombie$/i
 handler.limit = true
 handler.onlyprem = true
 export default handler
