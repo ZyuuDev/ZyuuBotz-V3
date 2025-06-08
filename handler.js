@@ -951,7 +951,7 @@ export async function handler(chatUpdate) {
                     return
                 if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
                     conn.readAndComposing(m)
-                    return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium*`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
+                    return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
                         user.pc = Date.now()
                     })
                 }
