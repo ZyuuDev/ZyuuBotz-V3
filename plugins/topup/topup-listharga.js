@@ -14,7 +14,15 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let produk = await listHarga(brand)
         let item = produk.filter(v => v.category == category && v.brand == brand)
         let typeList = Array.from(new Map(item.map(v => [v.type, v])).values())
-        let list = typeList.map((v, i) => {
+        let list
+        if (typeList.length === 1) {
+            item.sort((a, b) => a.price - b.price)
+            list = item.map((v, i) => {
+                return [`${usedPrefix}cekproduk ${v.buyer_sku_code}`, (i + 1).toString(), `${v.product_name} \nHarga : Rp ${toRupiah(v.price)} \nStatus : ${v.buyer_product_status && v.seller_product_status ? "Ready" : "Tidak Ready"}`]
+            })
+            return await conn.textList(m.chat, `Silahkan Pilih Jumlah Item Yang Ingin Kamu Beli.`, false, list, m)
+        }
+        list = typeList.map((v, i) => {
             return [`${usedPrefix + command} ${category}|${brand}|${v.type}`, (i + 1).toString(), v.type]
         })
         await conn.textList(m.chat, `Silahkan Pilih Type Produk Yang Mau Dibeli.`, false, list, m)
