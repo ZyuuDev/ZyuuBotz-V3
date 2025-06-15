@@ -117,47 +117,48 @@ if (!opts['test']) {
     setInterval(async () => {
         if (checkBayar) return
         try {
-        checkBayar = true
-        await checkPembayaran()
+            checkBayar = true
+            await checkPembayaran()
         } catch (e) {
-        console.error(e)
+            console.error(e)
         } finally {
-        checkBayar = false
+            checkBayar = false
         }
     }, 10000)
 
     cron.schedule('0 0 * * *', async () => {
         setTimeout(async () => {
-        await resetAll()
-        await resetCryptoPrice()
-        await resetSahamPrice()
-        await resetVolumeSaham()
-        await resetVolumeCrypto()
+            await resetAll()
+            await resetCryptoPrice()
+            await resetSahamPrice()
+            await resetVolumeSaham()
+            await resetVolumeCrypto()
         }, 20000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('0 */5 * * *', async () => {
         setTimeout(async () => {
-        await Backup()
+            await Backup()
         }, 15000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('0 * * * *', async () => {
         setTimeout(async () => {
-        await clearTmp()
-        await clearMemory()
-        await cekSaldoDG()
+            await clearTmp()
+            await clearMemory()
+            await cekSaldoDG()
         }, 10000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('*/5 * * * *', async () => {
         setTimeout(async () => {
-        await updateSaham()
-        await OtakuNews()
-        await addProduk()
-        await newChartCrypto()
-        await newChartSaham()
-        await checkGempa()
+            await updateSaham()
+            await OtakuNews()
+            await newChartCrypto()
+            await newChartSaham()
+            await checkGempa()
+            if (global.config.digi.ID == "" || global.config.digi.Apikey == "") return
+            await addProduk()
         }, 5000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
