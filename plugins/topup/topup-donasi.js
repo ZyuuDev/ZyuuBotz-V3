@@ -3,6 +3,7 @@ import moment from 'moment-timezone'
 
 let handler = async (m, { conn, command, usedPrefix, text }) => {
     conn.pembayaran = conn.pembayaran || {}
+    if (!global.config.OK.ID || !global.config.OK.Apikey) return m.reply('Silahkan isi ID dan Apikey di file config.js! terlebih dahulu!')
     if (/cancel/i.test(text)) {
         if (typeof conn.pembayaran[m.sender] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
         m.reply("Berhasil Menghapus Transaksi!")
