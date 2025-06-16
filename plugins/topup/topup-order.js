@@ -1,4 +1,4 @@
-import { getProduk } from "../../lib/digiflazz.js"
+import { getProduk, cekSaldo } from "../../lib/digiflazz.js"
 import crypto from "crypto"
 import fetch from "node-fetch"
 
@@ -64,6 +64,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let item = await getProduk(code)
         if (!item) return m.reply("Kode Produk Tersebut Tidak Ditemukan!")
         if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+        if (parseInt(item.price) > (await cekSaldo()).data.deposit) return m.reply("System sedang mengalami gangguan, silahkan coba beberapa saat lagi atau hubungi owner!")
         let footer = `${/MOBILE LEGEND/i.test(item.brand) ? "Contoh ID : 12345678 (2314)" : ""}
 
 Silahkan Balas/Reply pesan ini dengan ID/Nomor kamu!
