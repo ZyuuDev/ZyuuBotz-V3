@@ -146,19 +146,19 @@ if (!opts['test']) {
         setTimeout(async () => {
             await clearTmp()
             await clearMemory()
-            await cekSaldoDG()
+            if (global.config.digi.username && global.config.digi.apikey) 
+                await cekSaldoDG()
         }, 10000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('*/5 * * * *', async () => {
         setTimeout(async () => {
             await updateSaham()
-            await OtakuNews()
             await newChartCrypto()
             await newChartSaham()
             await checkGempa()
-            if (global.config.digi.ID == "" || global.config.digi.Apikey == "") return
-            await addProduk()
+            if (global.config.digi.username && global.config.digi.Apikey) 
+                await cekSaldoDG()
         }, 5000)
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
