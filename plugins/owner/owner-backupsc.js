@@ -6,7 +6,7 @@ let exec = promisify(_exec).bind(cp)
 
 let handler = async (m, { conn, isOwner, command, text }) => {
     await m.reply("Loading...")
-
+    
     let d = new Date
     let date = d.toLocaleDateString('id', {
         day: 'numeric',
