@@ -765,6 +765,7 @@ export async function handler(chatUpdate) {
                 if (!('game' in settings)) settings.game = true
                 if (!('loading' in settings)) settings.loading = false
                 if (!('loadingText' in settings)) settings.loadingText = false
+                if (!('isButton' in settings)) settings.isButton = true
             } else global.db.data.settings[this.user.jid] = {
                 self: false,
                 autoread: true,
@@ -781,7 +782,8 @@ export async function handler(chatUpdate) {
                 rpg: true,
                 game: true,
                 loading: false,
-                loadingText: false
+                loadingText: false,
+                isButton: true
             }
 
             let bot = global.db.data.bots
