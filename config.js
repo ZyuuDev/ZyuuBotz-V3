@@ -29,14 +29,16 @@ global.config = {
         lol: 'https://api.lolhuman.xyz',
         rose: 'https://api.itsrose.rest',
         xzn: 'https://skizo.tech',
-        botcahx: 'https://api.botcahx.eu.org'
+        botcahx: 'https://api.botcahx.eu.org',
+        ryhar: 'https://api.ryhar.site'
     },
 
     APIKeys: {
-        'https://api.lolhuman.xyz': '',
-        'https://api.itsrose.rest': '',
-        'https://skizo.tech': '',
-        'https://api.botcahx.eu.org': ''
+        'https://api.lolhuman.xyz': 'RyAPI',
+        'https://api.itsrose.rest': 'Rk-f5d4b183e7dd3dd0a44653678ba5107c',
+        'https://skizo.tech': 'RyHar',
+        'https://api.botcahx.eu.org': 'RyAPI',
+        'https://api.ryhar.site': 'RyAPI'
     },
 
     /*============== TEXT ==============*/
