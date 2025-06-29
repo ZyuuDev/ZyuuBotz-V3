@@ -1,5 +1,4 @@
 import axios from "axios"
-import { toAudio } from "../../lib/converter.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)
@@ -9,20 +8,18 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     conn.youtube[text] = true
     try {
         await conn.loading(m, conn)
-        const res = await axios.get(global.API("https://fastrestapis.fasturl.cloud", "/downup/ytmp4", { url: text }))
-        if (res.status !== 200) throw res
-        const { data } = res
-        const { duration, thumbnail, views, description, uploadDate } = data.result.metadata
+        const res = await axios.get(global.API("ryhar", "/api/features/downloader/youtube-audio", { url: text }, "apikey"))
+        if (!res.status) throw res.message
+        const { result } = res.data
         const caption = `
-*Judul :* ${data.result.title}
-*Durasi :* ${duration}
-*Views :* ${views}
-*Upload :* ${uploadDate}
+*Berhasil Mendownload Audio dari Youtube!*
+
+Judul : ${result.title}
+Size : ${result.size}
+Views : ${result.view}
 `.trim()
-        const chat = await conn.adReply(m.chat, caption, data.result.title, description, thumbnail, text, m)
-        const videoBuffer = await conn.getFile(data.result.media)
-        const audioBuffer = await toAudio(videoBuffer.data)
-        await conn.sendFile(m.chat, audioBuffer.data, "", "", chat, false, { mimetype: "audio/mpeg" })
+        const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
+        await conn.sendFile(m.chat, result.link, "", "", chat, false, { mimetype: "audio/mpeg" })
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[text]
