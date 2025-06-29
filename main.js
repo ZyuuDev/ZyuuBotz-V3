@@ -1,85 +1,56 @@
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-
-import './config.js';
-import cron from "node-cron";
-import { addProduk } from "./lib/digiflazz.js";
+process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'
+import './config.js'
+import cron from "node-cron"
+import { addProduk } from "./lib/digiflazz.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
+import yargs from 'yargs'
+import { spawn } from 'child_process'
+import lodash from 'lodash'
+import chalk from 'chalk'
+import { makeWASocket, protoType, serialize } from './lib/simple.js'
+import { Low, JSONFile } from 'lowdb'
+import pino from 'pino'
+import { mongoDB, mongoDBV2 } from './lib/mongoDB.js'
+import Helper from './lib/helper.js'
 import {
-    openAndCloseGC,
-    cekSaldoDG,
-    newChartCrypto,
-    newChartSaham,
-    checkSewa,
-    checkPremium,
-    resetSahamPrice,
-    resetCryptoPrice,
-    resetAll,
-    Backup,
-    resetVolumeSaham,
-    resetVolumeCrypto,
-    clearMemory,
-    OtakuNews,
-    checkGempa,
-    updateSaham,
-    clearTmp,
-    updateCrypto,
-    checkSholat,
-    checkPembayaran
-} from "./lib/autoScedule.js";
-import yargs from 'yargs';
-import { spawn } from 'child_process';
-import lodash from 'lodash';
-import chalk from 'chalk';
-import { makeWASocket, protoType, serialize } from './lib/simple.js';
-import { Low, JSONFile } from 'lowdb';
-import pino from 'pino';
-import { mongoDB, mongoDBV2 } from './lib/mongoDB.js';
-import * as os from 'os';
-import {
-    plugins,
-    loadPluginFiles,
-    pluginFolder,
-    pluginFilter
-} from './lib/plugins.js';
+	plugins,
+	loadPluginFiles,
+	pluginFolder,
+	pluginFilter
+} from './lib/plugins.js'
+const { PHONENUMBER_MCC, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys')
+const { chain } = lodash
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
 
-const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys');
-const { chain } = lodash;
-const PORT = process.env.PORT || process.env.SERVER_PORT || 3000;
+protoType()
+serialize()
 
-protoType();
-serialize();
-
-global.API = (name, path = '/', query = {}, apikeyqueryname) => {
-    const apiUrl = name in global.config.APIs ? global.config.APIs[name] : name;
-    const apiKey = apikeyqueryname ? { [apikeyqueryname]: global.config.APIKeys[apiUrl] } : {};
-    const queryString = new URLSearchParams({ ...query, ...apiKey }).toString();
-    return `${apiUrl}${path}${queryString ? '?' + queryString : ''}`;
-};
+global.API = (name, path = '/', query = {}, apikeyqueryname) => (name in global.config.APIs ? global.config.APIs[name] : name) + path + (query || apikeyqueryname ? '?' + new URLSearchParams(Object.entries({
+    ...query, ...(apikeyqueryname ? {
+        [apikeyqueryname]: global.config.APIKeys[name in global.config.APIs ? global.config.APIs[name] : name]
+    } : {})
+})) : '')
 
 global.timestamp = {
-    start: new Date()
-};
+    start: new Date
+}
 
-global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse());
-global.db = new Low(/https?:\/\//.test(global.config.database || '') ? new cloudDBAdapter(global.config.database) : /mongodb(\+srv)?:\/\//i.test(global.config.database) ? (global.config.mongoDBV2 ? new mongoDBV2(global.config.database) : new mongoDB(global.config.database)) : new JSONFile(`${global.config.nameDB ? global.config.nameDB + '_' : ''}database.json`));
+const __dirname = Helper.__dirname(import.meta.url)
+
+global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
+global.db = new Low(/https?:\/\//.test(global.config.database || '') ? new cloudDBAdapter(global.config.database) : /mongodb(\+srv)?:\/\//i.test(global.config.database) ? (global.config.mongoDBV2 ? new mongoDBV2(global.config.database) : new mongoDB(global.config.database)) : new JSONFile(`${global.config.nameDB ? global.config.nameDB + '_' : ''}database.json`))
 
 global.loadDatabase = async function loadDatabase() {
     if (global.db.READ) return new Promise((resolve) => setInterval(async function () {
         if (!global.db.READ) {
-            clearInterval(this);
-            resolve(global.db.data == null ? global.loadDatabase() : global.db.data);
+        clearInterval(this)
+        resolve(global.db.data == null ? global.loadDatabase(): global.db.data)
         }
-    }, 1000));
-
-    if (global.db.data !== null) return;
-    global.db.READ = true;
-
-    try {
-        await global.db.read();
-    } catch (error) {
-        console.error(error);
-    }
-
-    global.db.READ = null;
+    }, 1 * 1000))
+    if (global.db.data !== null) return
+    global.db.READ = true
+    await global.db.read().catch(console.error)
+    global.db.READ = null
     global.db.data = {
         users: {},
         chats: {},
@@ -87,214 +58,228 @@ global.loadDatabase = async function loadDatabase() {
         settings: {},
         bots: {},
         ...(global.db.data || {})
-    };
-    global.db.chain = chain(global.db.data);
-};
+    }
+    global.db.chain = chain(global.db.data)
+}
 
-await loadDatabase();
+loadDatabase()
 
-const authFile = `${opts._[0] || 'sessions'}`;
-const Device = (os.platform() === 'win32') ? 'Windows' : (os.platform() === 'darwin') ? 'MacOS' : 'Linux'
-const { state, saveCreds } = await useMultiFileAuthState(authFile);
-const { version, isLatest } = await fetchLatestBaileysVersion();
-
-console.log(chalk.red(`Load AuthFile from ${authFile}`));
-console.log(chalk.green(`using WA v${version.join('.')}, isLatest: ${isLatest}`));
+const authFile = `${opts._[0] || 'sessions'}`
+console.log(chalk.red(`Load AuthFile from ${authFile}`))
+const { state, saveCreds } = await useMultiFileAuthState(authFile)
+const { version, isLatest } = await fetchLatestBaileysVersion()
+console.log(chalk.green(`using WA v${version.join('.')}, isLatest: ${isLatest}`))
 
 const connectionOptions = {
     version,
-    logger: pino({ level: 'silent' }),
+    logger: pino({
+        level: 'silent'
+    }),
     printQRInTerminal: !global.config.pairingAuth,
-    browser: [Device, 'Chrome', '20.0.04'],
-    auth: state,
-    generateHighQualityLinkPreview: true,
-    syncFullHistory: false,
-};
+    browser: ['Linux', 'Chrome', ''],
+    auth: {
+        creds: state.creds,
+        keys: makeCacheableSignalKeyStore(state.keys, pino().child({
+            level: 'silent',
+            stream: 'store'
+        }))
+    }
+}
 
-global.conn = makeWASocket(connectionOptions);
-conn.isInit = false;
+global.conn = makeWASocket(connectionOptions)
+conn.isInit = false
 
 if (global.config.pairingAuth && !conn.authState.creds.registered) {
-    const phoneNumber = global.config.pairingNumber.replace(/[^0-9]/g, '');
+
+    let phoneNumber
+    if (!!global.config.pairingNumber) {
+        phoneNumber = global.config.pairingNumber.replace(/[^0-9]/g, '')
+
+        if (!Object.keys(PHONENUMBER_MCC).some(v => phoneNumber.startsWith(v))) {
+            console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
+            process.exit(0)
+        }
+    } else {
+        phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
+        phoneNumber = phoneNumber.replace(/[^0-9]/g, '')
+
+        if (!Object.keys(PHONENUMBER_MCC).some(v => phoneNumber.startsWith(v))) {
+            console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
+
+            phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
+            phoneNumber = phoneNumber.replace(/[^0-9]/g, '')
+            rl.close()
+        }
+    }
+
     setTimeout(async () => {
-        let code = await conn.requestPairingCode(phoneNumber);
-        code = code?.match(/.{1,4}/g)?.join("-") || code;
-        console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)));
-    }, 3000);
+        let code = await conn.requestPairingCode(phoneNumber)
+        code = code?.match(/.{1,4}/g)?.join("-") || code
+        console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)))
+    }, 3000)
 }
 
 loadPluginFiles(pluginFolder, pluginFilter, {
-    logger: conn.logger,
-    recursiveRead: true
-}).then(() => console.log(Object.keys(plugins)))
-    .catch(console.error);
+	logger: conn.logger,
+	recursiveRead: true
+}).then(_ => console.log(Object.keys(plugins)))
+	.catch(console.error)
 
 if (!opts['test']) {
     setInterval(async () => {
-        if (global.db.data) await global.db.write().catch(console.error);
-    }, 30000);
+        if (global.db.data) await global.db.write().catch(console.error)
+    }, 30 * 1000)
 
-    let checkBayar = false;
+    let checkBayar = false
     setInterval(async () => {
-        if (checkBayar) return;
+        if (checkBayar) return
         try {
-            checkBayar = true;
-            await checkPembayaran();
-        } catch (error) {
-            console.error(error);
+            checkBayar = true
+            await checkPembayaran()
+        } catch (e) {
+            console.error(e)
         } finally {
-            checkBayar = false;
+            checkBayar = false
         }
-    }, 10000);
+    }, 10000)
 
     cron.schedule('0 0 * * *', async () => {
         setTimeout(async () => {
-            await resetAll();
-            await resetCryptoPrice();
-            await resetSahamPrice();
-            await resetVolumeSaham();
-            await resetVolumeCrypto();
-        }, 20000);
-    }, { scheduled: true, timezone: "Asia/Jakarta" });
-
+            await resetAll()
+            await resetCryptoPrice()
+            await resetSahamPrice()
+            await resetVolumeSaham()
+            await resetVolumeCrypto()
+        }, 20000)
+    }, { scheduled: true, timezone: "Asia/Jakarta" })
+    
     cron.schedule('0 */5 * * *', async () => {
         setTimeout(async () => {
-            await Backup();
-        }, 15000);
-    }, { scheduled: true, timezone: "Asia/Jakarta" });
-
+            await Backup()
+        }, 15000)
+    }, { scheduled: true, timezone: "Asia/Jakarta" })
+    
     cron.schedule('0 * * * *', async () => {
         setTimeout(async () => {
-            await clearTmp();
-            await clearMemory();
+            await clearTmp()
+            await clearMemory()
             if (global.config.digi.username && global.config.digi.apikey) 
-                await cekSaldoDG();
-        }, 10000);
-    }, { scheduled: true, timezone: "Asia/Jakarta" });
-
+                await cekSaldoDG()
+        }, 10000)
+    }, { scheduled: true, timezone: "Asia/Jakarta" })
+    
     cron.schedule('*/5 * * * *', async () => {
         setTimeout(async () => {
-            await updateSaham();
-            await newChartCrypto();
-            await newChartSaham();
-            await checkGempa();
-            if (global.config.digi.username && global.config.digi.apikey) 
-                await addProduk();
-        }, 5000);
-    }, { scheduled: true, timezone: "Asia/Jakarta" });
-
+            await updateSaham()
+            await newChartCrypto()
+            await newChartSaham()
+            await checkGempa()
+            if (global.config.digi.username && global.config.digi.Apikey) 
+                await addProduk()
+        }, 5000)
+    }, { scheduled: true, timezone: "Asia/Jakarta" })
+    
     cron.schedule('* * * * *', async () => {
-        await updateCrypto();
-        await checkSewa();
-        await checkPremium();
-        await openAndCloseGC();
-        await checkSholat();
-    }, { scheduled: true, timezone: "Asia/Jakarta" });
+        await updateCrypto()
+        await checkSewa()
+        await checkPremium()
+        await openAndCloseGC()
+        await checkSholat()
+    }, { scheduled: true, timezone: "Asia/Jakarta" })
 }
 
-if (opts['server']) (await import('./server.js')).default(global.conn, PORT);
+if (opts['server']) (await import('./server.js')).default(global.conn, PORT)
 
 async function connectionUpdate(update) {
-    const { receivedPendingNotifications, connection, lastDisconnect, isOnline, isNewLogin } = update;
-    if (isNewLogin) conn.isInit = true;
-    if (connection === 'connecting') console.log(chalk.redBright('Mengaktifkan Bot, Mohon tunggu sebentar...'));
-    if (connection === 'open') console.log(chalk.green('Tersambung'));
-    if (isOnline) console.log(chalk.green('Status Aktif'));
-    if (!isOnline) console.log(chalk.red('Status Mati'));
-    if (receivedPendingNotifications) console.log(chalk.yellow('Menunggu Pesan Baru'));
-    if (connection === 'close') console.log(chalk.red('koneksi terputus & mencoba menyambung ulang...'));
-    global.timestamp.connect = new Date();
+    const { receivedPendingNotifications, connection, lastDisconnect, isOnline, isNewLogin } = update
+    if (isNewLogin) conn.isInit = true
+    if (connection == 'connecting') console.log(chalk.redBright('Mengaktifkan Bot, Mohon tunggu sebentar...'))
+    if (connection == 'open') console.log(chalk.green('Tersambung'))
+    if (isOnline == true) console.log(chalk.green('Status Aktif'))
+    if (isOnline == false) console.log(chalk.red('Status Mati'))
+    if (receivedPendingNotifications) console.log(chalk.yellow('Menunggu Pesan Baru'))
+    if (connection == 'close') console.log(chalk.red('koneksi terputus & mencoba menyambung ulang...'))
+    global.timestamp.connect = new Date
     if (lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode !== DisconnectReason.loggedOut) {
-        await global.reloadHandler(true);
-        console.log(chalk.red('Connecting...'));
+        await global.reloadHandler(true)
+        console.log(chalk.red('Connecting...'))
     }
-    if (global.db.data == null) await global.loadDatabase();
+    if (global.db.data == null) await global.loadDatabase()
 }
 
-process.on('uncaughtException', console.error);
+process.on('uncaughtException', console.error)
 
-let isInit = true;
-let handler = await import('./handler.js');
+let isInit = true
+let handler = await import('./handler.js')
 
 global.reloadHandler = async function (restatConn) {
     try {
-        const Handler = await import(`./handler.js?update=${Date.now()}`).catch(console.error);
-        if (Object.keys(Handler || {}).length) handler = Handler;
-    } catch (error) {
-        console.error(error);
+        const Handler = await import(`./handler.js?update=${Date.now()}`).catch(console.error)
+        if (Object.keys(Handler || {}).length) handler = Handler
+    } catch (e) {
+        console.error(e)
     }
     if (restatConn) {
-        const oldChats = global.conn.chats;
+        const oldChats = global.conn.chats
         try {
-            global.conn.ws.close();
-        } catch (error) {
-            console.error(error);
-        }
-        conn.ev.removeAllListeners();
+        global.conn.ws.close()
+        } catch {}
+        conn.ev.removeAllListeners()
         global.conn = makeWASocket(connectionOptions, {
-            chats: oldChats
-        });
-        isInit = true;
+        chats: oldChats
+        })
+        isInit = true
     }
     if (!isInit) {
-        conn.ev.off('messages.upsert', conn.handler);
-        conn.ev.off('group-participants.update', conn.participantsUpdate);
-        conn.ev.off('message.delete', conn.onDelete);
-        conn.ev.off('connection.update', conn.connectionUpdate);
-        conn.ev.off('creds.update', conn.credsUpdate);
+        conn.ev.off('messages.upsert', conn.handler)
+        conn.ev.off('group-participants.update', conn.participantsUpdate)
+        conn.ev.off('message.delete', conn.onDelete)
+        conn.ev.off('connection.update', conn.connectionUpdate)
+        conn.ev.off('creds.update', conn.credsUpdate)
     }
-    conn.spromote = '@user sekarang admin!';
-    conn.sdemote = '@user sekarang bukan admin!';
-    conn.welcome = 'Hallo @user Selamat datang di @subject\n\n@desc';
-    conn.bye = 'Selamat tinggal @user';
-    conn.sRevoke = 'Link group telah diubah ke \n@revoke';
-    conn.handler = handler.handler.bind(global.conn);
-    conn.participantsUpdate = handler.participantsUpdate.bind(global.conn);
-    conn.onDelete = handler.deleteUpdate.bind(global.conn);
-    conn.connectionUpdate = connectionUpdate.bind(global.conn);
-    conn.credsUpdate = saveCreds.bind(global.conn);
+    conn.spromote = '@user sekarang admin!'
+    conn.sdemote = '@user sekarang bukan admin!'
+    conn.welcome = 'Hallo @user Selamat datang di @subject\n\n@desc'
+    conn.bye = 'Selamat tinggal @user'
+    conn.sRevoke = 'Link group telah diubah ke \n@revoke'
+    conn.handler = handler.handler.bind(global.conn)
+    conn.participantsUpdate = handler.participantsUpdate.bind(global.conn)
+    conn.onDelete = handler.deleteUpdate.bind(global.conn)
+    conn.connectionUpdate = connectionUpdate.bind(global.conn)
+    conn.credsUpdate = saveCreds.bind(global.conn)
 
-    conn.ev.on('messages.upsert', conn.handler);
-    conn.ev.on('group-participants.update', conn.participantsUpdate);
-    conn.ev.on('message.delete', conn.onDelete);
-    conn.ev.on('connection.update', conn.connectionUpdate);
-    conn.ev.on('creds.update', conn.credsUpdate);
-    isInit = false;
-    return true;
-};
-
-await global.reloadHandler();
-
-async function _quickTest() {
-    let test = await Promise.all([
-        spawn('ffmpeg'),
-        spawn('ffprobe'),
-        spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-filter_complex', 'color', '-frames:v', '1', '-f', 'webp', '-']),
-        spawn('convert'),
-        spawn('magick'),
-        spawn('gm'),
-        spawn('find', ['--version'])
-    ].map(p => {
-        return Promise.race([
-            new Promise(resolve => {
-                p.on('close', code => {
-                    resolve(code !== 127);
-                });
-            }),
-            new Promise(resolve => {
-                p.on('error', _ => resolve(false));
-            })
-        ]);
-    }));
-
-    let [ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find] = test;
-    console.log(test);
-    let s = global.support = { ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find };
-    Object.freeze(global.support);
-
-    if (!s.ffmpeg) conn.logger.warn('Please install ffmpeg for sending videos (pkg install ffmpeg)');
-    if (s.ffmpeg && !s.ffmpegWebp) conn.logger.warn('Stickers may not animated without libwebp on ffmpeg (--enable-libwebp while compiling ffmpeg)');
-    if (!s.convert && !s.magick && !s.gm) conn.logger.warn('Stickers may not work without imagemagick if libwebp on ffmpeg is not installed (pkg install imagemagick)');
+    conn.ev.on('messages.upsert', conn.handler)
+    conn.ev.on('group-participants.update', conn.participantsUpdate)
+    conn.ev.on('message.delete', conn.onDelete)
+    conn.ev.on('connection.update', conn.connectionUpdate)
+    conn.ev.on('creds.update', conn.credsUpdate)
+    isInit = false
+    return true
 }
 
-_quickTest().then(() => conn.logger.info('☑️ Quick Test Done')).catch(console.error);
+await global.reloadHandler()
+
+async function _quickTest() {
+    let test = await Promise.all([spawn('ffmpeg'), spawn('ffprobe'), spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-filter_complex', 'color', '-frames:v', '1', '-f', 'webp', '-']), spawn('convert'), spawn('magick'), spawn('gm'), spawn('find', ['--version'])].map(p => {
+        return Promise.race([
+        new Promise(resolve => {
+            p.on('close', code => {
+            resolve(code !== 127)
+            })
+        }),
+        new Promise(resolve => {
+            p.on('error', _ => resolve(false))
+        })
+        ])
+    }))
+    let [ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find] = test
+    console.log(test)
+    let s = global.support = { ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find }
+    Object.freeze(global.support)
+
+    if (!s.ffmpeg) conn.logger.warn('Please install ffmpeg for sending videos (pkg install ffmpeg)')
+    if (s.ffmpeg && !s.ffmpegWebp) conn.logger.warn('Stickers may not animated without libwebp on ffmpeg (--enable-ibwebp while compiling ffmpeg)')
+    if (!s.convert && !s.magick && !s.gm) conn.logger.warn('Stickers may not work without imagemagick if libwebp on ffmpeg doesnt isntalled (pkg install imagemagick)')
+}
+
+_quickTest().then(() => conn.logger.info('☑️ Quick Test Done')).catch(console.error)
