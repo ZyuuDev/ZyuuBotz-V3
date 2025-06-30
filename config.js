@@ -69,7 +69,12 @@ global.config = {
     
     /*============== TAX ==============*/
     taxRate: 0.05,
-    taxMax: 2000
+    taxMax: 2000,
+
+    /*============== OTHERS ==============*/
+    // You can add more configurations here
+    botUtama: true,
+    botKe: 0
 }
 
 /*============== EMOJI ==============*/
