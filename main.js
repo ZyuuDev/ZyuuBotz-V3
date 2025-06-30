@@ -12,13 +12,9 @@ import { Low, JSONFile } from 'lowdb'
 import pino from 'pino'
 import { mongoDB, mongoDBV2 } from './lib/mongoDB.js'
 import Helper from './lib/helper.js'
-import {
-	plugins,
-	loadPluginFiles,
-	pluginFolder,
-	pluginFilter
-} from './lib/plugins.js'
-const { PHONENUMBER_MCC, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys')
+import cloudDBAdapter from './lib/cloudDBAdapter.js'
+import { loadPluginFiles, pluginFolder, pluginFilter } from './lib/plugins.js'
+const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys')
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
 
@@ -38,7 +34,36 @@ global.timestamp = {
 const __dirname = Helper.__dirname(import.meta.url)
 
 global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
-global.db = new Low(/https?:\/\//.test(global.config.database || '') ? new cloudDBAdapter(global.config.database) : /mongodb(\+srv)?:\/\//i.test(global.config.database) ? (global.config.mongoDBV2 ? new mongoDBV2(global.config.database) : new mongoDB(global.config.database)) : new JSONFile(`${global.config.nameDB ? global.config.nameDB + '_' : ''}database.json`))
+
+let adapter
+const dbUri = global.config?.database ?? ''
+const dbName = global.config?.nameDB ?? ''
+
+try {
+    if (/^https?:\/\//i.test(dbUri)) {
+        console.log('Menggunakan cloudDBAdapter')
+        adapter = new cloudDBAdapter(dbUri)
+
+    } else if (/^mongodb(\+srv)?:\/\//i.test(dbUri)) {
+        console.log(`Menggunakan ${global.config.mongoDBV2 ? 'mongoDBV2' : 'mongoDB'}`)
+        adapter = global.config.mongoDBV2
+            ? new mongoDBV2(dbUri)
+            : new mongoDB(dbUri)
+
+    } else {
+        const filePath = `${dbName ? dbName + '_' : ''}database.json`
+        console.log(`Menggunakan file lokal: ${filePath}`)
+        adapter = new JSONFile(filePath)
+    }
+
+    global.db = new Low(adapter)
+    console.log('Inisialisasi database berhasil')
+
+} catch (err) {
+    console.error('Gagal menginisialisasi database:', err)
+    process.exit(1)
+}
+
 
 global.loadDatabase = async function loadDatabase() {
     if (global.db.READ) return new Promise((resolve) => setInterval(async function () {
@@ -65,10 +90,10 @@ global.loadDatabase = async function loadDatabase() {
 loadDatabase()
 
 const authFile = `${opts._[0] || 'sessions'}`
-console.log(chalk.red(`Load AuthFile from ${authFile}`))
+console.log(chalk.red(`[AUTH] Load AuthFile from ${authFile}`))
 const { state, saveCreds } = await useMultiFileAuthState(authFile)
 const { version, isLatest } = await fetchLatestBaileysVersion()
-console.log(chalk.green(`using WA v${version.join('.')}, isLatest: ${isLatest}`))
+console.log(chalk.green(`[BAILEYS] using WA v${version.join('.')}, isLatest: ${isLatest}`))
 
 const connectionOptions = {
     version,
@@ -92,10 +117,11 @@ conn.isInit = false
 if (global.config.pairingAuth && !conn.authState.creds.registered) {
 
     let phoneNumber
+    const PHONE_CC = await (await fetch('https://raw.githubusercontent.com/clicknetcafe/json-db/refs/heads/main/data/countryphonecode.json')).json()
     if (!!global.config.pairingNumber) {
         phoneNumber = global.config.pairingNumber.replace(/[^0-9]/g, '')
 
-        if (!Object.keys(PHONENUMBER_MCC).some(v => phoneNumber.startsWith(v))) {
+        if (!Object.keys(PHONE_CC).some(v => phoneNumber.startsWith(v))) {
             console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
             process.exit(0)
         }
@@ -103,7 +129,7 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
         phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
         phoneNumber = phoneNumber.replace(/[^0-9]/g, '')
 
-        if (!Object.keys(PHONENUMBER_MCC).some(v => phoneNumber.startsWith(v))) {
+        if (!Object.keys(PHONE_CC).some(v => phoneNumber.startsWith(v))) {
             console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
 
             phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
@@ -122,8 +148,7 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
 loadPluginFiles(pluginFolder, pluginFilter, {
 	logger: conn.logger,
 	recursiveRead: true
-}).then(_ => console.log(Object.keys(plugins)))
-	.catch(console.error)
+}).catch(console.error)
 
 if (!opts['test']) {
     setInterval(async () => {
@@ -150,22 +175,22 @@ if (!opts['test']) {
             await resetSahamPrice()
             await resetVolumeSaham()
             await resetVolumeCrypto()
-        }, 20000)
+        }, 20000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('0 */5 * * *', async () => {
         setTimeout(async () => {
             await Backup()
-        }, 15000)
+        }, 15000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('0 * * * *', async () => {
         setTimeout(async () => {
-            await clearTmp()
-            await clearMemory()
-            if (global.config.digi.username && global.config.digi.apikey) 
+            clearTmp()
+            clearMemory()
+            if (global.config.digi.username && global.config.digi.apikey && global.config.botUtama) 
                 await cekSaldoDG()
-        }, 10000)
+        }, 10000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('*/5 * * * *', async () => {
@@ -174,9 +199,9 @@ if (!opts['test']) {
             await newChartCrypto()
             await newChartSaham()
             await checkGempa()
-            if (global.config.digi.username && global.config.digi.Apikey) 
+            if (global.config.digi.username && global.config.digi.Apikey && global.config.botUtama) 
                 await addProduk()
-        }, 5000)
+        }, 5000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
     
     cron.schedule('* * * * *', async () => {
@@ -222,11 +247,11 @@ global.reloadHandler = async function (restatConn) {
     if (restatConn) {
         const oldChats = global.conn.chats
         try {
-        global.conn.ws.close()
+            global.conn.ws.close()
         } catch {}
-        conn.ev.removeAllListeners()
-        global.conn = makeWASocket(connectionOptions, {
-        chats: oldChats
+            conn.ev.removeAllListeners()
+            global.conn = makeWASocket(connectionOptions, {
+            chats: oldChats
         })
         isInit = true
     }
@@ -262,18 +287,17 @@ await global.reloadHandler()
 async function _quickTest() {
     let test = await Promise.all([spawn('ffmpeg'), spawn('ffprobe'), spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-filter_complex', 'color', '-frames:v', '1', '-f', 'webp', '-']), spawn('convert'), spawn('magick'), spawn('gm'), spawn('find', ['--version'])].map(p => {
         return Promise.race([
-        new Promise(resolve => {
-            p.on('close', code => {
-            resolve(code !== 127)
+            new Promise(resolve => {
+                p.on('close', code => {
+                    resolve(code !== 127)
+                })
+            }),
+            new Promise(resolve => {
+                p.on('error', _ => resolve(false))
             })
-        }),
-        new Promise(resolve => {
-            p.on('error', _ => resolve(false))
-        })
         ])
     }))
     let [ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find] = test
-    console.log(test)
     let s = global.support = { ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find }
     Object.freeze(global.support)
 
