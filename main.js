@@ -11,7 +11,6 @@ import { makeWASocket, protoType, serialize } from './lib/simple.js'
 import { Low, JSONFile } from 'lowdb'
 import pino from 'pino'
 import { mongoDB, mongoDBV2 } from './lib/mongoDB.js'
-import Helper from './lib/helper.js'
 import cloudDBAdapter from './lib/cloudDBAdapter.js'
 import { loadPluginFiles, pluginFolder, pluginFilter } from './lib/plugins.js'
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import('@whiskeysockets/baileys')
