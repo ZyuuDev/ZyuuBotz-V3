@@ -31,8 +31,6 @@ global.timestamp = {
     start: new Date
 }
 
-const __dirname = Helper.__dirname(import.meta.url)
-
 global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
 
 let adapter
@@ -100,15 +98,16 @@ const connectionOptions = {
     logger: pino({
         level: 'silent'
     }),
-    printQRInTerminal: !global.config.pairingAuth,
-    browser: ['Linux', 'Chrome', ''],
+    // printQRInTerminal: !global.config.pairingAuth,
     auth: {
         creds: state.creds,
         keys: makeCacheableSignalKeyStore(state.keys, pino().child({
             level: 'silent',
             stream: 'store'
         }))
-    }
+    },
+    retryRequestDelayMs: 3000,
+    generateHighQualityLinkPreview: true
 }
 
 global.conn = makeWASocket(connectionOptions)
