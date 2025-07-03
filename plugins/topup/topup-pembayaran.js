@@ -1,6 +1,8 @@
 import { getProduk, orderProduk } from "../../lib/digiflazz.js"
 import moment from 'moment-timezone'
 import fs from 'fs'
+import createPayment from '../../lib/createPayment.js'
+
 let handler = async (m, { conn, usedPrefix, command, text }) => {
     let [code, number, harga, produk, payment, cancel] = text.split("|")
     switch (payment) {
@@ -34,7 +36,8 @@ _Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah di
 _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
 `.trim()
 
-            await conn.textOptions(m.chat, caption, fs.readFileSync("./media/qris.jpg"), [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
+            let { qrCode } = await createPayment(harga, global.config.qris)
+            await conn.textOptions(m.chat, caption, qrCode, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
             conn.pembayaran[m.sender] = { chat: m.chat, type: "qris", refID, code, produk, harga, number, time: Date.now(),
                 expired: setTimeout(() => {
                     m.reply("Transaksi telah Expired!")
