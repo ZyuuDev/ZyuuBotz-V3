@@ -1,20 +1,19 @@
-const { spawn } = require('child_process')
-const cp = require('child_process')
-// const chalk = require('chalk')
-const { promisify } = require('util')
-const exec = promisify(cp.exec).bind(cp)
+import { spawn } from 'child_process';
+import { exec as _exec } from 'child_process';
+import { promisify } from 'util';
 
+const exec = promisify(_exec).bind(null);
 
 function start(cmd) {
-	return spawn(cmd, [], {
-		stdio: ['inherit', 'inherit', 'inherit', 'ipc']
-	})
+    return spawn(cmd, [], {
+        stdio: ['inherit', 'inherit', 'inherit', 'ipc']
+    });
 }
 
-start('clear')
+start('clear');
 
-// start('screenfetch')
+// start('screenfetch');
 
-start('bash')
+start('bash');
 
-console.log('terminal ready to use!')
+console.log('terminal ready to use!');
