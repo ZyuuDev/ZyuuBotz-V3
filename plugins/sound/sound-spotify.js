@@ -25,7 +25,7 @@ Album Info :
         } else {
             let response = await axios.get(global.API("ryhar", "/api/search/spotify-search", { q: text }, "apikey"))
             let { result } = response.data
-            let list = result.map((v, i) => {
+            let list = result.tracks.items.map((v, i) => {
                 return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
             })
             await conn.textList(m.chat, `Terdapat *${result.tracks.items.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, {
