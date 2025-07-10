@@ -28,17 +28,17 @@ Album Info :
             let list = result.map((v, i) => {
                 return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
             })
-            await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, {
+            await conn.textList(m.chat, `Terdapat *${result.tracks.items.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, {
                 contextInfo: {
                     externalAdReply: {
                         showAdAttribution: false,
                         mediaType: 1,
-                        title: result[0].name,
-                        body: `Artist By ${result[0].artists[0].name}`,
-                        thumbnail: (await conn.getFile("https://external-content.duckduckgo.com/iu/?u=" + result[0].album.images[0].url)).data,
+                        title: result.tracks.items[0].name,
+                        body: `Artist By ${result.tracks.items[0].artists[0].name}`,
+                        thumbnail: (await conn.getFile("https://external-content.duckduckgo.com/iu/?u=" + result.tracks.items[0].album.images[0].url)).data,
                         renderLargerThumbnail: true,
-                        mediaUrl: result[0].external_urls.spotify,
-                        sourceUrl: result[0].external_urls.spotify
+                        mediaUrl: result.tracks.items[0].external_urls.spotify,
+                        sourceUrl: result.tracks.items[0].external_urls.spotify
                     }
                 }
             })
