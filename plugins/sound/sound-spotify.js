@@ -23,7 +23,7 @@ Album Info :
             let chat = await conn.sendFile(m.chat, 'https://external-content.duckduckgo.com/iu/?u=' + result.album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [result.id, result.album.id] })
             await conn.sendFile(m.chat, result.audio, null, null, chat, false, { mimetype: "audio/mpeg" })
         } else {
-            let response = await axios.get(global.API("ryhar", "/api/search/spotify-search", { query: text }, "apikey"))
+            let response = await axios.get(global.API("ryhar", "/api/search/spotify-search", { q: text }, "apikey"))
             let { result } = response.data
             let list = result.map((v, i) => {
                 return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
