@@ -31,7 +31,7 @@ global.config = {
         rose: 'https://api.itsrose.rest',
         xzn: 'https://skizo.tech',
         botcahx: 'https://api.botcahx.eu.org',
-        ryhar: 'https://api.ryhar.site'
+        ryhar: 'https://api.ryhar.my.id'
     },
 
     APIKeys: {
@@ -39,7 +39,7 @@ global.config = {
         'https://api.itsrose.rest': 'Rk-f5d4b183e7dd3dd0a44653678ba5107c',
         'https://skizo.tech': 'RyHar',
         'https://api.botcahx.eu.org': 'RyAPI',
-        'https://api.ryhar.site': 'RyAPI'
+        'https://api.ryhar.my.id': 'RyAPI'
     },
 
     /*============== TEXT ==============*/

@@ -5,7 +5,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
         if (!text) return m.reply(`Masukan judul lagu atau link spotify! \n\nContoh : \n${usedPrefix + command} rewrite the star \n${usedPrefix + command} https://open.spotify.com/track/65fpYBrI8o2cfrwf2US4gq`)
         await conn.loading(m, conn)
         if (/http(s)?:\/\/open.spotify.com\/track\/[-a-zA-Z0-9]+/i.test(text)) {
-            let response = await axios.get(global.API("ryhar", "/api/features/downloader/spotify", { url: text }, "apikey"))
+            let response = await axios.get(global.API("ryhar", "/api/downloader/spotify", { url: text }, "apikey"))
             let { result } = response.data
             let caption = `
 _*${result.name}*_
@@ -23,7 +23,7 @@ Album Info :
             let chat = await conn.sendFile(m.chat, 'https://external-content.duckduckgo.com/iu/?u=' + result.album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [result.id, result.album.id] })
             await conn.sendFile(m.chat, result.audio, null, null, chat, false, { mimetype: "audio/mpeg" })
         } else {
-            let response = await axios.get(global.API("ryhar", "/api/features/search/spotify-search", { query: text }, "apikey"))
+            let response = await axios.get(global.API("ryhar", "/api/search/spotify-search", { query: text }, "apikey"))
             let { result } = response.data
             let list = result.map((v, i) => {
                 return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]

@@ -8,7 +8,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     conn.youtube[text] = true
     try {
         await conn.loading(m, conn)
-        const res = await axios.get(global.API("ryhar", "/api/features/downloader/youtube-audio", { url: text }, "apikey"))
+        const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-audio", { url: text }, "apikey"))
         if (!res.status) throw res.message
         const { result } = res.data
         const caption = `

@@ -80,6 +80,6 @@ async function fakechat(text, name, avatar, url = false) {
         }]
     }
 
-    let { data } = await axios.post('https://quote.ryhar.site/generate', url ? body1: body2)
+    let { data } = await axios.post('https://quote.ryhar.my.id/generate', url ? body1: body2)
     return Buffer.from(data.result.image, "base64")
 }
