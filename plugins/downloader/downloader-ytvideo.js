@@ -8,10 +8,17 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     conn.youtube[text] = true
     try {
         await conn.loading(m, conn)
+        let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
         const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
         const { result } = res.data
         if (result.success) throw result.message
-        await conn.sendFile(m.chat, result.link, "", result.title, m)
+        const buffer = await conn.getFile(result.link)
+        const fileSize = buffer.data.length
+        if ((fileSize / 1024 / 1024) > 50) {
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral })
+        } else {
+            await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
+        }
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[text]
