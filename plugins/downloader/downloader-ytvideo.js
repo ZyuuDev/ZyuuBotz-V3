@@ -8,19 +8,10 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     conn.youtube[text] = true
     try {
         await conn.loading(m, conn)
-        const res = await axios.get(global.API("https://fastrestapis.fasturl.cloud", "/downup/ytmp4", { url: text }))
-        if (res.status !== 200) throw res
-        const { data } = res
-        const { duration, thumbnail, views, description, uploadDate } = data.result.metadata
-        const caption = `
-*Judul :* ${data.result.title}
-*Durasi :* ${duration}
-*Views :* ${views}
-*Upload :* ${uploadDate}
-`.trim()
-        const chat = await conn.adReply(m.chat, caption, data.result.title, description, thumbnail, text, m)
-        const videoBuffer = await conn.getFile(data.result.media)
-        await conn.sendFile(m.chat, videoBuffer.data, "", "", chat)
+        const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
+        if (!res.success) throw res.message
+        const { result } = res.data
+        await conn.sendFile(m.chat, result.link, "", result.title, m, false, { mimetype: "video/mp4" })
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[text]
