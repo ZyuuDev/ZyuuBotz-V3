@@ -12,7 +12,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!res.success) throw res.message
         const { result } = res.data
         const buffer = await conn.getFile(result.link)
-        await conn.sendFile(m.chat, buffer.data, "", result.title, m, false, { mimetype: "video/mp4" })
+        await conn.sendFile(m.chat, buffer.data, "", result.title, m)
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[text]
