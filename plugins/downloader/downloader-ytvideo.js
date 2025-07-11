@@ -11,7 +11,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
         if (!res.success) throw res.message
         const { result } = res.data
-        await conn.sendFile(m.chat, result.link, "", result.title, m, false, { mimetype: "video/mp4" })
+        const buffer = await conn.getFile(result.link)
+        await conn.sendFile(m.chat, buffer.data, "", result.title, m, false, { mimetype: "video/mp4" })
     } finally {
         await conn.loading(m, conn, true)
         delete conn.youtube[text]
