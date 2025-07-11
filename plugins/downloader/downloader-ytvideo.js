@@ -9,8 +9,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
         await conn.loading(m, conn)
         const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
-        if (!res.success) throw res.message
         const { result } = res.data
+        if (!result.success) throw result.message
         const buffer = await conn.getFile(result.link)
         await conn.sendFile(m.chat, buffer.data, "", result.title, m)
     } finally {
