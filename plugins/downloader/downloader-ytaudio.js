@@ -15,8 +15,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Berhasil Mendownload Audio dari Youtube!*
 
 Judul : ${result.title}
-Size : ${result.size}
-Views : ${result.view}
+Deskripsi : ${result.description}
 `.trim()
         const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
         await conn.sendFile(m.chat, result.link, "", "", chat, false, { mimetype: "audio/mpeg" })

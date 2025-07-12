@@ -14,10 +14,17 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         if (result.success) throw result.message
         const buffer = await conn.getFile(result.link)
         const fileSize = buffer.data.length
+        const caption = `
+*Berhasil Mendownload Video dari Youtube!*
+
+Judul : ${result.title}
+Deskripsi : ${result.description}
+`.trim()
+        const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
         if ((fileSize / 1024 / 1024) > 50) {
-            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral })
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: chat, ephemeralExpiration: ephemeral })
         } else {
-            await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
+            await conn.sendFile(m.chat, buffer.data, result.title, "", chat, false, { mimetype: buffer.mime })
         }
     } finally {
         await conn.loading(m, conn, true)
