@@ -29,7 +29,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: `Premium ${hari} Hari`, time: Date.now() })
     } else if (hari && !deposit ){
         hari = hari.match(/\d+/g).join('')
-        if (!/10|20|30|40|50|60|70|80|90|100/i.test(hari)) return m.reply(`Kamu ingin premium berapa hari? \n\nContoh: \n${usedPrefix + command} 15`)
+        if (!/15|30|45|60/i.test(hari)) return m.reply(`Kamu ingin premium berapa hari? \n\nContoh: \n${usedPrefix + command} 15`)
         let harga = calculateValue(hari)
         let head = `Nomor : ${m.sender.split("@")[0]}`
         await conn.textList(m.chat, `${head} \n\nSilahkan Pilih Metode Pembayaran Kamu!`, false, [
@@ -39,15 +39,16 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     } else {
         let caption = `
 ❏ *_Harga Premium_*
-❃ _10 Hari / 5k_
-❃ _20 Hari / 10k_
-❃ _30 Hari / 15k_
-❃ _40 Hari / 20k_
+❃ _15 Hari / 5k_
+❃ _30 Hari / 10k_
+❃ _45 Hari / 15k_
+❃ _60 Hari / 20k_
 
 ❏ *_Fitur_*
 ❃ _Unlimited Limit_
 ❃ _Nsfw_
 ❃ _Bebas Pakai Bot Di Pc_
+❃ _No Limit Command_
 ❃ _Dan Lain Lain_
 
 Minat? Silahkan Chat Nomor Owner Dibawah 
@@ -141,7 +142,7 @@ function wish() {
 
 function calculateValue(days) {
     const valuePer15Days = 5000
-    const valuePerDay = valuePer15Days / 10
+    const valuePerDay = valuePer15Days / 15
     const totalValue = days * valuePerDay
     return parseInt(totalValue)
 }
