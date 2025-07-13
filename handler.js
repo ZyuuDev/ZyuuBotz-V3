@@ -1009,12 +1009,6 @@ export async function handler(chatUpdate) {
                     }
                 }
 
-                for (let id in Object.keys(bot.replyText)) {
-                    if (Date.now - bot.replyText[id]?.time > 86400000) {
-                        delete bot.replyText[id]
-                    }
-                }
-
                 if (plugin.mods && !isMods) {
                     fail('mods', m, this)
                     continue

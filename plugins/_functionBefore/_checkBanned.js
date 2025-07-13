@@ -1,4 +1,4 @@
-export async function all(m) {
+export async function before(m) {
     let user = global.db.data.users
     let chat = global.db.data.chats
 
