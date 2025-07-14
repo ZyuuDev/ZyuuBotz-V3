@@ -5,24 +5,28 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     const channelCode = text.split('https://whatsapp.com/channel/')[1]
     const res = await conn.newsletterMetadata("invite", channelCode)
-    console.log(res)
-    if (!res?.id) return conn.reply(m.chat, '❌ Gagal mengambil info channel.', m)
+
+    if (!res?.id) return conn.reply(m.chat, 'Gagal mengambil info channel..', m)
 
     const verified = res.verification === 'VERIFIED' ? '✅ Ya' : '❌ Tidak'
     const status = res.state === 'ACTIVE' ? '🟢 Aktif' : '🔴 Tidak aktif'
 
-    const teks = `
-*Nama Channel:* ${res.name}
-*ID Channel:* ${res.id}
-*Followers:* ${res.subscribers?.toLocaleString('id-ID') || 0}
-*Verified:* ${verified}
-*Status:* ${status}
-*Link:* https://chat.whatsapp.com/${channelCode}
+    const caption = `
+Nama Channel: ${res.name}
+ID Channel: ${res.id}
+Dibuat Pada: ${res.creation_time}
+Status: ${status}
+Verified: ${verified}
+Total Subscribers: ${res.subscribers.toLocaleString('id-ID')}
+
+Deskripsi:
+${res.description}
 `.trim()
-    await conn.reply(m.chat, teks, m)
+
+    await conn.adReply(m.chat, caption, 'S T A L K C H A N N E L', '', res.preview, text, m)
   } catch (err) {
     console.error(err)
-    await conn.reply(m.chat, '❌ Gagal mengambil info channel.', m)
+    m.reply('Gagal mengambil info channel..')
   }
 }
 
