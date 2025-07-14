@@ -1,3 +1,5 @@
+import moment from 'moment-timezone'
+
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan link channel! \n\nContoh: \n${usedPrefix + command} https://whatsapp.com/channel/...`)
   if (!text.includes('https://whatsapp.com/channel/')) return m.reply(`Link channel salah! \n\nContoh: \n${usedPrefix + command} https://whatsapp.com/channel/...`)
@@ -12,12 +14,12 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     const status = res.state === 'ACTIVE' ? 'Aktif' : 'Tidak aktif'
 
     const caption = `
-Nama : ${res.name}
-ID : ${res.id}
-Dibuat Pada : ${res.creation_time.toLocaleString('id-ID')}
-Status : ${status}
-Verified : ${verified}
-Total Subscribers : ${res.subscribers.toLocaleString('id-ID')}
+Nama : *${res.name}*
+ID : *${res.id}*
+Dibuat Pada : *${moment(res.createdAt).tz('Asia/Jakarta').format('D MMMM, YYYY [Pukul] HH:mm')}*
+Status : *${status}*
+Verified : *${verified}*
+Total Subscribers : *${res.subscribers.toLocaleString('id-ID')}*
 
 Deskripsi :
 _${res.description}_
