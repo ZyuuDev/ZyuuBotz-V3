@@ -8,6 +8,7 @@ global.config = {
     github: '',
     group: '',
     website: '',
+    idch: '',
 
     /*============== PAYMENT ==============*/
     dana: '',
