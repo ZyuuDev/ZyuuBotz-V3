@@ -2,7 +2,7 @@ import axios from "axios"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)
-    if (!text.match(/(?:https?:\/{2})?(?:w{3}\.)?youtu(?:be)?\.(?:com|be)(?:\/watch\?v=|\/)([0-9A-Za-z_-]{11})/g)) return m.reply("Itu bukan link Youtube!")
+    if (!text.match(/(?:https?:\/{2})?(?:w{3}\.)?youtu(?:be)?/g)) return m.reply("Itu bukan link Youtube!")
     if (!conn.youtube) conn.youtube = {}
     if (conn.youtube[text]) return m.reply("Sedang mendownload audio, silahkan tunggu sebentar")
     conn.youtube[text] = true
@@ -15,7 +15,6 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Berhasil Mendownload Audio dari Youtube!*
 
 Judul : ${result.title}
-Deskripsi : ${result.description}
 `.trim()
         const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
         await conn.sendFile(m.chat, result.link, "", "", chat, false, { mimetype: "audio/mpeg" })

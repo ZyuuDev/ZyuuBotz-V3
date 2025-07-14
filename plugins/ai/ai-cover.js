@@ -24,7 +24,7 @@ ${usedPrefix + command} zeta
     conn.coverai[m.sender] = "proses"
     let media = await q.download()
     let cover = await aiCover(char, media)
-    await conn.sendFile(m.chat, cover.base64, "", "", m, true)
+    await conn.sendFile(m.chat, cover.base64, "", "", m, false, { mimetype: "image/jpeg" })
   } finally {
     await conn.loading(m, conn, true)
     delete conn.coverai[m.sender]
