@@ -52,7 +52,6 @@ ${!isOwner || m.chat.endsWith("@g.us") ? `
 • allgame ${bot.game ? '*( ON )*' : '*( OFF )*'}
 • loading ${bot.loading ? '*( ON )*' : '*( OFF )*'}
 • loadingText ${bot.loadingText ? '*( ON )*' : '*( OFF )*'}
-• button ${bot.isButton ? '*( ON )*' : '*( OFF )*'}
 ` : ""}
 ––––––––––––––––––––––––
 
@@ -344,14 +343,6 @@ ${usedPrefix + command} adminonly
                 return false
             }
             bot.game = isEnable
-            break
-        case 'loading':
-            isAll = true
-            if (!isOwner) {
-                global.dfail('owner', m, conn)
-                return false
-            }
-            bot.loading = isEnable
             break
         case 'noerror':
             isAll = true
