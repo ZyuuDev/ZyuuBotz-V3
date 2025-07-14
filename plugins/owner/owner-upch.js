@@ -2,8 +2,14 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   const q = m.quoted ? m.quoted : m
   const mime = (q.msg || q).mimetype || ''
   if (!text && !mime) return m.reply(`Mana pesan yang akan dikirim? \n\nContoh:\n${usedPrefix + command} Hai!`)
-  await conn.copyNForward(global.config.idch, m)
-  await m.reply('Pesan berhasil dikirim!')
+  if (mime) {
+    const caption = text ? text : m.quoted ? m.quoted.text : ''
+    const buffer = await q.download()
+    await conn.sendFile(global.config.idch, buffer, '', caption, m)
+  } else {
+    await conn.reply(global.config.idch, m.quoted ? m.quoted.text : text, m)
+  }
+  m.reply('Pesan berhasil dikirim!')
 }
 handler.help = ['upch']
 handler.tags = ['owner']
