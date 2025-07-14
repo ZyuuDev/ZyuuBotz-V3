@@ -66,7 +66,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.welcome = isEnable
             } else return global.dfail('group', m, conn)
@@ -75,7 +75,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.notifAdzan = isEnable
             } else return global.dfail('group', m, conn)
@@ -84,7 +84,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiBot = isEnable
             } else return global.dfail('group', m, conn)
@@ -93,7 +93,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.otakuNews = isEnable
             } else return global.dfail('group', m, conn)
@@ -102,7 +102,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.komikuNews = isEnable
             } else return global.dfail('group', m, conn)
@@ -111,7 +111,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiImage = isEnable
             } else return global.dfail('group', m, conn)
@@ -120,7 +120,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.notifgempa = isEnable
             } else return global.dfail('group', m, conn)
@@ -129,7 +129,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.adminOnly = isEnable
             } else return global.dfail('group', m, conn)
@@ -138,7 +138,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiCustomText = isEnable
             } else return global.dfail('group', m, conn)
@@ -147,13 +147,13 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.autodownload = isEnable
             } else {
                 if (!isPrems) {
                     global.dfail('premium', m, conn)
-                    return false
+                    return
                 }
                 user.autodownload = isEnable
             }
@@ -162,13 +162,13 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.autolevelup = isEnable
             } else {
                 if (!isPrems) {
                     global.dfail('premium', m, conn)
-                    return false
+                    return
                 }
                 user.autolevelup = isEnable
             }
@@ -177,7 +177,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.detect = isEnable
             } else return global.dfail('group', m, conn)
@@ -186,7 +186,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.viewonce = isEnable
             } else return global.dfail('group', m, conn)
@@ -195,7 +195,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiVn = isEnable
             } else return global.dfail('group', m, conn)
@@ -204,7 +204,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
             chat.antidelete = !isEnable
             } else return global.dfail('group', m, conn)
@@ -213,7 +213,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.teks = isEnable
             } else return global.dfail('group', m, conn)
@@ -222,7 +222,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             global.opts['self'] = !isEnable
             break
@@ -230,7 +230,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiLinks = isEnable
             } else return global.dfail('group', m, conn)
@@ -239,7 +239,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiLinkGc = isEnable
             } else return global.dfail('group', m, conn)
@@ -248,7 +248,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiLinkWa = isEnable
             } else return global.dfail('group', m, conn)
@@ -257,7 +257,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.nsfw = isEnable
             } else return global.dfail('group', m, conn)
@@ -266,7 +266,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.rpg = isEnable
             } else return global.dfail('group', m, conn)
@@ -275,7 +275,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiVirtex = isEnable
             } else return global.dfail('group', m, conn)
@@ -284,7 +284,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             bot.composing = isEnable
             break
@@ -292,7 +292,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.adReply = isEnable
             break
@@ -300,7 +300,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.loading = isEnable
             break
@@ -308,7 +308,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.loadingText = isEnable
             break
@@ -316,7 +316,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.nsfw = isEnable
             break
@@ -324,7 +324,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.isButton = isEnable
             break
@@ -332,7 +332,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.rpg = isEnable
             break
@@ -340,7 +340,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.game = isEnable
             break
@@ -348,7 +348,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.noerror = isEnable
             break
@@ -356,7 +356,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
             } else return global.dfail('group', m, conn)
             chat.antiSticker = isEnable
@@ -365,7 +365,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiBadword = isEnable
             } else return global.dfail('group', m, conn)
@@ -374,7 +374,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.antiToxic = isEnable
             } else return global.dfail('group', m, conn)
@@ -383,7 +383,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.pembatasan = isEnable
             } else return global.dfail('group', m, conn)
@@ -392,7 +392,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
                 chat.game = isEnable
             } else return global.dfail('group', m, conn)
@@ -402,7 +402,7 @@ ${usedPrefix + command} adminonly
             if (m.isGroup) {
                 if (!(isAdmin || isOwner)) {
                     global.dfail('admin', m, conn)
-                    return false
+                    return
                 }
             }
             bot.anticall = isEnable
@@ -411,7 +411,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             conn.callWhitelistMode = isEnable
             break
@@ -419,7 +419,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.backup = isEnable
             break
@@ -427,7 +427,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.cleartmp = isEnable
             break
@@ -435,7 +435,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isOwner) {
                 global.dfail('owner', m, conn)
-                return false
+                return
             }
             bot.autoRestock = isEnable
             break
@@ -443,7 +443,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             bot.autoread = isEnable
             break
@@ -451,7 +451,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             global.opts['noprint'] = isEnable
             break
@@ -459,7 +459,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             global.opts['pconly'] = isEnable
             break
@@ -467,7 +467,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             global.opts['gconly'] = isEnable
             break
@@ -475,7 +475,7 @@ ${usedPrefix + command} adminonly
             isAll = true
             if (!isMods) {
                 global.dfail('mods', m, conn)
-                return false
+                return
             }
             global.opts['swonly'] = isEnable
             break
