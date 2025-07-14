@@ -5,7 +5,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     const channelCode = text.split('https://whatsapp.com/channel/')[1]
     const res = await conn.newsletterMetadata("invite", channelCode)
-
+    console.log(res)
     if (!res?.id) return conn.reply(m.chat, '❌ Gagal mengambil info channel.', m)
 
     const verified = res.verification === 'VERIFIED' ? '✅ Ya' : '❌ Tidak'
