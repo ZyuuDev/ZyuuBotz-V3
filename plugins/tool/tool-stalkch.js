@@ -8,19 +8,19 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 
     if (!res?.id) return conn.reply(m.chat, 'Gagal mengambil info channel..', m)
 
-    const verified = res.verification === 'VERIFIED' ? '✅ Ya' : '❌ Tidak'
-    const status = res.state === 'ACTIVE' ? '🟢 Aktif' : '🔴 Tidak aktif'
+    const verified = res.verification === 'VERIFIED' ? 'Ya' : 'Tidak'
+    const status = res.state === 'ACTIVE' ? 'Aktif' : 'Tidak aktif'
 
     const caption = `
-Nama Channel: ${res.name}
-ID Channel: ${res.id}
-Dibuat Pada: ${res.creation_time}
-Status: ${status}
-Verified: ${verified}
-Total Subscribers: ${res.subscribers.toLocaleString('id-ID')}
+Nama : ${res.name}
+ID : ${res.id}
+Dibuat Pada : ${res.creation_time.toLocaleString('id-ID')}
+Status : ${status}
+Verified : ${verified}
+Total Subscribers : ${res.subscribers.toLocaleString('id-ID')}
 
-Deskripsi:
-${res.description}
+Deskripsi :
+_${res.description}_
 `.trim()
 
     await conn.adReply(m.chat, caption, 'S T A L K C H A N N E L', '', res.preview, text, m)
