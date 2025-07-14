@@ -5,9 +5,9 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (mime) {
     const caption = text ? text : m.quoted ? m.quoted.text : ''
     const buffer = await q.download()
-    await conn.sendFile(global.config.idch, buffer, '', caption, m)
+    await conn.sendFile(global.config.idch, buffer, '', caption.replace(".upch", ""), m)
   } else {
-    await conn.reply(global.config.idch, m.quoted ? m.quoted.text : text, m)
+    await conn.reply(global.config.idch, (m.quoted ? m.quoted.text : text).replace(".upch", ''), m)
   }
   m.reply('Pesan berhasil dikirim!')
 }
