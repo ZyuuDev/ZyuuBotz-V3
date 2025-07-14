@@ -1,5 +1,5 @@
 const handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.repy(`Masukan link channel! \n\nContoh: \n${usedPrefix + command} https://whatsapp.com/channel/...`)
+  if (!text) return m.reply(`Masukan link channel! \n\nContoh: \n${usedPrefix + command} https://whatsapp.com/channel/...`)
   if (!text.includes('https://whatsapp.com/channel/')) return m.reply(`Link channel salah! \n\nContoh: \n${usedPrefix + command} https://whatsapp.com/channel/...`)
 
   try {
