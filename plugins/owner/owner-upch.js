@@ -2,7 +2,11 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   const q = m.quoted ? m.quoted : m
   const mime = (q.msg || q).mimetype || ''
   if (!text && !mime) return m.reply(`Mana pesan yang akan dikirim? \n\nContoh:\n${usedPrefix + command} Hai!`)
-  if (mime) {
+  if (/audio/.test(mime)) {
+    const caption = text ? text : m.quoted ? m.quoted.text : ''
+    const buffer = await q.download()
+    await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
+  } else if (mime) {
     const caption = text ? text : m.quoted ? m.quoted.text : ''
     const buffer = await q.download()
     await conn.sendFile(global.config.idch, buffer, '', caption.replace(".upch", ""), m)
