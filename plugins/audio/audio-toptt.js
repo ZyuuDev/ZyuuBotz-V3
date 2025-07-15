@@ -1,4 +1,4 @@
-import { toAudio } from '../../lib/converter.js'
+import { toPtt } from '../../lib/converter.js'
 
 let handler = async (m, { conn, usedPrefix, command }) => {
   try {
@@ -6,11 +6,11 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     let mime = (m.quoted ? m.quoted: m.msg).mimetype || ''
     if (!/video|audio/.test(mime)) return m.reply(`reply video/audio you want to convert to voice note/vn with caption *${usedPrefix + command}*`)
     await conn.loading(m, conn)
-    let media = await q.download?.()
+    let media = await q.download()
     if (!media) return m.reply('Can\'t download media')
-    let audio = await toAudio(media, 'ogg')
+    let audio = await toPtt(media)
     if (!audio.data) return m.reply('Can\'t convert media to audio')
-    await conn.sendFile(m.chat, audio.data, 'audio.mp3', '', m, true)
+    await conn.sendFile(m.chat, audio.data, 'audio.mp3', '', m)
   } finally {
     await conn.loading(m, conn, true)
   }
