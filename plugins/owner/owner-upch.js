@@ -9,7 +9,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     const buffer = await q.download()
     const ptt = await toPtt(buffer)
     await conn.sendMessage(global.config.idch, { audio: ptt.data, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
-  } else if (!/audio/.test(mime)) {
+  } else if (!/audio/.test(mime) && mime) {
     const caption = text ? text : m.quoted ? m.quoted.text : ''
     const buffer = await q.download()
     await conn.sendFile(global.config.idch, buffer, '', caption.replace(".upch", ""), m)
