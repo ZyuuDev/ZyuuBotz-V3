@@ -10,7 +10,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     if (!media) return m.reply('Can\'t download media')
     let audio = await toPtt(media)
     if (!audio.data) return m.reply('Can\'t convert media to audio')
-    await conn.sendFile(m.chat, audio.data, 'audio.mp3', '', m)
+    await conn.sendFile(m.chat, audio.data, 'audio.mp3', '', m, null, { ptt: true })
   } finally {
     await conn.loading(m, conn, true)
   }
