@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 let handler = async (m) => {
     try {
         let q = m.quoted ? m.quoted: m
@@ -6,7 +6,7 @@ let handler = async (m) => {
         if (!mime) return m.reply('No media found')
         await conn.loading(m, conn)
         let media = await q.download()
-        let files = await uploadImage(media)
+        let files = await uploadFile(media)
         await m.reply(`📮 *L I N K :*
 ${files}
 📊 *S I Z E :* ${media.length} Byte

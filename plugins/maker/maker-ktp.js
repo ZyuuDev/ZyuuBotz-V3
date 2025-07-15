@@ -1,6 +1,6 @@
 import fetch from 'node-fetch'
 import fs from 'fs'
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     try {
         let q = m.quoted ? m.quoted: m
@@ -10,7 +10,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         await conn.loading(m, conn)
         if (args[0] == '?') return await conn.sendFile(m.chat, fs.readFileSync("./media/ktp.jpg"), '', `Silahkan isi nomor foto diatas dengan data yang sesuai \n\nContoh: \n${usedPrefix + command} 1|2|3|4|5|6|7|8|9|10|11|12|13|14|15`, m)
         let img = await q.download()
-        let files = await uploadImage(img)
+        let files = await uploadFile(img)
         let response = args.join(' ').split('|')
         let ktp = API('lol', '/api/ktpmaker', {
             nik: response[0] ? response[0]: 1,

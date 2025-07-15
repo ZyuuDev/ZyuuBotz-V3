@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 import axios from 'axios'
 import { sticker } from '../../lib/sticker.js'
 
@@ -16,7 +16,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isOwner }) => {
             await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)
         } else {
             let img = await q.download()
-            let files = await uploadImage(img)
+            let files = await uploadFile(img)
             let req = await fakechat(txt, q.name, avatar, files)
             let stiker = await sticker(false, req, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)

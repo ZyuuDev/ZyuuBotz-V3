@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
@@ -10,7 +10,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
         await conn.loading(m, conn)
         let img = await q.download()
-        let files = await uploadImage(img)
+        let files = await uploadFile(img)
         let imageUrl = global.API('botcahx', '/api/maker/jadihitam', { url: files }, 'apikey')
         await conn.sendMessage(m.chat, { image: { url: imageUrl }, fileName: 'jadihitam.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral })
     } finally {

@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
     let store = global.db.data.chats[m.chat].store
@@ -11,7 +11,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     if (!cmd && !/image\/(jpe?g|png)|video\/mp4/.test(mime)) return m.reply(`Hanya support image atau video`)
     if (/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
         let media = await q.download()
-        let files = await uploadImage(media)
+        let files = await uploadFile(media)
         m.reply(`Sukses menambahkan command ${cmd} kedalam menu store`)
         store[cmd] = {
             command: cmd,

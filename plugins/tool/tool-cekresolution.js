@@ -1,8 +1,7 @@
 import jimp from "jimp"
-import uploadImage from "../../lib/uploadImage.js"
 import uploadFile from "../../lib/uploadFile.js"
 
-let handler = async (m, { conn, usedPrefix }) => {
+let handler = async (m, { conn }) => {
     try {
         let q = m.quoted ? m.quoted: m
         let mime = (q.msg || q).mimetype || ''
@@ -10,10 +9,9 @@ let handler = async (m, { conn, usedPrefix }) => {
         await conn.loading(m, conn)
 
         let media = await q.download()
-        let isMedia = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
-        let link = await uploadFile(conn, media, 'tele')
+        let link = await uploadFile(media)
 
-        let source = await jimp.read(await link)
+        let source = await jimp.read(link)
         let height = await source.getHeight()
         let width = await source.getWidth()
 

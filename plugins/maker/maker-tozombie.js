@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 import axios from 'axios'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
@@ -11,7 +11,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
         await conn.loading(m, conn)
         let img = await q.download()
-        let files = await uploadImage(img)
+        let files = await uploadFile(img)
         let { data } = await axios.get(global.API('botcahx', '/api/maker/jadizombie', { url: files }, 'apikey'))
         await conn.sendMessage(m.chat, { image: { url: data.result }, fileName: 'tozombie.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral })
     } finally {

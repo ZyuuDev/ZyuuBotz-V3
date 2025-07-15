@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     try {
@@ -10,7 +10,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!(username || birthday)) return m.reply(`Masukan Format Dengan Benar\n\nContoh :\n${usedPrefix + command} RyHar|20-1-2000`)
         await conn.loading(m, conn)
         let img = await q.download()
-        let files = await uploadImage(img)
+        let files = await uploadFile(img)
         let image = API('https://some-random-api.com', '/canvas/misc/namecard', { avatar: files, birthday: birthday, username: username }, false)
         conn.sendFile(m.chat, image, username + '.jpeg', 'Ini Dia Kak', m)
     } catch (e) {

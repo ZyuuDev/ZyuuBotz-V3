@@ -8,12 +8,10 @@ let handler = async (m, { conn, usedPrefix, command }) => {
         if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`Tipe ${mime} tidak didukung!`)
         await conn.loading(m, conn)
         let img = await q.download?.()
-        let url = await uploadFile(conn, img, 'tele')
+        let url = await uploadFile(img)
         let res = await global.fetch(API('lol', '/api/read-qr', { img: url }, 'apikey'))
         let json = await res.json()
         m.reply(json.result, false, false, { smlcap: false })
-    } catch (e) {
-        throw e
     } finally {
         await conn.loading(m, conn)
     }

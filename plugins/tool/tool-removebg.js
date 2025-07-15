@@ -1,4 +1,4 @@
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 import { removeBackgroundFromImageUrl } from 'remove.bg'
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
@@ -10,7 +10,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
         await conn.loading(m, conn)
         let img = await q.download()
-        let files = await uploadImage(img)
+        let files = await uploadFile(img)
         switch (command) {
             case 'removebg': {
                 try {

@@ -1,7 +1,7 @@
 import sharp from "sharp"
 import fs from "fs"
 import path from "path"
-import uploadImage from '../../lib/uploadImage.js'
+import uploadFile from '../../lib/uploadFile.js'
 import { sticker } from '../../lib/sticker.js'
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
@@ -19,12 +19,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         if (/opus|webp/.test(mime)) {
             let filename = `./tmp/${Date.now()}.jpg`
             await sharp(media).toFormat('jpeg').toFile(filename)
-            let files = await uploadImage(fs.readFileSync(filename))
+            let files = await uploadFile(fs.readFileSync(filename))
             let request = global.API('https://some-random-api.com', '/canvas/overlay/triggered', { avatar: files })
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
         } else {
-            let files = await uploadImage(media)
+            let files = await uploadFile(media)
             let request = global.API('https://some-random-api.com', '/canvas/overlay/triggered', { avatar: files })
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
