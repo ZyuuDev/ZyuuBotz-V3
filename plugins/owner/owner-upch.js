@@ -5,7 +5,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (/audio/.test(mime)) {
     const caption = text ? text : m.quoted ? m.quoted.text : ''
     const buffer = await q.download()
-    await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
+    await conn.sendMessage(global.config.idch, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
   } else if (mime) {
     const caption = text ? text : m.quoted ? m.quoted.text : ''
     const buffer = await q.download()
