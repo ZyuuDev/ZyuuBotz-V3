@@ -40,7 +40,7 @@ global.config = {
         'https://api.itsrose.rest': 'Rk-f5d4b183e7dd3dd0a44653678ba5107c',
         'https://skizo.tech': 'RyHar',
         'https://api.botcahx.eu.org': 'RyAPI',
-        'https://api.ryhar.my.id': 'RyAPI'
+        'https://api.ryhar.my.id': 'RyAPIs'
     },
 
     /*============== TEXT ==============*/
