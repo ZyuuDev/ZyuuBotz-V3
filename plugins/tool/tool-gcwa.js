@@ -3,12 +3,12 @@ let handler = async (m, { text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan nama group! \n\nContoh : \n${usedPrefix + command} anime`)
         await conn.loading(m, conn)
-        const res = await axios.get(`https://api.ryhar.my.id/api/search/groupwa?q=${text}&apikey=RyAPI`)
+        const res = await axios.get(`https://api.ryhar.my.id/api/search/groupwa?q=${text}&apikey=RyAPIs`)
         if (!res.data.success) return m.reply(res.data.message)
         if (res.data.result.length > 0) {
             const caption = res.data.result.map(v => {
-                const data = Object.entries(v).map(([key, value]) => {
-                    return `${key}: ${value || '-'}`
+                const data = Object.entries(v).filter(([key, value]) => !/image/.test(key)).map(([key, value]) => {
+                    return `${key}: ${key === 'tags' ? value.join(', ') : value || '-'}`
                 })
                 return data.join('\n')
             }).join('\n\n')
