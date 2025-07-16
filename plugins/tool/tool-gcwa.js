@@ -1,19 +1,21 @@
-import { groupsor } from "../../lib/scrape.js"
+import axios from 'axios'
 let handler = async (m, { text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan nama group! \n\nContoh : \n${usedPrefix + command} anime`)
         await conn.loading(m, conn)
-        if (/link/i.test(command)) {
-            let link = await groupsor.link(text)
-            await m.reply(link)
-        } else {
-            let data = await groupsor.search(text)
-            if (data.length == 0) return m.reply(`Tidak dapat menemukan group *${text}*, periksa kembali nama group yang ingin anda cari!`)
-            let list = data.map((v, i) => {
-                return [`${usedPrefix + command}-link ${v.link}`, (i + 1).toString(), `${v.title} \n${v.desc.length >= 49 ? `${v.desc}..` : v.desc}`]
-            })
-            await conn.textList(m.chat, `Terdapat *${data.length} Group* \nSilahkan pilih mana group yang anda cari`, false, list, m)
-        }
+        const res = await axios.get(`https://api.ryhar.my.id/api/search/groupwa?q=${text}&apikey=RyAPI`)
+        if (!res.data.success) return m.reply(res.data.message)
+        if (res.data.result.length > 0) {
+            const caption = res.data.result.map(v => {
+                const data = Object.entries(v).map(([key, value]) => {
+                    return `${key}: ${value || '-'}`
+                })
+                return data.join('\n')
+            }).join('\n\n')
+
+            m.reply(caption)
+        } else 
+            m.reply('Group Tidak Ditemukan')
     } finally {
         await conn.loading(m, conn, true)
     }
