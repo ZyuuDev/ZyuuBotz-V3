@@ -3,9 +3,10 @@ import { sticker } from '../../lib/sticker.js'
 let handler = async (m, { conn, command, usedPrefix, text }) => {
     try {
         text = m.quoted && !text ? m.quoted.text: text
-        if (!text) return m.reply(`Masukan Text! \n\nContoh : \n${usedPrefix + command} Cuma elaina yang ngertiin aku, semua cewek real sama aja`)
+        if (!text) return m.reply(`Masukan Text! \n\nContoh : \n${usedPrefix + command} Hello World | white | black`)
+        const [text, backgroundColor, textColor] = text.split('|')
         await conn.loading(m, conn)
-        let image = global.API('https://brat.caliphdev.com', '/api/brat', { text: text }, null)
+        let image = `https://api.ryhar.my.id//api/maker/brat?text=${encodeURIComponent(text)}&backgroundColor=${backgroundColor}&textColor=${textColor}&apikey=${global.RyAPI}`
         let stiker = await sticker(image, false, global.config.stickpack, global.config.stickauth)
         await conn.sendFile(m.chat, stiker, '', '', m)
     } finally {
