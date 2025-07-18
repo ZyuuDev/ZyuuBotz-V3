@@ -10,7 +10,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
         const [message, backgroundColor, textColor] = text.split('|').map(str => str.trim())
         await conn.loading(m, conn)
         
-        let image = `https://api.ryhar.my.id/api/maker/brat?text=${encodeURIComponent(message)}&backgroundColor=${backgroundColor}&textColor=${textColor}&apikey=${global.RyAPI}`
+        let image = `https://api.ryhar.my.id/api/maker/brat?text=${encodeURIComponent(message)}&backgroundColor=${backgroundColor}&textColor=${textColor}&apikey=RyAPI`
         
         let stiker = await sticker(image, false, global.config.stickpack, global.config.stickauth)
         await conn.sendFile(m.chat, stiker, '', '', m)
