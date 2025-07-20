@@ -18,12 +18,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             let filename = `./tmp/${Date.now()}.jpg`
             await sharp(media).toFormat('jpeg').toFile(filename)
             let files = await uploadFile(fs.readFileSync(filename))
-            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah })
+            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah }, 'apikey')
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
         } else {
             let files = await uploadFile(media)
-            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah })
+            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah }, 'apikey')
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
         }
