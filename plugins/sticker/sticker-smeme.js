@@ -1,6 +1,5 @@
 import sharp from "sharp"
 import fs from "fs"
-import path from "path"
 import uploadFile from '../../lib/uploadFile.js'
 import { sticker } from '../../lib/sticker.js'
 
@@ -19,12 +18,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             let filename = `./tmp/${Date.now()}.jpg`
             await sharp(media).toFormat('jpeg').toFile(filename)
             let files = await uploadFile(fs.readFileSync(filename))
-            let request = global.API("https://api.memegen.link", `/images/custom/${encodeURIComponent(atas ? atas: ' ')}/${encodeURIComponent(bawah ? bawah: ' ')}.png`, { background: files })
+            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah })
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
         } else {
             let files = await uploadFile(media)
-            let request = global.API("https://api.memegen.link", `/images/custom/${encodeURIComponent(atas ? atas: ' ')}/${encodeURIComponent(bawah ? bawah: ' ')}.png`, { background: files })
+            let request = global.API("ryhar", "/api/maker/smeme", { url: files, textAtas: atas, textBawah: bawah })
             let stiker = await sticker(false, request, global.config.stickpack, global.config.stickauth)
             await conn.sendFile(m.chat, stiker, '', '', m)
         }
