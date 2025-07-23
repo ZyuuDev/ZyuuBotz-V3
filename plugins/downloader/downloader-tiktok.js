@@ -39,10 +39,6 @@ handler.onlyprem = true
 export default handler
 
 async function tiktok(url) {
-    let res = await axios.post('https://www.tikwm.com/api', {}, {
-        params: {
-            url, hd: 1
-        }
-    })
+    let res = await axios.post("https://www.tikwm.com/api", {}, { params: { url, hd: 1 } })
     return res.data
 }
