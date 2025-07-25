@@ -18,6 +18,10 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Berhasil Mendownload Video dari Youtube!*
 
 Judul : ${result.title}
+Duration : ${result.duration}
+Upload Date : ${result.uploadDate}
+Views : ${result.views}
+Size : ${result.size}
 `.trim()
         const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
         if ((fileSize / 1024 / 1024) > 50) {
