@@ -47,6 +47,8 @@ export async function handler(chatUpdate) {
             if (!user.lid) {
                 user.lid = lid
             }
+
+            senderKey = m.sender
         }
 
         if (m.sender.endsWith('@lid')) {
