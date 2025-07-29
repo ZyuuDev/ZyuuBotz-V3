@@ -35,37 +35,36 @@ export async function handler(chatUpdate) {
     if (global.db.data == null)
         await global.loadDatabase()
 
-    m = smsg(this, m) || m
-
-    let senderKey = m.sender
-
-    if (senderKey.endsWith("@s.whatsapp.net")) {
-        const lid = await getLidFromJid(senderKey, conn)
-        const user = global.db.data.users[senderKey]
-
-        if (!user?.lid) {
-            user.lid = lid
-        }
-
-        senderKey = senderKey
-    }
-
-    if (senderKey.endsWith('@lid')) {
-        const users = global.db.data.users
-        const user = users[senderKey]
-        const userKeys = Object.keys(users)
-
-        if (!user) {
-            const matchedUser = userKeys.find(key => users[key].lid === senderKey)
-            if (matchedUser) {
-                senderKey= matchedUser.jid || senderKey
-            }
-        }
-    }
     try {
         m = smsg(this, m) || m
         if (!m)
             return
+
+        let senderKey = m.sender
+
+        if (senderKey.endsWith("@s.whatsapp.net")) {
+            const lid = await getLidFromJid(senderKey, conn)
+            const user = global.db.data.users[senderKey]
+
+            if (!user?.lid) {
+                user.lid = lid
+            }
+
+            senderKey = senderKey
+        }
+
+        if (senderKey.endsWith('@lid')) {
+            const users = global.db.data.users
+            const user = users[senderKey]
+            const userKeys = Object.keys(users)
+
+            if (!user) {
+                const matchedUser = userKeys.find(key => users[key].lid === senderKey)
+                if (matchedUser) {
+                    senderKey= matchedUser.jid || senderKey
+                }
+            }
+        }
 
         m.exp = 0
         m.limit = false
@@ -1186,6 +1185,32 @@ export async function handler(chatUpdate) {
         let user,
         stats = global.db.data.stats
         if (m) {
+            let senderKey = m.sender
+
+            if (senderKey.endsWith("@s.whatsapp.net")) {
+                const lid = await getLidFromJid(senderKey, conn)
+                const user = global.db.data.users[senderKey]
+
+                if (!user?.lid) {
+                    user.lid = lid
+                }
+
+                senderKey = senderKey
+            }
+
+            if (senderKey.endsWith('@lid')) {
+                const users = global.db.data.users
+                const user = users[senderKey]
+                const userKeys = Object.keys(users)
+
+                if (!user) {
+                    const matchedUser = userKeys.find(key => users[key].lid === senderKey)
+                    if (matchedUser) {
+                        senderKey= matchedUser.jid || senderKey
+                    }
+                }
+            }
+
             if (senderKey && (user = global.db.data.users[senderKey])) {
                 user.exp += m.exp
                 user.limit -= m.limit * 1
