@@ -1,7 +1,8 @@
 const { proto, generateWAMessage, areJidsSameUser } = (await import('@whiskeysockets/baileys')).default
-
-export async function before(m, chatUpdate, { conn, senderKey }) {
+import { checkUser } from '../../lib/checkUser.js'
+export async function before(m, chatUpdate) {
     try {
+        const senderKey = await checkUser(conn, m.sender)
         if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe) return
         const user = global.db.data.users[senderKey]
         const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(senderKey)
