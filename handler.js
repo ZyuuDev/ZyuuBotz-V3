@@ -25,6 +25,9 @@ async function getLidFromJid(id, conn) {
 }
 
 async function checkUser(m) {
+    const messageType = m.sender.endsWith('@lid') ? 'lid' : 's.whatsapp.net'
+    console.log(chalk.greenBright('Message Type:'), messageType)
+
     if (messageType === 's.whatsapp.net') {
         const users = global.db.data.users
         const user = users[m.sender] || false
@@ -64,9 +67,6 @@ export async function handler(chatUpdate) {
         m = smsg(this, m) || m
         if (!m)
             return
-
-        const messageType = m.sender.endsWith('@lid') ? 'lid' : 's.whatsapp.net'
-        console.log(chalk.greenBright('Message Type:'), messageType)
 
         let senderKey = await checkUser(m)
         console.log(chalk.greenBright('Sender Key:'), senderKey)
