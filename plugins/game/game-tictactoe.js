@@ -1,14 +1,14 @@
 import TicTacToe from '../../lib/tictactoe.js'
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     conn.tictactoe = conn.tictactoe ? conn.tictactoe : {}
-    if (Object.values(conn.tictactoe).find(room => room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(m.sender))) return m.reply('Kamu masih didalam game')
+    if (Object.values(conn.tictactoe).find(room => room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(senderKey))) return m.reply('Kamu masih didalam game')
     let room = Object.values(conn.tictactoe).find(room => room.state === 'WAITING' && (text ? room.name === text : true))
     // m.reply('[WIP Feature]')
     if (room) {
         m.reply('Partner ditemukan!')
         room.o = m.chat
-        room.game.playerO = m.sender
+        room.game.playerO = senderKey
         room.state = 'PLAYING'
         let arr = room.game.render().map(v => {
             return {
@@ -44,7 +44,7 @@ Ketik *nyerah* untuk nyerah
             id: 'tictactoe-' + (+new Date),
             x: m.chat,
             o: '',
-            game: new TicTacToe(m.sender, 'o'),
+            game: new TicTacToe(senderKey, 'o'),
             state: 'WAITING'
         }
         if (text) room.name = text

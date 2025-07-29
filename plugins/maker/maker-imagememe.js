@@ -1,8 +1,8 @@
 import fetch from 'node-fetch'
 import fs from 'fs'
-let handler = async(m, { conn, usedPrefix, args, command }) => {
+let handler = async(m, { senderKey, conn, usedPrefix, args, command }) => {
     try {
-        let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: m.sender
+        let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
         let pp = await conn.profilePictureUrl(who).catch(_ => fs.readFileSync('./src/avatar_contact.png'))
         let caption = `
 Masukan id dan text yang ingin dibuat

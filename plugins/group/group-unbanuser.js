@@ -1,6 +1,6 @@
-let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, isAdmin }) => {
     let target = m.mentionedJid[0] ? m.mentionedJid[0]: m.quoted ? m.quoted.sender: args[0] ? args[0].replace(/[^0-9]/g, '') + '@s.whatsapp.net': false
-    if (!target) return m.reply(`Tag User Atau Masukan Nomornya\n\nContoh :\n${usedPrefix + command} @${m.sender.split('@')[0]}`, false, { mentions: [m.sender] })
+    if (!target) return m.reply(`Tag User Atau Masukan Nomornya\n\nContoh :\n${usedPrefix + command} @${senderKey.split('@')[0]}`, false, { mentions: [senderKey] })
     if (isAdmin) {
         let user = global.db.data.chats[m.chat].member[target]
         if (typeof user == "undefined") return m.reply("User tidak ada di Database!")

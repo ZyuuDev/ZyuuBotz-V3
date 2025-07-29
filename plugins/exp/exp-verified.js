@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     if (!conn.verif) conn.verif = {}
     if (!text) {
         return m.reply(`Masukkan Gmail! \n\nContoh: \n${usedPrefix + command} contoh@gmail.com`)
@@ -11,7 +11,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     let dataUser = Object.keys(user).find(v => user[v].email == text)
     let dataBot = Object.keys(bot).find(v => bot[text])
 
-    if (user[m.sender].email) {
+    if (user[senderKey].email) {
         return m.reply("Kamu sudah terdaftar!")
     }
 
@@ -19,7 +19,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         return m.reply(`Email tersebut sudah digunakan!`)
     }
 
-    if (m.sender in conn.verif && Date.now() - conn.verif[m.sender].lastCode < 60000) {
+    if (senderKey in conn.verif && Date.now() - conn.verif[senderKey].lastCode < 60000) {
         return m.reply(`Silahkan tunggu 1 menit untuk meminta kode lagi`)
     }
 
@@ -37,8 +37,8 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     try {
         await transport.sendMail(mailOptions)
         await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
-        user[m.sender].email = text
-        conn.verif[m.sender] = {
+        user[senderKey].email = text
+        conn.verif[senderKey] = {
             codeEmail: code,
             login: false,
             lastCode: Date.now()

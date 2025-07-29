@@ -1,6 +1,6 @@
 import { nomorhoki } from '../../lib/scrape.js'
-let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-    if (!text) return m.reply(`Masukan Nomor Kamu\n\nContoh:\n${usedPrefix + command} ${m.sender.split('@')[0]}`)
+let handler = async (m, { senderKey, text, args, usedPrefix, command }) => {
+    if (!text) return m.reply(`Masukan Nomor Kamu\n\nContoh:\n${usedPrefix + command} ${senderKey.split('@')[0]}`)
     let result = await nomorhoki(text)
     let nohoki = `
 *NOMOR:* ${result.nomer}

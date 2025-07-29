@@ -1,5 +1,5 @@
 import fs from 'fs'
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let id = m.chat
     let reward = 9999
     if (m.fromMe) return
@@ -41,7 +41,7 @@ export async function before(m) {
                 teks += `Timeout : [ *${((timeout / 1000) / 60)} menit* ]\n`
                 teks += `*Permainan selesai!* kotak berisi bom tidak terbuka : (+ *${reward}* Exp )`
                 this.sendFile(m.chat, "https://telegra.ph/file/f6ebfea2758b947e1e49d.jpg", "", teks, m)
-                global.db.data.users[m.sender].exp += reward
+                global.db.data.users[senderKey].exp += reward
                 clearTimeout(this.tebakbom[id][2])
                 delete this.tebakbom[id]
             } else {
@@ -53,7 +53,7 @@ export async function before(m) {
                 teks += `Timeout : [ *${((timeout / 1000) / 60)} menit* ]\n`
                 teks += `Kotak berisi bom tidak terbuka.`
                 this.reply(m.chat, teks, m).then(() => {
-                    global.db.data.users[m.sender].exp += reward
+                    global.db.data.users[senderKey].exp += reward
                 })
             }
         }

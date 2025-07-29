@@ -1,11 +1,11 @@
 import nodemailer from 'nodemailer'
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, usedPrefix, command, text }) => {
+    let user = global.db.data.users[senderKey]
     let __timers = (new Date - user.unbanwa)
     let _timers = (3600000 - __timers)
     let timers = clockString(_timers)
-    if (!text) return m.reply(`Masukan nomor WhatsApp \n\nContoh : \n${usedPrefix + command} ${m.sender.split('@')[0]}`)
+    if (!text) return m.reply(`Masukan nomor WhatsApp \n\nContoh : \n${usedPrefix + command} ${senderKey.split('@')[0]}`)
     if (new Date - user.unbanwa < 3600000) return m.reply(`Silahkan menunggu selama ${timers}, untuk bisa menggunakan fitur ini kembali`)
 
     const login = email.getRandom()

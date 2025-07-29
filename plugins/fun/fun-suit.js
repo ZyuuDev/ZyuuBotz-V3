@@ -1,4 +1,4 @@
-let handler = async (m, { text, usedPrefix }) => {
+let handler = async (m, { text, usedPrefix, senderKey }) => {
     let salah = `Pilihan Yang Tersedia\n\nGunting, Kertas, Batu\n\n${usedPrefix}suit gunting\n\nKasih Spasi!`
     if (!text) return m.reply(salah)
     var astro = Math.random()
@@ -16,21 +16,21 @@ let handler = async (m, { text, usedPrefix }) => {
         m.reply(`Seri!\nkamu: ${text}\nBot: ${astro}`)
     } else if (text == 'batu') {
         if (astro == 'gunting') {
-            global.db.data.users[m.sender].money += 1000
+            global.db.data.users[senderKey].money += 1000
             m.reply(`Kamu Menang!\n+1000 Money\nKamu: ${text}\nFangz Bot: ${astro}`)
         } else {
             m.reply(`Kamu Kalah!\nKamu: ${text}\nBot: ${astro}`)
         }
     } else if (text == 'gunting') {
         if (astro == 'kertas') {
-            global.db.data.users[m.sender].money += 1000
+            global.db.data.users[senderKey].money += 1000
             m.reply(`Kamu Menang!\n+1000 Money\nKamu: ${text}\nFangz Bot: ${astro}`)
         } else {
             m.reply(`Kamu Kalah!\nKamu: ${text}\nBot: ${astro}`)
         }
     } else if (text == 'kertas') {
         if (astro == 'batu') {
-            global.db.data.users[m.sender].money += 1000
+            global.db.data.users[senderKey].money += 1000
             m.reply(`Kamu Menang! \n+1000 Money\nKamu: ${text}\nFangz Bot: ${astro}`)
         } else {
             m.reply(`Kamu Kalah!\nKamu: ${text}\nBot: ${astro}`)

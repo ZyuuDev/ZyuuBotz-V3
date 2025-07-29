@@ -1,10 +1,10 @@
-let handler = async (m, { conn, args, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
     let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : args[0] ? args[0].replace(/[^0-9]/g, '') + '@s.whatsapp.net' : false
     let user = global.db.data.users[who]
     if (!who) return m.reply('Masukan Nomor Atau Tag Orangnya!')
     let txt = args[1]
     if (!txt) return m.reply('Masukan Jumlah Hari Yang Ingin Diberikan')
-    if (isNaN(txt)) return m.reply(`Hanya Angka!\n\nContoh :\n${usedPrefix + command} @${m.sender.split`@`[0]} 7`)
+    if (isNaN(txt)) return m.reply(`Hanya Angka!\n\nContoh :\n${usedPrefix + command} @${senderKey.split`@`[0]} 7`)
     let jumlahHari = 86400000 * txt
     let now = new Date() * 1
     if (now < user.premiumTime) user.premiumTime += jumlahHari

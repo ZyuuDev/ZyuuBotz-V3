@@ -1,9 +1,9 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : false
     const data = (await conn.onWhatsApp(target) || {})[0] || {}
     if (!data.exists) return conn.reply(m.chat, 'Nomor tidak valid!', m)
-    if (!target) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${m.sender.split("@")[0]}`, false, { mentions: [m.sender] })
-    if (target == m.sender) return m.reply("Tidak bisa kick diri sendiri!")
+    if (!target) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${senderKey.split("@")[0]}`, false, { mentions: [senderKey] })
+    if (target == senderKey) return m.reply("Tidak bisa kick diri sendiri!")
     if (target == conn.user.jid) return m.reply("Tidak bisa kick bot!")
     await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
     await delay(2000)

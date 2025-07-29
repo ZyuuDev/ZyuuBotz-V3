@@ -1,4 +1,4 @@
-let handler = async (m, { conn, usedPrefix, command, text, isAdmin }) => {
+let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey }) => {
     let id = m.chat
     let data = global.db.data.bots.absen[id]
 
@@ -68,8 +68,8 @@ ${usedPrefix + command} - Untuk Absen
         }
         default: {
             if (!data.tanggal) return m.reply(`_*Tidak ada absen di group ini!*_\n\n*${usedPrefix + command} start* - untuk memulai absen`)
-            if (!data.close && !data.absen.includes(m.sender)) {
-                data.absen.push(m.sender)
+            if (!data.close && !data.absen.includes(senderKey)) {
+                data.absen.push(senderKey)
                 await m.reply("Absen berhasil!")
             } else if (data.close) {
                 return m.reply("Absen telah ditutup")

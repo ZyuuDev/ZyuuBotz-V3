@@ -1,6 +1,6 @@
 const xpperlimit = 1
-let handler = async (m, { conn, command, args }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { conn, command, args, senderKey }) => {
+    let user = global.db.data.users[senderKey]
     let all = command.replace(/^atm/i, '')
     let count = all ? all : args[0]
     count = count ? /all/i.test(count) ? Math.floor(user.money / xpperlimit): parseInt(count): args[0] ? parseInt(args[0]): 1

@@ -1,4 +1,4 @@
-let handler = async (m, { conn, usedPrefix, command, args: [event], text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args: [event], text }) => {
     if (!event) return await conn.reply(m.chat, `Contoh Penggunaan:
 ${usedPrefix + command} welcome @user
 ${usedPrefix + command} bye @user
@@ -6,7 +6,7 @@ ${usedPrefix + command} promote @user
 ${usedPrefix + command} demote @user`.trim(), m)
     let mentions = text.replace(event, '').trimStart()
     let who = mentions ? conn.parseMention(mentions) : []
-    let part = who.length ? who : [m.sender]
+    let part = who.length ? who : [senderKey]
     let act = false
     m.reply(`*❃ Simulating ${event}...*`)
     switch (event.toLowerCase()) {

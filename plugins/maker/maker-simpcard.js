@@ -1,7 +1,7 @@
-let handler = async (m, { conn }) => {
+let handler = async (m, { senderKey, conn }) => {
     try {
         await conn.loading(m, conn)
-        let who = m.quoted ? m.quoted.sender: m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: m.sender
+        let who = m.quoted ? m.quoted.sender: m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
         await conn.sendFile(m.chat, global.API('https://some-random-api.com', '/canvas/simpcard', {
             avatar: await conn.profilePictureUrl(who).catch(_ => 'https://telegra.ph/file/24fa902ead26340f3df2c.png'),
         }), 'simpcard.png', 'simp', m)

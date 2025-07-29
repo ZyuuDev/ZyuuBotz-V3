@@ -1,11 +1,11 @@
 import PhoneNumber from 'awesome-phonenumber'
 import fs from 'fs'
 import moment from 'moment-timezone'
-const handler = async (m, { conn, text }) => {
+const handler = async (m, { conn, text, senderKey }) => {
     try {
         await conn.loading(m, conn)
 
-        const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : m.sender
+        const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : senderKey
         const user = global.db.data.users[who]
 
         const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)

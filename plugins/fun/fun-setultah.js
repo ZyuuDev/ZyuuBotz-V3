@@ -1,10 +1,10 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     global.db.data.bots.ultah[m.chat] = global.db.data.bots.ultah[m.chat] || {}
     let ultah = global.db.data.bots.ultah[m.chat]
     switch (command) {
         case 'setultah':
         case 'setulta':
-            if (typeof ultah[m.sender] !== "undefined") return conn.textList(m.chat, "Kamu sudah mendaftarkan tanggal lahir kamu, apakah kamu ingin menggantinya?", false, [[`${usedPrefix}delete-ultah iya`, "Iya"], [`${usedPrefix}delete-ultah tidak`, "Tidak"]], m)
+            if (typeof ultah[senderKey] !== "undefined") return conn.textList(m.chat, "Kamu sudah mendaftarkan tanggal lahir kamu, apakah kamu ingin menggantinya?", false, [[`${usedPrefix}delete-ultah iya`, "Iya"], [`${usedPrefix}delete-ultah tidak`, "Tidak"]], m)
             if (!text) return m.reply(`Masukan tanggal lahir kamu! \n\nContoh: \n${usedPrefix + command} 02-06-2000`)
             text = text.split(/-|\//)
             if (text[0].split("").length > 2) return m.reply("Tanggal yang kamu masukan tidak valid")
@@ -17,7 +17,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             if (parseInt(text[2]) >= (new Date().getFullYear())) return m.reply("Dari masa depan lu?")
             if (parseInt(text[2]) > (new Date().getFullYear()) - 8) return m.reply("Invalid!")
             m.reply(`Done! \n_Silahkan cek dengan command *${usedPrefix}myultah*_`)
-            ultah[m.sender] = {
+            ultah[senderKey] = {
                 tanggal: parseInt(text[0]),
                 bulan: parseInt(text[1]),
                 tahun: parseInt(text[2])
@@ -26,7 +26,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         case 'delete-ultah':
             if (text === "tidak") return m.reply("Oke!")
             m.reply(`Sukses menghapus tanggal lahir, silahkan masukan ulang dengan command *${usedPrefix}setultah*`)
-            delete ultah[m.sender]
+            delete ultah[senderKey]
             break
         default:
     }

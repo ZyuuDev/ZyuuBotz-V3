@@ -1,6 +1,6 @@
 import GameSession from "../../lib/ulartangga.js"
 
-let handler = async (m, { args, conn, usedPrefix, command }) => {
+let handler = async (m, { args, conn, usedPrefix, command, senderKey }) => {
     conn.ulartangga = conn.ulartangga || {};
     const sessions = (conn.ulartangga_ = conn.ulartangga_ || {});
     const sessionId = m.chat;
@@ -11,7 +11,7 @@ let handler = async (m, { args, conn, usedPrefix, command }) => {
     switch (args[0]) {
         case 'join':
             if (state) return m.reply('🛑 *Permainan sudah dimulai.*\nTidak dapat bergabung.');
-            const playerName = m.sender;
+            const playerName = senderKey;
             const joinSuccess = game.addPlayer(playerName);
             joinSuccess ? m.reply(`👋 ${game.formatPlayerName(playerName)} *bergabung ke dalam permainan.*`, null, { mentions: [playerName] }) : m.reply('*Anda sudah bergabung atau permainan sudah penuh.*\nTidak dapat bergabung.');
             break;
@@ -35,7 +35,7 @@ let handler = async (m, { args, conn, usedPrefix, command }) => {
             if (!state) return m.reply(`🛑 *Permainan belum dimulai.*\nKetik *${usedPrefix + command} start* untuk memulai.`);
             if (game.isGameStarted()) {
                 const currentPlayer = game.players[game.currentPlayerIndex];
-                if (m.sender !== currentPlayer) {
+                if (senderKey !== currentPlayer) {
                     await m.reply(`🕒 *Bukan giliranmu.* \n\nSekarang giliran ${game.formatPlayerName(currentPlayer)}`, null, { mentions: [currentPlayer] });
                     return;
                 } else {

@@ -1,16 +1,16 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, usedPrefix, command, text }) => {
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : false
-    if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${m.sender.split('@')[0]}`, false, { mentions : [m.sender] })
+    if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${senderKey.split('@')[0]}`, false, { mentions : [senderKey] })
 
     let user = global.db.data.users
 
     if (/batal/i.test(text)) {
-        who = user[m.sender].tembak
-        if (user[who].tembak == m.sender) {
+        who = user[senderKey].tembak
+        if (user[who].tembak == senderKey) {
             user[who].tembak = ""
             user[who].ditembak = false
-            user[m.sender].tembak = ""
-            user[m.sender].ditembak = false
+            user[senderKey].tembak = ""
+            user[senderKey].ditembak = false
             m.reply(`✔️ Berhasil membatalkan menembak orang ini!`)
         } else {
             m.reply(`✔️ Berhasil membatalkan menembak orang ini!`)
@@ -19,18 +19,18 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     }
 
     if (typeof user[who] == "undefined") return m.reply("Orang ini tidak ada di database")
-    if (user[who].pacar == m.sender) return m.reply("Orang ini sudah menjadi pacar kamu")
+    if (user[who].pacar == senderKey) return m.reply("Orang ini sudah menjadi pacar kamu")
     if (user[who].pacar != "") return m.reply("Orang ini sudah memiliki pacar")
-    if (user[who].tembak == m.sender) return m.reply("Kamu sudah menembak orang ini, silahkan tunggu jawaban darinya!")
+    if (user[who].tembak == senderKey) return m.reply("Kamu sudah menembak orang ini, silahkan tunggu jawaban darinya!")
     if (user[who].tembak != "") return m.reply(`Orang ini sudah di tembak!`, false, { mentions: [user[who].tembak] })
-    if (user[m.sender].pacar != "") return m.reply("Kamu sudah memiliki pacar! jangan selingkuh!")
-    if (user[m.sender].tembak != "") return m.reply(`Kamu sudah menembak @${user[m.sender].tembak.split("@")[0]}, jangan menembak orang lain dulu!`, false, { mentions: [user[m.sender].tembak] })
-    if (who == m.sender) return m.reply("Tidak bisa menembak diri sendiri")
+    if (user[senderKey].pacar != "") return m.reply("Kamu sudah memiliki pacar! jangan selingkuh!")
+    if (user[senderKey].tembak != "") return m.reply(`Kamu sudah menembak @${user[senderKey].tembak.split("@")[0]}, jangan menembak orang lain dulu!`, false, { mentions: [user[senderKey].tembak] })
+    if (who == senderKey) return m.reply("Tidak bisa menembak diri sendiri")
 
-    user[who].tembak = m.sender
+    user[who].tembak = senderKey
     user[who].ditembak = true
-    user[m.sender].tembak = who
-    user[m.sender].ditembak = false
+    user[senderKey].tembak = who
+    user[senderKey].ditembak = false
 
     await m.reply(`Kamu sudah menembak @${who.split("@")[0]} untuk menjadi pacar kamu! Silahkan tunggu jawaban darinya... \n\nKetik: \n${usedPrefix}terima - Untuk menerima \n${usedPrefix}tolak - Untuk menolak\n\n_Untuk membatalkan menembak orang ini ketik: *${usedPrefix + command} batal*_`, false, { mentions: [who] })
 }

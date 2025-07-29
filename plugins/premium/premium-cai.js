@@ -4,8 +4,8 @@ import moment from 'moment-timezone';
 import fs from 'fs';
 import axios from 'axios';
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
-    let id = m.sender;
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
+    let id = senderKey;
     let user = global.db.data.users[id];
     let name = user.registered ? user.name : await conn.getName(id);
     let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'));

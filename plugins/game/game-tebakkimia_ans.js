@@ -1,6 +1,6 @@
 import similarity from 'similarity'
 const threshold = 0.72
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let id = m.chat
     if (m.fromMe) return
     if (!m.quoted || !m.quoted.fromMe || !m.text || !/Ketik.*hmia|ᴋᴇᴛɪᴋ.*ʜᴍɪᴀ/i.test(m.quoted.text) || /.*hmia|.*ʜᴍɪᴀ/i.test(m.text))
@@ -22,7 +22,7 @@ export async function before(m) {
         }
         let json = JSON.parse(JSON.stringify(this.tebakkimia[id][1]))
         if (m.text.toLowerCase() == json.unsur.toLowerCase().trim()) {
-            global.db.data.users[m.sender].exp += this.tebakkimia[id][2]
+            global.db.data.users[senderKey].exp += this.tebakkimia[id][2]
             m.reply(`*Benar!*\n+${this.tebakkimia[id][2]} XP`)
             clearTimeout(this.tebakkimia[id][4])
             delete this.tebakkimia[id]

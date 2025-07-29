@@ -1,14 +1,14 @@
 let handler = m => m
-handler.before = async function (m) {
+handler.before = async function (m, { conn, senderKey }) {
     if (!this.suit) this.suit = {}
-    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe) return
+    if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe) return
     let user = global.db.data.users
-    if (user[m.sender].suit < 0) user[m.sender].suit = 0
-    let room = Object.values(this.suit).find(room => room.id && room.status && [room.p, room.p2].includes(m.sender))
+    if (user[senderKey].suit < 0) user[senderKey].suit = 0
+    let room = Object.values(this.suit).find(room => room.id && room.status && [room.p, room.p2].includes(senderKey))
     if (room) {
         let win = ''
         let tie = false
-        if (m.sender == room.p2 && /^(acc(ept)?|terima|gas|oke?|tolak|gamau|nanti|ga(k.)?bisa)/i.test(m.text) && m.isGroup && room.status == 'wait') {
+        if (senderKey == room.p2 && /^(acc(ept)?|terima|gas|oke?|tolak|gamau|nanti|ga(k.)?bisa)/i.test(m.text) && m.isGroup && room.status == 'wait') {
             if (/^(tolak|gamau|nanti|ga(k.)?bisa)/i.test(m.text)) {
                 this.reply(m.chat, `@${room.p2.split`@`[0]} menolak suit, suit dibatalkan`, m, {
                     contextInfo: {
@@ -47,8 +47,8 @@ klik wa.me/${conn.user.jid.split`@`[0]}`, m, { mentions: [room.p, room.p2] })
             },
                 room.timeout)
         }
-        let jwb = m.sender == room.p
-        let jwb2 = m.sender == room.p2
+        let jwb = senderKey == room.p
+        let jwb2 = senderKey == room.p2
         let g = /gunting/i
         let b = /batu/i
         let k = /kertas/i

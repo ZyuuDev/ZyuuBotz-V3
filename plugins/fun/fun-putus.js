@@ -1,12 +1,12 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey }) => {
     let user = global.db.data.users
-    let pacar = user[m.sender].pacar
+    let pacar = user[senderKey].pacar
 
-    if (user[m.sender].pacar == "") return m.reply("Kamu tidak memiliki pacar")
+    if (user[senderKey].pacar == "") return m.reply("Kamu tidak memiliki pacar")
 
-    user[m.sender].pacar = ""
+    user[senderKey].pacar = ""
     user[pacar].pacar = ""
-    user[m.sender].pacaranTime = ""
+    user[senderKey].pacaranTime = ""
     user[pacar].pacaranTime = ""
 
     await m.reply(`Kamu telah putus dengan @${pacar.split("@")[0]}`, false, { mentions: [pacar] })

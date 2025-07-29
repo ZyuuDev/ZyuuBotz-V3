@@ -23,7 +23,7 @@ const defaultMenu = {
     footer: '│\n┗━═┅═━━┅┄๑\n',
     after: '',
 }
-let handler = async (m, { conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
     try {
         await conn.loading(m, conn)
         let tags
@@ -183,12 +183,12 @@ let handler = async (m, { conn, usedPrefix, command, __dirname, isOwner, isMods,
         }
         let wib = moment.tz('Asia/Jakarta').format('HH:mm:ss')
         let _package = JSON.parse(await promises.readFile(join(__dirname, '../package.json')).catch(_ => ({}))) || {}
-        let { exp, level, role } = global.db.data.users[m.sender]
+        let { exp, level, role } = global.db.data.users[senderKey]
         let { min, xp, max } = xpRange(level, global.multiplier)
-        let tag = `@${m.sender.split('@')[0]}`
-        let user = global.db.data.users[m.sender]
+        let tag = `@${senderKey.split('@')[0]}`
+        let user = global.db.data.users[senderKey]
         let limit = isPrems ? 'Unlimited' : toRupiah(user.limit)
-        let name = user.registered ? user.name: conn.getName(m.sender)
+        let name = user.registered ? user.name: conn.getName(senderKey)
         let status = isMods ? 'Developer': isOwner ? 'Owner': isPrems ? 'Premium User': user.level > 1000 ? 'Elite User': 'Free User'
         let d = new Date(new Date + 3600000)
         let locale = 'id'
@@ -254,7 +254,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
         })
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
         if (teks == '404') {
-            await conn.textList(m.chat, listCmd, false, lists, m, { mentions: [m.sender],
+            await conn.textList(m.chat, listCmd, false, lists, m, { mentions: [senderKey],
                 contextInfo: {
                     "externalAdReply": {
                         "showAdAttribution": false,

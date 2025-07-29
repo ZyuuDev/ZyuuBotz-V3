@@ -1,5 +1,5 @@
 import { sKata, cKata } from '../../lib/sambung-kata.js'
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let id = m.chat
     if (m.fromMe) return
     this.skata = this.skata ? this.skata : {}
@@ -78,7 +78,7 @@ export async function before(m) {
         }, 30000)
     }
 
-    if (room.curr == m.sender) {
+    if (room.curr == senderKey) {
         if (/nyerah/i.test(m.text)) {
             lose_skata = mmr('lose', room.curr)
             win_skata = (room.killer ? mmr('win', room.killer) : null)
@@ -121,7 +121,7 @@ export async function before(m) {
             }
             clearTimeout(room.waktu)
             room.killer = room.curr
-            users[m.sender].exp += bonus
+            users[senderKey].exp += bonus
             let waktunya = member.indexOf(room.curr)
             room.curr = member[waktunya + 1]
             if (waktunya + 1 >= member.length) room.curr = member[0]
@@ -135,11 +135,11 @@ export async function before(m) {
             this.ev.emit('messages.upsert', msg)
             return !0
         }
-    } else if (room.curr !== m.sender) {
+    } else if (room.curr !== senderKey) {
         if (!m.quoted || !m.quoted.fromMe || !/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text)) return !0
         if (m.quoted.id == room.chat.id) {
-            if (room.eliminated.includes(m.sender)) m.reply(`_Hei, kamu sudah tereliminasi, tunggu hingga game ini selesai_\n*Nice Try, next game*`)
-            else if (room.player.includes(m.sender)) {
+            if (room.eliminated.includes(senderKey)) m.reply(`_Hei, kamu sudah tereliminasi, tunggu hingga game ini selesai_\n*Nice Try, next game*`)
+            else if (room.player.includes(senderKey)) {
                 m.reply(`_Bukan giliranmu.._`)
             } else m.reply(`_*Kamu tidak dapat menjawab soal itu*_\nKarena kamu tidak bergabung dalam game ini\n\nTunggu hingga game ini berakhir, kemudian ikutlah bermain!`)
         } else m.reply(`Soal itu sudah lewat`)

@@ -1,12 +1,12 @@
 import moment from "moment-timezone"
 import fs from "fs"
-let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text, isPrems }) => {
     try {
         await conn.loading(m, conn)
         let [type, hari, deposit] = text.split("|")
-        let user = global.db.data.users[m.sender]
+        let user = global.db.data.users[senderKey]
         let chat = global.db.data.chats[m.chat]
-        let name = user.registered ? user.name : await conn.getName(m.sender)
+        let name = user.registered ? user.name : await conn.getName(senderKey)
         let groupName = await conn.getName(m.chat)
         if (/sewa/i.test(type)) {
             if (!m.isGroup) return global.dfail("group", m, conn)
@@ -95,9 +95,9 @@ let handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
                 hari = hari.match(/\d+/g).join('')
                 if (!/10|20|30|40|50|60|70|80|90|100/i.test(hari)) return m.reply(`Kamu ingin perpanjang premium berapa hari? \n\nContoh: \n${usedPrefix + command} 15`)
                 let harga = calculateValuePremium(hari)
-                let head = `Nomor : ${m.sender.split("@")[0]}`
+                let head = `Nomor : ${senderKey.split("@")[0]}`
                 await conn.textList(m.chat, `${head} \n\nSilahkan Pilih Metode Pembayaran Kamu!`, false, [
-                    [`${usedPrefix}pembayaran prem${hari}|${m.sender.split("@")[0]}|${harga}|Perpanjangan Premium ${hari} Hari|qris`, "1", "QRIS"],
+                    [`${usedPrefix}pembayaran prem${hari}|${senderKey.split("@")[0]}|${harga}|Perpanjangan Premium ${hari} Hari|qris`, "1", "QRIS"],
                     [`${usedPrefix + command} premium|${hari}|${harga}`, "2", "Deposit"]
                 ], m)
             } else {

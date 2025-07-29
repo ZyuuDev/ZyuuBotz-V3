@@ -1,11 +1,11 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, command, text }) => {
     let user = global.db.data.users
-    let pacar = user[m.sender].tembak
-    if (user[m.sender].tembak == "") return m.reply("Tidak ada yang nembak kamu kak :)")
-    if (user[m.sender].tembak == m.sender) return m.reply(`Hanya @${user[m.sender].tembak} yang bisa menjawab`)
-    if (!user[m.sender].ditembak) return m.reply("Permintaan tidak valid")
+    let pacar = user[senderKey].tembak
+    if (user[senderKey].tembak == "") return m.reply("Tidak ada yang nembak kamu kak :)")
+    if (user[senderKey].tembak == senderKey) return m.reply(`Hanya @${user[senderKey].tembak} yang bisa menjawab`)
+    if (!user[senderKey].ditembak) return m.reply("Permintaan tidak valid")
 
-    user[m.sender].tembak = ""
+    user[senderKey].tembak = ""
     user[pacar].tembak = ""
     user[pacar].ditembak = false
 

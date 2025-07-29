@@ -1,7 +1,7 @@
-let handler = async (m, { conn }) => {
+let handler = async (m, { senderKey, conn }) => {
     try {
         await conn.loading(m, conn)
-        let who = m.quoted ? m.quoted.sender: m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: m.sender
+        let who = m.quoted ? m.quoted.sender: m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
         await conn.sendFile(m.chat, global.API('https://some-random-api.ml', '/canvas/horny', {
             avatar: await conn.profilePictureUrl(who, 'image').catch(_ => 'https://telegra.ph/file/24fa902ead26340f3df2c.png'),
         }), 'hornycard.png', '*Nih Kartunya Kak*', m)

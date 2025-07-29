@@ -4,7 +4,7 @@ import fs from 'fs'
 
 let exec = promisify(_exec).bind(cp)
 
-let handler = async (m, { conn, isOwner, command, text }) => {
+let handler = async (m, { senderKey, conn, isOwner, command, text }) => {
     await m.reply("Loading...")
     
     let d = new Date
@@ -35,7 +35,7 @@ let handler = async (m, { conn, isOwner, command, text }) => {
 
     await delay(10000)
 
-    await conn.sendMessage(m.sender, {
+    await conn.sendMessage(senderKey, {
         document: fs.readFileSync(`./${filename}`),
         mimetype: 'application/zip',
         fileName: filename

@@ -5,14 +5,14 @@ let debugMode = !1
 let winScore = 4999
 let playScore = 99
 
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let ok
     let isWin = !1
     let isTie = !1
     let isSurrender = !1
     if (m.fromMe) return
     conn.tictactoe = conn.tictactoe ? conn.tictactoe : {}
-    let room = Object.values(this.tictactoe).find(room => room.id && room.game && room.state && room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(m.sender) && room.state == 'PLAYING')
+    let room = Object.values(this.tictactoe).find(room => room.id && room.game && room.state && room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(senderKey) && room.state == 'PLAYING')
     if (room) {
         let setting = global.db.data.settings[conn.user.jid]
         conn.readAndComposing(m)
@@ -20,7 +20,7 @@ export async function before(m) {
         if (!/^([1-9]|(me)?nyerah|surr?ender)$/i.test(m.text))
             return !0
         isSurrender = !/^[1-9]$/.test(m.text)
-        if (m.sender !== room.game.currentTurn) { // nek wayahku
+        if (senderKey !== room.game.currentTurn) { // nek wayahku
             if (!isSurrender)
                 return !0
         }
@@ -29,7 +29,7 @@ export async function before(m) {
                 isSurrender,
                 text: m.text
             }))
-        if (!isSurrender && 1 > (ok = room.game.turn(m.sender === room.game.playerO, parseInt(m.text) - 1))) {
+        if (!isSurrender && 1 > (ok = room.game.turn(senderKey === room.game.playerO, parseInt(m.text) - 1))) {
             m.reply({
                 '-3': 'Game telah berakhir',
                 '-2': 'Invalid',
@@ -38,7 +38,7 @@ export async function before(m) {
             }[ok])
             return !0
         }
-        if (m.sender === room.game.winner)
+        if (senderKey === room.game.winner)
             isWin = true
         else if (room.game.board === 511)
             isTie = true
@@ -58,7 +58,7 @@ export async function before(m) {
             }[v]
         })
         if (isSurrender) {
-            room.game._currentTurn = m.sender === room.game.playerX
+            room.game._currentTurn = senderKey === room.game.playerX
             isWin = true
         }
         let winner = isSurrender ? room.game.currentTurn : room.game.winner

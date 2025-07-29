@@ -1,20 +1,20 @@
 import { Aki } from 'aki-api'
 import fs from 'fs'
-let handler = async (m, { conn, usedPrefix, command, args, isPrems }) => {
+let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
     conn.akinator = conn.akinator ? conn.akinator : {}
     let room = conn.akinator
     switch (args[0]) {
         case 'end':
-            if (!(m.sender in room)) return m.reply('Anda tidak sedang dalam sesi Akinator')
-            delete conn.akinator[m.sender]
+            if (!(senderKey in room)) return m.reply('Anda tidak sedang dalam sesi Akinator')
+            delete conn.akinator[senderKey]
             m.reply('Berhasil keluar dari sesi Akinator.')
             break
         case 'start':
-            if (m.sender in room) return conn.reply(m.chat, 'Anda masih berada dalam sesi Akinator', m)
-            room[m.sender] = new Aki({ region: 'id' })
-            await room[m.sender].start()
-            let { question } = room[m.sender]
-            let txt = `🎮 *Akinator* 🎮\n\n@${m.sender.split('@')[0]}\n${question}\n\n`
+            if (senderKey in room) return conn.reply(m.chat, 'Anda masih berada dalam sesi Akinator', m)
+            room[senderKey] = new Aki({ region: 'id' })
+            await room[senderKey].start()
+            let { question } = room[senderKey]
+            let txt = `🎮 *Akinator* 🎮\n\n@${senderKey.split('@')[0]}\n${question}\n\n`
             txt += '🎮 _*Silahkan Jawab Dengan Cara:*_\n'
             txt += `_*Ya* - ${usedPrefix}answer 0_\n`
             txt += `_*Tidak* - ${usedPrefix}answer 1_\n`
@@ -22,10 +22,10 @@ let handler = async (m, { conn, usedPrefix, command, args, isPrems }) => {
             txt += `_*Mungkin* - ${usedPrefix}answer 3_\n`
             txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_\n\n`
             txt += `*${usedPrefix + command} end* untuk keluar dari sesi Akinator`
-            room[m.sender].chat = await conn.reply(m.chat, txt, m, { mentions: [m.sender] })
-            room[m.sender].waktu = setTimeout(() => {
-                conn.reply(m.chat, `Waktu Memilih Akinator Habis`, room[m.sender].chat)
-                delete conn.akinator[m.sender]
+            room[senderKey].chat = await conn.reply(m.chat, txt, m, { mentions: [senderKey] })
+            room[senderKey].waktu = setTimeout(() => {
+                conn.reply(m.chat, `Waktu Memilih Akinator Habis`, room[senderKey].chat)
+                delete conn.akinator[senderKey]
             }, 60000)
             break
         default:
@@ -34,7 +34,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isPrems }) => {
             cap += `${usedPrefix + command} start ~ Untuk Memulai Permainan\n`
             cap += `${usedPrefix + command} end ~ Untuk Menghapus Sesi Permainan\n`
             cap += `${usedPrefix}answer ~ Untuk Menjawab Pertanyaan`
-            return conn.adReply(m.chat, cap, m.sender in room ? 'Kamu Masih Berada Didalam Sesi Akinator': '', '', fs.readFileSync('./media/akinator.jpg'), '', m)
+            return conn.adReply(m.chat, cap, senderKey in room ? 'Kamu Masih Berada Didalam Sesi Akinator': '', '', fs.readFileSync('./media/akinator.jpg'), '', m)
     }
 }
 handler.help = ['akinator']

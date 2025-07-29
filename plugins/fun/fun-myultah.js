@@ -1,7 +1,7 @@
-let handler = async (m, { conn, usedPrefix, command }) => {
+let handler = async (m, { senderKey, usedPrefix, command }) => {
     global.db.data.bots.ultah[m.chat] = global.db.data.bots.ultah[m.chat] || {}
-    if (typeof global.db.data.bots.ultah[m.chat][m.sender] === "undefined") return m.reply(`Kamu belum menambahkan hari ulang tahun kamu, silahkan tambahkan dahulu menggunakan command *${usedPrefix}setultah*`)
-    let { tanggal, bulan, tahun } = global.db.data.bots.ultah[m.chat][m.sender]
+    if (typeof global.db.data.bots.ultah[m.chat][senderKey] === "undefined") return m.reply(`Kamu belum menambahkan hari ulang tahun kamu, silahkan tambahkan dahulu menggunakan command *${usedPrefix}setultah*`)
+    let { tanggal, bulan, tahun } = global.db.data.bots.ultah[m.chat][senderKey]
     let date = await calculateBirthdayInfo(tanggal, bulan, tahun)
     m.reply(`
 Tanggal Lahir Kamu : ${tanggal}/${bulan}/${tahun}

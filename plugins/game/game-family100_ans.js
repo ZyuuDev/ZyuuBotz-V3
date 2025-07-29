@@ -1,6 +1,6 @@
 import similarity from 'similarity'
 const threshold = 0.72 // semakin tinggi nilai, semakin mirip
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     this.family = this.family ? this.family : {}
     let id = m.chat
     if (m.fromMe) return
@@ -18,8 +18,8 @@ export async function before(m) {
         }
         if (room.terjawab[index])
             return !0
-        let users = global.db.data.users[m.sender]
-        room.terjawab[index] = m.sender
+        let users = global.db.data.users[senderKey]
+        room.terjawab[index] = senderKey
         users.exp += room.winScore
     }
     let setting = global.db.data.settings[conn.user.jid]

@@ -1,5 +1,5 @@
-let handler = async (m, { conn }) => {
-    const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: m.sender
+let handler = async (m, { senderKey, conn }) => {
+    const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
     const user = global.db.data.users[who]
     if (typeof user === 'undefined') return m.reply(`User ${who} not in database`)
     const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
@@ -7,7 +7,7 @@ let handler = async (m, { conn }) => {
     const isPrems =  isOwner || new Date() - user.premiumTime < 0
     const caption = `
 ▧「 *BANK INFO* 」
-│ Name: ${user.registered ? user.name: conn.getName(m.sender)}
+│ Name: ${user.registered ? user.name: conn.getName(senderKey)}
 │ Status: ${isMods ? 'Developer' : isOwner ? 'Owner' : isPrems ? 'Premium User' : user.level > 999 ? 'Elite User' : 'Free User'}
 │ Registered: ${user.registered ? 'Yes': 'No'}
 │ 

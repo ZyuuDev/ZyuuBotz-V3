@@ -18,22 +18,22 @@ const rules = `
 ╟ .skata start untuk memulai
 ╚═════`.trim()
 let poin = 500
-let handler = async (m, { conn, text, isPrems, isROwner, usedPrefix, command }) => {
+let handler = async (m, { conn, text, isPrems, isROwner, usedPrefix, command, senderKey }) => {
     let isDebug = /debug/i.test(command) && isROwner
     conn.skata = conn.skata ? conn.skata : {}
     let id = m.chat
     let kata = await genKata()
-    let room_all = Object.values(conn.skata).find(room => room.id !== id && room.player.includes(m.sender))
+    let room_all = Object.values(conn.skata).find(room => room.id !== id && room.player.includes(senderKey))
     if (room_all) return m.reply(`Kamu sedang bermain sambung kata di chat lain, selesaikan game kamu terlebih dahulu`)
     if (id in conn.skata) {
         let room = conn.skata[id]
         let member = room.player
         if (room.status == 'play') {
-            if (!room.waktu._destroyed && !room.diam) return conn.reply(m.chat, `Hii @${m.sender.split`@`[0]}, Masih ada game berlangsung di chat ini\nTunggu hingga game berakhir\nLalu ikut bergabung`, room.chat, { contextInfo: { mentionedJid: [m.sender] } })
+            if (!room.waktu._destroyed && !room.diam) return conn.reply(m.chat, `Hii @${senderKey.split`@`[0]}, Masih ada game berlangsung di chat ini\nTunggu hingga game berakhir\nLalu ikut bergabung`, room.chat, { contextInfo: { mentionedJid: [senderKey] } })
             delete conn.skata[id]
         }
         if (text == 'start' && room.status == 'wait') {
-            if (!member.includes(m.sender)) return m.reply('Kamu belum ikut')
+            if (!member.includes(senderKey)) return m.reply('Kamu belum ikut')
             if (member.length < 2) return m.reply(`Minimal 2 orang`)
             room.curr = member[0]
             room.status = 'play'
@@ -67,8 +67,8 @@ let handler = async (m, { conn, text, isPrems, isROwner, usedPrefix, command }) 
             }, 45000)
 
         } else if (room.status == 'wait') {
-            if (member.includes(m.sender)) return m.reply(`Kamu sudah ikut di list`)
-            member.push(m.sender)
+            if (member.includes(senderKey)) return m.reply(`Kamu sudah ikut di list`)
+            member.push(senderKey)
             clearTimeout(room.waktu_list)
             room.waktu_list = setTimeout(() => {
                 conn.reply(m.chat, `Sambung kata tidak dimulai (Cancel)`, room.chat).then(() => { delete conn.skata[id] })

@@ -1,7 +1,7 @@
-let handler = async (m) => {
+let handler = async (m, { conn, senderKey }) => {
     let who
-    if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : m.sender
-    else who = m.sender
+    if (m.isGroup) who = m.mentionedJid[0] ? m.mentionedJid[0] : senderKey
+    else who = senderKey
     const user = global.db.data.users[who]
     if (typeof user == 'undefined') return m.reply('Pengguna Tidak Ada Didalam Database')
     const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)

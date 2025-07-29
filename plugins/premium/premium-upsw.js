@@ -1,10 +1,10 @@
-let handler = async (m, { conn, text }) => {
+let handler = async (m, { senderKey, conn, text }) => {
     if (!text && !m.quoted) return m.reply(`Masukkan teks untuk status atau reply gambar/video/audio dengan caption`)
     let media = null
     let options = {}
-    const user = global.db.data.users[m.sender]
-    const jids = [m.sender, m.chat]
-    const footer = ` ~ ${user.registered ? user.name : await conn.getName(m.sender)}`
+    const user = global.db.data.users[senderKey]
+    const jids = [senderKey, m.chat]
+    const footer = ` ~ ${user.registered ? user.name : await conn.getName(senderKey)}`
 
     if (m.quoted) {
         const mime = m.quoted.mtype || m.quoted.mediaType
@@ -43,7 +43,7 @@ let handler = async (m, { conn, text }) => {
         backgroundColor: "#7ACAA7",
         font: 1,
         textArgb: 0xffffffff,
-        statusJidList: m.chat.endsWith("@g.us") ? await (await conn.groupMetadata(m.chat)).participants.map((a) => a.id) : [m.sender],
+        statusJidList: m.chat.endsWith("@g.us") ? await (await conn.groupMetadata(m.chat)).participants.map((a) => a.id) : [senderKey],
         additionalNodes: [
             {
                 tag: "meta",

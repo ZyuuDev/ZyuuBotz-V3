@@ -1,4 +1,4 @@
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     if (!/^-?[0-9]+(\.[0-9]+)?$/.test(m.text)) return !0
     let id = m.chat
     if (m.fromMe) return
@@ -13,7 +13,7 @@ export async function before(m) {
     if (m.quoted.id == this.math[id][0].id) {
         let math = JSON.parse(JSON.stringify(this.math[id][1]))
         if (m.text == math.result) {
-            global.db.data.users[m.sender].exp += math.bonus
+            global.db.data.users[senderKey].exp += math.bonus
             clearTimeout(this.math[id][3])
             delete this.math[id]
             conn.reply(m.chat, `*Jawaban Benar!*\n+${math.bonus} XP`, m)

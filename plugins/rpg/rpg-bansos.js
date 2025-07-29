@@ -1,5 +1,5 @@
-let handler = async (m, { conn, command }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, command }) => {
+    let user = global.db.data.users[senderKey]
     let randomaku = Math.floor(Math.random() * 101)
     let randomkamu = Math.floor(Math.random() * 101)
     let __timers = (new Date - user.lastbansos)

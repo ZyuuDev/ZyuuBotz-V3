@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 
-const handler = async (m, { conn, args, usedPrefix, command }) => {
+const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     const key = m.chat
     conn.chess = conn.chess || {}
     let chessData = conn.chess[key] || {
@@ -33,7 +33,7 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     }
 
     if (feature === 'join') {
-        const senderId = m.sender
+        const senderId = senderKey
         if (players.includes(senderId)) {
             return conn.reply(m.chat, '🙅‍♂️ *Anda sudah bergabung dalam permainan ini.*', m)
         }
@@ -67,7 +67,7 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
             return conn.reply(m.chat, '⚠️ *Tidak dapat memulai permainan. Tunggu hingga dua pemain bergabung.*', m)
         }
         gameData.status = 'playing'
-        const senderId = m.sender
+        const senderId = senderKey
         if (players.length === 2) {
             const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
             chessData.fen = fen
@@ -93,7 +93,7 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     }
 
     if (args[0] && args[1]) {
-        const senderId = m.sender
+        const senderId = senderKey
         if (!gameData || gameData.status !== 'playing') {
             return conn.reply(m.chat, '⚠️ *Permainan belum dimulai.*', m)
         }
@@ -107,9 +107,9 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
         const chess = new Chess(fen)
         if (chess.isCheckmate()) {
             delete conn.chess[key]
-            return conn.reply(m.chat, `⚠️ *Game Checkmate.*\n🏳️ *Permainan catur dihentikan.*\n*Pemenang:* @${m.sender.split('@')[0]}`, m, {
+            return conn.reply(m.chat, `⚠️ *Game Checkmate.*\n🏳️ *Permainan catur dihentikan.*\n*Pemenang:* @${senderKey.split('@')[0]}`, m, {
                 contextInfo: {
-                    mentionedJid: [m.sender]
+                    mentionedJid: [senderKey]
                 }
             })
         }

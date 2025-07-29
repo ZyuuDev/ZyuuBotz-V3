@@ -1,10 +1,10 @@
 import moment from 'moment-timezone'
 import fs from 'fs'
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let [hari, deposit] = text.split("|")
-    let user = global.db.data.users[m.sender]
-    let name = user.registered ? user.name : conn.getName(m.sender)
+    let user = global.db.data.users[senderKey]
+    let name = user.registered ? user.name : conn.getName(senderKey)
     if (hari && deposit) {
         hari = Number(hari)
         let harga = Number(deposit)
@@ -31,9 +31,9 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         hari = hari.match(/\d+/g).join('')
         if (!/15|30|45|60/i.test(hari)) return m.reply(`Kamu ingin premium berapa hari? \n\nContoh: \n${usedPrefix + command} 15`)
         let harga = calculateValue(hari)
-        let head = `Nomor : ${m.sender.split("@")[0]}`
+        let head = `Nomor : ${senderKey.split("@")[0]}`
         await conn.textList(m.chat, `${head} \n\nSilahkan Pilih Metode Pembayaran Kamu!`, false, [
-            [`${usedPrefix}pembayaran prem${hari}|${m.sender.split("@")[0]}|${harga}|Premium ${hari} Hari|qris`, "1", "QRIS"],
+            [`${usedPrefix}pembayaran prem${hari}|${senderKey.split("@")[0]}|${harga}|Premium ${hari} Hari|qris`, "1", "QRIS"],
             [`${usedPrefix + command} ${hari}|${harga}`, "2", "Deposit"]
         ], m)
     } else {

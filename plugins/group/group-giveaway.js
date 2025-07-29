@@ -1,4 +1,4 @@
-let handler = async (m, { usedPrefix, text, command, participants, isAdmin  }) => {
+let handler = async (m, { usedPrefix, text, command, participants, isAdmin, senderKey  }) => {
     conn.giveway = conn.giveway ? conn.giveway : {}
     let id = m.chat
     let q = m.quoted ? m.quoted : m
@@ -72,9 +72,9 @@ ${list}
         case 'ikutgiveaway': {
 	        if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${usedPrefix}mulaigiveaway* - untuk memulai giveaway`)
             let absen = conn.giveway[id][1]
-            const wasVote = absen.includes(m.sender)
+            const wasVote = absen.includes(senderKey)
             if (wasVote) return m.reply('*Kamu sudah ikut!*')
-            absen.push(m.sender)
+            absen.push(senderKey)
             await m.reply(`*Done!*\n\n\`\`\`Total yang sudah ikut GIVEWAY sebanyak\`\`\`\n*${absen.length} Anggota*`)
             break
         }

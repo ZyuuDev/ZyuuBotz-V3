@@ -1,9 +1,9 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     if (!text) return m.reply(`Masukan nama apk \n\nContoh : \n${usedPrefix + command} whatsapp`)
     conn.apk = conn.apk ? conn.apk : {}
-    if (text.split('').length <= 2 && !isNaN(text) && m.sender in conn.apk) {
+    if (text.split('').length <= 2 && !isNaN(text) && senderKey in conn.apk) {
         text = text.replace(/http:\/\/|https:\/\//i, '')
-        let dt = conn.apk[m.sender]
+        let dt = conn.apk[senderKey]
         if (dt.download) return m.reply('Kamu masih mendownload!')
         try {
             dt.download = true
@@ -33,11 +33,11 @@ ${i + 1}. ${v.name}
         }).join('\n\n')
         let header = `_Silahkan download dengan cara mengetik, *${usedPrefix + command} 1*_\n\n`
         m.reply(header + caption)
-        conn.apk[m.sender] = {
+        conn.apk[senderKey] = {
             download: false,
             data: data,
             time: setTimeout(() => {
-                delete conn.apk[m.sender]
+                delete conn.apk[senderKey]
             }, 3600000)
         }
     }
