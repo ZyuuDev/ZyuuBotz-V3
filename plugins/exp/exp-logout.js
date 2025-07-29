@@ -1,10 +1,10 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { conn, senderKey, text }) => {
+    let user = global.db.data.users[senderKey]
     let bot = global.db.data.bots.users
     if (/iya/i.test(text)) {
         m.reply("Berhasil logout!")
         bot[user.email] = user
-        delete global.db.data.users[m.sender]
+        delete global.db.data.users[senderKey]
     } else if (/tidak/i.test(text)) {
         m.reply("Tidak jadi logout!")
     } else {
