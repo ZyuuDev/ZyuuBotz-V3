@@ -35,7 +35,6 @@ export async function handler(chatUpdate) {
             return
 
         let senderKey = await checkUser(conn, m.sender)
-        console.log(chalk.greenBright('Sender Key:'), senderKey)
 
         m.exp = 0
         m.limit = false
