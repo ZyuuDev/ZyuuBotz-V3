@@ -43,7 +43,7 @@ export async function handler(chatUpdate) {
         const lid = await getLidFromJid(senderKey, conn)
         const user = global.db.data.users[senderKey]
 
-        if (!user.lid) {
+        if (!user?.lid) {
             user.lid = lid
         }
 
