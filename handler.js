@@ -35,6 +35,8 @@ export async function handler(chatUpdate) {
     if (global.db.data == null)
         await global.loadDatabase()
 
+    let senderKey = m.sender
+
     if (m.sender.endsWith("@s.whatsapp.net")) {
         const lid = await getLidFromJid(m.sender, conn)
         const user = global.db.data.users[m.sender]
