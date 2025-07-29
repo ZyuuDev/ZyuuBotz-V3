@@ -1237,7 +1237,8 @@ export async function handler(chatUpdate) {
 
         let chat = global.db.data.chats[m.chat]
 
-        if (m?.sender.endsWith('@s.whatsapp.net')) {
+        let senderKey = await checkUser(m)
+        if (m.sender.endsWith('@s.whatsapp.net')) {
             user.chat++
             user.chatTotal++
             user.lastseen = Date.now()
