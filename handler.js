@@ -34,35 +34,34 @@ export async function handler(chatUpdate) {
         return
     if (global.db.data == null)
         await global.loadDatabase()
+
+    if (m.sender.endsWith("@s.whatsapp.net")) {
+        const lid = await getLidFromJid(m.sender, conn)
+        const user = global.db.data.users[m.sender]
+
+        if (!user.lid) {
+            user.lid = lid
+        }
+
+        senderKey = m.sender
+    }
+
+    if (m.sender.endsWith('@lid')) {
+        const users = global.db.data.users
+        const user = users[m.sender]
+        const userKeys = Object.keys(users)
+
+        if (!user) {
+            const matchedUser = userKeys.find(key => users[key].lid === m.sender)
+            if (matchedUser) {
+                senderKey= matchedUser.jid || m.sender
+            }
+        }
+    }
     try {
         m = smsg(this, m) || m
-        let senderKey
         if (!m)
             return
-
-        if (m.sender.endsWith("@s.whatsapp.net")) {
-            const lid = await getLidFromJid(m.sender, conn)
-            const user = global.db.data.users[m.sender]
-
-            if (!user.lid) {
-                user.lid = lid
-            }
-
-            senderKey = m.sender
-        }
-
-        if (m.sender.endsWith('@lid')) {
-            const users = global.db.data.users
-            const user = users[m.sender]
-            const userKeys = Object.keys(users)
-
-            if (!user) {
-                const matchedUser = userKeys.find(key => users[key].lid === m.sender)
-                if (matchedUser) {
-                    senderKey= matchedUser.jid || m.sender
-                }
-            }
-        }
 
         m.exp = 0
         m.limit = false
