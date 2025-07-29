@@ -1,14 +1,14 @@
-export async function before(m) {
-    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return
+export async function before(m, { senderKey }) {
+    if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return
     if (!m.text && !/sticker|image/i.test(m.mediaType)) return
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
     if (user.afk > -1) {
         conn.readAndComposing(m)
         await m.reply(`
-@${m.sender.split('@')[0]} berhenti AFK${user.afkReason ? ' setelah ' + user.afkReason : ''}
+@${senderKey.split('@')[0]} berhenti AFK${user.afkReason ? ' setelah ' + user.afkReason : ''}
 Selama ${(new Date - user.afk).toTimeString()}
-`.trim(), false, { mentions: [m.sender] })
+`.trim(), false, { mentions: [senderKey] })
         user.afk = -1
         user.afkReason = ''
     }

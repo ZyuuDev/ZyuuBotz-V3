@@ -9,6 +9,7 @@ import Helper from './lib/helper.js'
 import moment from 'moment-timezone'
 import canvafy from "canvafy"
 import { plugins } from './lib/plugins.js'
+import { checkUser } from './lib/checkUser.js'
 const printMessage = (await import('./lib/print.js')).default
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
@@ -17,39 +18,6 @@ const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(function (
     clearTimeout(this)
     resolve()
 }, ms))
-
-async function getLidFromJid(id, conn) {
-    if (id.endsWith('@lid')) return id
-    const res = await conn.onWhatsApp(id).catch(() => [])
-    return res[0]?.lid || id
-}
-
-async function checkUser(m) {
-    const users = global.db.data.users
-    const messageType = m.sender.endsWith('@lid') ? 'lid' : 's.whatsapp.net'
-    console.log(chalk.greenBright('Message Type:'), messageType)
-
-    if (messageType === 's.whatsapp.net') {
-        const user = users[m.sender] || false
-        if (user) {
-            const lid = await getLidFromJid(m.sender, conn)
-            if (!user?.lid) user.lid = lid
-        }
-        return m.sender
-    }
-
-    if (messageType === 'lid') {
-        const user = users[m.sender] || false
-        if (!user) {
-            const userLid = Object.keys(users).find(key => users[key].lid === m.sender)
-            if (userLid) return userLid
-        }
-        return m.sender
-    }
-
-    console.error('Unknown message type:', messageType)
-    return m.sender
-}
 
 export async function handler(chatUpdate) {
     this.msgqueque = this.msgqueque || []
@@ -891,7 +859,6 @@ export async function handler(chatUpdate) {
 
         let usedPrefix
         let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
-        let _chat = global.db.data && global.db.data.chats && global.db.data.chats[m.chat]
 
         const groupMetadata = (m.isGroup ? ((conn.chats[m.chat] || {}).metadata || await this.groupMetadata(m.chat).catch(_ => null)): {}) || {}
         const participants = (m.isGroup ? groupMetadata.participants : []) || []
@@ -945,6 +912,8 @@ export async function handler(chatUpdate) {
                     participants,
                     groupMetadata,
                     user,
+                    users: global.db.data.users,
+                    senderKey,
                     bot,
                     isMods,
                     isOwner,
@@ -1132,6 +1101,8 @@ export async function handler(chatUpdate) {
                     participants,
                     groupMetadata,
                     user,
+                    users: global.db.data.users,
+                    senderKey,
                     bot,
                     isMods,
                     isOwner,
@@ -1190,7 +1161,6 @@ export async function handler(chatUpdate) {
         stats = global.db.data.stats
         if (m) {
             let senderKey = await checkUser(m)
-            console.log(chalk.greenBright('Sender Key:'), senderKey)
 
             if (senderKey && (user = global.db.data.users[senderKey])) {
                 user.exp += m.exp
