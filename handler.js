@@ -1252,9 +1252,35 @@ export async function handler(chatUpdate) {
             console.log(m, m.quoted, e)
         }
 
+        let senderKey = m.sender
+
+        if (senderKey.endsWith("@s.whatsapp.net")) {
+            const lid = await getLidFromJid(senderKey, conn)
+            const user = global.db.data.users[senderKey]
+
+            if (!user?.lid) {
+                user.lid = lid
+            }
+
+            senderKey = senderKey
+        }
+
+        if (senderKey.endsWith('@lid')) {
+            const users = global.db.data.users
+            const user = users[senderKey]
+            const userKeys = Object.keys(users)
+
+            if (!user) {
+                const matchedUser = userKeys.find(key => users[key].lid === senderKey)
+                if (matchedUser) {
+                    senderKey= matchedUser.jid || senderKey
+                }
+            }
+        }
+
         let chat = global.db.data.chats[m.chat]
 
-        if (m?.sender.endsWith('@s.whatsapp.net')) {
+        if (senderKey.endsWith('@s.whatsapp.net')) {
             user.chat++
             user.chatTotal++
             user.lastseen = Date.now()
