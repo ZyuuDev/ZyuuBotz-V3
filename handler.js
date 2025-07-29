@@ -949,6 +949,10 @@ export async function handler(chatUpdate) {
                 if (opts['pconly'] && m.isGroup)
                     return
 
+                console.log(Object.keys(m))
+                console.log(Object.values(m))
+                console.log(Object.entries(m))
+
                 if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
                     return
                 if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
