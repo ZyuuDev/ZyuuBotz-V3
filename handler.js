@@ -9,6 +9,7 @@ import Helper from './lib/helper.js'
 import moment from 'moment-timezone'
 import canvafy from "canvafy"
 import { plugins } from './lib/plugins.js'
+import { send } from 'process'
 const printMessage = (await import('./lib/print.js')).default
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
@@ -17,6 +18,12 @@ const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(function (
     clearTimeout(this)
     resolve()
 }, ms))
+
+async function getLidFromJid(id, conn) {
+    if (id.endsWith('@lid')) return id
+    const res = await conn.onWhatsApp(id).catch(() => [])
+    return res[0]?.lid || id
+}
 
 export async function handler(chatUpdate) {
     this.msgqueque = this.msgqueque || []
@@ -32,12 +39,32 @@ export async function handler(chatUpdate) {
         m = smsg(this, m) || m
         if (!m)
             return
+
+        if (m.sender.endsWith("@s.whatsapp.net")) {
+            const lid = await getLidFromJid(m.sender, this)
+            const sender = global.db.data.users[m.sender]
+
+            if (sender.lid && sender.lid !== lid) {
+                sender.lid = lid
+            }
+        }
+
+        if (m.sender.endsWith('@lid')) {
+            const sender = global.db.data.users[m.sender]
+            if (!sender) {
+                const senderLid = global.db.data.users.find(user => user.lid === m.sender)
+                if (senderLid) {
+                    m.sender = senderLid.jid || m.sender
+                }
+            }
+        }
+
         m.exp = 0
         m.limit = false
         m.energy = false
         try {
             let user = global.db.data.users[m.sender]
-            if (m.sender.endsWith('@s.whatsapp.net')) {
+            if (m.sender.endsWith('@s.whatsapp.net' || '@lid')) {
                 if (typeof user !== 'object')
                     global.db.data.users[m.sender] = {}
                 if (user) {
@@ -948,10 +975,6 @@ export async function handler(chatUpdate) {
                     return
                 if (opts['pconly'] && m.isGroup)
                     return
-
-                console.log(Object.keys(m))
-                console.log(Object.values(m))
-                console.log(Object.entries(m))
 
                 if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000)
                     return
