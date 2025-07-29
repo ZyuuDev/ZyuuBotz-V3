@@ -966,9 +966,9 @@ export async function handler(chatUpdate) {
                     if (!/group-unbanuser|info-cekbanned/i.test(name) && (user?.banned || userGroup?.banned))
                         return
 
-                    if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|_orderProses.js|exp-daftar|exp-verified|info-limit/i.test(name) && user.command >= user.commandLimit && !isPrems && Date.now() - user.cmdLimitMsg < 600000)
+                    if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|_orderProses.js|exp-daftar|exp-verified|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000)
                         return
-                    if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|_orderProses.js|exp-daftar|exp-verified|info-limit/i.test(name) && user.command >= user.commandLimit && !isPrems && Date.now() - user.cmdLimitMsg > 600000) {
+                    if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|_orderProses.js|exp-daftar|exp-verified|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
                         conn.readAndComposing(m)
                         return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
                             user.cmdLimitMsg = Date.now()
