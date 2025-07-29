@@ -9,7 +9,6 @@ import Helper from './lib/helper.js'
 import moment from 'moment-timezone'
 import canvafy from "canvafy"
 import { plugins } from './lib/plugins.js'
-import { send } from 'process'
 const printMessage = (await import('./lib/print.js')).default
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
@@ -45,6 +44,15 @@ export async function handler(chatUpdate) {
             const lid = await getLidFromJid(m.sender, conn)
             const user = global.db.data.users[m.sender]
 
+            if (m.isGroup) {
+                const chat = global.db.data.chats[m.chat]
+                if (chat && chat.member) {
+                    if (!chat.member[m.sender].lid) {
+                        senderKey = chat.member[m.sender].lid
+                    }
+                }
+            }
+
             if (!user.lid) {
                 user.lid = lid
             }
@@ -54,6 +62,16 @@ export async function handler(chatUpdate) {
             const users = global.db.data.users
             const user = users[m.sender]
             const userKeys = Object.keys(users)
+
+            if (m.isGroup) {
+                const chat = global.db.data.chats[m.chat]
+                if (chat && chat.member) {
+                    senderKey = chat.member[m.sender]?.jid || m.sender
+                } else {
+                    senderKey = m.sender
+                }
+            }
+
             if (!user) {
                 const matchedUser = userKeys.find(key => users[key].lid === m.sender)
                 if (matchedUser) {
