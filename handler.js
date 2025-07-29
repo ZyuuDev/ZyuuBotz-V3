@@ -31,10 +31,10 @@ async function checkUser(m) {
     if (messageType === 's.whatsapp.net') {
         const users = global.db.data.users
         const user = users[m.sender] || false
-        const lid = await getLidFromJid(m.sender, this)
         if (user) {
+            const lid = await getLidFromJid(m.sender, this)
             if (!user?.lid)
-                user.lid = m.sender 
+                user.lid = lid
         }
         return m.sender
     } else if (messageType === 'lid') {
