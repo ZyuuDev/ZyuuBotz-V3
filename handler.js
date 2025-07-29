@@ -1159,6 +1159,7 @@ export async function handler(chatUpdate) {
         }
         let user,
         stats = global.db.data.stats
+        m = smsg(this, m) || m
         if (m) {
             let senderKey = await checkUser(m)
 
