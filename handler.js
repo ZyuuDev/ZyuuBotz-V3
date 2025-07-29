@@ -34,7 +34,7 @@ export async function handler(chatUpdate) {
         if (!m)
             return
 
-        let senderKey = await checkUser(m)
+        let senderKey = await checkUser(conn, m.sender)
         console.log(chalk.greenBright('Sender Key:'), senderKey)
 
         m.exp = 0
@@ -1159,9 +1159,8 @@ export async function handler(chatUpdate) {
         }
         let user,
         stats = global.db.data.stats
-        m = smsg(this, m) || m
         if (m) {
-            let senderKey = await checkUser(m)
+            let senderKey = await checkUser(conn, m.sender)
 
             if (senderKey && (user = global.db.data.users[senderKey])) {
                 user.exp += m.exp
@@ -1206,7 +1205,7 @@ export async function handler(chatUpdate) {
 
         let chat = global.db.data.chats[m.chat]
 
-        let senderKey = await checkUser(m)
+        let senderKey = await checkUser(conn, m.sender)
         if (m.sender.endsWith('@s.whatsapp.net')) {
             user.chat++
             user.chatTotal++
