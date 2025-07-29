@@ -40,23 +40,23 @@ export async function handler(chatUpdate) {
         if (!m)
             return
 
-        if (senderId.endsWith("@s.whatsapp.net")) {
-            const lid = await getLidFromJid(senderId, conn)
-            const user = global.db.data.users[senderId]
+        if (m.sender.endsWith("@s.whatsapp.net")) {
+            const lid = await getLidFromJid(m.sender, conn)
+            const user = global.db.data.users[m.sender]
 
             if (!user.lid) {
                 user.lid = lid
             }
         }
 
-        if (senderId.endsWith('@lid')) {
+        if (m.sender.endsWith('@lid')) {
             const users = global.db.data.users
-            const user = users[senderId]
+            const user = users[m.sender]
             const userKeys = Object.keys(users)
             if (!user) {
-                const matchedUser = userKeys.find(key => users[key].lid === senderId)
+                const matchedUser = userKeys.find(key => users[key].lid === m.sender)
                 if (matchedUser) {
-                    senderId = matchedUser.jid || senderId
+                    m.sender = matchedUser.jid || m.sender
                 }
             }
         }
