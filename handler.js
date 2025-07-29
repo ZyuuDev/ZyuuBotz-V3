@@ -25,32 +25,30 @@ async function getLidFromJid(id, conn) {
 }
 
 async function checkUser(m) {
+    const users = global.db.data.users
     const messageType = m.sender.endsWith('@lid') ? 'lid' : 's.whatsapp.net'
     console.log(chalk.greenBright('Message Type:'), messageType)
 
     if (messageType === 's.whatsapp.net') {
-        const users = global.db.data.users
         const user = users[m.sender] || false
         if (user) {
-            const lid = await getLidFromJid(m.sender, this)
-            if (!user?.lid)
-                user.lid = lid
+            const lid = await getLidFromJid(m.sender, conn)
+            if (!user?.lid) user.lid = lid
         }
         return m.sender
-    } else if (messageType === 'lid') {
-        const users = global.db.data.users
+    }
+
+    if (messageType === 'lid') {
         const user = users[m.sender] || false
         if (!user) {
             const userLid = Object.keys(users).find(key => users[key].lid === m.sender)
-            if (userLid) {
-                return userLid
-            }
+            if (userLid) return userLid
         }
         return m.sender
-    } else {
-        console.error('Unknown message type:', messageType)
-        return m.sender
     }
+
+    console.error('Unknown message type:', messageType)
+    return m.sender
 }
 
 export async function handler(chatUpdate) {
