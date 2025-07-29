@@ -18,6 +18,38 @@ const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(function (
     resolve()
 }, ms))
 
+async function getLidFromJid(id, conn) {
+    if (id.endsWith('@lid')) return id
+    const res = await conn.onWhatsApp(id).catch(() => [])
+    return res[0]?.lid || id
+}
+
+async function checkUser(m) {
+    if (messageType === 's.whatsapp.net') {
+        const users = global.db.data.users
+        const user = users[m.sender] || false
+        const lid = await getLidFromJid(m.sender, this)
+        if (user) {
+            if (!user?.lid)
+                user.lid = m.sender 
+        }
+        return m.sender
+    } else if (messageType === 'lid') {
+        const users = global.db.data.users
+        const user = users[m.sender] || false
+        if (!user) {
+            const userLid = Object.keys(users).find(key => users[key].lid === m.sender)
+            if (userLid) {
+                return userLid
+            }
+        }
+        return m.sender
+    } else {
+        console.error('Unknown message type:', messageType)
+        return m.sender
+    }
+}
+
 export async function handler(chatUpdate) {
     this.msgqueque = this.msgqueque || []
     if (!chatUpdate)
@@ -32,15 +64,22 @@ export async function handler(chatUpdate) {
         m = smsg(this, m) || m
         if (!m)
             return
+
+        const messageType = m.sender.endsWith('@lid') ? 'lid' : 's.whatsapp.net'
+        console.log(chalk.greenBright('Message Type:'), messageType)
+
+        let senderKey = await checkUser(m)
+        console.log(chalk.greenBright('Sender Key:'), senderKey)
+
         m.exp = 0
         m.limit = false
         m.energy = false
-        console.log(m.sender)
+        
         try {
-            let user = global.db.data.users[m.sender]
-            if (m.sender.endsWith('@s.whatsapp.net')) {
+            let user = global.db.data.users[senderKey]
+            if (senderKey.endsWith('@s.whatsapp.net') || senderKey.endsWith('@jid')) {
                 if (typeof user !== 'object')
-                    global.db.data.users[m.sender] = {}
+                    global.db.data.users[senderKey] = {}
                 if (user) {
                     if (!isNumber(user.money))
                         user.money = 0
@@ -396,7 +435,7 @@ export async function handler(chatUpdate) {
                         user.rumah = {}
                     if (!isNumber(user.premiumTime))
                         user.premiumTime = 0
-                } else global.db.data.users[m.sender] = {
+                } else global.db.data.users[senderKey] = {
                     money: 0,
                     exp: 0,
                     limit: 50,
@@ -724,8 +763,8 @@ export async function handler(chatUpdate) {
                     blacklist: [],
                 }
 
-                let member = global.db.data.chats[m.chat].member[m.sender]
-                if (typeof member !== 'object') global.db.data.chats[m.chat].member[m.sender] = {}
+                let member = global.db.data.chats[m.chat].member[senderKey]
+                if (typeof member !== 'object') global.db.data.chats[m.chat].member[senderKey] = {}
                 if (member) {
                     if (!isNumber(member.warn)) member.warn = 0
                     if (!('banned' in member)) member.banned = false
@@ -735,7 +774,7 @@ export async function handler(chatUpdate) {
                     if (!isNumber(member.command)) member.command = 0
                     if (!isNumber(member.commandTotal)) member.commandTotal = 0
                     if (!isNumber(member.lastseen)) member.lastseen = 0
-                } else global.db.data.chats[m.chat].member[m.sender] = {
+                } else global.db.data.chats[m.chat].member[senderKey] = {
                     warn: 0,
                     banned: false,
                     bannedTime: 0,
@@ -833,9 +872,9 @@ export async function handler(chatUpdate) {
             console.error(e)
         }
 
-        const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)
-        const isOwner = m.fromMe || isMods || global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)
-        const isPrems =  isOwner || new Date() - global.db.data.users[m.sender]?.premiumTime < 0
+        const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(senderKey)
+        const isOwner = m.fromMe || isMods || global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(senderKey)
+        const isPrems =  isOwner || new Date() - global.db.data.users[senderKey]?.premiumTime < 0
 
         if (opts['queque'] && m.text && !(isMods || isPrems)) {
             let queque = this.msgqueque,
@@ -853,12 +892,12 @@ export async function handler(chatUpdate) {
         m.exp += Math.ceil(Math.random() * 10)
 
         let usedPrefix
-        let _user = global.db.data && global.db.data.users && global.db.data.users[m.sender]
+        let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
         let _chat = global.db.data && global.db.data.chats && global.db.data.chats[m.chat]
 
         const groupMetadata = (m.isGroup ? ((conn.chats[m.chat] || {}).metadata || await this.groupMetadata(m.chat).catch(_ => null)): {}) || {}
         const participants = (m.isGroup ? groupMetadata.participants : []) || []
-        const user = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) === m.sender) : {}) || {}
+        const user = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) === senderKey) : {}) || {}
         const bot = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) == this.user.jid) : {}) || {}
         const isRAdmin = user?.admin == 'superadmin' || false
         const isAdmin = isRAdmin || user?.admin == 'admin' || false
@@ -886,7 +925,7 @@ export async function handler(chatUpdate) {
                         for (let [jid] of global.config.owner.filter(([number, _, isDeveloper]) => isDeveloper && number)) {
                             let data = (await conn.onWhatsApp(jid))[0] || {}
                             if (data.exists)
-                                m.reply(`*Plugin:* ${name}\n*Sender:* ${m.sender}\n*Chat:* ${m.chat}\n*Command:* ${m.text}\n\n\`\`\`${format(e)}\`\`\``.trim(), data.jid)
+                                m.reply(`*Plugin:* ${name}\n*Sender:* ${senderKey}\n*Chat:* ${m.chat}\n*Command:* ${m.text}\n\n\`\`\`${format(e)}\`\`\``.trim(), data.jid)
                         }
                     }
                 }
@@ -937,8 +976,8 @@ export async function handler(chatUpdate) {
                     continue
                 m.plugin = name
 
-                let user = global.db.data.users[m.sender]
-                let userGroup = global.db.data.chats[m.chat]?.member?.[m.sender]
+                let user = global.db.data.users[senderKey]
+                let userGroup = global.db.data.chats[m.chat]?.member?.[senderKey]
                 let chat = global.db.data.chats[m.chat]
                 let setting = global.db.data.settings[this.user.jid]
                 let bot = global.db.data.bots
@@ -954,12 +993,12 @@ export async function handler(chatUpdate) {
                     return
                 if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verified/i.test(name) && opts['gconly'] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
                     conn.readAndComposing(m)
-                    return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(m.sender)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
+                    return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(senderKey)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync('./media/thumbnail.jpg'), global.config.group, m).then(() => {
                         user.pc = Date.now()
                     })
                 }
 
-                if (m.chat in global.db.data.chats || m.sender in global.db.data.users) {
+                if (m.chat in global.db.data.chats || senderKey in global.db.data.users) {
                     if (!/group-info/i.test(name) && !isAdmin && chat?.adminOnly)
                         return
                     if (!/group-modebot|owner-unbanchat|owner-exec|owner-exec2|tool-delete/i.test(name) && (chat?.isBanned || chat?.mute))
@@ -977,9 +1016,9 @@ export async function handler(chatUpdate) {
                     }
 
                     if (m.isGroup) {
-                        chat.member[m.sender].command++
-                        chat.member[m.sender].commandTotal++
-                        chat.member[m.sender].lastCmd = Date.now()
+                        chat.member[senderKey].command++
+                        chat.member[senderKey].commandTotal++
+                        chat.member[senderKey].lastCmd = Date.now()
                     }
                     user.command++
                     user.commandTotal++
@@ -990,9 +1029,9 @@ export async function handler(chatUpdate) {
 
                 this.spam = this.spam || {}
                 if (!isPrems && !/topup|main-premium|main-sewa/i.test(name)) {
-                    if (m.sender in this.spam && Date.now() - this.spam[m.sender].lastSpam < 10000) {
-                        this.spam[m.sender].count++
-                        if (this.spam[m.sender].count >= 2) {
+                    if (senderKey in this.spam && Date.now() - this.spam[senderKey].lastSpam < 10000) {
+                        this.spam[senderKey].count++
+                        if (this.spam[senderKey].count >= 2) {
                             m.reply("*Spam Detect!* \n_Kamu Di Mute Selama 1 Menit!_ \n\n_*Note:* Gunakan Command Dengan Delay 10 Detik per Command_")
                             user.banned = true
                             if (Date.now() < (user.bannedTime || 0)) {
@@ -1003,7 +1042,7 @@ export async function handler(chatUpdate) {
                             return
                         }
                     } else {
-                        this.spam[m.sender] = {
+                        this.spam[senderKey] = {
                             count: 1,
                             lastSpam: Date.now()
                         }
@@ -1125,7 +1164,7 @@ export async function handler(chatUpdate) {
                             for (let [jid] of global.config.owner.filter(([number, _, isDeveloper]) => isDeveloper && number)) {
                             let data = (await conn.onWhatsApp(jid))[0] || {}
                             if (data.exists)
-                                m.reply(`*🗂️ Plugin:* ${m.plugin}\n*👤 Sender:* ${m.sender}\n*💬 Chat:* ${m.chat}\n*💻 Command:* ${usedPrefix}${command} ${args.join(' ')}\n📄 *Error Logs:*\n\n\`\`\`${text}\`\`\``.trim(), data.jid)
+                                m.reply(`*🗂️ Plugin:* ${m.plugin}\n*👤 Sender:* ${senderKey}\n*💬 Chat:* ${m.chat}\n*💻 Command:* ${usedPrefix}${command} ${args.join(' ')}\n📄 *Error Logs:*\n\n\`\`\`${text}\`\`\``.trim(), data.jid)
                         }
                         m.reply(text)
                     }
@@ -1152,7 +1191,10 @@ export async function handler(chatUpdate) {
         let user,
         stats = global.db.data.stats
         if (m) {
-            if (m.sender && (user = global.db.data.users[m.sender])) {
+            let senderKey = await checkUser(m)
+            console.log(chalk.greenBright('Sender Key:'), senderKey)
+
+            if (senderKey && (user = global.db.data.users[senderKey])) {
                 user.exp += m.exp
                 user.limit -= m.limit * 1
                 user.energy -= m.energy * 1
@@ -1202,9 +1244,9 @@ export async function handler(chatUpdate) {
         }
 
         if (m.isGroup) {
-            chat.member[m.sender].chat++
-            chat.member[m.sender].chatTotal++
-            chat.member[m.sender].lastseen = Date.now()
+            chat.member[senderKey].chat++
+            chat.member[senderKey].chatTotal++
+            chat.member[senderKey].lastseen = Date.now()
         }
     }
 }
