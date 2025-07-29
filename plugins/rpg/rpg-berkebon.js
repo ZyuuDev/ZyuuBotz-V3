@@ -1,7 +1,7 @@
 const timeout = 1800000
 
-let handler = async (m, { conn, usedPrefix, text }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix, text }) => {
+    let user = global.db.data.users[senderKey]
     let lastTime = user.lastberkebon || 0
     let timeDiff = new Date() - lastTime
     let timeLeft = timeout - timeDiff

@@ -1,4 +1,4 @@
-let handler = async (m, { conn, user }) => {
+let handler = async (m, { senderKey, conn, user }) => {
     let history = user.historyTrx
     let accountCreated = formatTimestampToWIB(user.created)
     let transaksi = sumNominal(history)
@@ -8,7 +8,7 @@ let handler = async (m, { conn, user }) => {
     let caption = `
 Name : ${name}
 Rank : ${user.rank}
-UID : ${m.sender.split("@")[0]}
+UID : ${senderKey.split("@")[0]}
 Email : ${user.email ? user.email : "Belum Terdaftar"}
 Saldo : Rp ${toRupiah(user.deposit)}
 Tanggal Pembuatan Akun : 
@@ -18,9 +18,9 @@ _Kami berkomitmen untuk menjaga kerahasiaan akun Anda dengan sangat baik dan mem
 `.trim()
     if (m.isGroup) {
         await m.reply("Info Account Telah Dikirim ke Private Chat Anda")
-        await conn.reply(m.sender, caption)
+        await conn.reply(senderKey, caption)
     } else {
-        await conn.reply(m.sender, caption, m)
+        await conn.reply(senderKey, caption, m)
     }
 }
 handler.help = ["account"]

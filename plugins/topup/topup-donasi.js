@@ -1,18 +1,18 @@
 import createPayment from '../../lib/createPayment.js'
 import moment from 'moment-timezone'
 
-let handler = async (m, { conn, command, usedPrefix, text }) => {
+let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
     conn.pembayaran = conn.pembayaran || {}
     if (!global.config.OK.ID || !global.config.OK.Apikey) return m.reply('Silahkan isi ID dan Apikey di file config.js! terlebih dahulu!')
     if (/cancel/i.test(text)) {
-        if (typeof conn.pembayaran[m.sender] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
+        if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
         m.reply("Berhasil Menghapus Transaksi!")
-        clearTimeout(conn.pembayaran[m.sender].expired)
-        delete conn.pembayaran[m.sender]
+        clearTimeout(conn.pembayaran[senderKey].expired)
+        delete conn.pembayaran[senderKey]
         return
     }
     if (!text) return m.reply(`Masukkan Nominal! \n\nContoh: \n${usedPrefix + command} 1000`)
-    if (m.sender in conn.pembayaran) return m.reply("Kamu masih memiliki transaksi yang belum selesai!")
+    if (senderKey in conn.pembayaran) return m.reply("Kamu masih memiliki transaksi yang belum selesai!")
     if (text < 1000) return m.reply("Minimal 1000")
     if (text > 10000000) return m.reply("Maximal 10.000.000")
     
@@ -34,10 +34,10 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
 
     let { qrCode } = await createPayment(harga, global.config.qris)
     await conn.textOptions(m.chat, caption, qrCode, [[`${usedPrefix + command} cancel`, "Cancel"]], m)
-    conn.pembayaran[m.sender] = { chat: m.chat, type: "donasi", refID, code: "donasi", produk: "donasi", harga, number: m.sender.split("@")[0], time: Date.now(),
+    conn.pembayaran[senderKey] = { chat: m.chat, type: "donasi", refID, code: "donasi", produk: "donasi", harga, number: senderKey.split("@")[0], time: Date.now(),
         expired: setTimeout(() => {
             m.reply("Transaksi telah Expired!")
-            delete conn.pembayaran[m.sender]
+            delete conn.pembayaran[senderKey]
         }, 600000)
     }
 }

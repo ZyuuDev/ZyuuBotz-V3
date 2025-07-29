@@ -1,4 +1,4 @@
-let handler = async (m, { conn, text }) => {
+let handler = async (m, { senderKey, conn, text }) => {
     let monsters = [
         { area: 1, name: "Goblin" },
         { area: 1, name: "Slime" },
@@ -41,7 +41,7 @@ let handler = async (m, { conn, text }) => {
         { area: 13, name: "Scaled Teen Dragon" },
     ]
 
-    let player = global.db.data.users[m.sender]
+    let player = global.db.data.users[senderKey]
     let timeSinceLastHunt = new Date() - player.lasthunt
     let cdMinutes = Math.floor(timeSinceLastHunt / 60000) % 60
     let cdSeconds = Math.floor(timeSinceLastHunt / 1000) % 60
@@ -64,7 +64,7 @@ let handler = async (m, { conn, text }) => {
         if (player.health < 0) {
             player.health = 100
             player.level = Math.max(0, player.level - 1)
-            let deathMessage = `*@${m.sender.split("@")[0]}* Anda Mati Dibunuh Oleh ${monsterName}`
+            let deathMessage = `*@${senderKey.split("@")[0]}* Anda Mati Dibunuh Oleh ${monsterName}`
             if (player.level > 0) {
                 deathMessage += `\nLevel Anda Turun 1 Karena Mati Saat Berburu!`
             }
@@ -75,8 +75,8 @@ let handler = async (m, { conn, text }) => {
         player.money += coins
         player.exp += exp
 
-        let message = `*@${m.sender.split("@")[0]}* Menemukan Dan Membunuh *${monsterName}*\nMendapatkan ${new Intl.NumberFormat('en-US').format(coins)} coins & ${new Intl.NumberFormat('en-US').format(exp)} XP\nBerkurang -${damage}Hp, Tersisa ${player.health}/100`
-        await conn.reply(m.chat, message, m, { mentions: [m.sender] })
+        let message = `*@${senderKey.split("@")[0]}* Menemukan Dan Membunuh *${monsterName}*\nMendapatkan ${new Intl.NumberFormat('en-US').format(coins)} coins & ${new Intl.NumberFormat('en-US').format(exp)} XP\nBerkurang -${damage}Hp, Tersisa ${player.health}/100`
+        await conn.reply(m.chat, message, m, { mentions: [senderKey] })
     } else {
         m.reply(`Silahkan tunggu *00:0${remainingMinutes}:${remainingSeconds}* untuk hunting lagi.`)
     }

@@ -1,5 +1,5 @@
-let handler = async (m, { conn, usedPrefix, text, command }) => {
-let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix, text, command }) => {
+let user = global.db.data.users[senderKey]
 let skill = ["swordmaster", "necromancer", "witch", "Archer", "magicswordmaster", "thief", "shadow"]
 let bintang = {
 "satu": "⭐",

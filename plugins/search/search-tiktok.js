@@ -1,11 +1,11 @@
 import moment from 'moment-timezone'
 import fs from 'fs'
-let handler = async(m, { conn, text, usedPrefix, command }) => {
+let handler = async(m, { senderKey, conn, text, usedPrefix, command }) => {
     try {
         if (!text) return m.reply(`Masukan Judul Video!\n\nContoh : \n${usedPrefix + command} Hu Tao Amv`)
         await conn.loading(m, conn)
-        let user = global.db.data.users[m.sender]
-        let name = user.registered ? user.name : await conn.getName(m.sender)
+        let user = global.db.data.users[senderKey]
+        let name = user.registered ? user.name : await conn.getName(senderKey)
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
         if (/ttsearch-detail/i.test(command)) {
             text = text.split('|')

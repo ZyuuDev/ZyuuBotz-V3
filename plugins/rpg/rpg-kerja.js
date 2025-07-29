@@ -1,6 +1,6 @@
-let handler = async (m, { conn, command, args, usedPrefix }) => {
+let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
     let type = (args[0] || '').toLowerCase()
-    let users = global.db.data.users[m.sender]
+    let users = global.db.data.users[senderKey]
     let time = users.lastkerja + 300000
     let __timers = (new Date - users.lastkerja)
     let _timers = (0 - __timers)

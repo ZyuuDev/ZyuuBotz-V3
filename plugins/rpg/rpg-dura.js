@@ -1,5 +1,5 @@
-let handler = async (m, { conn }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn }) => {
+    let user = global.db.data.users[senderKey]
     let toolsList = Object.keys(tools).map(tool => {
         if (user[tool]) {
             let toolName = typeof tools[tool] === 'object' ? tools[tool][user[tool]?.toString()] : `Level(s) ${toRupiah(user[tool])}`

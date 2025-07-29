@@ -1,8 +1,8 @@
 
 const timeout = 604800000
 
-let handler = async (m, { conn, usedPrefix, text }) => {
-    let user = db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix, text }) => {
+    let user = db.data.users[senderKey]
     let time = user.lastmaling + 604800000
     if (new Date - user.lastmaling< 604800000) return m.reply(`📮Anda sudah merampok bank\nTunggu selama ⏲️ ${msToTime(time - new Date())} lagi`)
 	let money = `${Math.floor(Math.random() * 30000)}`.trim()

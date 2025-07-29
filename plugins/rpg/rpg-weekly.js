@@ -5,8 +5,8 @@ const rewards = {
   limit: 10
 }
 const cooldown = 604800000
-let handler = async (m, { conn, usedPrefix }) => {
-  let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
+  let user = global.db.data.users[senderKey]
   if (new Date - user.lastweekly < cooldown) return m.reply(`You've already claimed *weekly rewards*, please wait till cooldown finish.\n\n${((user.lastweekly + cooldown) - new Date()).toTimeString()}`)
   let text = ''
   for (let reward of Object.keys(rewards)) {

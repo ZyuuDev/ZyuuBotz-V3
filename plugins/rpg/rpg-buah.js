@@ -1,5 +1,5 @@
-let handler = async (m, { conn }) => {
-	let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey }) => {
+	let user = global.db.data.users[senderKey]
 	let text = `
 [ *GUDANG BUAH KAMU* ]
 

@@ -3,8 +3,8 @@ const rewards = {
     money: 20999,
 }
 const cooldown = 2592000000
-let handler = async (m) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn }) => {
+    let user = global.db.data.users[senderKey]
     if (new Date - user.lastmonthly < cooldown) return m.reply(`You have already claimed this monthly claim, wait for *${((user.lastmonthly + cooldown) - new Date()).toTimeString()}*`)
     let text = ''
     for (let reward of Object.keys(rewards)) if (reward in user) {

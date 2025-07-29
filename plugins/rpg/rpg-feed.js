@@ -1,6 +1,6 @@
 let petTypes = ['cat', 'dog', 'horse', 'fox', 'robo']
 
-let handler = async (m, { conn, args, usedPrefix }) => {
+let handler = async (m, { senderKey, conn, args, usedPrefix }) => {
     let info = `
 - List Pet:
 ${global.rpg.emoticon('cat')} Cat
@@ -15,7 +15,7 @@ ${usedPrefix}feed cat
 
     let pesan = pickRandom(['nyummm~', 'thanks', 'thankyou ^-^', '...', 'thank you~', 'arigatou ^-^'])
     let type = (args[0] || '').toLowerCase()
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
     if (!petTypes.includes(type)) return m.reply(info)
 

@@ -3,20 +3,20 @@ import moment from 'moment-timezone'
 import fs from 'fs'
 import createPayment from '../../lib/createPayment.js'
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let [code, number, harga, produk, payment, cancel] = text.split("|")
     switch (payment) {
         case 'qris': {
             if (!conn.pembayaran) conn.pembayaran = {}
             if (cancel) {
-                if (typeof conn.pembayaran[m.sender] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
+                if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
                 m.reply("Berhasil Menghapus Transaksi!")
-                clearTimeout(conn.pembayaran[m.sender].expired)
-                delete conn.pembayaran[m.sender]
+                clearTimeout(conn.pembayaran[senderKey].expired)
+                delete conn.pembayaran[senderKey]
                 return
             }
 
-            if (typeof conn.pembayaran[m.sender] !== "undefined") return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
+            if (typeof conn.pembayaran[senderKey] !== "undefined") return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
             let item = await getProduk(code)
             if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
             let randomCode = Math.floor(Math.random() * 100)
@@ -38,16 +38,16 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
 
             let { qrCode } = await createPayment(harga, global.config.qris)
             await conn.textOptions(m.chat, caption, qrCode, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
-            conn.pembayaran[m.sender] = { chat: m.chat, type: "qris", refID, code, produk, harga, number, time: Date.now(),
+            conn.pembayaran[senderKey] = { chat: m.chat, type: "qris", refID, code, produk, harga, number, time: Date.now(),
                 expired: setTimeout(() => {
                     m.reply("Transaksi telah Expired!")
-                    delete conn.pembayaran[m.sender]
+                    delete conn.pembayaran[senderKey]
                 }, 600000)
             }
             break
         }
         case 'deposit': {
-            let user = global.db.data.users[m.sender]
+            let user = global.db.data.users[senderKey]
             let refID = generateRefID()
             let item = await getProduk(code)
             let harga = Number(item.price)

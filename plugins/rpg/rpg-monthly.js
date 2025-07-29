@@ -9,7 +9,7 @@ const rewards = {
 
 const cooldown = 2592000000
 let handler = async (m, { conn, usedPrefix }) => {
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     if (new Date - user.lastmonthly < cooldown) return m.reply(`You've already claimed *monthly rewards*, please wait till cooldown finish.
 
 ⏱️ ${((user.lastmonthly + cooldown) - new Date()).toTimeString()}`.trim())

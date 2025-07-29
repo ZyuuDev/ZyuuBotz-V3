@@ -1,5 +1,5 @@
-let handler = async (m, { conn, usedPrefix, text }) => {
-	let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix, text }) => {
+	let user = global.db.data.users[senderKey]
     let time = user.lastparming + 1800000
     if (new Date - user.lastparming < 1800000) return m.reply(`Anda sudah lelah untuk bekerja\nTunggu selama ${msToTime(time - new Date())} lagi`)
 	let wood = `${Math.floor(Math.random() * 50)}`.trim()

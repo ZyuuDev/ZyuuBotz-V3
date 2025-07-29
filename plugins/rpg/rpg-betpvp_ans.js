@@ -1,12 +1,12 @@
-export async function before(m) {
+export async function before(m, { senderKey }) {
     this.judipvp = this.judipvp ? this.judipvp: {}
-    let room = Object.values(this.judipvp).find(room => room.id.startsWith('judipvp') && room.status && [room.p, room.p2].includes(m.sender))
+    let room = Object.values(this.judipvp).find(room => room.id.startsWith('judipvp') && room.status && [room.p, room.p2].includes(senderKey))
     let user = global.db.data.users
     if (m.fromMe) return
     let score = (Math.ceil(Math.random() * 100)) * 1
     let score2 = (Math.ceil(Math.random() * 100)) * 1
     if (room) {
-        if (m.sender == room.p2 && /y(a|es)?|n(o)?|tidak/i.test(m.text.toLowerCase()) && m.isGroup && room.status == 'wait') {
+        if (senderKey == room.p2 && /y(a|es)?|n(o)?|tidak/i.test(m.text.toLowerCase()) && m.isGroup && room.status == 'wait') {
             if (/n(o)?|tidak/i.test(m.text.toLowerCase())) {
                 this.reply(m.chat, `@${room.p2.split`@`[0]} menolak judipvp, judipvp dibatalkan`, m, { contextInfo: { mentionedJid: [room.p2] }})
                 delete this.judipvp[room.id]
@@ -23,7 +23,7 @@ export async function before(m) {
                 delete this.judipvp[room.id]
             }, 60000)
         } else if (room.status == 'spin' && /spin|judi/i.test(m.text)) {
-            if (m.sender !== room.spin) return m.reply('Sekarang bukan giliran kamu')
+            if (senderKey !== room.spin) return m.reply('Sekarang bukan giliran kamu')
             if (user[room.spin][room.type] < room.taruhan) return m.reply(`Uang Kamu Kurang! Kamu membutuhkan ${room.taruhan} ${room.type}`)
             if (user[room.p2][room.type] < room.taruhan) return m.reply(`Uang Lawanmu Kurang! membutuhkan ${room.taruhan} ${room.type}`)
             clearTimeout(room.waktu)
@@ -34,9 +34,9 @@ export async function before(m) {
                 this.reply(m.chat, `Waktu habis @${room.spin.split('@')[0]} Tidak menjawab`, m, { contextInfo: { mentionedJid: [room.spin] }})
                 delete this.judipvp[room.id]
             }, 60000)
-            this.reply(room.asal, `@${m.sender.split('@')[0]} Berhasil mendapatkan score ${score}\nSekarang giliran @${room.p2.split('@')[0]} untuk spin\n\nSilahkan ketik *Spin/Judi* Untuk spin`, m, { contextInfo: { mentionedJid: [room.p, room.p2] }})
+            this.reply(room.asal, `@${senderKey.split('@')[0]} Berhasil mendapatkan score ${score}\nSekarang giliran @${room.p2.split('@')[0]} untuk spin\n\nSilahkan ketik *Spin/Judi* Untuk spin`, m, { contextInfo: { mentionedJid: [room.p, room.p2] }})
         } else if (room.status == 'spinp' && /spin|judi/i.test(m.text)) {
-            if (m.sender !== room.spin) return m.reply(room.asal, 'Sekarang bukan giliranmu!', m)
+            if (senderKey !== room.spin) return m.reply(room.asal, 'Sekarang bukan giliranmu!', m)
             if (user[room.spin][room.type] < room.taruhan) return m.reply(`Uang Kamu Kurang! Kamu membutuhkan ${room.taruhan} ${room.type}`)
             if (user[room.p][room.type] < room.taruhan) return m.reply(`Uang Lawanmu Kurang! membutuhkan ${room.taruhan} ${room.type}`)
             clearTimeout(room.waktu)

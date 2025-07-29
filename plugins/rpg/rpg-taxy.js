@@ -1,11 +1,11 @@
-let handler = async (m, { conn }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn }) => {
+    let user = global.db.data.users[senderKey]
     let __timers = (new Date - user.lastmisi)
     let _timers = (3600000 - __timers)
     let order = isNaN(user.taxy) ? user.taxy = 0 : user.taxy
     let timers = clockString(_timers)
-    let name = conn.getName(m.sender)
-    let id = m.sender
+    let name = conn.getName(senderKey)
+    let id = senderKey
     let kerja = 'taxy'
     conn.misi = conn.misi ? conn.misi: {}
     if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)

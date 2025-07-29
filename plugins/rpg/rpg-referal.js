@@ -10,17 +10,17 @@ const xp_bonus = {
   100: 10000000,
 }
 
-let handler = async (m, { conn, usedPrefix, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, text }) => {
   let users = global.db.data.users
   if (text) {
-    if ('ref_count' in users[m.sender]) return m.reply('Tidak bisa menggunakan kode referal!')
+    if ('ref_count' in users[senderKey]) return m.reply('Tidak bisa menggunakan kode referal!')
     let link_creator = (Object.entries(users).find(([, { ref_code }]) => ref_code === text.trim()) || [])[0]
     if (!link_creator) return m.reply('Kode referal tidak valid')
     let count = users[link_creator].ref_count++
     let extra = xp_bonus[count] || 0
     users[link_creator].exp += xp_link_creator + extra
-    users[m.sender].exp += xp_first_time
-    users[m.sender].ref_count = 0
+    users[senderKey].exp += xp_first_time
+    users[senderKey].ref_count = 0
     m.reply(`
 Selamat!
 +${toRupiah(xp_first_time)} XP
@@ -30,8 +30,8 @@ Seseorang telah menggunakan kode referal kamu
 +${xp_link_creator + extra} XP
 `.trim(), link_creator)
   } else {
-    let code = users[m.sender].ref_code = users[m.sender].ref_code || new Array(11).fill().map(() => [...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'][crypto.randomInt(62)]).join('')
-    users[m.sender].ref_count = users[m.sender].ref_count ? users[m.sender].ref_count : 0
+    let code = users[senderKey].ref_code = users[senderKey].ref_code || new Array(11).fill().map(() => [...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'][crypto.randomInt(62)]).join('')
+    users[senderKey].ref_count = users[senderKey].ref_count ? users[senderKey].ref_count : 0
     let command_text = `${usedPrefix}ref ${code}`
     let command_link = `wa.me/${conn.user.jid.split('@')[0]}?text=${encodeURIComponent(command_text)}`
     let share_text = `
@@ -43,7 +43,7 @@ ${command_link}
 `.trim()
     m.reply(`
 Dapatkan ${toRupiah(xp_link_creator)} XP untuk setiap pengguna baru yang menggunakan kode referal kamu
-${users[m.sender].ref_count} orang telah menggunakan kode referal kamu
+${users[senderKey].ref_count} orang telah menggunakan kode referal kamu
 
 Kode referal kamu: ${code}
 

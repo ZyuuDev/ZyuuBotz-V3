@@ -1,7 +1,7 @@
-let handler = async (m, { conn, command, args, usedPrefix }) => {
+let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
     if (args.length < 1) return m.reply(`Gunakan format *${usedPrefix}${command} [jumlah]* \ncontoh *${usedPrefix}${command} 10*`)
     let total = Math.floor(isNumber(args[0]) ? Math.min(Math.max(parseInt(args[0]), 1), Number.MAX_SAFE_INTEGER) : 1) * 1
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     if (user.money < total) return m.reply('Money kamu kurang untuk bermain')
 
     let _spin1 = pickRandom(['1', '2', '3', '4', '5'])

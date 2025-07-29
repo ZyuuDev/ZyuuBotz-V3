@@ -1,5 +1,5 @@
-let handler = async (m, { conn, usedPrefix }) => {
-    let { banteng, harimau, gajah, kambing, panda, buaya, kerbau, sapi, monyet, ayam, babihutan, babi } = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
+    let { banteng, harimau, gajah, kambing, panda, buaya, kerbau, sapi, monyet, ayam, babihutan, babi } = global.db.data.users[senderKey]
     let caption = `📮 Isi Kandang Kamu
 ${banteng ? `
 🐂 Banteng: ${toRupiah(banteng)}` : ''} ${harimau ? `

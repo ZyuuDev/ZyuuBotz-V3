@@ -1,10 +1,10 @@
 import moment from 'moment-timezone'
 import fs from 'fs'
 
-let handler = async (m, { conn, usedPrefix, command, args }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
     let bot = global.db.data.bots
-    let user = global.db.data.users[m.sender]
-    let name = user.registered ? user.name : conn.getName(m.sender)
+    let user = global.db.data.users[senderKey]
+    let name = user.registered ? user.name : conn.getName(senderKey)
     let sahamBot = bot.saham.item
 
     // Filter hanya saham yang tidak disuspend

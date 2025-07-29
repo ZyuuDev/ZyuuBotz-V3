@@ -6,17 +6,17 @@ let items = [
     'anggur', 'apel', 'jeruk', 'mangga', 'pisang', 
     'bibitanggur', 'bibitapel', 'bibitjeruk', 'bibitmangga', 'bibitpisang',
 ]
-let handler = async (m, { conn, args, usedPrefix, command }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
+    let user = global.db.data.users[senderKey]
     let item = items.filter(v => v in user && typeof user[v] == 'number')
     let lol = `Use format ${usedPrefix + command} [type] [value] [number]
-Example ${usedPrefix}${command} money 9999 @${m.sender.split("@")[0]}
+Example ${usedPrefix}${command} money 9999 @${senderKey.split("@")[0]}
 
 📍 Transferable items
 ${item.map(v => `${global.rpg.emoticon(v)}${v}`.trim()).join('\n')}
 `.trim()
     let type = (args[0] || '').toLowerCase()
-    if (!item.includes(type)) return conn.reply(m.chat, lol, m, { mentions: [m.sender] })
+    if (!item.includes(type)) return conn.reply(m.chat, lol, m, { mentions: [senderKey] })
     let count = Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, (isNumber(args[1]) ? parseInt(args[1]) : 1)))
     let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : args[2] ? (args[2].replace(/[@ .+-]/g, '') + '@s.whatsapp.net') : ''
     let _user = global.db.data.users[who]

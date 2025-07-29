@@ -1,5 +1,5 @@
-let handler = async (m, { args, usedPrefix, __dirname }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, args, usedPrefix, __dirname }) => {
+    let user = global.db.data.users[senderKey]
     if (user.health >= 100) return m.reply(`
 Your ❤️health is full!
 `.trim())

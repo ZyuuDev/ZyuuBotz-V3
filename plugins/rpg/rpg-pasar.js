@@ -28,8 +28,8 @@ const Skardus = 100
 const Skaleng = 100
 const Sgelas = 100
 const Splastik = 100
-let handler  = async (m, { conn, command, args, usedPrefix, DevMode }) => {
-    const user = global.db.data.users[m.sender]
+let handler  = async (m, { senderKey, conn, command, args, usedPrefix, DevMode }) => {
+    const user = global.db.data.users[senderKey]
     const _armor = user.armor
     const armor = (_armor == 0 ? 20000 : '' || _armor == 1 ? 49999 : '' || _armor == 2 ? 99999 : '' || _armor == 3 ? 149999 : '' || _armor == 4 ? 299999 : '')
     let type = (args[0] || '').toLowerCase()
@@ -505,7 +505,7 @@ let handler  = async (m, { conn, command, args, usedPrefix, DevMode }) => {
         console.log(e)
         if (DevMode) {
             for (let jid of global.owner.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').filter(v => v != conn.user.jid)) {
-                conn.sendMessage(jid, 'shop.js error\nNo: *' + m.sender.split`@`[0] + '*\nCommand: *' + m.text + '*\n\n*' + e + '*', MessageType.text)
+                conn.sendMessage(jid, 'shop.js error\nNo: *' + senderKey.split`@`[0] + '*\nCommand: *' + m.text + '*\n\n*' + e + '*', MessageType.text)
             }
         }
     }

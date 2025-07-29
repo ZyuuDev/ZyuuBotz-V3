@@ -1,18 +1,18 @@
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     let dapat = (Math.floor(Math.random() * 100000))
     let users = global.db.data.users
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
     if (!who) return m.reply('Tag orang yang mau kamu Rampok!')
     if (typeof global.db.data.users[who] == 'undefined') return m.reply('Pengguna tidak ada didalam database')
-    if (users[who].level > users[m.sender].level) return m.reply(`Level kamu harus lebih tinggi dari @${who.split('@')[0]} Untuk bisa merampoknya!`, false, { mentions: [who] })
-    let __timers = (new Date - global.db.data.users[m.sender].lastrampok)
+    if (users[who].level > users[senderKey].level) return m.reply(`Level kamu harus lebih tinggi dari @${who.split('@')[0]} Untuk bisa merampoknya!`, false, { mentions: [who] })
+    let __timers = (new Date - global.db.data.users[senderKey].lastrampok)
     let _timers = (3600000 - __timers)
     let timers = clockString(_timers)
-    if (new Date - global.db.data.users[m.sender].lastrampok > 3600000) {
+    if (new Date - global.db.data.users[senderKey].lastrampok > 3600000) {
         if (10000 > users[who].money) return m.reply('target gaada 💰uang bodoh, kismin dia')
         users[who].money -= dapat * 1
-        users[m.sender].money += dapat * 1
-        global.db.data.users[m.sender].lastrampok = new Date * 1
+        users[senderKey].money += dapat * 1
+        global.db.data.users[senderKey].lastrampok = new Date * 1
         conn.reply(m.chat, `Berhasil merampok money target sebesar 💰${toRupiah(dapat)}`, m)
     } else conn.reply(m.chat, `Anda Sudah merampok dan berhasil sembunyi , tunggu ${timers} untuk merampok lagi`, m)
 }

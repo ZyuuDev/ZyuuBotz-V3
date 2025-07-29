@@ -1,5 +1,5 @@
-let handler = async (m) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey }) => {
+    let user = global.db.data.users[senderKey]
     let time = user.lastmulung + 1800000
 
     if (new Date - user.lastmulung < 1800000) return m.reply(`Anda sudah lelah untuk mulung\nTunggu selama ${msToTime(time - new Date())} lagi`)

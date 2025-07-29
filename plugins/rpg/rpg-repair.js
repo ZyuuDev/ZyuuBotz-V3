@@ -1,7 +1,7 @@
-let handler = async (m, { conn, usedPrefix, command, args }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
     let type = (args[0] || '').toLowerCase()
     let _type = (args[0] || '').toLowerCase()
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
     let caption = `
     █▀▀▀▀█▀▀▀▀█▀▀▀▀█

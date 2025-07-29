@@ -1,6 +1,6 @@
 const items = [ 'money', 'chip' ]
-let handler = async (m, { conn, args, usedPrefix, DevMode }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, args, usedPrefix, DevMode }) => {
+    let user = global.db.data.users[senderKey]
     let { stock } = global.db.data.bots
     let item = items.filter(v => v in user && typeof user[v] == 'number')
     let type = (args[0] || '').toLowerCase()

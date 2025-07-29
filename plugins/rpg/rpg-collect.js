@@ -1,10 +1,10 @@
-let handler = async (m, { conn }) => {
+let handler = async (m, { senderKey, conn }) => {
     
-    let __timers = (new Date - global.db.data.users[m.sender].lastclaim)
+    let __timers = (new Date - global.db.data.users[senderKey].lastclaim)
     let _timers = (43200000 - __timers)
     let timers = clockString(_timers) 
-    let user = global.db.data.users[m.sender]
-    if (new Date - global.db.data.users[m.sender].lastclaim > 43200000) {
+    let user = global.db.data.users[senderKey]
+    if (new Date - global.db.data.users[senderKey].lastclaim > 43200000) {
         conn.reply(m.chat, `Kamu sudah mengclaim dan mendapatkan *${toRupiah(1000)} Money* ${global.rpg.emoticon("money")} dan *1 Potion* ${global.rpg.emoticon("potion")}`, m)
         user.money += 1000
         user.potion += 1

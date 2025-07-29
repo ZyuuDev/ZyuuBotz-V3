@@ -1,6 +1,6 @@
 const cooldown = 300000
-let handler = async (m, { conn, usedPrefix }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
+    let user = global.db.data.users[senderKey]
     let timers = (cooldown - (new Date - user.lastmining))
     if (user.health < 80) return m.reply(`your health is below 80﹗\nplease heal ❤ first to *mining* again.`.trim())
     if (user.pickaxe == 0) return m.reply('Mau mining ga punya pickaxe 🗿')

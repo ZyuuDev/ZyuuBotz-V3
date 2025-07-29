@@ -234,12 +234,12 @@ let items = {
     }
 }
 
-let handler = async (m, { conn, command, usedPrefix, args }) => {
+let handler = async (m, { senderKey, conn, command, usedPrefix, args }) => {
     let emot = v => global.rpg.emoticon(v)
     let item = (args[0] || '').toLowerCase()
     let bank = args[2] == "--bank"
     let expLimit = /exp|limit/i.test(item)
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     if (bank && user.atm < 10) return m.reply("Minimal level atm 10, untuk menggunakan fitur ini")
     let { stock } = global.db.data.bots
     let listItems = Object.fromEntries(Object.entries(items[command]).filter(([v]) => v))

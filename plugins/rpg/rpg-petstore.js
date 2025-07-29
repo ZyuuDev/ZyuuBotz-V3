@@ -1,7 +1,7 @@
-let handler  = async (m, { conn, command, args, usedPrefix, DevMode }) => {
+let handler  = async (m, { senderKey, conn, command, args, usedPrefix, DevMode }) => {
   let type = (args[0] || '').toLowerCase()
   let _type = (args[0] || '').toLowerCase()
-  let user = global.db.data.users[m.sender]
+  let user = global.db.data.users[senderKey]
 
   let hdog = 2
   let hcat = 2

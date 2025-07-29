@@ -1,5 +1,5 @@
-let handler = async (m, { conn, usedPrefix }) => {
-    let { botol, kardus, kaleng, gelas, plastik } = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
+    let { botol, kardus, kaleng, gelas, plastik } = global.db.data.users[senderKey]
 
 	let caption = `
 乂 Isi Karung Mu

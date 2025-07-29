@@ -1,5 +1,5 @@
-let handler = async (m, { args, usedPrefix, __dirname }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, args, usedPrefix, __dirname }) => {
+    let user = global.db.data.users[senderKey]
     let emot = v => global.rpg.emoticon(v)
     let type = (args[0] || '').toLowerCase()
     let item = makanan.filter(v => v in user && user[v] > 0)

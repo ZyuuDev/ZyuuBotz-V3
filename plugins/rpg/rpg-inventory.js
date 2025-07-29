@@ -140,8 +140,8 @@ let inventory = {
     }
   }
 }
-let handler = async (m, { conn }) => {
-  let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender
+let handler = async (m, { senderKey, conn }) => {
+  let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
   let user = global.db.data.users[who]
 
   if (!(who in global.db.data.users)) return m.reply(`User ${who} not in database`)

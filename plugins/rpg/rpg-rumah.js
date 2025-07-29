@@ -1,11 +1,11 @@
 import fs from "fs"
 import moment from "moment-timezone"
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let user = global.db.data.users
     let bot = global.db.data.bots
-    let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.sender
-    let name = user[m.sender].registered ? user[m.sender].name : await conn.getName(m.sender)
+    let who = m.mentionedJid[0] ? m.mentionedJid[0] : senderKey
+    let name = user[senderKey].registered ? user[senderKey].name : await conn.getName(senderKey)
     let hwaifu = JSON.parse(await fs.promises.readFile('./json/hwaifu.json', 'utf-8'))
     
     switch (command) {
@@ -16,30 +16,30 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
                     let sellRumah = Object.values(bot.sellRumah)
                     let item = sellRumah.find(v => v.id == id)
                     if (!item) return m.reply("Rumah tidak ditemukan!")
-                    if (item.seller == m.sender) return m.reply("Tidak bisa membeli rumah sendiri")
-                    if (user[m.sender].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
-                    if (typeof user[m.sender].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
+                    if (item.seller == senderKey) return m.reply("Tidak bisa membeli rumah sendiri")
+                    if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
+                    if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
                     m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")} dari user @${item.seller.split("@")[0]}`, false, { mentions: [item.seller] })
-                    user[m.sender].rumah[item.id] = {
+                    user[senderKey].rumah[item.id] = {
                         id: item.id,
                         harga: item.harga,
                     }
-                    user[m.sender].bank -= item.harga
+                    user[senderKey].bank -= item.harga
                     user[item.seller].bank += item.harga
                     delete user[item.seller].rumah[item.id]
                     delete bot.sellRumah[item.seller]
                 } else {
                     let item = bot.rumah.find(v => v.id == id)
                     if (item.stock == 0) return m.reply("Stock rumah ini telah habis!")
-                    if (user[m.sender].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
-                    if (typeof user[m.sender].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
+                    if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
+                    if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
                     m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")}`)
-                    user[m.sender].rumah[item.id] = {
+                    user[senderKey].rumah[item.id] = {
                         id: item.id,
                         harga: item.harga,
                     }
                     item.stock -= 1
-                    user[m.sender].bank -= item.harga
+                    user[senderKey].bank -= item.harga
                 }
             } else if (kondisi && !id) {
                 if (kondisi == "bekas") {
@@ -64,14 +64,14 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
             break
         }
         case "rumah-sell": {
-            let userRumah = Object.values(user[m.sender].rumah)
+            let userRumah = Object.values(user[senderKey].rumah)
             if (!userRumah.length > 0) return m.reply(`Kamu tidak mempunyai rumah!`)
             let [id, harga] = text.split("|")
             if (id && harga) {
                 let item = bot.rumah.find(x => x.id == id)
                 m.reply(`Berhasil menambahkan rumah *${item.nama}* ke daftar tunggu, sekarang tinggal menunggu orang untuk membeli rumah kamu!`)
-                bot.sellRumah[m.sender] = {
-                    seller: m.sender,
+                bot.sellRumah[senderKey] = {
+                    seller: senderKey,
                     harga: parseInt(harga),
                     id: item.id,
                     nama: item.nama,
@@ -95,9 +95,9 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         }
         default: {
             let userRumah = Object.values(user[who].rumah)
-            if (!userRumah.length > 0) return m.reply(`${who == m.sender ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
+            if (!userRumah.length > 0) return m.reply(`${who == senderKey ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
             let caption = `
-*RUMAH ${who == m.sender ? "KAMU" : "DIA"}*
+*RUMAH ${who == senderKey ? "KAMU" : "DIA"}*
 
 ${userRumah.map((v, i) => {
     let item = bot.rumah.find(x => x.id == v.id)

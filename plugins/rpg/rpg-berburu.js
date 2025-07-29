@@ -1,10 +1,10 @@
-let handler = async (m, { conn }) => {
-    let __timers = (new Date - global.db.data.users[m.sender].lastmisi)
+let handler = async (m, { senderKey, conn }) => {
+    let __timers = (new Date - global.db.data.users[senderKey].lastmisi)
     let _timers = (3600000 - __timers)
     let timers = clockString(_timers)
-    let name = conn.getName(m.sender)
-    let user = global.db.data.users[m.sender]
-    let id = m.sender
+    let name = conn.getName(senderKey)
+    let user = global.db.data.users[senderKey]
+    let id = senderKey
     let kerja = 'berburu'
     conn.misi = conn.misi ? conn.misi: {}
     if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
@@ -22,7 +22,7 @@ let handler = async (m, { conn }) => {
         let hewan11 = Math.floor(Math.random() * 10)
         let hewan12 = Math.floor(Math.random() * 10)
 
-        let hsl = `🕸 *Hasil buruan ${user.registered ? user.name: conn.getName(m.sender)}*
+        let hsl = `🕸 *Hasil buruan ${user.registered ? user.name: conn.getName(senderKey)}*
         ${hewan1 ? `
 🐂 Banteng: ${hewan1}`: ''} ${hewan2 ? `
 🐅 Harimau: ${hewan2}`: ''} ${hewan3 ? `

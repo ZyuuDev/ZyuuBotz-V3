@@ -1,9 +1,9 @@
 let { MessageType } = (await import('@whiskeysockets/baileys')).default
 import fetch from 'node-fetch'
 import fs from 'fs'
-let handler = async(m, { conn, usedPrefix, command, text }) => {
+let handler = async(m, { senderKey, conn, usedPrefix, command, text }) => {
     conn.dungeon = conn.dungeon ? conn.dungeon: {}
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     let SWORD = user.sword < 1
     let ARMOR = user.armor < 1
     let HEALT = user.health < 90
@@ -11,7 +11,7 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
         let lmao = item(user.sword * 1, user.armor * 1, user.health * 1, usedPrefix)
         return conn.reply(m.chat, lmao, m)// nak durung menuhi syarat
     }
-    if (Object.values(conn.dungeon).find(room => room.id.startsWith('dungeon') && [room.game.player1, room.game.player2, room.game.player3, room.game.player4].includes(m.sender))) return m.reply('Kamu masih di dalam Dungeon') // nek iseh neng njero dungeon
+    if (Object.values(conn.dungeon).find(room => room.id.startsWith('dungeon') && [room.game.player1, room.game.player2, room.game.player3, room.game.player4].includes(senderKey))) return m.reply('Kamu masih di dalam Dungeon') // nek iseh neng njero dungeon
     let timing = (new Date - (user.lastdungeon * 1)) * 1
     if (timing < 600000) return m.reply(`*––––––『 COOLDOWN 』––––––*\nʏᴏᴜ ʜᴀᴠᴇ ɢᴏɴᴇ ᴛᴏ ᴛʜᴇ ᴅᴜɴɢᴇᴏɴ, please wait...\n➞ ${clockString(600000 - timing)}`) // Cooldown
     let room = Object.values(conn.dungeon).find(room => room.state === 'WAITING' && (text ? room.name === text: true))
@@ -28,13 +28,13 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
 
         if (!p2) {
             room.player2 = m.chat
-            room.game.player2 = m.sender
+            room.game.player2 = senderKey
         } else if (!p3) {
             room.player3 = m.chat
-            room.game.player3 = m.sender
+            room.game.player3 = senderKey
         } else if (!p4) {
             room.player4 = m.chat
-            room.game.player4 = m.sender
+            room.game.player4 = senderKey
             room.state = 'PLAYING'
         }
 
@@ -276,7 +276,7 @@ let handler = async(m, { conn, usedPrefix, command, text }) => {
             player4: '',
             state: 'WAITING',
             game: {
-                player1: m.sender,
+                player1: senderKey,
                 player2: '',
                 player3: '',
                 player4: '',

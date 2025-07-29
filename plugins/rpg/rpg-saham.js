@@ -2,10 +2,10 @@ import moment from 'moment-timezone'
 import chartImage from '../../lib/chart.js'
 import fs from 'fs'
 
-let handler = async (m, { conn, usedPrefix, command, args }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
     let bot = global.db.data.bots
-    let user = global.db.data.users[m.sender]
-    let name = user.registered ? user.name : conn.getName(m.sender)
+    let user = global.db.data.users[senderKey]
+    let name = user.registered ? user.name : conn.getName(senderKey)
     let emot = v => global.rpg.emoticon(v)
 
     let saham = Object.entries(bot.saham.item).filter(([key, val]) => !val.suspend).sort((a, b) => {
@@ -76,7 +76,7 @@ Contoh Penggunaan:
 
             coinData.marketcap += total * 100
             coinData.volumeBuy += total * 100
-            coinData.trade.push({ user: m.sender, total, type: "buy" })
+            coinData.trade.push({ user: senderKey, total, type: "buy" })
 
             m.reply(`Berhasil membeli ${total} lot ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break
@@ -97,7 +97,7 @@ Contoh Penggunaan:
 
             coinData.marketcap -= total * 100
             coinData.volumeSell += total * 100
-            coinData.trade.push({ user: m.sender, total, type: "sell" })
+            coinData.trade.push({ user: senderKey, total, type: "sell" })
 
             m.reply(`Berhasil menjual ${total} lot ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot('bank')}`)
             break

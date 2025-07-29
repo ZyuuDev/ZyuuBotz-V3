@@ -1,11 +1,11 @@
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let data = Object.keys(resep)
     let emot = v => global.rpg.emoticon(v)
     let listResep = data.map((v, i) => {
         return `${capitalize(v)} ${emot(v)}\nBahan : \n${resep[v].map(v => `• ${capitalize(v)} ${emot(v)}`).join("\n")}`.trim()
     }).join("\n\n")
     let example = `\n\nContoh: \n${usedPrefix + command} steak`
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     let type = (text || '').toLowerCase()
     if (!type) return m.reply(`Kamu ingin masak apa? \n\n${listResep + example}`)
     if (!data.includes(type)) return m.reply(`Tidak dapat menemukan masakan! \n\n${listResep + example}`)

@@ -1,5 +1,5 @@
-let handler = async (m, { text }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, text }) => {
+    let user = global.db.data.users[senderKey]
     let caption = `
 ${bar(user.energy)}
 ${user.energy} / 100

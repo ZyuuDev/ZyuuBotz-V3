@@ -1,8 +1,8 @@
 import moment from "moment-timezone"
 
-let handler = async (m, { conn }) => {
-    let user = global.db.data.users[m.sender]
-    let name = user.registered ? user.name : await conn.getName(m.sender)
+let handler = async (m, { senderKey, conn }) => {
+    let user = global.db.data.users[senderKey]
+    let name = user.registered ? user.name : await conn.getName(senderKey)
     let caption = `
 Nama : ${name}
 Saldo : Rp.${toRupiah(user.deposit)}

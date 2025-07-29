@@ -6,9 +6,9 @@ let price = {
     atm: { emerald: 10, bank: 100000 }
 }
 
-let handler = async (m, { conn, args, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
     let stock = global.db.data.bots.stock
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     let type = (args[0] || '').toLowerCase()
     let total = Math.floor(isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 1), Number.MAX_SAFE_INTEGER) : 1)
     let emot = v => global.rpg.emoticon(v)

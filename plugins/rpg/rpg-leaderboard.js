@@ -42,7 +42,7 @@ const leaderboards = [
 
 leaderboards.sort((a, b) => a.localeCompare(b))
 
-let handler = async (m, { conn, data, args, participants, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, data, args, participants, usedPrefix, command }) => {
     let users = Object.entries(global.db.data.users).map(([key, value]) => {
         return {
             ...value, jid: key
@@ -76,7 +76,7 @@ ${usedPrefix}${command} legendary`.trim()
     }))
     let imageLb = await topRank(type, "https://pomf2.lain.la/f/ff3tkfm.jpg", dataUser)
     let text = `
-🏆 rank: ${toRupiah(userItem.indexOf(m.sender) + 1)} out of ${toRupiah(userItem.length)}
+🏆 rank: ${toRupiah(userItem.indexOf(senderKey) + 1)} out of ${toRupiah(userItem.length)}
 
                 *• ${global.rpg.emoticon(type)} ${type} •*
 

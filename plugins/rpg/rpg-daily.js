@@ -5,9 +5,9 @@ const rewards = {
     limit: 5
 }
 const cooldown = 79200000
-let handler = async (m, { conn, usedPrefix }) => {
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
 
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
     if (new Date - user.lastclaim < cooldown) return m.reply(`You've already claimed *today rewards*, please wait till cooldown finish.
 
 ⏱️ ${((user.lastclaim + cooldown) - new Date()).toTimeString()}`.trim())

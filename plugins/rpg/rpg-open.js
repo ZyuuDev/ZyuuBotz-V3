@@ -85,12 +85,12 @@ let rewards = {
         string: [0, 1, 0, 0, 0, 0, 0, 0, 0]
     },
 }
-let handler = async (m, { conn, command, args, usedPrefix }) => {
-    let user = global.db.data.users[m.sender]
+let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
+    let user = global.db.data.users[senderKey]
     let { stock } = global.db.data.bots
     let tfcrates = Object.keys(tfinventory.tfcrates).map(v => user[v] && `⮕ ${global.rpg.emoticon(v)} ${v}: ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
     let listCrate = Object.fromEntries(Object.entries(rewards).filter(([v]) => v && v in user))
-    let info = `🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(m.sender)}*
+    let info = `🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(senderKey)}*
 
 🔖 Crate List :
 ${Object.keys(tfinventory.tfcrates).map(v => user[v] && `⮕ ${global.rpg.emoticon(v)} ${v}: ${toRupiah(user[v])}`).filter(v => v).join('\n')}
