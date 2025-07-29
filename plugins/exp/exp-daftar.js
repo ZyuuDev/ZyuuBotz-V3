@@ -4,22 +4,22 @@ import moment from 'moment-timezone'
 import fs from 'fs'
 let Reg = /\|?(.*)([.|] *?)([0-9]*)$/i
 
-let handler = async function (m, { conn, text, usedPrefix, command }) {
+let handler = async function (m, { conn, text, usedPrefix, command, senderKey }) {
     try {
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
-        let pp = await conn.profilePictureUrl(m.sender, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
-        let user = global.db.data.users[m.sender]
+        let pp = await conn.profilePictureUrl(senderKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
+        let user = global.db.data.users[senderKey]
         if (user.registered === true) return m.reply(`[💬] Kamu sudah terdaftar\nMau daftar ulang? *${usedPrefix}unreg <SERIAL NUMBER>*`)
         let list = []
         for (let i = 6; i < 71; i++) {
-            list.push([`${usedPrefix + command} ${await conn.getName(m.sender)}.${i}`, i.toString(), "Umur " + i])
+            list.push([`${usedPrefix + command} ${await conn.getName(senderKey)}.${i}`, i.toString(), "Umur " + i])
         }
-        if (!Reg.test(text)) return conn.textList(m.chat, `Nama kamu : *${await conn.getName(m.sender)}* \nSilahkan pilih umur kamu dibawah, untuk melanjutkan registrasi bot WhatsApp`, false, list, m, { noList: true, 
+        if (!Reg.test(text)) return conn.textList(m.chat, `Nama kamu : *${await conn.getName(senderKey)}* \nSilahkan pilih umur kamu dibawah, untuk melanjutkan registrasi bot WhatsApp`, false, list, m, { noList: true, 
             contextInfo: {
                 externalAdReply: {
                     showAdAttribution: false,
                     mediaType: 1,
-                    title: "Hallo " + await conn.getName(m.sender),
+                    title: "Hallo " + await conn.getName(senderKey),
                     body: global.config.watermark,
                     thumbnail: fs.readFileSync("./media/thumbnail.jpg"),
                     renderLargerThumbnail: true,
@@ -41,7 +41,7 @@ let handler = async function (m, { conn, text, usedPrefix, command }) {
         user.regTime = + new Date
         user.commandLimit = user.commandLimit === 1000 ? user.commandLimit : 100
         user.registered = true
-        let sn = createHash('md5').update(m.sender).digest('hex').slice(0, 12)
+        let sn = createHash('md5').update(senderKey).digest('hex').slice(0, 12)
         let cap = `
 ┏─• *Users*
 │▸ *Status:* ☑️ Succes

@@ -1,14 +1,14 @@
 import { mediafiredl } from '../../lib/scrape.js'
 
-let handler = async (m, { conn, args, usedPrefix, command, isPrems }) => {
+let handler = async (m, { conn, args, usedPrefix, command, isPrems, senderKey }) => {
   conn.mediafire = conn.mediafire ? conn.mediafire : {}
 
   if (!args[0]) return m.reply(`Masukan Url!\n\nContoh:\n${usedPrefix + command} https://www.mediafire.com/file/941xczxhn27qbby/GBWA_V12.25FF-By.SamMods-.apk/file`)
-  if (m.sender in conn.mediafire) return m.reply('Kamu Masih Mendownload!')
-  if (!/https:\/\/www.mediafire.com\//i.test(args[0])) return m.reply('Invalm.sender Url!')
+  if (senderKey in conn.mediafire) return m.reply('Kamu Masih Mendownload!')
+  if (!/https:\/\/www.mediafire.com\//i.test(args[0])) return m.reply('InvalsenderKey Url!')
 
   try {
-    conn.mediafire[m.sender] = true
+    conn.mediafire[senderKey] = true
     let { url, url2, filename, ext, aploud, filesize, filesizeH } = await mediafiredl(args[0])
 
     if (!isPrems && filesize > 100000) return m.reply(`Maximal download is 100 MB, This file size is ${filesizeH}`)
@@ -29,7 +29,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems }) => {
   } catch (e) {
     throw e
   } finally {
-    delete conn.mediafire[m.sender]
+    delete conn.mediafire[senderKey]
   }
 }
 handler.help = ['mediafire']

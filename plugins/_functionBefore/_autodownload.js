@@ -1,11 +1,11 @@
 import axios from "axios"
 import { Instagram } from "../../lib/scrape.js"
 const ig = new Instagram()
-export async function before(m) {
-    let user = global.db.data.users[m.sender]
+export async function before(m, { conn, senderKey }) {
+    let user = global.db.data.users[senderKey]
     let chat = global.db.data.chats[m.chat]
 
-    if (!m.sender.endsWith('s.whatsapp.net') || !m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
+    if (!senderKey.endsWith('s.whatsapp.net') || !m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/')) return
 
     let text = m.text.replace(/\n+/g, ' ')
@@ -14,9 +14,9 @@ export async function before(m) {
         let link = text.match(regex)[0]
 
         if (/^http(s)?:\/\/(www|v(t|m)).tiktok.com\/[-a-zA-Z0-9@:%._+~#=]/i.test(link)) {
-            if (!(m.sender in this.autodownload)) {
+            if (!(senderKey in this.autodownload)) {
                 try {
-                    this.autodownload[m.sender] = true
+                    this.autodownload[senderKey] = true
                     this.readAndComposing(m)
                     await conn.loading(m, conn)
                     let { data } = await tiktok(link)
@@ -29,15 +29,15 @@ export async function before(m) {
                     return !0
                 } finally {
                     await conn.loading(m, conn, true)
-                    delete this.autodownload[m.sender]
+                    delete this.autodownload[senderKey]
                 }
             }
         }
 
         if (/^http(s)?:\/\/(www)?.instagram.com\/(p|reel|v)\/[-a-zA-Z0-9@:%._+~#=]|https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._%+-]+(\/[A-Za-z0-9._%+-]+)*(\/\?[A-Za-z0-9=&._%+-]*)?/i.test(link)) {
-            if (!(m.sender in this.autodownload)) {
+            if (!(senderKey in this.autodownload)) {
                 try {
-                    this.autodownload[m.sender] = true
+                    this.autodownload[senderKey] = true
                     this.readAndComposing(m)
                     await conn.loading(m, conn)
                     let media = await ig.download(link)
@@ -46,7 +46,7 @@ export async function before(m) {
                     return !0
                 } finally {
                     await conn.loading(m, conn, true)
-                    delete this.autodownload[m.sender]
+                    delete this.autodownload[senderKey]
                 }
             }
         }

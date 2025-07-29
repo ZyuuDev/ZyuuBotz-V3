@@ -1,24 +1,23 @@
 import { canLevelUp, xpRange } from '../../lib/levelling.js'
-import moment from 'moment-timezone'
 import canvafy from "canvafy"
 import fs from "fs"
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let user = global.db.data.users
     let chat = global.db.data.chats[m.chat]
-    if (!m.sender.endsWith('s.whatsapp.net') ||m.fromMe || !m.isGroup || chat.mute || chat.isBanned || user[m.sender].banned)
+    if (!senderKey.endsWith('s.whatsapp.net') ||m.fromMe || !m.isGroup || chat.mute || chat.isBanned || user[senderKey].banned)
         return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/'))
         return
-    if (chat.autolevelup || user[m.sender].autolevelup) {
-        if (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) {
+    if (chat.autolevelup || user[senderKey].autolevelup) {
+        if (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) {
             conn.readAndComposing(m)
 
-            let before = user[m.sender].level * 1
-            while (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) user[m.sender].level++
-            if (before !== user[m.sender].level) {
+            let before = user[senderKey].level * 1
+            while (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) user[senderKey].level++
+            if (before !== user[senderKey].level) {
                 let str = `
 *🎉 C O N G R A T S 🎉*
-*${before}* ➔ *${user[m.sender].level}* [ *${user[m.sender].role}* ]
+*${before}* ➔ *${user[senderKey].level}* [ *${user[senderKey].role}* ]
 
 *Note:* _Semakin sering berinteraksi dengan bot Semakin Tinggi level kamu_
 `.trim()
@@ -27,14 +26,14 @@ export async function before(m) {
                     const totalB = user[b].level
                     return totalB - totalA;
                 })
-                let { min, xp, max } = xpRange(user[m.sender].level, 38)
-                const pp = await this.profilePictureUrl(m.sender, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
-                const name = user[m.sender].registered ? user[m.sender].name : this.getName(m.sender)
+                let { min, xp, max } = xpRange(user[senderKey].level, 38)
+                const pp = await this.profilePictureUrl(senderKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
+                const name = user[senderKey].registered ? user[senderKey].name : this.getName(senderKey)
                 try {
-                    let img = await canvafyRank(pp, name, "online", user[m.sender].level, member.indexOf(m.sender), user[m.sender].exp - min, xp)
+                    let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
                     await this.sendFile(m.chat, img, 'levelup.jpg', str, m)
                 } catch (e) {
-                    let img = await canvafyRank(pp, name, "online", user[m.sender].level, member.indexOf(m.sender), user[m.sender].exp - min, xp)
+                    let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
                     await this.sendFile(m.chat, img, 'levelup.jpg', str, m)
                 }
             }

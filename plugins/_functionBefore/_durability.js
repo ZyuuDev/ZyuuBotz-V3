@@ -1,7 +1,7 @@
-export async function before(m) {
-    if (m.fromMe || !m.sender.endsWith('s.whatsapp.net')) return
+export async function before(m, { senderKey }) {
+    if (m.fromMe || !senderKey.endsWith('s.whatsapp.net')) return
 
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
 
     //Sword

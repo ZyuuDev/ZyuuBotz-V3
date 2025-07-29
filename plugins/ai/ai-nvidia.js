@@ -3,22 +3,22 @@ const openai = new OpenAI({
     apiKey: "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",
     baseURL: "https://integrate.api.nvidia.com/v1"
 })
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     try {
         if (!conn.nvidia) conn.nvidia = {}
         if (!text) return m.reply(`Masukan text! \n\nContoh : \n${usedPrefix + command} siapa kamu`)
         await conn.loading(m, conn)
-        if (!(m.sender in conn.nvidia)) {
-        conn.nvidia[m.sender] = {
+        if (!(senderKey in conn.nvidia)) {
+        conn.nvidia[senderKey] = {
             timeOut: setTimeout(() => {
-            delete conn.nvidia[m.sender]
+            delete conn.nvidia[senderKey]
             }, 600000),
             messages: []
         }
         } else {
-        clearTimeout(conn.nvidia[m.sender].timeOut)
+        clearTimeout(conn.nvidia[senderKey].timeOut)
         }
-        let nvidia = conn.nvidia[m.sender]
+        let nvidia = conn.nvidia[senderKey]
 
         const completion = await openai.chat.completions.create({
         model: "meta/llama-3.1-405b-instruct",
@@ -44,7 +44,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         content: response
         })
         nvidia.timeOut = setTimeout(() => {
-        delete conn.nvidia[m.sender]
+        delete conn.nvidia[senderKey]
         }, 600000)
     } finally {
         await conn.loading(m, conn, true)

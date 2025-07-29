@@ -1,4 +1,4 @@
-export async function before(m, { conn, isAdmin, isBotAdmin }) {
+export async function before(m, { conn, isBotAdmin, senderKey }) {
     if (!m.fromMe || !m.isGroup) return
     let chat = global.db.data.chats[m.chat]
 
@@ -8,7 +8,7 @@ export async function before(m, { conn, isAdmin, isBotAdmin }) {
                 conn.readAndComposing(m)
                 await m.reply("Kamu Terdeteksi BOT! Kamu Akan Dikick!")
                 await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant }})
-                await conn.groupParticipantsUpdate(m.chat, [m.sender], 'remove')
+                await conn.groupParticipantsUpdate(m.chat, [senderKey], 'remove')
             } else {
                 m.reply("Kamu Terdeksi BOT! \n\n_BOT Bukan Admin!_")
             }

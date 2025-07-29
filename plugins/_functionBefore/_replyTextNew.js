@@ -1,5 +1,5 @@
-export async function before(m) {
-    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe || !m.quoted || !m.quoted.fromMe) return
+export async function before(m, { conn, senderKey }) {
+    if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe || !m.quoted || !m.quoted.fromMe) return
     let regexPattern = text => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i")
     let id = Object.keys(global.db.data.bots.replyText).find(v => regexPattern(global.db.data.bots.replyText[v].text).test(m.quoted.text))
     let replyText = global.db.data.bots.replyText[id]
@@ -8,13 +8,13 @@ export async function before(m) {
         if (replyText.command) {
             replyText.input = true
             let command = replyText.command.replace("INPUT", m.text)
-            conn.preSudo(command, m.sender, m).then(async _ => {
+            conn.preSudo(command, senderKey, m).then(async _ => {
                 conn.ev.emit('messages.upsert', _)
             })
         } else if (Array.isArray(replyText.list)) {
             let command = replyText.list.find(v => v[1].toLowerCase() === m.text.toLowerCase())
             if (command) {
-                conn.preSudo(command[0], m.sender, m).then(async _ => {
+                conn.preSudo(command[0], senderKey, m).then(async _ => {
                     conn.ev.emit('messages.upsert', _)
                 })
             }

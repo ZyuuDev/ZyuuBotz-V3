@@ -3,24 +3,24 @@ import moment from 'moment-timezone'
 import canvafy from "canvafy"
 import fs from "fs"
 
-let handler = async (m, { conn }) => {
+let handler = async (m, { conn, senderKey }) => {
     try {
         let user = global.db.data.users
-        if (!canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) {
-            let { min, xp, max } = xpRange(user[m.sender].level, 38)
+        if (!canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) {
+            let { min, xp, max } = xpRange(user[senderKey].level, 38)
             return m.reply(`
-Level ${user[m.sender].level} 📊
-*${user[m.sender].exp - min} / ${xp}*
-Kurang *${max - user[m.sender].exp}* lagi! ✨
+Level ${user[senderKey].level} 📊
+*${user[senderKey].exp - min} / ${xp}*
+Kurang *${max - user[senderKey].exp}* lagi! ✨
 `.trim())
         }
         await conn.loading(m, conn)
-        let before = user[m.sender].level * 1
-        while (canLevelUp(user[m.sender].level, user[m.sender].exp, 38)) user[m.sender].level++
-        if (before !== user[m.sender].level) {
+        let before = user[senderKey].level * 1
+        while (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) user[senderKey].level++
+        if (before !== user[senderKey].level) {
             let str = `
 *🎉 C O N G R A T S 🎉*
-*${before}* ➔ *${user[m.sender].level}* [ *${user[m.sender].role}* ]
+*${before}* ➔ *${user[senderKey].level}* [ *${user[senderKey].role}* ]
 
 *Note:* _Semakin sering berinteraksi dengan bot Semakin Tinggi level kamu_
 `.trim()
@@ -29,14 +29,14 @@ Kurang *${max - user[m.sender].exp}* lagi! ✨
                 const totalB = user[b].level
                 return totalB - totalA;
             })
-            let { min, xp, max } = xpRange(user[m.sender].level, 38)
-            const pp = await conn.profilePictureUrl(m.sender, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
-            const name = user[m.sender].registered ? user[m.sender].name: conn.getName(m.sender)
+            let { min, xp, max } = xpRange(user[senderKey].level, 38)
+            const pp = await conn.profilePictureUrl(senderKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
+            const name = user[senderKey].registered ? user[senderKey].name: conn.getName(senderKey)
             try {
-                let img = await canvafyRank(pp, name, "online", user[m.sender].level, member.indexOf(m.sender), user[m.sender].exp - min, xp)
+                let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
                 await conn.sendFile(m.chat, img, 'levelup.jpg', str, m)
             } catch (e) {
-                let img = await canvafyRank(pp, name, "online", user[m.sender].level, member.indexOf(m.sender), user[m.sender].exp - min, xp)
+                let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
                 await conn.sendFile(m.chat, img, 'levelup.jpg', str, m)
             }
         }

@@ -1,7 +1,7 @@
 import { aiCover } from "../../lib/scrape.js"
 import fs from "fs"
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
   try {
     conn.coverai = conn.coverai || {}
     let q = m.quoted ? m.quoted : m
@@ -19,15 +19,15 @@ ${Object.keys(characters).map(v => {
 Contoh:
 ${usedPrefix + command} zeta
 `.trim())
-    if (typeof conn.coverai[m.sender] !== "undefined") return m.reply("Audiomu masih diproses!")
+    if (typeof conn.coverai[senderKey] !== "undefined") return m.reply("Audiomu masih diproses!")
     await conn.loading(m, conn)
-    conn.coverai[m.sender] = "proses"
+    conn.coverai[senderKey] = "proses"
     let media = await q.download()
     let cover = await aiCover(char, media)
     await conn.sendFile(m.chat, cover.base64, "", "", m, false, { mimetype: "image/jpeg" })
   } finally {
     await conn.loading(m, conn, true)
-    delete conn.coverai[m.sender]
+    delete conn.coverai[senderKey]
   }
 }
 handler.help = ["coverai"]

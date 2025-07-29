@@ -1,8 +1,8 @@
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
     let chat = global.db.data.chats[m.chat]
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
-    if (!m.sender.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup || chat.isBanned || chat.mute || user.banned)
+    if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup || chat.isBanned || chat.mute || user.banned)
         return
     if (typeof chat.store[m.text] !== 'undefined') {
         let { media, caption } = chat.store[m.text]

@@ -1,5 +1,5 @@
-let handler = async (m, { conn }) => {
-  let sticker = global.db.data.users[m.sender].sticker
+let handler = async (m, { conn, senderKey }) => {
+  let sticker = global.db.data.users[senderKey].sticker
   conn.reply(m.chat, `
 *DAFTAR HASH*
 \`\`\`

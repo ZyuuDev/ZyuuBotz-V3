@@ -3,22 +3,22 @@ const openai = new OpenAI({
     apiKey: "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",
     baseURL: "https://integrate.api.nvidia.com/v1"
 })
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     try {
         if (!conn.deepseek) conn.deepseek = {}
         if (!text) return m.reply(`Masukan text! \n\nContoh : \n${usedPrefix + command} siapa kamu`)
         await conn.loading(m, conn)
-        if (!(m.sender in conn.deepseek)) {
-        conn.deepseek[m.sender] = {
+        if (!(senderKey in conn.deepseek)) {
+        conn.deepseek[senderKey] = {
             timeOut: setTimeout(() => {
-            delete conn.deepseek[m.sender]
+            delete conn.deepseek[senderKey]
             }, 600000),
             messages: []
         }
         } else {
-        clearTimeout(conn.deepseek[m.sender].timeOut)
+        clearTimeout(conn.deepseek[senderKey].timeOut)
         }
-        let deepseek = conn.deepseek[m.sender]
+        let deepseek = conn.deepseek[senderKey]
 
         const completion = await openai.chat.completions.create({
         model: "deepseek-ai/deepseek-r1",
@@ -44,7 +44,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         content: response
         })
         deepseek.timeOut = setTimeout(() => {
-        delete conn.deepseek[m.sender]
+        delete conn.deepseek[senderKey]
         }, 600000)
     } finally {
         await conn.loading(m, conn, true)

@@ -1,7 +1,7 @@
-export async function before(m) {
-    if (!m.sender.endsWith('s.whatsapp.net')) return
+export async function before(m, { senderKey}) {
+    if (!senderKey.endsWith('s.whatsapp.net')) return
     
-    let user = global.db.data.users[m.sender]
+    let user = global.db.data.users[senderKey]
 
     if (user.cat > 0 && user.money >= (99999999 + (user.cat * 4000000))) {
         let money = user.money - (99999999 + (user.cat * 4000000))
