@@ -64,7 +64,7 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
 
         if (m.sender.endsWith('s.whatsapp.net') && lid) {
             user.lid = lid
-            if (!users[m.sender] && users[lid]) {
+            if (users[m.sender] && users[lid]) {
                 users[m.sender] = user
                 delete users[lid]
             }
