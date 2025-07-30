@@ -1,5 +1,6 @@
 import { createHash } from 'crypto'
 import fs from 'fs'
+import { getLidFromJid } from '../../lib/checkUser.js'
 let Reg = /\|?(.*)([.|] *?)([0-9]*)$/i
 
 let handler = async function (m, { conn, text, usedPrefix, command, senderKey }) {
@@ -12,9 +13,10 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
         let pp = await conn.profilePictureUrl(senderKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
         let users = global.db.data.users
         let user = users[senderKey]
+        let lid = null
 
         if (m.sender.endsWith('s.whatsapp.net')) {
-            let lid = await conn.getLidFromJid(conn, m.sender)
+            lid = await getLidFromJid(conn, m.sender)
             let userLid = Object.keys(users).find(key => key === lid)
             if (userLid) {
                 user = users[userLid]
@@ -60,8 +62,7 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
         user.commandLimit = user.commandLimit === 1000 ? user.commandLimit : 100
         user.registered = true
 
-        if (m.sender.endsWith('s.whatsapp.net')) {
-            let lid = await conn.getLidFromJid(conn, m.sender)
+        if (m.sender.endsWith('s.whatsapp.net') && lid) {
             user.lid = lid
             if (!users[m.sender] && users[lid]) {
                 users[m.sender] = user
