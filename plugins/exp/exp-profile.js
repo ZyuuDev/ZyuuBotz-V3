@@ -15,8 +15,6 @@ const handler = async (m, { conn, text, senderKey }) => {
         const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
         const isPrems = isOwner || new Date() - user.premiumTime < 0
 
-        const isExist = (await conn.onWhatsApp(quotedKey))[0].exists || {}
-        if (!isExist) return m.reply('Nomor tersebut tidak valid!')
         if (typeof user == 'undefined') return m.reply('Pengguna tidak ada didalam data base')
         const pp = await conn.profilePictureUrl(quotedKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
         const bio = await conn.fetchStatus(quotedKey).catch(_ => 'Tidak Ada Bio')
