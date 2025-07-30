@@ -1,16 +1,21 @@
+import { checkUser } from '../../lib/checkUser.js'
+
 let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     let dapat = (Math.floor(Math.random() * 100000))
     let users = global.db.data.users
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
     if (!who) return m.reply('Tag orang yang mau kamu Rampok!')
-    if (typeof global.db.data.users[who] == 'undefined') return m.reply('Pengguna tidak ada didalam database')
-    if (users[who].level > users[senderKey].level) return m.reply(`Level kamu harus lebih tinggi dari @${who.split('@')[0]} Untuk bisa merampoknya!`, false, { mentions: [who] })
+
+    const quotedKey = await checkUser(conn, who)
+    
+    if (typeof global.db.data.users[quotedKey] == 'undefined') return m.reply('Pengguna tidak ada didalam database')
+    if (users[quotedKey].level > users[senderKey].level) return m.reply(`Level kamu harus lebih tinggi dari @${quotedKey.split('@')[0]} Untuk bisa merampoknya!`, false, { mentions: [quotedKey] })
     let __timers = (new Date - global.db.data.users[senderKey].lastrampok)
     let _timers = (3600000 - __timers)
     let timers = clockString(_timers)
     if (new Date - global.db.data.users[senderKey].lastrampok > 3600000) {
-        if (10000 > users[who].money) return m.reply('target gaada 💰uang bodoh, kismin dia')
-        users[who].money -= dapat * 1
+        if (10000 > users[quotedKey].money) return m.reply('target gaada 💰uang bodoh, kismin dia')
+        users[quotedKey].money -= dapat * 1
         users[senderKey].money += dapat * 1
         global.db.data.users[senderKey].lastrampok = new Date * 1
         conn.reply(m.chat, `Berhasil merampok money target sebesar 💰${toRupiah(dapat)}`, m)

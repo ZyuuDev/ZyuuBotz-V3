@@ -1,8 +1,13 @@
+import { checkUser } from '../../lib/checkUser.js'
+
 let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : m.fromMe ? conn.user.jid : senderKey
-    let user = global.db.data.users[who]
-    let userGroup = global.db.data.chats[m.chat].member[who]
-    let userName = senderKey == who ? "Kamu" : "Dia"
+    
+    const quotedKey = await checkUser(conn, who)
+    
+    let user = global.db.data.users[quotedKey]
+    let userGroup = global.db.data.chats[m.chat].member[quotedKey]
+    let userName = senderKey == quotedKey ? "Kamu" : "Dia"
     if (user.banned) {
         let { diffDays, diffHours, diffMinutes, day, month, year, hours, minutes } = await formatTimestamp(user.bannedTime)
         m.reply(`${userName} Telah *Dibanned Owner* Selama ${diffDays ? `${diffDays} Hari` : ""} ${diffHours} Jam, ${diffMinutes} Menit`)

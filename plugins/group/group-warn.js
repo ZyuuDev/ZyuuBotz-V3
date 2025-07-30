@@ -1,11 +1,15 @@
+import { checkUser } from '../../lib/checkUser.js'
+
 let limit = 5
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : false
     if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${senderKey.split('@')[0]}`, false, { mentions : [senderKey] })
 
+    const quotedKey = await checkUser(conn, who)
+
     let chat = global.db.data.chats[m.chat]
-    let user = chat.member[who]
+    let user = chat.member[quotedKey]
 
     switch (command) {
         case 'addwarn':
@@ -13,7 +17,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
             user.warn += 1
             if (user.warn >= limit) {
                 await conn.reply(m.chat, `Warning user tersebut sudah lebih dari ${limit} maka akan dikick`, m)
-                await conn.groupParticipantsUpdate(m.chat, [who], 'remove')
+                await conn.groupParticipantsUpdate(m.chat, [quotedKey], 'remove')
                 user.warn = 0
             } else {
                 await conn.reply(m.chat, `Sukses memberi warning kepada user \nWarning user ${user.warn}/${limit}`, m)

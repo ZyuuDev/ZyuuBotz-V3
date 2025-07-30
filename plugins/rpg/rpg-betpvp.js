@@ -1,9 +1,14 @@
+import { checkUser } from '../../lib/checkUser.js'
+
 const items = [ 'money', 'chip' ]
 let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
     conn.judipvp = conn.judipvp ? conn.judipvp : {}
     if (Object.values(conn.judipvp).find(room => room.id.startsWith('judipvp') && [room.p, room.p2].includes(senderKey))) return m.reply('Selesaikan judi mu yang sebelumnya')
     if (Object.values(conn.judipvp).find(room => room.id.startsWith('judipvp') && [room.p, room.p2].includes(m.mentionedJid[0]))) return m.reply(`Orang yang kamu tantang sedang bermain judipvp bersama orang lain :(`)
     let musuh = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : false
+    
+    const quotedKey = await checkUser(conn, musuh)
+
     let user = global.db.data.users
     let item = items.filter(v => v in user[senderKey] && typeof user[senderKey][v] == 'number')
     let type = (args[0] || '').toLowerCase()
@@ -11,14 +16,14 @@ let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
     let id = 'judipvp_' + new Date() * 1
     if (user[senderKey][type] < count) return m.reply(`${type} kamu tidak cukup!`)
     if (!item.includes(type)) return m.reply('Item yang tersedia\n• Money\n• Chip')
-    if (!count || !musuh) return m.reply(`Masukan format dengan benar\n\nContoh :\n${usedPrefix + command} money 10000 ${senderKey.split('@')[0]}`)
+    if (!count || !quotedKey) return m.reply(`Masukan format dengan benar\n\nContoh :\n${usedPrefix + command} money 10000 ${senderKey.split('@')[0]}`)
     conn.judipvp[id] = {
-        chat: await conn.reply(m.chat, `@${senderKey.split('@')[0]} Mengajak @${musuh.split('@')[0]} Berjudi Apakah Kamu Mau Menerimanya? (Y/N)`, m, {
-            contextInfo: { mentionedJid: [senderKey, musuh] } 
+        chat: await conn.reply(m.chat, `@${senderKey.split('@')[0]} Mengajak @${quotedKey.split('@')[0]} Berjudi Apakah Kamu Mau Menerimanya? (Y/N)`, m, {
+            contextInfo: { mentionedJid: [senderKey, quotedKey] } 
         }),
         id: id,
         p: senderKey,
-        p2: musuh,
+        p2: quotedKey,
         type: type,
         status: 'wait',
         taruhan: count,
