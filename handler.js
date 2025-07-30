@@ -39,7 +39,7 @@ export async function handler(chatUpdate) {
         m.exp = 0
         m.limit = false
         m.energy = false
-        console.log(senderKey)
+        
         try {
             let user = global.db.data.users[senderKey]
             if (senderKey.endsWith('@s.whatsapp.net') || senderKey.endsWith('@lid')) {
