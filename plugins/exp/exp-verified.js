@@ -6,12 +6,16 @@ let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
         return m.reply(`Masukkan Gmail! \n\nContoh: \n${usedPrefix + command} contoh@gmail.com`)
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+        return m.reply("Format email tidak valid!")
+    }
+
     let user = global.db.data.users
     let bot = global.db.data.bots.users
     let dataUser = Object.keys(user).find(v => user[v].email == text)
-    let dataBot = Object.keys(bot).find(v => bot[text])
+    let dataBot = Object.keys(bot).find(v => bot[v].email == text)
 
-    if (user[senderKey].email) {
+    if (user[senderKey].email && !user[senderKey].verif) {
         return m.reply("Kamu sudah terdaftar!")
     }
 
@@ -37,10 +41,10 @@ let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     try {
         await transport.sendMail(mailOptions)
         await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
-        user[senderKey].email = text
         conn.verif[senderKey] = {
             codeEmail: code,
             login: false,
+            email: text,
             lastCode: Date.now()
         }
     } catch (err) {

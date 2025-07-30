@@ -17,16 +17,18 @@ export async function before(m, { senderKey }) {
             const dataBot = Object.keys(bot).find(v => bot[v].email === this.verif[senderKey].login)
 
             if (dataUser) {
-                user[senderKey] = user[dataUser]
+                user[senderKey] = { ...user[dataUser], verif: true }
                 delete user[dataUser]
             } else if (dataBot) {
-                user[senderKey] = bot[dataBot]
+                user[senderKey] = { ...bot[dataBot], verif: true }
                 delete bot[dataBot]
             }
             m.reply("Login berhasil! Email terverifikasi dan akun berhasil dipindahkan.")
             delete this.verif[senderKey]
         } else {
             m.reply(`Email telah terverifikasi!\nLimit chat kamu telah menjadi 1000`)
+            user[senderKey].verif = true
+            user[senderKey].email = this.verif[senderKey].email
             user[senderKey].commandLimit = 1000
         }
         delete this.verif[senderKey]
