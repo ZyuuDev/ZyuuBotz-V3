@@ -14,8 +14,11 @@ Selama ${(new Date - user.afk).toTimeString()}
         user.afk = -1
         user.afkReason = ''
     }
-    let quotedKey = await checkUser(m, m.quoted.sender)
-    let jids = [...new Set([...(m.mentionedJid || []), ...(m.quoted ? [quotedKey] : [])])]
+    let quotedKey = null
+    if (m.quoted) {
+        quotedKey = await checkUser(m, m.quoted.sender)
+    }
+    let jids = [...new Set([...(m.mentionedJid || []), ...(quotedKey ? [quotedKey] : [])])]
     for (let jid of jids) {
         let users = global.db.data.users[jid]
         if (!users)
