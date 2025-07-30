@@ -1,4 +1,5 @@
 import { checkUser } from "../../lib/checkUser.js"
+import fs from 'fs'
 
 const handler = async (m, { conn, text, senderKey }) => {
     try {
