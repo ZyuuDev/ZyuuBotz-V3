@@ -1239,15 +1239,18 @@ export async function participantsUpdate( { id, participants, action }) {
             if (!chat.welcome) return
             let groupMetadata = await this.groupMetadata(id) || (conn.chats[id] || {}).metadata
             for (let user of participants) {
-                if (chat.blacklist.includes(user)) {
-                    await this.groupParticipantsUpdate(id, [user], 'remove')
+                const senderKey = await checkUser(this, user)
+                if (!senderKey) continue
+
+                if (chat.blacklist.includes(senderKey)) {
+                    await this.groupParticipantsUpdate(id, [senderKey], 'remove')
                     continue
                 }
-                let name = global.db.data.users?.[user]?.registered ? global.db.data.users?.[user]?.name : this.getName(user)
+                let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : this.getName(user)
                 let pp = await this.profilePictureUrl(user, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
                 let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
                 text = chat.sWelcome || this.welcome || conn.welcome || 'Welcome, @user'
-                text = text.replace('@subject', await this.getName(id)).replace('@desc', groupMetadata.desc?.toString() || 'unknow').replace('@user', "@" + user.split("@")[0])
+                text = text.replace('@subject', await this.getName(id)).replace('@desc', groupMetadata.desc?.toString() || 'unknow').replace('@user', senderKey.endsWith('@lid') ? name : "@" + senderKey.split('@')[0])
                 this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
             }
             break
@@ -1256,11 +1259,14 @@ export async function participantsUpdate( { id, participants, action }) {
             if (!chat.welcome) return
             let groupMetadata = await this.groupMetadata(id) || (conn.chats[id] || {}).metadata
             for (let user of participants) {
-                let name = global.db.data.users?.[user]?.registered ? global.db.data.users?.[user]?.name : this.getName(user)
+                const senderKey = await checkUser(this, user)
+                if (!senderKey) continue
+
+                let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : this.getName(user)
                 let pp = await this.profilePictureUrl(user, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
                 let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
                 text = chat.sBye || this.bye || conn.bye || 'Bye @user'
-                text = text.replace('@subject', await this.getName(id)).replace('@desc', groupMetadata.desc?.toString() || 'unknow').replace('@user', "@" + user.split("@")[0])
+                text = text.replace('@subject', await this.getName(id)).replace('@desc', groupMetadata.desc?.toString() || 'unknow').replace('@user', senderKey.endsWith('@lid') ? name : "@" + senderKey.split('@')[0])
                 this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
             }
             break
@@ -1268,8 +1274,11 @@ export async function participantsUpdate( { id, participants, action }) {
         case 'promote':
             text = (chat.sPromote || this.spromote || conn.spromote || '@user ```is now Admin```')
         case 'demote':
-        if (!text) text = (chat.sDemote || this.sdemote || conn.sdemote || '@user ```is no longer Admin```')
-            text = text.replace('@user', '@' + participants[0].split('@')[0])
+            if (!text) text = (chat.sDemote || this.sdemote || conn.sdemote || '@user ```is no longer Admin```')
+            const senderKey = await checkUser(this, participants[0])
+            if (!senderKey) return
+
+            text = text.replace('@user', senderKey.endsWith('@lid') ? this.getName(senderKey) : "@" + senderKey.split('@')[0])
             if (chat.detect)
                 this.reply(id, text, false)
             break
@@ -1279,19 +1288,26 @@ export async function participantsUpdate( { id, participants, action }) {
 export async function deleteUpdate(message) {
     try {
         const { fromMe, id, participant } = message
+
+        const senderKey = await checkUser(this, participant)
+        if (!senderKey) return
+
         if (fromMe)
             return
+
         let msg = this.serializeM(this.loadMessage(id))
         if (!msg)
             return
+
         let chat = global.db.data.chats[msg.chat] || {}
         if (!chat.antidelete)
             return
+
         await this.reply(msg.chat, `
-⧻Terdeteksi @${participant.split`@`[0]} telah menghapus pesan
+⧻Terdeteksi @${senderKey.endsWith('@lid') ? this.getName(senderKey) : "@" + senderKey.split('@')[0]} telah menghapus pesan
 Untuk mematikan fitur ini, ketik
 *.enable delete*
-`.trim(), msg, { mentions: [participant] })
+`.trim(), msg, { mentions: [senderKey] })
         this.copyNForward(msg.chat, msg).catch(e => console.log(e, msg))
     } catch (e) {
         console.error(e)
