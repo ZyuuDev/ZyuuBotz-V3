@@ -1,9 +1,13 @@
 import { areJidsSameUser } from '@whiskeysockets/baileys'
+import { checkUser } from "../../lib/checkUser.js"
+
 let handler = async (m, { conn, participants }) => {
-    let users = m.mentionedJid.filter(u => !areJidsSameUser(u, conn.user.id))
     let user = m.mentionedJid && m.mentionedJid[0]
-    if (!user) return m.reply('Tag orang yang mau di Demote!')
-    await conn.groupParticipantsUpdate(m.chat, [user], 'demote')
+
+    const quotedKey = await checkUser(conn, user)
+
+    if (!quotedKey) return m.reply('Tag orang yang mau di Demote!')
+    await conn.groupParticipantsUpdate(m.chat, [quotedKey], 'demote')
     m.reply('Succes')
 }
 handler.help = ['demote']

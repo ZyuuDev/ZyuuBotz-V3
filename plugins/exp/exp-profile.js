@@ -1,24 +1,26 @@
-import PhoneNumber from 'awesome-phonenumber'
-import fs from 'fs'
-import moment from 'moment-timezone'
+import { checkUser } from "../../lib/checkUser.js"
+
 const handler = async (m, { conn, text, senderKey }) => {
     try {
         await conn.loading(m, conn)
 
-        const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : senderKey
-        const user = global.db.data.users[who]
+        const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : senderKey
+        
+        const quotedKey = await checkUser(conn, who)
+        
+        const user = global.db.data.users[quotedKey]
 
-        const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
-        const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
+        const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
+        const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
         const isPrems = isOwner || new Date() - user.premiumTime < 0
 
-        const isExist = (await conn.onWhatsApp(who))[0].exists || {}
+        const isExist = (await conn.onWhatsApp(quotedKey))[0].exists || {}
         if (!isExist) return m.reply('Nomor tersebut tidak valid!')
         if (typeof user == 'undefined') return m.reply('Pengguna tidak ada didalam data base')
-        const pp = await conn.profilePictureUrl(who, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
-        const bio = await conn.fetchStatus(who).catch(_ => 'Tidak Ada Bio')
+        const pp = await conn.profilePictureUrl(quotedKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
+        const bio = await conn.fetchStatus(quotedKey).catch(_ => 'Tidak Ada Bio')
 
-        const name = user.registered ? user.name : conn.getName(who)
+        const name = user.registered ? user.name : conn.getName(quotedKey)
         const caption = `
 – User Info
 
@@ -28,7 +30,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 │ • Verified : ${user?.verif ? "✅": "❌"}
 │ • Bio : ${bio.status ? bio.status : bio}
 │ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan @${user.pacar.split("@")[0]} sejak ${dateTime(user.pacaranTime)}`: "Tidak ada"}
-└ • Link : https://wa.me/${who.split`@`[0]}
+└ • Link : https://wa.me/${quotedKey.split`@`[0]}
 
 – RPG Info
 
@@ -41,7 +43,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 📑 Registered : ${user.registered ? '✅ ( ' + await dateTime(user.regTime) + ' )': '❌'}
 `.trim()
 
-        await conn.sendFile(m.chat, pp, 'profile.jpeg', caption, m, false, { contextInfo: { mentionedJid: [who, user.pacar] } })
+        await conn.sendFile(m.chat, pp, 'profile.jpeg', caption, m, false, { contextInfo: { mentionedJid: [quotedKey, user.pacar] } })
     } finally {
         await conn.loading(m, conn, true)
     }

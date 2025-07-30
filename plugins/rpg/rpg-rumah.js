@@ -1,10 +1,14 @@
 import fs from "fs"
 import moment from "moment-timezone"
+import { checkUser } from "../../lib/checkUser.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let user = global.db.data.users
     let bot = global.db.data.bots
     let who = m.mentionedJid[0] ? m.mentionedJid[0] : senderKey
+
+    const quotedKey = await checkUser(conn, who)
+
     let name = user[senderKey].registered ? user[senderKey].name : await conn.getName(senderKey)
     let hwaifu = JSON.parse(await fs.promises.readFile('./json/hwaifu.json', 'utf-8'))
     
@@ -94,10 +98,10 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
             break
         }
         default: {
-            let userRumah = Object.values(user[who].rumah)
-            if (!userRumah.length > 0) return m.reply(`${who == senderKey ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
+            let userRumah = Object.values(user[quotedKey].rumah)
+            if (!userRumah.length > 0) return m.reply(`${quotedKey == senderKey ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
             let caption = `
-*RUMAH ${who == senderKey ? "KAMU" : "DIA"}*
+*RUMAH ${quotedKey == senderKey ? "KAMU" : "DIA"}*
 
 ${userRumah.map((v, i) => {
     let item = bot.rumah.find(x => x.id == v.id)

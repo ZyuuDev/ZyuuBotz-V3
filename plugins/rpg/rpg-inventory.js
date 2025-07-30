@@ -2,6 +2,7 @@ import daily from './rpg-daily.js'
 import weekly from './rpg-weekly.js'
 import monthly from './rpg-monthly.js'
 import adventure from './rpg-adventure.js'
+import { checkUser } from "../../lib/checkUser.js"
 
 let inventory = {
   others: {
@@ -142,9 +143,12 @@ let inventory = {
 }
 let handler = async (m, { senderKey, conn }) => {
   let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
-  let user = global.db.data.users[who]
+  
+  const quotedKey = await checkUser(conn, who)
+  
+  let user = global.db.data.users[quotedKey]
 
-  if (!(who in global.db.data.users)) return m.reply(`User ${who} not in database`)
+  if (!(quotedKey in global.db.data.users)) return m.reply(`User ${quotedKey} not in database`)
 
   let sortedlevel = Object.entries(global.db.data.users).sort((a, b) => b[1].level - a[1].level)
   let userslevel = sortedlevel.map(v => v[0])
@@ -159,8 +163,8 @@ let handler = async (m, { senderKey, conn }) => {
   let sortedgold = Object.entries(global.db.data.users).sort((a, b) => b[1].gold - a[1].gold)
   let usersgold = sortedgold.map(v => v[0])
 
-  let isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
-  let isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
+  let isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
+  let isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
   let isPrems =  isOwner || new Date() - user.premiumTime < 0
   const bot = global.db.data.bots
   let activeItemsCrypto = Object.entries(bot.invest.item)
@@ -179,7 +183,7 @@ let handler = async (m, { senderKey, conn }) => {
   let crypto = Object.entries(user.invest).filter(v => v[1].stock != 0 && activeItemsCrypto.includes(v[0])).map(v => `*${bot.invest.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock)}`).join("\n").trim()
   let saham = Object.entries(user.saham).filter(v => v[1].stock != 0 && activeItemsSaham.includes(v[0])).map(v => `*${bot.saham.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock / 100)}`).join("\n").trim()
   let caption = `
-🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(who)}* ${user.level ? `
+🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(quotedKey)}* ${user.level ? `
 ➠ ${global.rpg.emoticon('level')} level: ${toRupiah(user.level)}` : ''} ${user.limit ? `
 ➠ ${global.rpg.emoticon('limit')} limit: ${limit}` : ''}
 ${Object.keys(inventory.others).map(v => user[v] && `➠ ${global.rpg.emoticon(v)} ${v}: ${toRupiah(user[v])}`).filter(v => v).join('\n')} ${crypto ? `
@@ -203,12 +207,12 @@ ${crates}` : ''}${pets ? `
 ${pets}` : ''}${cooldowns ? `
 
 *List Archievement* :
-${global.rpg.emoticon('chip')} top chip *${toRupiah(userschip.indexOf(who) + 1)}* dari *${toRupiah(userschip.length)}*
-${global.rpg.emoticon('money')} top money *${toRupiah(usersmoney.indexOf(who) + 1)}* dari *${toRupiah(usersmoney.length)}*
-${global.rpg.emoticon('bank')} top bank *${toRupiah(usersbank.indexOf(who) + 1)}* dari *${toRupiah(usersbank.length)}*
-${global.rpg.emoticon('level')} top level *${toRupiah(userslevel.indexOf(who) + 1)}* dari *${toRupiah(userslevel.length)}*
-${global.rpg.emoticon('diamond')} top diamond *${toRupiah(usersdiamond.indexOf(who) + 1)}* dari *${toRupiah(usersdiamond.length)}*
-${global.rpg.emoticon('gold')} top gold *${toRupiah(usersgold.indexOf(who) + 1)}* dari *${toRupiah(usersgold.length)}*
+${global.rpg.emoticon('chip')} top chip *${toRupiah(userschip.indexOf(quotedKey) + 1)}* dari *${toRupiah(userschip.length)}*
+${global.rpg.emoticon('money')} top money *${toRupiah(usersmoney.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersmoney.length)}*
+${global.rpg.emoticon('bank')} top bank *${toRupiah(usersbank.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersbank.length)}*
+${global.rpg.emoticon('level')} top level *${toRupiah(userslevel.indexOf(quotedKey) + 1)}* dari *${toRupiah(userslevel.length)}*
+${global.rpg.emoticon('diamond')} top diamond *${toRupiah(usersdiamond.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersdiamond.length)}*
+${global.rpg.emoticon('gold')} top gold *${toRupiah(usersgold.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersgold.length)}*
 
 ♻️ *Collect Rewards* :
 ${cooldowns}` : ''}

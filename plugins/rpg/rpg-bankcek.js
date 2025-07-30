@@ -1,9 +1,14 @@
+import { checkUser } from "../../lib/checkUser.js"
+
 let handler = async (m, { senderKey, conn }) => {
     const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
-    const user = global.db.data.users[who]
-    if (typeof user === 'undefined') return m.reply(`User ${who} not in database`)
-    const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
-    const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(who)
+    
+    const quotedKey = await checkUser(conn, who)
+    
+    const user = global.db.data.users[quotedKey]
+    if (typeof user === 'undefined') return m.reply(`User ${quotedKey} not in database`)
+    const isMods = global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number).map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
+    const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
     const isPrems =  isOwner || new Date() - user.premiumTime < 0
     const caption = `
 ▧「 *BANK INFO* 」
