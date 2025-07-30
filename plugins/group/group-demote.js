@@ -1,4 +1,3 @@
-import { areJidsSameUser } from '@whiskeysockets/baileys'
 import { checkUser } from "../../lib/checkUser.js"
 
 let handler = async (m, { conn, participants }) => {

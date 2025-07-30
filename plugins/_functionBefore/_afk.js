@@ -1,3 +1,5 @@
+import { checkUser } from "../../lib/checkUser.js"
+
 export async function before(m, { senderKey }) {
     if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return
     if (!m.text && !/sticker|image/i.test(m.mediaType)) return
@@ -12,7 +14,8 @@ Selama ${(new Date - user.afk).toTimeString()}
         user.afk = -1
         user.afkReason = ''
     }
-    let jids = [...new Set([...(m.mentionedJid || []), ...(m.quoted ? [m.quoted.sender] : [])])]
+    let quotedKey = await checkUser(m, m.quoted.sender)
+    let jids = [...new Set([...(m.mentionedJid || []), ...(m.quoted ? [quotedKey] : [])])]
     for (let jid of jids) {
         let users = global.db.data.users[jid]
         if (!users)

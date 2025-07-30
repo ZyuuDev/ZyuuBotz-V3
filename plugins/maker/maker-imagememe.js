@@ -1,9 +1,14 @@
 import fetch from 'node-fetch'
 import fs from 'fs'
+import { checkUser } from "../../lib/checkUser.js"
+
 let handler = async(m, { senderKey, conn, usedPrefix, args, command }) => {
     try {
         let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
-        let pp = await conn.profilePictureUrl(who).catch(_ => fs.readFileSync('./src/avatar_contact.png'))
+        
+        const quotedKey = await checkUser(m, who)
+        
+        let pp = await conn.profilePictureUrl(quotedKey).catch(_ => fs.readFileSync('./src/avatar_contact.png'))
         let caption = `
 Masukan id dan text yang ingin dibuat
 
