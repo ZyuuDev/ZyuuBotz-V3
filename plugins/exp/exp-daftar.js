@@ -16,7 +16,7 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
         let lid = null
 
         if (m.sender.endsWith('s.whatsapp.net')) {
-            lid = await getLidFromJid(m.sender, conn)
+            lid = await getLidFromJid(conn, m.sender)
             let userLid = Object.keys(users).find(key => key === lid)
             if (userLid) {
                 user = users[userLid]
