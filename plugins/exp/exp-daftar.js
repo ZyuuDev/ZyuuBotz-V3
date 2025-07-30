@@ -1,27 +1,13 @@
 import { createHash } from 'crypto'
 import fs from 'fs'
-import { getLidFromJid } from '../../lib/checkUser.js'
 let Reg = /\|?(.*)([.|] *?)([0-9]*)$/i
 
 let handler = async function (m, { conn, text, usedPrefix, command, senderKey }) {
     try {
-        if (m.isGroup) {
-            return m.reply('Perintah ini hanya bisa digunakan di chat pribadi')
-        }
-
         let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
         let pp = await conn.profilePictureUrl(senderKey, 'image').catch(_ => fs.readFileSync('./src/avatar_contact.png'))
         let users = global.db.data.users
         let user = users[senderKey]
-        let lid = null
-
-        if (m.sender.endsWith('s.whatsapp.net')) {
-            lid = await getLidFromJid(m.sender, conn)
-            let userLid = Object.keys(users).find(key => key === lid)
-            if (userLid) {
-                user = users[userLid]
-            }
-        }
 
         if (user.registered === true) return m.reply(`[💬] Kamu sudah terdaftar\nMau daftar ulang? *${usedPrefix}unreg <SERIAL NUMBER>*`)
         let list = []
@@ -39,7 +25,7 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
                     body: global.config.watermark,
                     thumbnail: fs.readFileSync("./media/thumbnail.jpg"),
                     renderLargerThumbnail: true,
-                    mediaUrl: hwaifu.getRandom(),
+                    mediaUrl: pickRandom(hwaifu),
                     sourceUrl: global.config.website
                 }
             }
@@ -62,14 +48,6 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
         user.commandLimit = user.commandLimit === 1000 ? user.commandLimit : 100
         user.registered = true
 
-        if (m.sender.endsWith('s.whatsapp.net') && lid) {
-            user.lid = lid
-            if (users[m.sender] && users[lid]) {
-                users[m.sender] = user
-                delete users[lid]
-            }
-        }
-
         let sn = createHash('md5').update(senderKey).digest('hex').slice(0, 12)
         let cap = `
 ┏─• *Users*
@@ -89,7 +67,7 @@ Pendaftaran Selesai!
 handler.help = ['daftar']
 handler.tags = ['xp']
 handler.command = /^(daftar|verify|reg(ister)?)$/i
-
+handler.private = true
 export default handler
 
 function pickRandom(list) {
