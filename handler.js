@@ -862,7 +862,10 @@ export async function handler(chatUpdate) {
         const groupMetadata = (m.isGroup ? ((conn.chats[m.chat] || {}).metadata || await this.groupMetadata(m.chat).catch(_ => null)): {}) || {}
         const participants = (m.isGroup ? groupMetadata.participants : []) || []
         const user = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) === m.sender) : {}) || {}
-        const bot = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) === (this.user.jid || this.user.lid)) : {}) || {}
+        const bot = (m.isGroup ? participants.find(u => {
+            const idBot = conn.decodeJid(u.id)
+            return idBot === (idBot.endsWith('@s.whatsapp.net') ? conn.user.jid : conn.user.lid)
+        }) : {}) || {}
         const isRAdmin = user?.admin == 'superadmin' || false
         const isAdmin = isRAdmin || user?.admin == 'admin' || false
         const isBotAdmin = bot?.admin || false
@@ -1358,24 +1361,6 @@ watchFile(file, async () => {
     console.log(chalk.redBright("Update 'handler.js'"))
     if (global.reloadHandler) console.log(await global.reloadHandler())
 })
-
-function ucapan() {
-    const time = moment.tz('Asia/Jakarta').format('HH')
-    let res = "Selamat Dinihari"
-    if (time >= 4) {
-        res = "Selamat Pagi"
-    }
-    if (time >= 10) {
-        res = "Selamat Siang"
-    }
-    if (time >= 15) {
-        res = "Selamat Sore"
-    }
-    if (time >= 18) {
-        res = "Selamat Malam"
-    }
-    return res
-}
 
 async function welcomeBanner(avatar, name, subject, type) {
     const title = (type == "welcome" ? "Halo, " : "Sayonara, ") + name
