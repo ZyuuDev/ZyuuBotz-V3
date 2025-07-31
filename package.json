@@ -23,7 +23,7 @@
     "@distube/ytdl-core": "^4.16.1",
     "@google/generative-ai": "^0.11.3",
     "@shineiichijo/nhentai-ts": "^1.0.3",
-    "@whiskeysockets/baileys": "npm:@fizzxydev/baileys-pro",
+    "@whiskeysockets/baileys": "latest",
     "@zanixongroup/uploader": "^1.11.6",
     "aki-api": "^7.0.0",
     "awesome-phonenumber": "^2.68.0",
