@@ -1,19 +1,18 @@
-let handler = async (m, { conn, args, usedPrefix, command }) => {
-    let isClose = { 
-        'open': 'not_announcement',
-        'close': 'announcement',
-    }[(args[0] || '')]
-    if (isClose === undefined)
-        return m.reply(`
-*Format Salah! Contoh :*
-  *${usedPrefix + command} close*
-  *${usedPrefix + command} open*
-`.trim())
-    await conn.groupSettingUpdate(m.chat, isClose)
+let handler = async (m, { conn, command }) => {
+    let groupMetadata = m.isGroup ? await conn.groupMetadata(m.chat) : {}
+    let groupName = groupMetadata.subject || 'this group'
+    
+    if (/groupopen|gcopen/i.test(command)) {
+        await conn.groupSettingUpdate(m.chat, 'not_announcement')
+        m.reply(`The group ${groupName} is now open for all members to send messages.`)
+    } else if (/groupclose|gcclose/i.test(command)) {
+        await conn.groupSettingUpdate(m.chat, 'announcement')
+        m.reply(`The group ${groupName} is now closed. Only admins can send messages.`)
+    }
 }
-handler.help = ['group']
+handler.help = ['groupopen', 'groupclose']
 handler.tags = ['group']
-handler.command = /^(g|group)$/i
+handler.command = /^(groupopen|groupclose|gcopen|gcclose)$/i
 
 handler.admin = true
 handler.botAdmin = true
