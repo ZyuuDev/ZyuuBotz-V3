@@ -864,7 +864,7 @@ export async function handler(chatUpdate) {
         const user = (m.isGroup ? participants.find(u => conn.decodeJid(u.id) === m.sender) : {}) || {}
         const bot = (m.isGroup ? participants.find(u => {
             const idBot = conn.decodeJid(u.id)
-            return idBot === (idBot.endsWith('@s.whatsapp.net') ? conn.user.jid : conn.user.lid)
+            return idBot === conn.decodeJid(conn.user.jid) || idBot === conn.decodeJid(conn.user.lid)
         }) : {}) || {}
         const isRAdmin = user?.admin == 'superadmin' || false
         const isAdmin = isRAdmin || user?.admin == 'admin' || false
