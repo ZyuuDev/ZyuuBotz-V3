@@ -1,55 +1,46 @@
-import cp, { exec as _exec } from 'child_process'
-import { promisify } from 'util'
+import archiver from 'archiver'
+import moment from 'moment-timezone'
 import fs from 'fs'
 
-let exec = promisify(_exec).bind(cp)
-
-let handler = async (m, { senderKey, conn, isOwner, command, text }) => {
-    await m.reply("Loading...")
+let handler = async (m, { conn }) => {
+    const filename = `backupsc-${moment.tz('Asia/Jakarta').format('DD-MM-YYYY-HH-mm-ss')}.zip`
     
-    let d = new Date
-    let date = d.toLocaleDateString('id', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-    })
+    try {
+        const output = fs.createWriteStream(filename)
+        const archive = archiver('zip', {
+            zlib: { level: 9 }
+        })
 
-    let filename = `backup_${date.replace(/ /gi, "-")}.zip`
+        output.on("close", async () => {
+            await conn.reply(m.chat, `Selesai. Total ${archive.pointer()} byte`, m),
+            await conn.sendFile(m.chat, filename, 'backupsc.zip', '', m)
+            fs.unlinkSync(filename)
+        })
 
-    const { stdout } = await exec(`
-        find . -maxdepth 1 \\( -type f -o -type d \\) \
-        -not -name '.' \
-        -not -name 'node_modules' \
-        -not -name '.git' \
-        -not -name 'sessions' \
-        -not -name 'tmp'
-    `)
-    let list = stdout
-        .split('\n')
-        .map(v => v.trim())
-        .filter(v => v && v !== '.')
-        .map(v => `"${v}"`)
-        .join(' ')
+        archive.on("error", err => {
+            throw err
+        })
 
-    await exec(`zip -r "${filename}" ${list}`)
+        archive.pipe(output)
 
-    await delay(10000)
+        const sourceFolder = "./"
+        const excludeFolders = ["node_modules", "tmp", "sessions"]
 
-    await conn.sendMessage(senderKey, {
-        document: fs.readFileSync(`./${filename}`),
-        mimetype: 'application/zip',
-        fileName: filename
-    }, { quoted: m })
+        archive.glob("**/*", {
+            cwd: sourceFolder,
+            ignore: excludeFolders.map((dir) => `${dir}/**`)
+        })
 
-    await delay(5000)
-    await fs.promises.unlink(`./${filename}`)
+        archive.finalize()
+    } catch (e) {
+        console.log(e)
+        throw e
+    }
 }
 
 handler.help = ['backupsc']
 handler.tags = ['owner']
 handler.command = /^(backup(script|sc))$/i
 handler.mods = true
+handler.private = true
 export default handler
-
-const isNumber = x => typeof x === 'number' && !isNaN(x)
-const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(resolve, ms))

@@ -852,8 +852,9 @@ export async function handler(chatUpdate) {
             }, time)
         }
 
-        if (m.fromMe)
-            return
+        // if (m.fromMe)
+        //     return
+
         m.exp += Math.ceil(Math.random() * 10)
 
         let usedPrefix
@@ -953,7 +954,7 @@ export async function handler(chatUpdate) {
 
                 if (typeof m.text !== 'string')
                     m.text = ''
-                if (!m.fromMe && opts['self'] && !isOwner)
+                if (opts['self'] && !m.fromMe && !isMods)
                     return
                 if (opts['pconly'] && m.isGroup)
                     return
@@ -989,9 +990,12 @@ export async function handler(chatUpdate) {
                         chat.member[senderKey].commandTotal++
                         chat.member[senderKey].lastCmd = Date.now()
                     }
-                    user.command++
-                    user.commandTotal++
-                    user.lastCmd = Date.now()
+                    
+                    if (user) {
+                        user.command++
+                        user.commandTotal++
+                        user.lastCmd = Date.now()
+                    }
                 }
 
                 conn.readAndComposing(m)

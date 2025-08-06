@@ -1,58 +1,66 @@
 import express from 'express'
-import { createServer } from 'http'
-import path from 'path'
-import { Socket } from 'socket.io'
-import { toBuffer } from 'qrcode'
-import fetch from 'node-fetch'
+import crypto from 'crypto'
 
-function connect(conn, PORT) {
-  let app = global.app = express()
-  console.log(app)
-  let server = global.server = createServer(app)
-  // app.use(express.static(path.join(__dirname, 'views')))
-  let _qr = 'invalid'
+const app = express()
+const port = process.env.PORT || 3000
+const serverKey = process.env.MIDTRANS_SERVER_KEY || ""
 
-  conn.ev.on('connection.update', function appQR({ qr }) {
-    if (qr) _qr = qr
-  })
+conn.pembayaran = conn.pembayaran || {}
 
-  app.use(async (req, res) => {
-    res.setHeader('content-type', 'image/png')
-    res.end(await toBuffer(_qr))
-  })
+app.use(express.json())
 
-  // let io = new Socket(server)
-  // io.on('connection', socket => {
-  //   let { unpipeEmit } = pipeEmit(conn, socket, 'conn-')
-  //   socket.on('disconnect', unpipeEmit)
-  // })
+app.post('/midtrans/callback', (req, res) => {
+  const body = req.body
 
-  server.listen(PORT, () => {
-    console.log('App listened on port', PORT)
-    if (opts['keepalive']) keepAlive()
-  })
-}
+  console.log(body)
 
-function pipeEmit(event, event2, prefix = '') {
-  let old = event.emit
-  event.emit = function (event, ...args) {
-    old.emit(event, ...args)
-    event2.emit(prefix + event, ...args)
+  if (!body || !body.order_id || !body.status_code || !body.gross_amount || !body.signature_key) {
+    return res.status(400).json({ error: 'Missing required fields' })
   }
-  return {
-    unpipeEmit() {
-      event.emit = old
-    }
+
+  const signature = generateMidtransSignature(
+    body.order_id,
+    body.status_code,
+    body.gross_amount,
+    serverKey
+  )
+
+  console.log(signature)
+  if (signature !== body.signature_key) {
+    return res.status(400).json({ error: 'Invalid signature' })
   }
+
+  const key = Object.keys(conn.pembayaran).find(
+    k => conn.pembayaran[k].refID === body.order_id
+  )
+
+  if (!key) {
+    return res.status(200).json({ success: true })
+  }
+
+  if (body.transaction_status === 'pending') {
+    console.log('Transaksi ' + body.transaction_status)
+    return res.status(200).json({ success: true })
+  }
+
+  if (body.transaction_status === 'cancel') {
+    console.log('Transaksi ' + body.transaction_status)
+    clearTimeout(conn.pembayaran[key].expired)
+    delete conn.pembayaran[key]
+    return res.status(200).json({ success: true })
+  }
+
+  console.log('Transaksi ' + body.transaction_status)
+  conn.pembayaran[key].status = body.transaction_status
+
+  res.status(200).json({ success: true })
+})
+
+app.listen(port, () => {
+  console.log(`Callback API aktif di http://localhost:${port}`)
+})
+
+function generateMidtransSignature(order_id, status_code, gross_amount, server_key) {
+  const input = order_id + status_code + gross_amount + server_key
+  return crypto.createHash('sha512').update(input).digest('hex')
 }
-
-function keepAlive() {
-  const url = `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-  if (/(\/\/|\.)undefined\./.test(url)) return
-  setInterval(() => {
-    fetch(url).catch(console.error)
-  }, 5 * 1000 * 60)
-}
-
-
-export default connect

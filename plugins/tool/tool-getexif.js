@@ -1,4 +1,4 @@
-import { extractMetadata } from 'wa-sticker-formatter'
+import { extractMetadata } from 'wa-sticker-js'
 import { format } from 'util'
 
 let handler = async (m, { conn }) => {

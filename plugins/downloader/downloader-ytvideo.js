@@ -8,7 +8,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     conn.youtube[text] = true
     try {
         await conn.loading(m, conn)
-        let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
+        const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
         const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
         const { result } = res.data
         if (result.success) throw result.message

@@ -1,9 +1,12 @@
 import { listHarga } from "../../lib/digiflazz.js"
 
+let digiUser = process.env.DIGIFLAZZ_USERNAME
+let digiApi = process.env.DIGIFLAZZ_APIKEY
+
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let user = global.db.data.users[senderKey]
     let name = user.registered ? user.name : m.name
-    if (!global.config.digi.username || !global.config.digi.apikey) return m.reply("Silahkan isi apikey dan username di config.js terlebih dahulu!")
+    if (!digiUser || !digiApi) return m.reply("Silahkan isi apikey dan username di config.js terlebih dahulu!")
     let produk = await listHarga()
     let item = filterType(produk, "category")
     let caption = `

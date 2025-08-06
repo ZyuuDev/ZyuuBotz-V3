@@ -1,16 +1,18 @@
+import { createQris } from "../../lib/midtrans.js"
 import { getProduk, orderProduk } from "../../lib/digiflazz.js"
 import moment from 'moment-timezone'
 import fs from 'fs'
-import createPayment from '../../lib/createPayment.js'
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let [code, number, harga, produk, payment, cancel] = text.split("|")
     switch (payment) {
         case 'qris': {
             if (!conn.pembayaran) conn.pembayaran = {}
+
             if (cancel) {
                 if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
-                m.reply("Berhasil Menghapus Transaksi!")
+                await m.reply("Berhasil Menghapus Transaksi!")
+                await conn.sendMessage(m.chat, { delete: conn.pembayaran[senderKey].key })
                 clearTimeout(conn.pembayaran[senderKey].expired)
                 delete conn.pembayaran[senderKey]
                 return
@@ -19,9 +21,22 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
             if (typeof conn.pembayaran[senderKey] !== "undefined") return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
             let item = await getProduk(code)
             if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
-            let randomCode = Math.floor(Math.random() * 100)
-            harga = Number(harga) + randomCode
+            
+            if (item) {
+                harga = Number(item.price)
+            } else {
+                harga = Number(harga)
+            }
+            
             let refID = generateRefID()
+
+            let qris = await createQris(harga, refID)
+
+            if (qris.status_code !== '201') {
+                return m.reply(`Gagal membuat QRIS: ${qris.status_message}`)
+            }
+            
+            let qrisBuffer = qris.actions[0].url
 
             let caption = `
 *TRANSAKSI TELAH DIBUAT*
@@ -36,13 +51,23 @@ _Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah di
 _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
 `.trim()
 
-            let { qrCode } = await createPayment(harga, global.config.qris)
-            await conn.textOptions(m.chat, caption, qrCode, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
-            conn.pembayaran[senderKey] = { chat: m.chat, type: "qris", refID, code, produk, harga, number, time: Date.now(),
-                expired: setTimeout(() => {
-                    m.reply("Transaksi telah Expired!")
+            const sent = await conn.textOptions(m.chat, caption, qrisBuffer, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
+            conn.pembayaran[senderKey] = { 
+                status: qris.transaction_status,
+                key: sent.key,
+                chat: m.chat, 
+                type: "qris", 
+                refID, 
+                code, 
+                produk, 
+                harga, 
+                number: senderKey.split("@")[0], 
+                time: Date.now(),
+                expired: setTimeout(async () => {
+                    await m.reply("Transaksi telah Expired!")
+                    await conn.sendMessage(m.chat, { delete: sent.key })
                     delete conn.pembayaran[senderKey]
-                }, 600000)
+                }, 15 * 60 * 1000)
             }
             break
         }
@@ -55,6 +80,12 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
 
             if (user.deposit < item.price) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
             if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+
+            if (item) {
+                harga = Number(item.price)
+            } else {
+                harga = Number(harga)
+            }
 
             orderProduk(code, refID, number).then(async v => {
                 let status = v.data.status

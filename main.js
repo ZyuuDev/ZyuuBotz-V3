@@ -186,7 +186,7 @@ if (!opts['test']) {
         setTimeout(async () => {
             clearTmp()
             clearMemory()
-            if (global.config.digi.username && global.config.digi.apikey && global.config.botUtama) 
+            if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) 
                 await cekSaldoDG()
         }, 10000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
@@ -197,7 +197,7 @@ if (!opts['test']) {
             await newChartCrypto()
             await newChartSaham()
             await checkGempa()
-            if (global.config.digi.username && global.config.digi.Apikey && global.config.botUtama) 
+            if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) 
                 await addProduk()
         }, 5000 + (global.config.botKe * 2500))
     }, { scheduled: true, timezone: "Asia/Jakarta" })
@@ -211,7 +211,7 @@ if (!opts['test']) {
     }, { scheduled: true, timezone: "Asia/Jakarta" })
 }
 
-if (opts['server']) (await import('./server.js')).default(global.conn, PORT)
+if (opts['server']) await import('./server.js')
 
 async function connectionUpdate(update) {
     const { receivedPendingNotifications, connection, lastDisconnect, isOnline, isNewLogin } = update

@@ -30,8 +30,8 @@ let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     let transport = nodemailer.createTransport({
         service: 'gmail',
         auth: {
-            user: 'botryhar@gmail.com',
-            pass: 'ocmx chuf ueub eskf'
+            user: process.env.GOOGLE_EMAIL,
+            pass: process.env.GOOGLE_PASSWORD
         }
     })
 
