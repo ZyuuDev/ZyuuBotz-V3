@@ -852,8 +852,8 @@ export async function handler(chatUpdate) {
             }, time)
         }
 
-        // if (m.fromMe)
-        //     return
+        if (m.fromMe)
+            return
 
         m.exp += Math.ceil(Math.random() * 10)
 

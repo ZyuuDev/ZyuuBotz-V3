@@ -5,7 +5,7 @@ export async function before(m, { senderKey }) {
     let user = global.db.data.users[senderKey]
     let chat = global.db.data.chats[m.chat]
 
-    if (!senderKey.endsWith('s.whatsapp.net') || !m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned ) return
+    if (!senderKey.endsWith('s.whatsapp.net') || !m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
     if (m.text.startsWith('=>') || m.text.startsWith('>') || m.text.startsWith('.') || m.text.startsWith('#') || m.text.startsWith('!') || m.text.startsWith('/') || m.text.startsWith('\/')) return
 
     let text = m.text.replace(/\n+/g, ' ')
