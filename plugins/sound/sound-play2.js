@@ -1,4 +1,6 @@
 import { ytSearch } from "../../lib/scrape.js"
+import axios from "axios"
+
 const handler = async (m, { conn, text, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
     try {
@@ -22,8 +24,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         const { result } = res.data
         await conn.sendFile(m.chat, result.link, "", "", chat, false, { mimetype: "audio/mpeg" })
     } catch (e) {
-      m.reply(`Tidak dapat menemukan query "${text}"`)
-      console.error(e)
+        m.reply(`Tidak dapat menemukan query "${text}"`)
+        console.error(e)
     } finally {
         await conn.loading(m, conn, true)
     }
