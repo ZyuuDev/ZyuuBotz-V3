@@ -54,7 +54,7 @@ export async function before(m, { conn, senderKey }) {
     const result = parseMessage(response)
     conn.reply(m.chat, result.text, m)
 
-    if (result.command) {
+    if (result.command && result.command.name) {
       const command = `${result.command.name} ${result.command.args || ""}`.trim()
       conn.preSudo(command, m.sender, m).then(async _ => {
         conn.ev.emit('messages.upsert', _)
