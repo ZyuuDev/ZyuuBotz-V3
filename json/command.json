@@ -58,5 +58,17 @@
     "description": "Tutup giveaway",
     "example": "tolong tutup giveaway ini",
     "format": "[.tutupgiveaway]"
+  },
+  {
+    "name": "play2",
+    "description": "Download musik dari youtube cuma pakai judul",
+    "example": "cari lagu mantra hujan di youtube",
+    "format": "[.play2 NAMA LAGU]"
+  },
+  {
+    "name": "spotify2",
+    "description": "Download musik dari spotify cuma pakai judul",
+    "example": "cari lagu mantra hujan di spotify",
+    "format": "[.spotify2 NAMA LAGU]"
   }
 ]
