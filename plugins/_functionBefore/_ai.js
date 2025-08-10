@@ -8,15 +8,16 @@ const openai = new OpenAI({
 const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 
 export async function before(m, { conn, senderKey }) {
-  if (m.text.startsWith("elaina")) {
-    if (!conn.ai) conn.ai = {}
-    
+  if (!conn.ai) conn.ai = {}
+
+  if (/elaina/gi.test(m.text) || (senderKey in conn.ai) && m.quoted && m.quoted.text === conn.ai[senderKey].chat.quoted.text) {
     const user = global.db.data.users[senderKey]
     const name = user.registered ? user.name : await conn.getName(senderKey)
-    const text = m.text.replace("elaina", "").trim()
+    const text = m.text.trim()
     
     if (!(senderKey in conn.ai)) {
       conn.ai[senderKey] = {
+        chat: null,
         timeOut: setTimeout(() => {
           delete conn.ai[senderKey]
         }, 600000),
@@ -52,7 +53,7 @@ export async function before(m, { conn, senderKey }) {
     }
 
     const result = parseMessage(response)
-    conn.reply(m.chat, result.text, m)
+    ai.chat = await conn.reply(m.chat, result.text, m)
 
     if (result.command && result.command.name) {
       const command = `${result.command.name} ${result.command.args || ""}`.trim()
