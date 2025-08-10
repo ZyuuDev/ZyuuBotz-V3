@@ -10,7 +10,7 @@ const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 export async function before(m, { conn, senderKey }) {
   if (!conn.ai) conn.ai = {}
 
-  if (/elaina/gi.test(m.text) || (senderKey in conn.ai) && m.quoted && m.quoted.text === conn.ai[senderKey].chat.quoted.text) {
+  if (/elaina/gi.test(m.text) || (senderKey in conn.ai) && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text) {
     const user = global.db.data.users[senderKey]
     const name = user.registered ? user.name : await conn.getName(senderKey)
     const text = m.text.trim()
