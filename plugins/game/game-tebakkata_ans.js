@@ -6,11 +6,7 @@ export async function before(m, { conn, senderKey }) {
     if (!m.quoted || !m.quoted.fromMe || !m.text || !/Ketik.*teka|ᴋᴇᴛɪᴋ.*ᴛᴇᴋᴀ/i.test(m.quoted.text) || /.*teka|.*ᴛᴇᴋᴀ/i.test(m.text))
         return !0
     this.tebakkata = this.tebakkata ? this.tebakkata : {}
-    let setting = global.db.data.settings[conn.user.jid]
-    if (setting.composing)
-        await this.sendPresenceUpdate('composing', m.chat)
-    if (setting.autoread)
-        await this.readMessages([m.key])
+    conn.readAndComposing(m)
     if (!(id in this.tebakkata))
         return m.reply('Soal itu telah berakhir')
     if (m.quoted.id == this.tebakkata[id][0].id) {

@@ -9,7 +9,6 @@ export async function before(m, { conn, senderKey }) {
     if ((id in this.tebakbom) && !isNaN(body)) {
         let timeout = 180000
         let json = this.tebakbom[id][1].find(v => v.position == body)
-        let setting = global.db.data.settings[conn.user.jid]
         conn.readAndComposing(m)
         if (!json) return this.reply(m.chat, `Untuk membuka kotak kirim angka 1 - 9`, m)
         if (json.emot == '💥') {

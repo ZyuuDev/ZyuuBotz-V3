@@ -14,7 +14,6 @@ export async function before(m, { conn, senderKey }) {
     conn.tictactoe = conn.tictactoe ? conn.tictactoe : {}
     let room = Object.values(this.tictactoe).find(room => room.id && room.game && room.state && room.id.startsWith('tictactoe') && [room.game.playerX, room.game.playerO].includes(senderKey) && room.state == 'PLAYING')
     if (room) {
-        let setting = global.db.data.settings[conn.user.jid]
         conn.readAndComposing(m)
         // m.reply(`[DEBUG]\n${parseInt(m.text)}`)
         if (!/^([1-9]|(me)?nyerah|surr?ender)$/i.test(m.text))
