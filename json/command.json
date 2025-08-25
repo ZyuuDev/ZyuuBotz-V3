@@ -70,5 +70,11 @@
     "description": "Download musik dari spotify cuma pakai judul",
     "example": "cari lagu mantra hujan di spotify",
     "format": "[.spotify2 NAMA LAGU]"
+  },
+  {
+    "name": "pinterest",
+    "description": "cari foto di pinterest",
+    "example": "carikan saya foto elaina",
+    "format": "[.pinterest NAMA FOTO]"
   }
 ]
