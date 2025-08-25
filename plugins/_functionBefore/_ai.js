@@ -1,8 +1,8 @@
 import OpenAI from "openai"
 import fs from "fs"
 const openai = new OpenAI({
-    apiKey: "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",
-    baseURL: "https://integrate.api.nvidia.com/v1"
+  apiKey: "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",
+  baseURL: "https://integrate.api.nvidia.com/v1",
 })
 
 const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
@@ -10,21 +10,25 @@ const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 export async function before(m, { conn, senderKey }) {
   if (!conn.ai) conn.ai = {}
 
-  if (/elaina/gi.test(m.text) || (senderKey in conn.ai) && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text) {
+  if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
+
+  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) {
     const user = global.db.data.users[senderKey]
     const name = user.registered ? user.name : await conn.getName(senderKey)
     const text = m.text.trim()
-    
+
     if (!(senderKey in conn.ai)) {
       conn.ai[senderKey] = {
         chat: null,
         timeOut: setTimeout(() => {
           delete conn.ai[senderKey]
         }, 600000),
-        messages: [{
-          role: 'system',
-          content: getPrompt(name, commandJson)
-        }]
+        messages: [
+          {
+            role: "system",
+            content: getPrompt(name, commandJson),
+          },
+        ],
       }
     } else {
       clearTimeout(conn.ai[senderKey].timeOut)
@@ -34,10 +38,13 @@ export async function before(m, { conn, senderKey }) {
 
     const completion = await openai.chat.completions.create({
       model: "meta/llama-3.1-405b-instruct",
-      messages: [...ai.messages, {
-        role: 'user',
-        content: text
-      }],
+      messages: [
+        ...ai.messages,
+        {
+          role: "user",
+          content: text,
+        },
+      ],
       temperature: 0.2,
       top_p: 0.7,
       max_tokens: 1024,
@@ -57,18 +64,21 @@ export async function before(m, { conn, senderKey }) {
 
     if (result.command && result.command.name) {
       const command = `${result.command.name} ${result.command.args || ""}`.trim()
-      conn.preSudo(command, m.sender, m).then(async _ => {
-        conn.ev.emit('messages.upsert', _)
+      conn.preSudo(command, m.sender, m).then(async (_) => {
+        conn.ev.emit("messages.upsert", _)
       })
     }
 
-    ai.messages.push({
-      role: 'user',
-      content: text
-    }, {
-      role: 'assistant',
-      content: response
-    })
+    ai.messages.push(
+      {
+        role: "user",
+        content: text,
+      },
+      {
+        role: "assistant",
+        content: response,
+      }
+    )
     ai.timeOut = setTimeout(() => {
       delete conn.ai[senderKey]
     }, 600000)
@@ -114,15 +124,15 @@ function parseMessage(message) {
   const commands = []
   let text = message
 
-  let match;
+  let match
   while ((match = commandRegex.exec(message)) !== null) {
     const [, name, args] = match
     commands.push({ name, args: args?.trim() || null })
-    text = text.replace(match[0], '').trim()
+    text = text.replace(match[0], "").trim()
   }
 
   return {
     text: text.trim(),
-    command: commands.length === 1 ? commands[0] : commands
+    command: commands.length === 1 ? commands[0] : commands,
   }
 }
