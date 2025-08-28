@@ -797,17 +797,9 @@ export async function handler(chatUpdate) {
           }
         }
 
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
 
-        if (!this.delayer) this.delayer = {}
-        if (setting.delay > 0) {
-          if (senderKey in this.delayer && Date.now() - this.delayer[senderKey] < setting.delay) {
-            this.delayer[senderKey] = Date.now()
-            return
-          } else {
-            this.delayer[senderKey] = Date.now()
-          }
-        }
+        if (setting.delay > 0) await delay(setting.delay)
 
         if (!this.spam) this.spam = {}
         if (!isPrems && !/topup|main-premium|main-sewa/i.test(name)) {
