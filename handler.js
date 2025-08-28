@@ -800,7 +800,7 @@ export async function handler(chatUpdate) {
         conn.readAndComposing(m)
 
         if (!this.delayer) this.delayer = {}
-        if (setting.delay > 0 && !isPrems) {
+        if (setting.delay > 0) {
           if (senderKey in this.delayer && Date.now() - this.delayer[senderKey] < setting.delay) {
             this.delayer[senderKey] = Date.now()
             return
