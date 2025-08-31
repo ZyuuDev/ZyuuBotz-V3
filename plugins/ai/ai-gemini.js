@@ -1,13 +1,13 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
-import fs from 'fs'
-let genAI = new GoogleGenerativeAI("AIzaSyBL8zt0eSiidVE_C5o3SgyOW3drFgg9gwg");
+import { GoogleGenerativeAI } from "@google/generative-ai"
+import fs from "fs"
+let genAI = new GoogleGenerativeAI(process.env.GEMINI_APIKEY)
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
     if (!text) return m.reply(`Masukan prompt! \n\nContoh: \n${usedPrefix + command} apakah hari ini bakal cerah?`)
     await conn.loading(m, conn)
-    let q = m.quoted ? m.quoted: m
-    let mime = (q.msg || q).mimetype || ''
+    let q = m.quoted ? m.quoted : m
+    let mime = (q.msg || q).mimetype || ""
     if (mime) {
       let download = await q.download(true)
       let model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
@@ -28,8 +28,8 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     await conn.loading(m, conn, true)
   }
 }
-handler.help = ['gemini']
-handler.tags = ['ai']
-handler.command = ['gemini', 'bard']
+handler.help = ["gemini"]
+handler.tags = ["ai"]
+handler.command = ["gemini", "bard"]
 handler.limit = true
 export default handler

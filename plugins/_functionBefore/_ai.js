@@ -1,7 +1,7 @@
 import OpenAI from "openai"
 import fs from "fs"
 const openai = new OpenAI({
-  apiKey: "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",
+  apiKey: process.env.NVIDIA_APIKEY,
   baseURL: "https://integrate.api.nvidia.com/v1",
 })
 
@@ -13,6 +13,7 @@ export async function before(m, { conn, senderKey }) {
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
 
   if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) {
+    await conn.readAndComposing(m)
     const user = global.db.data.users[senderKey]
     const name = user.registered ? user.name : await conn.getName(senderKey)
     const text = m.text.trim()
