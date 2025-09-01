@@ -19,7 +19,6 @@ Username : ${result.meta.username}
 Likes : ${result.meta.like_count}
 Comments : ${result.meta.comment_count}
 
-Description : 
 ${result.meta.title}
 `.trim()
     if (result.url.length > 1) {
