@@ -12,8 +12,8 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     }
     const response = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: args[0] }, "apikey"))
     const { result } = response.data
-    if (!result || !result.length) return m.reply("Gagal mendapatkan hasil")
-    if (result.length > 1) {
+
+    if (Array.isArray(result)) {
       let list = result.map((v, i) => {
         return [`${usedPrefix}instagram-download ${v.url[0].url}`, (i + 1).toString(), `Result ke ${i + 1}`]
       })
