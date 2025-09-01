@@ -12,7 +12,6 @@ import { plugins } from "./lib/plugins.js"
 import { checkUser } from "./lib/checkUser.js"
 const printMessage = (await import("./lib/print.js")).default
 
-const { proto } = (await import("@whiskeysockets/baileys")).default
 const isNumber = (x) => typeof x === "number" && !isNaN(x)
 const delay = (ms) =>
   isNumber(ms) &&
@@ -651,7 +650,7 @@ export async function handler(chatUpdate) {
       }, time)
     }
 
-    if (m.fromMe) return
+    if (!opts["self"] && m.fromMe) return
 
     m.exp += Math.ceil(Math.random() * 10)
 
