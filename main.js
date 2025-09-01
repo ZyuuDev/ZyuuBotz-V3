@@ -185,7 +185,7 @@ if (!opts["test"]) {
         await resetSahamPrice()
         await resetVolumeSaham()
         await resetVolumeCrypto()
-      }, (20000 + global.config.botKe) * 2500)
+      }, global.config.botKe * 2500 + 20000)
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
   )
@@ -195,7 +195,7 @@ if (!opts["test"]) {
     async () => {
       setTimeout(async () => {
         await Backup()
-      }, (15000 + global.config.botKe) * 2500)
+      }, global.config.botKe * 2500 + 15000)
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
   )
@@ -207,7 +207,7 @@ if (!opts["test"]) {
         clearTmp()
         clearMemory()
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
-      }, (10000 + global.config.botKe) * 2500)
+      }, global.config.botKe * 2500 + 10000)
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
   )
@@ -221,7 +221,7 @@ if (!opts["test"]) {
         await newChartSaham()
         await checkGempa()
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
-      }, (5000 + global.config.botKe) * 2500)
+      }, global.config.botKe * 2500 + 5000)
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
   )
