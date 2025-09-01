@@ -12,7 +12,14 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     }
     const response = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: args[0] }, "apikey"))
     const { result } = response.data
-    const caption = `
+    if (!result || !result.length) return m.reply("Gagal mendapatkan hasil")
+    if (result.length > 1) {
+      let list = result.map((v, i) => {
+        return [`${usedPrefix}instagram-download ${v.url[0].url}`, (i + 1).toString(), `Result ke ${i + 1}`]
+      })
+      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih mana yang mau kamu Download!`, result[0].url[0].url, list, m, { noList: true })
+    } else {
+      const caption = `
 *Instagram Downloader*
 
 Username : ${result.meta.username}
@@ -21,12 +28,6 @@ Comments : ${result.meta.comment_count}
 
 ${result.meta.title}
 `.trim()
-    if (result.url.length > 1) {
-      let list = result.url.map((v, i) => {
-        return [`${usedPrefix}instagram-download ${v.url}`, (i + 1).toString(), `Result ke ${i + 1}`]
-      })
-      await conn.textList(m.chat, `Terdapat *${result.url.length} Hasil* \nSilahkan pilih mana yang mau kamu Download!`, result.url[0].url, list, m, { noList: true })
-    } else {
       await conn.sendFile(m.chat, result.url[0].url, "", caption, m)
     }
   } finally {

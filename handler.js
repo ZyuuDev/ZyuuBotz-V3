@@ -797,8 +797,6 @@ export async function handler(chatUpdate) {
 
         await conn.readAndComposing(m)
 
-        if (setting.delay > 0) await delay(setting.delay)
-
         if (!this.spam) this.spam = {}
         if (!isPrems && !/topup|main-premium|main-sewa/i.test(name)) {
           if (senderKey in this.spam && Date.now() - this.spam[senderKey].lastSpam < 10000) {
@@ -820,6 +818,8 @@ export async function handler(chatUpdate) {
             }
           }
         }
+
+        if (setting.delay > 0) await delay(setting.delay)
 
         if (plugin.mods && !isMods) {
           fail("mods", m, this)
