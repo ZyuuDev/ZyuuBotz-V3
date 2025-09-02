@@ -11,6 +11,10 @@ export async function before(m, { conn, senderKey }) {
   if (!conn.ai) conn.ai = {}
 
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
+  if (m.isGroup) {
+    const chat = global.db.data.chats[m.chat]
+    if (chat.adminOnly) return
+  }
 
   if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) {
     await conn.readAndComposing(m)
