@@ -4,7 +4,7 @@ let handler = async (m, { conn, command }) => {
     await conn.loading(m, conn)
     const data = JSON.parse(fs.readFileSync("./json/husbu.json"))
     const randomData = data[Math.floor(Math.random() * data.length)]
-    await conn.sendFile(m.chat, randomData.image, "husbu.jpeg", randomData.teks, m)
+    await conn.sendFile(m.chat, randomData.url, "husbu.jpeg", "*Husbu*", m)
   } finally {
     await conn.loading(m, conn, true)
   }

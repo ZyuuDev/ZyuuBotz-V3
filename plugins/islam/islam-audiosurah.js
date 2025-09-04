@@ -126,7 +126,7 @@ List Surah:
     if (/audiosurah-dl/i.test(command)) {
       return await conn.sendFile(m.chat, text, "quran.mp3", "", m, false, { mimetype: "audio/mpeg" })
     }
-    const request = await fetch(`https://api.alquran.cloud/v1/surah/${query}/ar.alafasy`)
+    const request = await fetch(`https://api.alquran.cloud/v1/surah/${text}/ar.alafasy`)
     const response = await request.json()
     const list = response.data.ayahs.map((v) => {
       return [`${usedPrefix}audiosurah-dl ${v.audio}`, (i + 1).toString(), v.text]
