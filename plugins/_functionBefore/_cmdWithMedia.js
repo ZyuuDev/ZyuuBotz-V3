@@ -1,4 +1,4 @@
-const { proto, generateWAMessage, areJidsSameUser } = (await import("@whiskeysockets/baileys")).default
+import { generateWAMessage, proto } from "@whiskeysockets/baileys"
 import { checkUser } from "../../lib/checkUser.js"
 export async function before(m, chatUpdate) {
   try {
@@ -30,7 +30,7 @@ export async function before(m, chatUpdate) {
       }
     )
 
-    messages.key.fromMe = areJidsSameUser(senderKey, this.user.id)
+    messages.key.fromMe = false
     messages.key.id = m.key.id
     messages.pushName = m.pushName
 
