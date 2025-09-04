@@ -1,5 +1,5 @@
-let handler = async (m, { conn, text, usedPrefix, command }) => {
-	let wrong = `Masukan nomor surah
+const handler = async (m, { conn, text, usedPrefix, command }) => {
+  const wrong = `Masukan nomor surah
 
 Contoh:
 ${usedPrefix + command} 1
@@ -119,19 +119,25 @@ List Surah:
 112 : Al-Ikhlas
 113 : Al-Falaq
 114 : An-Nas`
-    try {
-        if (isNaN(text)) return m.reply(wrong)
-        if (text < 1 || text > 114) return m.reply(wrong)
-        await conn.loading(m, conn)
-        let audio = API('lol', '/api/quran/audio/' + text, false, 'apikey')
-        conn.sendFile(m.chat, audio, 'audio.mp3', '', m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
+  try {
+    if (isNaN(text)) return m.reply(wrong)
+    if (text < 1 || text > 114) return m.reply(wrong)
+    await conn.loading(m, conn)
+    if (/audiosurah-dl/i.test(command)) {
+      return await conn.sendFile(m.chat, text, "quran.mp3", "", m, false, { mimetype: "audio/mpeg" })
     }
+    const request = await fetch(`https://api.alquran.cloud/v1/surah/${query}/ar.alafasy`)
+    const response = await request.json()
+    const list = response.data.ayahs.map((v) => {
+      return [`${usedPrefix}audiosurah-dl ${v.audio}`, (i + 1).toString(), v.text]
+    })
+    const caption = `Audio Surah ${response.data.englishName}\n\nTerdapat ${response.data.ayahs.length} Ayat\n\n`
+    await conn.textList(m.chat, caption, false, list, m)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['audiosurah']
-handler.tags = ['quran']
+handler.help = ["audiosurah"]
+handler.tags = ["quran"]
 handler.command = /^(audiosurah)$/i
 export default handler
