@@ -120,12 +120,12 @@ List Surah:
 113 : Al-Falaq
 114 : An-Nas`
   try {
-    if (isNaN(text)) return m.reply(wrong)
-    if (text < 1 || text > 114) return m.reply(wrong)
-    await conn.loading(m, conn)
     if (/audiosurah-dl/i.test(command)) {
       return await conn.sendFile(m.chat, text, "quran.mp3", "", m, false, { mimetype: "audio/mpeg" })
     }
+    if (isNaN(text)) return m.reply(wrong)
+    if (text < 1 || text > 114) return m.reply(wrong)
+    await conn.loading(m, conn)
     const request = await fetch(`https://api.alquran.cloud/v1/surah/${text}/ar.alafasy`)
     const response = await request.json()
     const list = response.data.ayahs.map((v, i) => {
