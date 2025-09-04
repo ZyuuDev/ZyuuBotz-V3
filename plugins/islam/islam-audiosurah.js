@@ -139,5 +139,5 @@ List Surah:
 }
 handler.help = ["audiosurah"]
 handler.tags = ["quran"]
-handler.command = /^(audiosurah)$/i
+handler.command = /^(audiosurah(-dl)?)$/i
 export default handler
