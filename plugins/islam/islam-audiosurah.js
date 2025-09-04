@@ -128,7 +128,7 @@ List Surah:
     }
     const request = await fetch(`https://api.alquran.cloud/v1/surah/${text}/ar.alafasy`)
     const response = await request.json()
-    const list = response.data.ayahs.map((v) => {
+    const list = response.data.ayahs.map((v, i) => {
       return [`${usedPrefix}audiosurah-dl ${v.audio}`, (i + 1).toString(), v.text]
     })
     const caption = `Audio Surah ${response.data.englishName}\n\nTerdapat ${response.data.ayahs.length} Ayat\n\n`
