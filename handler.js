@@ -958,9 +958,8 @@ export async function handler(chatUpdate) {
     }
     let user,
       stats = global.db.data.stats
+    let senderKey = await checkUser(conn, m.sender)
     if (m) {
-      let senderKey = await checkUser(conn, m.sender)
-
       if (senderKey && (user = global.db.data.users[senderKey])) {
         user.exp += m.exp
         user.limit -= m.limit * 1
@@ -1000,8 +999,7 @@ export async function handler(chatUpdate) {
 
     let chat = global.db.data.chats[m.chat]
 
-    let senderKey = await checkUser(conn, m.sender)
-    if (m.sender.endsWith("@s.whatsapp.net")) {
+    if (user) {
       user.chat++
       user.chatTotal++
       user.lastseen = Date.now()

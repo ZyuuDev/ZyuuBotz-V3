@@ -62,7 +62,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     let player = []
     let text = `\n*⌂ W E R E W O L F - P L A Y E R*\n\n`
     for (let i = 0; i < ww[chat].player.length; i++) {
-      text += `${ww[chat].player[i].number}) @${ww[chat].player[i].id.replace("@s.whatsapp.net", "")}\n`
+      text += `${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)}\n`
       player.push(ww[chat].player[i].id)
     }
     text += "\nJumlah player minimal adalah 5 dan maximal 15"
@@ -99,11 +99,11 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     addTimer(chat, ww)
     startGame(chat, ww)
     for (let i = 0; i < ww[chat].player.length; i++) {
-      list1 += `(${ww[chat].player[i].number}) @${ww[chat].player[i].id.replace("@s.whatsapp.net", "")}\n`
+      list1 += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)}\n`
       player.push(ww[chat].player[i].id)
     }
     for (let i = 0; i < ww[chat].player.length; i++) {
-      list2 += `(${ww[chat].player[i].number}) @${ww[chat].player[i].id.replace("@s.whatsapp.net", "")} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
+      list2 += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
     await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", await resize(thumb, 300, 175), false, m)
@@ -196,7 +196,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     let player = []
     let text = "\n*⌂ W E R E W O L F - G A M E*\n\nLIST PLAYER:\n"
     for (let i = 0; i < ww[chat].player.length; i++) {
-      text += `(${ww[chat].player[i].number}) @${ww[chat].player[i].id.replace("@s.whatsapp.net", "")} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
+      text += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
     conn.adReply(m.chat, text, "W E R E - W O L F", "", await resize(thumb, 300, 175), false, m)

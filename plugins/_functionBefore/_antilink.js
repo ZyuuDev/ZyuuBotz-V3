@@ -3,62 +3,62 @@ const walinkRegex = /wa.me\/([0-9])/gi
 const linkRegex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
 
 export async function before(m, { isAdmin, isBotAdmin, senderKey }) {
-    if (!senderKey.endsWith('s.whatsapp.net') || m.fromMe || !m.isGroup) return 
-    let chat = global.db.data.chats[m.chat]
+  if (m.fromMe || !m.isGroup) return
+  let chat = global.db.data.chats[m.chat]
 
-    let isGroupLink = gclinkRegex.exec(m.text)
-    let isLinkWa = walinkRegex.exec(m.text)
-    let isLink = linkRegex.exec(m.text)
+  let isGroupLink = gclinkRegex.exec(m.text)
+  let isLinkWa = walinkRegex.exec(m.text)
+  let isLink = linkRegex.exec(m.text)
 
-    if (chat.antiLinkGc) {
-        if (isGroupLink && !isAdmin) {
-            if (isBotAdmin) {
-                const linkThisGroup = `https://chat.whatsapp.com/${await this.groupInviteCode(m.chat) ? await this.groupInviteCode(m.chat) : '123'}`
-                if (m.text.includes(linkThisGroup)) return !0
-            }
-            if (chat.teks) {
-                conn.readAndComposing(m)
+  if (chat.antiLinkGc) {
+    if (isGroupLink && !isAdmin) {
+      if (isBotAdmin) {
+        const linkThisGroup = `https://chat.whatsapp.com/${(await this.groupInviteCode(m.chat)) ? await this.groupInviteCode(m.chat) : "123"}`
+        if (m.text.includes(linkThisGroup)) return !0
+      }
+      if (chat.teks) {
+        conn.readAndComposing(m)
 
-                await m.reply(`_*乂 Link Group Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
-            }
-            if (isBotAdmin && !chat.pembatasan) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-                await conn.groupParticipantsUpdate(m.chat, [senderKey], 'remove')
-            } else if (chat.pembatasan && isBotAdmin) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-            }
-        }
+        await m.reply(`_*乂 Link Group Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
+      }
+      if (isBotAdmin && !chat.pembatasan) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+        await conn.groupParticipantsUpdate(m.chat, [senderKey], "remove")
+      } else if (chat.pembatasan && isBotAdmin) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+      }
     }
+  }
 
-    if (chat.antiLinkWa) {
-        if (isLinkWa && !isAdmin) {
-            if (chat.teks) {
-                conn.readAndComposing(m)
+  if (chat.antiLinkWa) {
+    if (isLinkWa && !isAdmin) {
+      if (chat.teks) {
+        conn.readAndComposing(m)
 
-                await m.reply(`_*乂 Link Whatsapp Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
-            }
-            if (isBotAdmin && !chat.pembatasan) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-                await conn.groupParticipantsUpdate(m.chat, [senderKey], 'remove')
-            } else if (chat.pembatasan && isBotAdmin) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-            }
-        }
+        await m.reply(`_*乂 Link Whatsapp Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
+      }
+      if (isBotAdmin && !chat.pembatasan) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+        await conn.groupParticipantsUpdate(m.chat, [senderKey], "remove")
+      } else if (chat.pembatasan && isBotAdmin) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+      }
     }
+  }
 
-    if (chat.antiLinks) {
-        if (isLink && !isAdmin) {
-            if (chat.teks) {
-                conn.readAndComposing(m)
+  if (chat.antiLinks) {
+    if (isLink && !isAdmin) {
+      if (chat.teks) {
+        conn.readAndComposing(m)
 
-                await m.reply(`_*乂 Link Terdeteksi!*_ ${chat.pembatasan ? '\n_pesan kamu akan di hapus!_': '\n_pesan kamu akan dihapus dan kamu akan dikick!_'} ${isBotAdmin ? '': '\n\n_❬Bot Bukan Admin❭_'}`)
-            }
-            if (isBotAdmin && !chat.pembatasan) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-                await conn.groupParticipantsUpdate(m.chat, [senderKey], 'remove')
-            } else if (chat.pembatasan && isBotAdmin) {
-                await conn.sendMessage(m.chat, { delete: m.key })
-            }
-        }
+        await m.reply(`_*乂 Link Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
+      }
+      if (isBotAdmin && !chat.pembatasan) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+        await conn.groupParticipantsUpdate(m.chat, [senderKey], "remove")
+      } else if (chat.pembatasan && isBotAdmin) {
+        await conn.sendMessage(m.chat, { delete: m.key })
+      }
     }
+  }
 }

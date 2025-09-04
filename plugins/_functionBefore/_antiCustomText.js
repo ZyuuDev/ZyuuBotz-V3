@@ -1,10 +1,10 @@
 export async function before(m, { conn, isAdmin, isBotAdmin, senderKey }) {
-  if (!senderKey.endsWith('s.whatsapp.net') || !m.isGroup || isAdmin || m.fromMe) return
+  if (!m.isGroup || isAdmin || m.fromMe) return
   if (!conn.customText) conn.customText = {}
   let chat = global.db.data.chats[m.chat]
   let text = m.text.toLowerCase()
   for (let i = 0; i < chat.customText.length; i++) {
-    let customText = new RegExp(chat.customText[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    let customText = new RegExp(chat.customText[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
     if (customText.test(text)) {
       if (!chat.antiCustomText || conn.customText[senderKey]) continue
       conn.customText[senderKey] = true
