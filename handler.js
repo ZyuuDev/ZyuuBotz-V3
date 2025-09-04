@@ -421,6 +421,7 @@ export async function handler(chatUpdate) {
           if (!("komikuNow" in chat)) chat.komikuNow = ""
           if (!("antidelete" in chat)) chat.antidelete = false
           if (!("antiLinks" in chat)) chat.antiLinks = false
+          if (!("antiTagSW" in chat)) chat.antiTagSW = false
           if (!("antiLinkGc" in chat)) chat.antiLinkGc = false
           if (!("antiVn" in chat)) chat.antiVn = false
           if (!("antiSticker" in chat)) chat.antiSticker = false
@@ -475,6 +476,7 @@ export async function handler(chatUpdate) {
             komikuNow: "",
             antidelete: false,
             antiLinks: false,
+            antiTagSW: false,
             antiLinkGc: false,
             antiVn: false,
             antiLinkWa: false,
