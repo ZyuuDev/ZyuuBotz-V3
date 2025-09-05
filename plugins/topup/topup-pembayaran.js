@@ -28,6 +28,8 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
         harga = Number(harga)
       }
 
+      harga = harga + getRandomNumber()
+
       let refID = generateRefID()
 
       let qris = await createPayment(harga, process.env.ORDERKUOTA_QRIS_STRING)
@@ -229,4 +231,8 @@ function imageTransaksi(status) {
     Gagal: "pembayaran_gagal.png",
   }
   return fs.readFileSync(`./media/${image[status]}`)
+}
+
+function getRandomNumber() {
+  return Math.floor(Math.random() * 100) + 1
 }

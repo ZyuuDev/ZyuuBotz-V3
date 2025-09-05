@@ -25,7 +25,7 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   if (text > 10000000) return m.reply("Maximal 10.000.000")
 
   let refID = generateRefID()
-  let harga = parseInt(text)
+  let harga = parseInt(text) + getRandomNumber()
 
   let qris = await createPayment(harga, process.env.ORDERKUOTA_QRIS_STRING)
 
@@ -77,4 +77,8 @@ function generateRefID() {
 
 function formattedDate(ms) {
   return moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
+}
+
+function getRandomNumber() {
+  return Math.floor(Math.random() * 100) + 1
 }
