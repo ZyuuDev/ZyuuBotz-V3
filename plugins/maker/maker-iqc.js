@@ -4,7 +4,7 @@ let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
   try {
     const [caption, chatTime, statusBarTime] = textInput.split("|").map((v) => v.trim())
 
-    const time = moment.tz("Asia/Jakarta").format("HH:mm:ss")
+    const time = moment.tz("Asia/Jakarta").format("HH:mm")
 
     const _chatTime = chatTime || time
     const _statusBarTime = statusBarTime || time
