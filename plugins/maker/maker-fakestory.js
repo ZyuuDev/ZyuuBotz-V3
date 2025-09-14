@@ -18,7 +18,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
     await conn.loading(m, conn)
 
-    const img = pp ? pp : await q.download()
+    const img = pp ? await (await conn.getFile(pp)).data : await q.download()
     const files = await uploadFile(img)
 
     const result = global.API("ryhar", "/api/maker/fakestory", { url: files, caption, name: _name }, "apikey")

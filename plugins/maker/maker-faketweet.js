@@ -3,7 +3,7 @@ import fs from "fs"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
-    const [caption, displayName, username] = text.split("|").map((v) => v.trim())
+    const [comment, displayName, username] = text.split("|").map((v) => v.trim())
 
     const _displayName = displayName || (await conn.getName(m.sender))
     const _username = username || "@" + _displayName.toLowerCase().replace(/ /g, "_")
@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
     await conn.loading(m, conn)
 
-    const img = pp ? pp : await q.download()
+    const img = pp ? await (await conn.getFile(pp)).data : await q.download()
     const files = await uploadFile(img)
 
     const result = global.API("ryhar", "/api/maker/faketweet", { url: files, comment, displayName: _displayName, username: _username }, "apikey")
