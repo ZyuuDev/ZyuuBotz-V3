@@ -3,7 +3,7 @@ import fs from "fs"
 
 let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
   try {
-    const [caption, name] = text.split("|")
+    const [caption, name] = text.split("|").map((v) => v.trim())
 
     const _name = name || (await conn.getName(senderKey))
 

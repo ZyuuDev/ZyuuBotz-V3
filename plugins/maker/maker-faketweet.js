@@ -3,7 +3,7 @@ import fs from "fs"
 
 let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
   try {
-    const [comment, displayName, username] = text.split("|")
+    const [caption, name] = text.split("|").map((v) => v.trim())
 
     const _displayName = displayName || (await conn.getName(senderKey))
     const _username = username || "@" + _displayName.toLowerCase().replace(/ /g, "_")
