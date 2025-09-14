@@ -1,0 +1,36 @@
+import uploadFile from "../../lib/uploadFile.js"
+import fs from "fs"
+
+let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
+  try {
+    const [comment, displayName, username] = text.split("|")
+
+    displayName = displayName || (await conn.getName(senderKey))
+    username = username || "@" + displayName.toLowerCase().replace(/ /g, "_")
+
+    if (!comment) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${displayName}|${username}`)
+
+    const q = m.quoted ? m.quoted : m
+    const mime = (q.msg || q).mimetype || ""
+    let pp = false
+
+    if (!mime) pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
+
+    await conn.loading(m, conn)
+
+    const img = pp ? pp : await q.download()
+    const files = await uploadFile(img)
+
+    const result = global.API("ryhar", "/api/maker/faketweet", { url: files, comment, displayName, username }, "apikey")
+
+    await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
+}
+handler.help = ["faketweet"]
+handler.tags = ["maker"]
+handler.command = /^(faketweet)$/i
+handler.limit = true
+export default handler

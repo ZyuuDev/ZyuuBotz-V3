@@ -1,0 +1,35 @@
+import uploadFile from "../../lib/uploadFile.js"
+import fs from "fs"
+
+let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
+  try {
+    const [caption, name] = text.split("|")
+
+    name = name || (await conn.getName(senderKey))
+
+    if (!caption) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${name}`)
+
+    const q = m.quoted ? m.quoted : m
+    const mime = (q.msg || q).mimetype || ""
+    let pp = false
+
+    if (!mime) pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
+
+    await conn.loading(m, conn)
+
+    const img = pp ? pp : await q.download()
+    const files = await uploadFile(img)
+
+    const result = global.API("ryhar", "/api/maker/fakestory", { url: files, caption, name }, "apikey")
+
+    await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
+}
+handler.help = ["fakestory"]
+handler.tags = ["maker"]
+handler.command = /^(fakestory)$/i
+handler.limit = true
+export default handler
