@@ -6,7 +6,7 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     const [comment, displayName, username] = text.split("|")
 
     const _displayName = displayName || (await conn.getName(senderKey))
-    const _username = username || "@" + displayName.toLowerCase().replace(/ /g, "_")
+    const _username = username || "@" + _displayName.toLowerCase().replace(/ /g, "_")
 
     if (!comment) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${_displayName}|${_username}`)
 
@@ -15,7 +15,7 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     let pp = false
 
     if (!mime) pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
-    if (!/image\/(jpe?g|png)/.test(mime)) return m.reply(`*Format ${mime} tidak didukung!*`)
+    if (!/image\/(jpe?g|png)/.test(mime) && !pp) return m.reply(`*Format ${mime} tidak didukung!*`)
 
     await conn.loading(m, conn)
 

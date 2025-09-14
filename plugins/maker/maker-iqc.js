@@ -1,8 +1,8 @@
 import moment from "moment-timezone"
 
-let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, text: textInput, usedPrefix, command }) => {
   try {
-    const [text, chatTime, statusBarTime] = text.split("|")
+    const [text, chatTime, statusBarTime] = textInput.split("|")
 
     const time = moment.tz("Asia/Jakarta").format("HH:mm:ss")
 
