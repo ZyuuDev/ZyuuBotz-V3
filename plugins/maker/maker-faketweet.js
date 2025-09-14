@@ -14,7 +14,14 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const mime = (q.msg || q).mimetype || ""
     let pp = false
 
-    if (!mime) pp = await conn.profilePictureUrl(m.sender, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    if (!mime) {
+      try {
+        pp = await conn.profilePictureUrl(m.sender, "image")
+      } catch {
+        pp = fs.readFileSync("./src/avatar_contact.png")
+      }
+    }
+
     if (!/image\/(jpe?g|png)/.test(mime) && !pp) return m.reply(`*Format ${mime} tidak didukung!*`)
 
     await conn.loading(m, conn)
