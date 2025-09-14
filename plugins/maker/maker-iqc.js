@@ -6,14 +6,14 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
 
     const time = moment.tz("Asia/Jakarta").format("HH:mm:ss")
 
-    chatTime = chatTime || time
-    statusBarTime = statusBarTime || time
+    const _chatTime = chatTime || time
+    const _statusBarTime = statusBarTime || time
 
-    if (!caption) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${chatTime}|${statusBarTime}`)
+    if (!caption) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${_chatTime}|${_statusBarTime}`)
 
     await conn.loading(m, conn)
 
-    const result = global.API("ryhar", "/api/maker/fakechatiphone", { text, chatTime, statusBarTime }, "apikey")
+    const result = global.API("ryhar", "/api/maker/fakechatiphone", { text, chatTime: _chatTime, statusBarTime: _statusBarTime }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {

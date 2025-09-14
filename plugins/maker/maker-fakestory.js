@@ -5,9 +5,9 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
   try {
     const [caption, name] = text.split("|")
 
-    name = name || (await conn.getName(senderKey))
+    const _name = name || (await conn.getName(senderKey))
 
-    if (!caption) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${name}`)
+    if (!caption) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${_name}`)
 
     const q = m.quoted ? m.quoted : m
     const mime = (q.msg || q).mimetype || ""
@@ -21,7 +21,7 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     const img = pp ? pp : await q.download()
     const files = await uploadFile(img)
 
-    const result = global.API("ryhar", "/api/maker/fakestory", { url: files, caption, name }, "apikey")
+    const result = global.API("ryhar", "/api/maker/fakestory", { url: files, caption, name: _name }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {

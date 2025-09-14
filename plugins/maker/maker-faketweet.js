@@ -5,10 +5,10 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
   try {
     const [comment, displayName, username] = text.split("|")
 
-    displayName = displayName || (await conn.getName(senderKey))
-    username = username || "@" + displayName.toLowerCase().replace(/ /g, "_")
+    const _displayName = displayName || (await conn.getName(senderKey))
+    const _username = username || "@" + displayName.toLowerCase().replace(/ /g, "_")
 
-    if (!comment) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${displayName}|${username}`)
+    if (!comment) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Halo|${_displayName}|${_username}`)
 
     const q = m.quoted ? m.quoted : m
     const mime = (q.msg || q).mimetype || ""
@@ -22,7 +22,7 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     const img = pp ? pp : await q.download()
     const files = await uploadFile(img)
 
-    const result = global.API("ryhar", "/api/maker/faketweet", { url: files, comment, displayName, username }, "apikey")
+    const result = global.API("ryhar", "/api/maker/faketweet", { url: files, comment, displayName: _displayName, username: _username }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {
