@@ -1,6 +1,6 @@
 {
   "name": "ryhar-bot",
-  "version": "6.5.0",
+  "version": "7.0.0",
   "description": "A whatsapp multi purpose bot.",
   "main": "index.js",
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "node . --test --self --server",
-    "start": "node index.js",
+    "start": "node index.js --server --gconly",
     "test": "node test.js"
   },
   "author": {
@@ -19,12 +19,12 @@
   },
   "license": "GPL-3.0-or-later",
   "dependencies": {
+    "@aqul/akinator-api": "^3.0.1",
     "@bochilteam/scraper": "^4.2.3",
     "@google/generative-ai": "^0.11.3",
     "@shineiichijo/nhentai-ts": "^1.0.3",
-    "@whiskeysockets/baileys": "^6.7.19",
+    "@whiskeysockets/baileys": "6.7.19",
     "@zanixongroup/uploader": "^1.11.6",
-    "aki-api": "^7.0.0",
     "archiver": "^7.0.1",
     "awesome-phonenumber": "^2.68.0",
     "axios": "^0.24.0",

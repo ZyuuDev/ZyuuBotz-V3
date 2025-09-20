@@ -1,4 +1,4 @@
-import createPayment from "../../lib/createPayment.js"
+import { createQris } from "../../lib/midtrans.js"
 import { getProduk, orderProduk } from "../../lib/digiflazz.js"
 import moment from "moment-timezone"
 import fs from "fs"
@@ -28,11 +28,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
         harga = Number(harga)
       }
 
-      harga = harga + getRandomNumber()
-
       let refID = generateRefID()
 
-      let qris = await createPayment(harga, process.env.ORDERKUOTA_QRIS_STRING)
+      let qris = await createQris(harga, refID)
 
       let caption = `
 *TRANSAKSI TELAH DIBUAT*
@@ -40,14 +38,14 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 Produk : ${produk}
 Harga : Rp ${toRupiah(harga)}
 Dibuat : ${formattedDate(Date.now())}
-Expired : 5 Menit
+Expired : 15 Menit
 
 _Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah ditentukan! Jika sudah, transaksi akan otomatis selesai._
 
 _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
 `.trim()
 
-      const sent = await conn.textOptions(m.chat, caption, qris.qrCode, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
+      const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
       conn.pembayaran[senderKey] = {
         key: sent.key,
         chat: m.chat,
@@ -62,8 +60,13 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
           await m.reply("Transaksi telah Expired!")
           await conn.sendMessage(m.chat, { delete: sent.key })
           delete conn.pembayaran[senderKey]
-        }, 5 * 60 * 1000),
+        }, 15 * 60 * 1000),
       }
+
+      global.db.data.bots.transaksi[refID] = {
+        status: qris.transaction_status,
+      }
+
       break
     }
     case "deposit": {

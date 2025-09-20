@@ -596,6 +596,7 @@ export async function handler(chatUpdate) {
         if (!("otakuNow" in bot)) bot.otakuNow = ""
         if (!("komikuNow" in bot)) bot.komikuNow = ""
         if (!("sellRumah" in bot)) bot.sellRumah = {}
+        if (!("transaksi" in bot)) bot.transaksi = {}
         if (!("invest" in bot)) bot.invest = JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8"))
         if (!("stock" in bot)) bot.stock = JSON.parse(fs.readFileSync("./json/stock.json", "utf-8"))
         if (!("rumah" in bot)) bot.rumah = JSON.parse(fs.readFileSync("./json/rumah.json", "utf-8"))
@@ -616,6 +617,7 @@ export async function handler(chatUpdate) {
           otakuNow: "",
           komikuNow: "",
           sellRumah: {},
+          transaksi: {},
           invest: JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8")),
           stock: JSON.parse(fs.readFileSync("./json/stock.json", "utf-8")),
           saham: JSON.parse(fs.readFileSync("./json/saham.json", "utf-8")),

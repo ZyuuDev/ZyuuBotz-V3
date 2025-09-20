@@ -1,11 +1,11 @@
-import createPayment from "../../lib/createPayment.js"
+import { createQris } from "../../lib/midtrans.js"
 import moment from "moment-timezone"
 
 let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   conn.pembayaran = conn.pembayaran || {}
 
-  if (!process.env.ORDERKUOTA_USERNAME || !process.env.ORDERKUOTA_PASSWORD || !process.env.ORDERKUOTA_TOKEN) {
-    return m.reply("Fitur ini tidak dapat digunakan karena OrderKuota belum diatur")
+  if (!process.env.MIDTRANS_SERVER_KEY || !process.env.MIDTRANS_CLIENT_KEY) {
+    return m.reply("Fitur ini tidak dapat digunakan karena Midtrans belum diatur")
   }
 
   if (/cancel/i.test(text)) {
@@ -25,9 +25,9 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   if (text > 10000000) return m.reply("Maximal 10.000.000")
 
   let refID = generateRefID()
-  let harga = parseInt(text) + getRandomNumber()
+  let harga = parseInt(text)
 
-  let qris = await createPayment(harga, process.env.ORDERKUOTA_QRIS_STRING)
+  let qris = await createQris(harga, refID)
 
   let caption = `
 *TRANSAKSI TELAH DIBUAT*
@@ -35,14 +35,14 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
 Nominal : Rp ${toRupiah(harga)}
 Type : Deposit
 Dibuat : ${formattedDate(Date.now())}
-Expired : 5 Menit
+Expired : 15 Menit
 
 _Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah ditentukan! Jika sudah transaksi akan otomatis selesai_
 
 _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
 `.trim()
 
-  const sent = await conn.textOptions(m.chat, caption, qris.qrCode, [[`${usedPrefix + command} cancel`, "Cancel"]], m)
+  const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} cancel`, "Cancel"]], m)
 
   conn.pembayaran[senderKey] = {
     key: sent.key,
@@ -58,7 +58,11 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
       await m.reply("Transaksi telah Expired!")
       await conn.sendMessage(m.chat, { delete: sent.key })
       delete conn.pembayaran[senderKey]
-    }, 5 * 60 * 1000),
+    }, 15 * 60 * 1000),
+  }
+
+  global.db.data.bots.transaksi[refID] = {
+    status: qris.transaction_status,
   }
 }
 
@@ -77,8 +81,4 @@ function generateRefID() {
 
 function formattedDate(ms) {
   return moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
-}
-
-function getRandomNumber() {
-  return Math.floor(Math.random() * 100) + 1
 }
