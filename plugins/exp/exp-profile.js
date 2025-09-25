@@ -27,7 +27,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 │ • Umur : ${user.registered ? user.age : ""}
 │ • Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 │ • Verified : ${user?.verif ? "✅" : "❌"}
-│ • Bio : ${bio.status ? bio.status?.status : bio}
+│ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"}
 │ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan @${user.pacar.split("@")[0]} sejak ${dateTime(user.pacaranTime)}` : "Tidak ada"}
 └ • Link : https://wa.me/${quotedKey.split`@`[0]}
 
