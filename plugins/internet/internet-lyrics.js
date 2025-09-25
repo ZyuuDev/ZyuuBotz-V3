@@ -33,14 +33,10 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         const response = await axios.get(global.API("ryhar", "/api/internet/lyrics-detail", { url: text }, "apikey"))
         const result = response.data.result
         const caption = `
-*Album Info* :
-Title : ${result.album.title}
-Artist : ${result.album.artist}
-
 *Lyrics* :
 
 ${result.lyrics.map((v) => {
-  return `*${/[Lyrics]/.test(v.section) ? "" : `${v.section}\n\n`}* ${v.lines.join("\n")}`
+  return `*${/[Lyrics]/.test(v.section) ? "" : `${v.section}\n\n`}* ${v.lines.map((vv) => vv.trim()).join("\n")}`
 })}
                 `.trim()
         await conn.adReply(m.chat, caption, result.album.title, result.album.artist, result.album.cover.replace("400x400bb", "500x500bb"), text, m)
