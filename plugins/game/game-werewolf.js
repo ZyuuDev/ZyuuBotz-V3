@@ -1,4 +1,4 @@
-import { Jimp } from "jimp"
+import Jimp from "jimp"
 const delay = (time) => new Promise((res) => setTimeout(res, time))
 
 let resize = async (image, width, height) => {
