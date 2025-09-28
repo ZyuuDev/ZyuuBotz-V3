@@ -1,4 +1,4 @@
-import jimp from "jimp"
+import Jimp from "jimp"
 import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { conn, args }) => {
@@ -17,7 +17,7 @@ let handler = async (m, { conn, args }) => {
     let media = await q.download()
     let link = await uploadFile(media)
 
-    let source = await jimp.read(link)
+    let source = await Jimp.read(link)
     let size = {
       before: {
         height: await source.getHeight(),
@@ -28,7 +28,7 @@ let handler = async (m, { conn, args }) => {
         width: towidth,
       },
     }
-    let resized = await source.resize(size.after.width, size.after.height).getBufferAsync(jimp.MIME_PNG)
+    let resized = await source.resize(size.after.width, size.after.height).getBufferAsync(Jimp.MIME_PNG)
     let linkresized = await uploadFile(resized)
 
     await conn.sendFile(

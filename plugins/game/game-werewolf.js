@@ -1,9 +1,9 @@
-import jimp from "jimp"
+import Jimp from "jimp"
 const delay = (time) => new Promise((res) => setTimeout(res, time))
 
 let resize = async (image, width, height) => {
-  let read = await jimp.read(image)
-  let data = await read.resize(width, height).getBufferAsync(jimp.MIME_JPEG)
+  let read = await Jimp.read(image)
+  let data = await read.resize(width, height).getBufferAsync(Jimp.MIME_JPEG)
   return data
 }
 
