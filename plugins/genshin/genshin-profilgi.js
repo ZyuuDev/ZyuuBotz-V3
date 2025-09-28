@@ -1,5 +1,5 @@
 import fetch from "node-fetch"
-import * as jimp from "jimp"
+import jimp from "jimp"
 import { screenshotWeb } from "../../lib/scrape.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
