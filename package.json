@@ -83,8 +83,5 @@
     "url-regex-safe": "^3.0.0",
     "wa-sticker-js": "^1.0.7",
     "yargs": "^17.5.1"
-  },
-  "overrides": {
-    "sharp": "^0.34.3"
   }
 }
