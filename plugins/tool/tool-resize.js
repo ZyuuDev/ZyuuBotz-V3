@@ -1,4 +1,4 @@
-import Jimp from "jimp"
+import { Jimp } from "jimp"
 import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { conn, args }) => {
