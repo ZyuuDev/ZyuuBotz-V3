@@ -772,8 +772,8 @@ export async function handler(chatUpdate) {
         if (opts["self"] && !m.fromMe && !isMods) return
         if (opts["pconly"] && m.isGroup) return
 
-        if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
-        if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
+        if (!/jadibot|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
+        if (!/jadibot|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
           this.readAndComposing(m)
           return this.adReply(m.chat, `Hallo Kak, ${this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
             user.pc = Date.now()
@@ -785,8 +785,8 @@ export async function handler(chatUpdate) {
           if (!/group-modebot|owner-unbanchat|owner-exec|owner-exec2|tool-delete/i.test(name) && (chat?.isBanned || chat?.mute)) return
           if (!/group-unbanuser|info-cekbanned/i.test(name) && (user?.banned || userGroup?.banned)) return
 
-          if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
-          if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
+          if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
+          if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
             this.readAndComposing(m)
             return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
               user.cmdLimitMsg = Date.now()
