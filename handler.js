@@ -11,6 +11,9 @@ import { plugins } from "./lib/plugins.js"
 import { checkUser } from "./lib/checkUser.js"
 const printMessage = (await import("./lib/print.js")).default
 
+if (!global.conns) global.conns = []
+if (!global.jadibotMap) global.jadibotMap = new Map()
+
 const isNumber = (x) => typeof x === "number" && !isNaN(x)
 const delay = (ms) =>
   isNumber(ms) &&
@@ -32,7 +35,7 @@ export async function handler(chatUpdate) {
     m = smsg(this, m) || m
     if (!m) return
 
-    let senderKey = await checkUser(conn, m.sender)
+    let senderKey = await checkUser(this, m.sender)
 
     m.exp = 0
     m.limit = false
@@ -46,6 +49,7 @@ export async function handler(chatUpdate) {
           if (!isNumber(user.money)) user.money = 0
           if (!isNumber(user.exp)) user.exp = 0
           if (!isNumber(user.chat)) user.chat = 0
+          if (!isNumber(user.limitjb)) user.limitjb = 1
           if (!isNumber(user.chatTotal)) user.chatTotal = 0
           if (!isNumber(user.limit)) user.limit = 50
           if (!isNumber(user.donasi)) user.donasi = 0
@@ -225,6 +229,7 @@ export async function handler(chatUpdate) {
           if (!("invest" in user)) user.invest = {}
           if (!("saham" in user)) user.saham = {}
           if (!("task" in user)) user.task = {}
+          if (!("jadibotList" in user)) user.jadibotList = []
           if (!("historyTrx" in user)) user.historyTrx = []
           if (!("rumah" in user)) user.rumah = {}
           if (!isNumber(user.premiumTime)) user.premiumTime = 0
@@ -234,6 +239,7 @@ export async function handler(chatUpdate) {
             exp: 0,
             limit: 50,
             chat: 0,
+            limitjb: 1,
             chatTotal: 0,
             lastclaim: 0,
             skata: 0,
@@ -393,6 +399,7 @@ export async function handler(chatUpdate) {
             saham: {},
             task: {},
             historyTrx: [],
+            jadibotList: [],
             rumah: {},
             premiumTime: 0,
           }
@@ -653,21 +660,21 @@ export async function handler(chatUpdate) {
       }, time)
     }
 
-    if (!opts["self"] && m.fromMe) return
+    // if (!opts["self"] && m.fromMe) return
 
     m.exp += Math.ceil(Math.random() * 10)
 
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
 
-    const groupMetadata = (m.isGroup ? (conn.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
+    const groupMetadata = (m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
     const participants = (m.isGroup ? groupMetadata.participants : []) || []
-    const user = (m.isGroup ? participants.find((u) => conn.decodeJid(u.id) === m.sender) : {}) || {}
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.id) === m.sender) : {}) || {}
     const bot =
       (m.isGroup
         ? participants.find((u) => {
-            const idBot = conn.decodeJid(u.id)
-            return idBot === (idBot.endsWith("lid") ? conn.decodeJid(conn.user.lid) : conn.decodeJid(conn.user.jid))
+            const idBot = this.decodeJid(u.id)
+            return idBot === (idBot.endsWith("lid") ? this.decodeJid(this.user.lid) : this.decodeJid(this.user.jid))
           })
         : {}) || {}
     const isRAdmin = user?.admin == "superadmin" || false
@@ -689,10 +696,10 @@ export async function handler(chatUpdate) {
           })
         } catch (e) {
           console.error(e)
-          if (!global.db.data.settings[conn.user.jid].noerror) {
+          if (!global.db.data.settings[this.user.jid].noerror) {
             if (/AggregateError|Media upload failed on all hosts/i.test(e)) return
             for (let [jid] of global.config.owner.filter(([number, _, isDeveloper]) => isDeveloper && number)) {
-              let data = (await conn.onWhatsApp(jid))[0] || {}
+              let data = (await this.onWhatsApp(jid))[0] || {}
               if (data.exists) m.reply(`*Plugin:* ${name}\n*Sender:* ${senderKey}\n*Chat:* ${m.chat}\n*Command:* ${m.text}\n\n\`\`\`${format(e)}\`\`\``.trim(), data.jid)
             }
           }
@@ -704,7 +711,7 @@ export async function handler(chatUpdate) {
         }
       const str2Regex = (str) => str.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&")
       const prefix = new RegExp("^[" + (opts["prefix"] || "‎/!#.\\").replace(/[|\\{}()[\]^$+*?.\-\^]/g, "\\$&") + "]")
-      let _prefix = plugin.customPrefix ? plugin.customPrefix : conn.prefix ? conn.prefix : prefix
+      let _prefix = plugin.customPrefix ? plugin.customPrefix : this.prefix ? this.prefix : prefix
       let match = (
         _prefix instanceof RegExp
           ? [[_prefix.exec(m.text), _prefix]]
@@ -767,8 +774,8 @@ export async function handler(chatUpdate) {
 
         if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
         if (!/topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
-          conn.readAndComposing(m)
-          return conn.adReply(m.chat, `Hallo Kak, ${conn.getName(senderKey)} \n\nMohon maaf saat ini ${conn.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${conn.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
+          this.readAndComposing(m)
+          return this.adReply(m.chat, `Hallo Kak, ${this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
             user.pc = Date.now()
           })
         }
@@ -780,7 +787,7 @@ export async function handler(chatUpdate) {
 
           if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
           if (!/topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
-            conn.readAndComposing(m)
+            this.readAndComposing(m)
             return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
               user.cmdLimitMsg = Date.now()
             })
@@ -799,7 +806,7 @@ export async function handler(chatUpdate) {
           }
         }
 
-        await conn.readAndComposing(m)
+        await this.readAndComposing(m)
 
         if (!this.spam) this.spam = {}
         if (!isPrems && !/topup|main-premium|main-sewa/i.test(name)) {
@@ -936,7 +943,7 @@ export async function handler(chatUpdate) {
             for (let key of Object.values(global.config.APIKeys)) text = text.replace(new RegExp(key, "g"), "#HIDDEN#")
             if (e.name)
               for (let [jid] of global.config.owner.filter(([number, _, isDeveloper]) => isDeveloper && number)) {
-                let data = (await conn.onWhatsApp(jid))[0] || {}
+                let data = (await this.onWhatsApp(jid))[0] || {}
                 if (data.exists) m.reply(`*🗂️ Plugin:* ${m.plugin}\n*👤 Sender:* ${senderKey}\n*💬 Chat:* ${m.chat}\n*💻 Command:* ${usedPrefix}${command} ${args.join(" ")}\n📄 *Error Logs:*\n\n\`\`\`${text}\`\`\``.trim(), data.jid)
               }
             m.reply(text)
@@ -962,7 +969,7 @@ export async function handler(chatUpdate) {
     }
     let user,
       stats = global.db.data.stats
-    let senderKey = await checkUser(conn, m.sender)
+    let senderKey = await checkUser(this, m.sender)
     if (m) {
       if (senderKey && (user = global.db.data.users[senderKey])) {
         user.exp += m.exp
@@ -1018,6 +1025,13 @@ export async function handler(chatUpdate) {
 }
 
 export async function participantsUpdate({ id, participants, action }) {
+  try {
+    const isSubBot = this?.user?.jid && global?.conn?.user?.jid && this.user.jid !== global.conn.user.jid
+    if (isSubBot) {
+      isOwner = false
+    }
+  } catch {}
+
   if (opts["self"]) return
   if (this.isInit) return
   let chat = global.db.data.chats[id] || {}
@@ -1033,7 +1047,7 @@ export async function participantsUpdate({ id, participants, action }) {
   switch (action) {
     case "add": {
       if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (conn.chats[id] || {}).metadata
+      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user)
         if (!senderKey) continue
@@ -1045,7 +1059,7 @@ export async function participantsUpdate({ id, participants, action }) {
         let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : this.getName(user)
         let pp = await this.profilePictureUrl(user, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
-        text = chat.sWelcome || this.welcome || conn.welcome || "Welcome, @user"
+        text = chat.sWelcome || this.welcome || this.welcome || "Welcome, @user"
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
@@ -1056,7 +1070,7 @@ export async function participantsUpdate({ id, participants, action }) {
     }
     case "remove": {
       if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (conn.chats[id] || {}).metadata
+      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user)
         if (!senderKey) continue
@@ -1064,7 +1078,7 @@ export async function participantsUpdate({ id, participants, action }) {
         let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : this.getName(user)
         let pp = await this.profilePictureUrl(user, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
-        text = chat.sBye || this.bye || conn.bye || "Bye @user"
+        text = chat.sBye || this.bye || this.bye || "Bye @user"
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
@@ -1074,9 +1088,9 @@ export async function participantsUpdate({ id, participants, action }) {
       break
     }
     case "promote":
-      text = chat.sPromote || this.spromote || conn.spromote || "@user ```is now Admin```"
+      text = chat.sPromote || this.spromote || this.spromote || "@user ```is now Admin```"
     case "demote":
-      if (!text) text = chat.sDemote || this.sdemote || conn.sdemote || "@user ```is no longer Admin```"
+      if (!text) text = chat.sDemote || this.sdemote || this.sdemote || "@user ```is no longer Admin```"
       const senderKey = await checkUser(this, participants[0])
       if (!senderKey) return
 
@@ -1168,6 +1182,12 @@ watchFile(file, async () => {
   unwatchFile(file)
   console.log(chalk.redBright("Update 'handler.js'"))
   if (global.reloadHandler) console.log(await global.reloadHandler())
+  if (global.conns && global.conns.length > 0) {
+    const users = [...new Set([...global.conns.filter((conn) => conn.user && conn.ws.socket && conn.ws.socket.readyState !== 1).map((conn) => conn)])]
+    for (const userr of users) {
+      userr.subreloadHandler(false)
+    }
+  }
 })
 
 async function welcomeBanner(avatar, name, subject, type) {

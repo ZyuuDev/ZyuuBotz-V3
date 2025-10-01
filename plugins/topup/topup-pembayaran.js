@@ -20,7 +20,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 
       if (typeof conn.pembayaran[senderKey] !== "undefined") return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
       let item = await getProduk(code)
-      if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+      if (!/prem|ppj|limitjb/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
 
       if (item) {
         harga = Number(item.price)
@@ -73,11 +73,11 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
       let user = global.db.data.users[senderKey]
       let refID = generateRefID()
       let item = await getProduk(code)
-      let harga = Number(item.price)
+      if (item) harga = Number(item.price)
       let name = user.registered ? user.name : m.name
 
-      if (user.deposit < item.price) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
-      if (!/prem|ppj/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+      if (!/prem|ppj|limitjb/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+      if (user.deposit < harga) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
 
       if (item) {
         harga = Number(item.price)
@@ -85,52 +85,122 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
         harga = Number(harga)
       }
 
-      orderProduk(code, refID, number).then(async (v) => {
-        let status = v.data.status
-        let caption = await getCaption("Pending", refID, item.product_name, item.price, user.deposit, v.data.sn)
-        let image = await imageTransaksi("Pending")
-        if (!/Pending|Sukses|Gagal/i.test(status)) {
-          image = await imageTransaksi(status)
-          caption = await getCaption(status, refID, produk, harga, v.data.sn)
-          await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-          user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
-          return
-        }
-        if (status == "Sukses") {
-          image = await imageTransaksi(status)
-          caption = await getCaption(status, refID, produk, harga, v.data.sn)
-          await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-          user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
-          user.deposit -= harga
-          return
-        } else if (status == "Gagal") {
-          image = await imageTransaksi(status)
-          caption = await getCaption(status, refID, produk, harga, v.data.sn)
-          await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-          user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
-          return
-        }
-        await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-        while (status !== "Sukses" && status !== "Gagal") {
-          await delay(5000)
-          let i = await orderProduk(code, refID, number)
-          status = i.data.status
+      if (/limitjb/i.test(code)) {
+        let limit = Number(code.replace("limitjb", ""))
+        if (limit < 1) return m.reply("Limit tidak boleh kurang dari 1")
+        if (limit > 100) return m.reply("Limit tidak boleh lebih dari 100")
+        let caption = await getCaption("Sukses", refID, produk, harga, "")
+        let image = imageTransaksi("Sukses")
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+        user.limitjb += limit
+        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
+        return
+      } else if (/ppj/i.test(code)) {
+        let groupData = global.db.data.chats[m.chat]
+        let groupName = await conn.getName(senderKey)
+        let hari = Number(code.replace("ppj", ""))
+        let caption = await getCaption("Sukses", refID, produk, harga, "")
+        let image = imageTransaksi("Sukses")
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+        let jumlahHari = 86400000 * hari
+        let now = Date.now()
+        groupData.expired = now < groupData.expired ? groupData.expired + jumlahHari : now + jumlahHari
+        let timers = groupData.expired - now
+        await conn.reply(
+          global.config.owner[0][0] + "@s.whatsapp.net",
+          `
+✔️ Success Perpanjangan Group ${groupName}
+📛 *Name:* ${name}
+👨‍👩‍👧‍👦 *Group:* ${groupName}
+📆 *Days:* ${hari} days
+📉 *Countdown:* ${msToTime(timers)}
+`.trim()
+        )
+        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
+      } else if (/prem/i.test(code)) {
+        let hari = Number(code.replace("prem", ""))
+        let caption = await getCaption("Sukses", refID, produk, harga, "")
+        let image = imageTransaksi("Sukses")
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+        let jumlahHari = 86400000 * hari
+        let now = Date.now()
+        user.premiumTime = now < user.premiumTime ? user.premiumTime + jumlahHari : now + jumlahHari
+        user.premium = true
+        let timers = user.premiumTime - now
+        await conn.reply(
+          global.config.owner[0][0] + "@s.whatsapp.net",
+          `
+✔️ Success
+📛 *Name:* ${name}
+📆 *Days:* ${hari} days
+📉 *Countdown:* ${msToTime(timers)}
+`.trim()
+        )
+        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time })
+      } else if (/donasi|deposit/i.test(type)) {
+        let caption = `
+*TRANSAKSI SUKSES!*
+
+Nominal : Rp.${toRupiah(harga)}
+Type : ${capitalize(type)}
+${capitalize(type)} : +Rp ${toRupiah(harga)}
+${capitalize(type)} Sekarang : Rp ${toRupiah(user[type] + harga)}
+Waktu Penyelesaian : ${formattedDate(Date.now())}
+
+_Terimakasih Sudah ${type === "donasi" ? "Berdonasi" : "Mendeposit"} Ke *${conn.user.name}* Dan Terimakasih Atas Kepercayaan-Nya!_
+`.trim()
+        let image = fs.readFileSync(`./media/${type}.jpg`)
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+        user[type] += harga
+        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type, time })
+      } else {
+        orderProduk(code, refID, number).then(async (v) => {
+          let status = v.data.status
+          let caption = await getCaption("Pending", refID, item.product_name, item.price, user.deposit, v.data.sn)
+          let image = await imageTransaksi("Pending")
+          if (!/Pending|Sukses|Gagal/i.test(status)) {
+            image = await imageTransaksi(status)
+            caption = await getCaption(status, refID, produk, harga, v.data.sn)
+            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+            user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
+            return
+          }
           if (status == "Sukses") {
             image = await imageTransaksi(status)
-            caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
-            await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-            user.historyTrx.push({ status: true, trxId: refID, nominal: item.price, type: item.product_name, time: Date.now() })
+            caption = await getCaption(status, refID, produk, harga, v.data.sn)
+            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+            user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
             user.deposit -= harga
-            break
+            return
           } else if (status == "Gagal") {
             image = await imageTransaksi(status)
-            caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
-            await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-            user.historyTrx.push({ status: false, trxId: refID, nominal: item.price, type: "refund", time: Date.now() })
-            break
+            caption = await getCaption(status, refID, produk, harga, v.data.sn)
+            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+            user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
+            return
           }
-        }
-      })
+          await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+          while (status !== "Sukses" && status !== "Gagal") {
+            await delay(5000)
+            let i = await orderProduk(code, refID, number)
+            status = i.data.status
+            if (status == "Sukses") {
+              image = await imageTransaksi(status)
+              caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
+              await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+              user.historyTrx.push({ status: true, trxId: refID, nominal: item.price, type: item.product_name, time: Date.now() })
+              user.deposit -= harga
+              break
+            } else if (status == "Gagal") {
+              image = await imageTransaksi(status)
+              caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
+              await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+              user.historyTrx.push({ status: false, trxId: refID, nominal: item.price, type: "refund", time: Date.now() })
+              break
+            }
+          }
+        })
+      }
       break
     }
     default:

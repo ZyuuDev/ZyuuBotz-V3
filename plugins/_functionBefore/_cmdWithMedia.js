@@ -2,11 +2,11 @@ import { generateWAMessage, proto } from "@whiskeysockets/baileys"
 import { checkUser } from "../../lib/checkUser.js"
 export async function before(m, chatUpdate) {
   try {
-    const senderKey = await checkUser(conn, m.sender)
+    const senderKey = await checkUser(this, m.sender)
     if (m.fromMe) return
     const user = global.db.data.users[senderKey]
-    const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
-    const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
+    const isMods = [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
+    const isOwner = m.fromMe || isMods || [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
     const isPrems = isOwner || new Date() - user.premiumTime < 0
 
     if (m.fromMe || !m.message || !isPrems || !m.msg.fileSha256) return

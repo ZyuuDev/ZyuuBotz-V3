@@ -2,7 +2,7 @@ const gclinkRegex = /chat.whatsapp.com\/(?:invite\/)?([0-9A-Za-z]{20,24})/gi
 const walinkRegex = /wa.me\/([0-9])/gi
 const linkRegex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
 
-export async function before(m, { isAdmin, isBotAdmin, senderKey }) {
+export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
   if (m.fromMe || !m.isGroup) return
   let chat = global.db.data.chats[m.chat]
 

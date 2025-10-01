@@ -1,8 +1,8 @@
-import { getLidFromJid } from '../../lib/checkUser.js'
+import { getLidFromJid } from "../../lib/checkUser.js"
 
-export async function before(m) {
+export async function before(m, { conn }) {
   if (m.isGroup) return
-  if (!m.sender.endsWith('@s.whatsapp.net')) return
+  if (!m.sender.endsWith("@s.whatsapp.net")) return
   try {
     let users = global.db.data.users
     let isUser = users[m.sender] || false
@@ -22,6 +22,6 @@ export async function before(m) {
       }
     }
   } catch (e) {
-    console.error('Error in _handlePrivateChat:', e)
+    console.error("Error in _handlePrivateChat:", e)
   }
 }

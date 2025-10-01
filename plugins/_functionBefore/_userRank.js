@@ -1,4 +1,4 @@
-export async function before(m, { conn, senderKey }) {
+export async function before(m, { senderKey }) {
   if (m.fromMe) return
   let user = global.db.data.users[senderKey]
   if (user.historyTrx.length < 0) return
