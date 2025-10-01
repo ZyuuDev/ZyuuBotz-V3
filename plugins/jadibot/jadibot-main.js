@@ -304,19 +304,16 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
   }
 
   let until = parseDays(spec)
+  let day = parseInt(spec)
   if (!until) {
     return conn.reply(m.chat, "Durasi tidak valid. Gunakan format hari: 1d / 2d / 3d / ...", m)
   }
 
-  if (user.limitjb < until) {
+  if (user.limitjb < day) {
     return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
   } else {
-    user.limitjb -= until
+    user.limitjb -= day
     conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
-  }
-
-  if (until < Date.now()) {
-    until = Date.now() + 86400e3
   }
 
   global.lastJadiBotChat = m.chat
