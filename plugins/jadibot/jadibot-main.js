@@ -198,9 +198,9 @@ async function makeChild(msisdn) {
       setMeta(msisdn, info)
 
       await wait(450)
-      try {
-        await global.conn?.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
-      } catch {}
+      // try {
+      //   await global.conn?.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
+      // } catch {}
       try {
         const exp = info.expiresAt ? new Date(info.expiresAt).toLocaleString("id-ID") : "∞"
         await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}`, null)
@@ -254,17 +254,17 @@ async function restartAfterPair({ msisdn, m, conn, why = "" }) {
     if (i >= 0) global.conns.splice(i, 1)
   }
   const child2 = await makeChild(msisdn)
-  child2.ev.on("connection.update", async ({ connection }) => {
-    if (connection === "open") {
-      await wait(500)
-      try {
-        await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
-      } catch {}
-      try {
-        await conn.reply(m.chat, `Berhasil sewa Jadibot untuk nomor ${canon(msisdn)} tersambung sebagai ${child2.user?.id}`, m)
-      } catch {}
-    }
-  })
+  // child2.ev.on("connection.update", async ({ connection }) => {
+  //   if (connection === "open") {
+  //     await wait(500)
+  //     // try {
+  //     //   await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
+  //     // } catch {}
+  //     // try {
+  //     //   await conn.reply(m.chat, `Berhasil sewa Jadibot untuk nomor ${canon(msisdn)} tersambung sebagai ${child2.user?.id}`, m)
+  //     // } catch {}
+  //   }
+  // })
   return child2
 }
 
@@ -313,7 +313,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
     return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
   }
 
-  if (user.jadibotList.find((v) => v.nomor !== canon(msisdn))) {
+  if (!user.jadibotList.find((v) => v.nomor === canon(msisdn))) {
     user.limitjb -= day
     conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
   }
