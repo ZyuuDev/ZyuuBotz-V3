@@ -279,8 +279,8 @@ async function ensureScheduler() {
       if (exp && now >= exp) {
         await stopChild(k, "expired")
         Object.values(global.db.data.users).map((u) => {
-          if (u.jadibotlist && u.jadibotlist.find((v) => v.nomor === k)) {
-            u.jadibotlist = u.jadibotlist.filter((v) => v.nomor !== k)
+          if (u.jadibotList && u.jadibotList.find((v) => v.nomor === k)) {
+            u.jadibotList = u.jadibotList.filter((v) => v.nomor !== k)
           }
         })
       }
@@ -313,7 +313,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
     return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
   }
 
-  if (user.jadibotlist && user.jadibotlist.find((v) => v.nomor !== canon(msisdn))) {
+  if (user.jadibotList && user.jadibotList.find((v) => v.nomor !== canon(msisdn))) {
     user.limitjb -= day
     conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
   }
@@ -359,7 +359,7 @@ Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
     try {
       await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
     } catch {}
-    user.jadibotlist.append({ nomor: canon(msisdn), expired: until })
+    user.jadibotList.append({ nomor: canon(msisdn), expired: until })
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
