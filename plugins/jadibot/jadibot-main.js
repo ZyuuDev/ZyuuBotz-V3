@@ -323,7 +323,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
   await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMasa aktif: hingga ${new Date(until).toLocaleString("id-ID")}\nMohon tunggu…`, m)
 
   const existed = getChildByNumber(msisdn)
-  const child = existed || (await makeChild(msisdn))
+  const child = await makeChild(msisdn)
 
   let waitingPairAck = false
   child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
