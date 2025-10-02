@@ -322,7 +322,6 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMasa aktif: hingga ${new Date(until).toLocaleString("id-ID")}\nMohon tunggu…`, m)
 
-  const existed = getChildByNumber(msisdn)
   const child = await makeChild(msisdn)
 
   let waitingPairAck = false
@@ -359,7 +358,7 @@ Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
     try {
       await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
     } catch {}
-    user.jadibotList.append({ nomor: canon(msisdn), expired: until })
+    user.jadibotList.push({ nomor: canon(msisdn), expired: until })
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
