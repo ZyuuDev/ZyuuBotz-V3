@@ -313,7 +313,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
     return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
   }
 
-  if (user.jadibotList && user.jadibotList.find((v) => v.nomor !== canon(msisdn))) {
+  if (user.jadibotList.find((v) => v.nomor !== canon(msisdn))) {
     user.limitjb -= day
     conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
   }
