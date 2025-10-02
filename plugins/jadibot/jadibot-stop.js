@@ -27,7 +27,7 @@ function delMeta(num) {
 
 async function notifyStopped(num) {
   try {
-    await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${num}@s.whatsapp.net`, { text: `Terimakasih sudah sewa jadibot _Mahiru MD_\nBot Telah dimatikan oleh owner, mau perpanjangan? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot ${num}` })
+    await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${num}@s.whatsapp.net`, { text: `Terimakasih sudah sewa jadibot\nBot Telah dimatikan oleh owner, mau perpanjangan? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot ${num}` })
   } catch {}
 }
 
