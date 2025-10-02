@@ -268,27 +268,27 @@ async function restartAfterPair({ msisdn, m, conn, why = "" }) {
   return child2
 }
 
-function ensureScheduler() {
-  if (global.__jadibotScheduler) return
+async function ensureScheduler() {
   loadExpiry()
-  global.__jadibotScheduler = setInterval(async () => {
-    try {
-      const now = Date.now()
-      const entries = global.jadibotExpiry || {}
-      for (const k of Object.keys(entries)) {
-        const exp = Number(entries[k] || 0)
-        if (exp && now >= exp) {
-          await stopChild(k, "expired")
-        }
+
+  try {
+    const now = Date.now()
+    const entries = global.jadibotExpiry || {}
+    for (const k of Object.keys(entries)) {
+      const exp = Number(entries[k] || 0)
+      if (exp && now >= exp) {
+        await stopChild(k, "expired")
+        Object.values(global.db.data.users).map((u) => {
+          if (u.jadibotlist && u.jadibotlist.find((v) => v.nomor === k)) {
+            u.jadibotlist = u.jadibotlist.filter((v) => v.nomor !== k)
+          }
+        })
       }
-    } catch {}
-  }, 30_000)
+    }
+  } catch {}
 }
 
 let handler = async (m, { conn, text, usedPrefix, user }) => {
-  ensureScheduler()
-
-  // cuman bisa digunakan di bot utama
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
@@ -297,7 +297,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
     .trim()
     .split(/\s+/)
   const msisdn = normalizeMsisdn(parts[0] || "")
-  let spec = parts[1] || "1d" // ✅ default 1d kalau kosong
+  let spec = parts[1] || "1d"
 
   if (!msisdn) {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx 1`, m)
@@ -311,7 +311,9 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   if (user.limitjb < day) {
     return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
-  } else {
+  }
+
+  if (user.jadibotlist && user.jadibotlist.find((v) => v.nomor !== canon(msisdn))) {
     user.limitjb -= day
     conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
   }
@@ -357,6 +359,7 @@ Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
     try {
       await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
     } catch {}
+    user.jadibotlist.append({ nomor: canon(msisdn), expired: until })
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
@@ -367,4 +370,4 @@ handler.help = ["jadibot"]
 handler.tags = ["jadibot"]
 handler.command = /^jadibot$/i
 export default handler
-export { getExpiry, setExpiry }
+export { getExpiry, setExpiry, ensureScheduler, stopChild, makeChild, getChildByNumber }

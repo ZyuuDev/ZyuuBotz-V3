@@ -13,6 +13,7 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
+import { ensureScheduler } from "./plugins/jadibot/jadibot-main.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -234,6 +235,7 @@ if (!opts["test"]) {
       await checkPremium()
       await openAndCloseGC()
       await checkSholat()
+      await ensureScheduler()
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
   )
