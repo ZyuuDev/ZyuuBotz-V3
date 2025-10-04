@@ -50,6 +50,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   try {
     const code = await requestCodeWithRetry(child, msisdn, 5)
+    const expired = Date.now() + 86400000
     waitingPairAck = true
     const msg = `Pairing Code untuk ${canon(msisdn)}
 Masukkan Pairing ini di Wa Bot Yang Mau Disewa:
@@ -58,10 +59,10 @@ Masukkan Pairing ini di Wa Bot Yang Mau Disewa:
 
 WA → Perangkat Tertaut → *Tautkan dengan nomor telepon*.
 Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
-Masa aktif hingga: ${new Date(86400000).toLocaleString("id-ID")}`
+Masa aktif hingga: ${new Date(expired).toLocaleString("id-ID")}`
     await conn.reply(m.chat, msg, m)
-    user.jadibotList.push({ nomor: canon(msisdn), expired: 86400000 })
-    bot.jadibot[msisdn] = { expiredAt: 86400000, owner: m.sender, aktif: true }
+    user.jadibotList.push({ nomor: canon(msisdn), expired: expired })
+    bot.jadibot[msisdn] = { expiredAt: expired, owner: m.sender, aktif: true }
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)

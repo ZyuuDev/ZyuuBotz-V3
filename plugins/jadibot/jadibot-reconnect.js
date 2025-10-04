@@ -21,6 +21,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
   const bot = global.db.data.bots || {}
 
   if (bot.jadibot[msisdn]?.expiredAt && bot.jadibot[msisdn].expiredAt < Date.now()) {
+    await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah kadaluarsa. Silahkan daftar ulang dengan perintah\n*${usedPrefix}jadibot 62xxxxxxxxxx*.`, m)
     return await stopChild(msisdn, "expired")
   }
 
