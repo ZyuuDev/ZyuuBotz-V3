@@ -167,8 +167,8 @@ async function stopChild(num, reason = "stopped") {
   delMeta(msisdn)
   delete bot.jadibot[msisdn]
   Object.values(global.db.data.users).map((u) => {
-    if (u.jadibotList && u.jadibotList.find((v) => v.nomor === k)) {
-      u.jadibotList = u.jadibotList.filter((v) => v.nomor !== k)
+    if (u.jadibotList && u.jadibotList.find((v) => v.nomor === msisdn)) {
+      u.jadibotList = u.jadibotList.filter((v) => v.nomor !== msisdn)
     }
   })
   const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxx 1d*\n\n_Terimakasih sudah sewa jadibot_`
