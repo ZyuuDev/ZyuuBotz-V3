@@ -1,4 +1,4 @@
-import { stopChild, canon } from "./jadibot-main.js"
+import { stopChild, canon, digit } from "./jadibot-main.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, isMods, user }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
