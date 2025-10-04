@@ -44,7 +44,8 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
   if (child?.__already || child?.user?.id) {
     await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${canon(msisdn)} sebagai ${child.user?.id}`, m)
   } else {
-    await conn.reply(m.chat, `Gagal menyambungkan sesi ${canon(msisdn)}. Silahkan hapus sesi terlebih dahulu dengan perintah *${usedPrefix}stopjadibot 62xxxxxxxxxx*`, m)
+    await conn.reply(m.chat, `Gagal menyambungkan sesi ${canon(msisdn)}. Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
+    await stopChild(msisdn, "failed")
   }
 }
 
