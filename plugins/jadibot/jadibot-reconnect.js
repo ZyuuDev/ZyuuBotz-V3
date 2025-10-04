@@ -1,6 +1,6 @@
 import { makeChild, stopChild, restartAfterPair, normalizeMsisdn, canon } from "./jadibot-main.js"
 
-let handler = async (m, { conn, text, usedPrefix, user }) => {
+let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
@@ -14,7 +14,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
   }
 
-  if (!user.jadibotList.find((v) => v.nomor === msisdn)) {
+  if (!isMods && !user.jadibotList.find((v) => v.nomor === msisdn)) {
     return conn.reply(m.chat, `Nomor ${msisdn} tidak terdaftar pada akun anda.`)
   }
 
