@@ -26,6 +26,13 @@ let handler = async (m, { conn, text, usedPrefix, user, senderKey }) => {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
   }
 
+  if (user.limitjb < 1) {
+    return conn.reply(m.chat, `Limit jadibot kamu habis. silahkan beli terlebih dahulu, dengan command\n*${usedPrefix}buylimitjb 10d*`, m)
+  } else {
+    user.limitjb -= 1
+    await conn.reply(m.chat, `Berhasil menggunakan 1 limit jadibot, Sisa limit jadibot kamu ${user.limitjb}JB`, m)
+  }
+
   global.lastJadiBotChat = m.chat
 
   await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMohon tunggu…`, m)
@@ -172,7 +179,7 @@ async function stopChild(num, reason = "stopped") {
       u.jadibotList = u.jadibotList.filter((v) => v.nomor !== msisdn)
     }
   })
-  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxx 1d*\n\n_Terimakasih sudah sewa jadibot_`
+  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara Ketik \n*.jadibot 628xxxxxxx*\n\n_Terimakasih sudah sewa jadibot_`
   try {
     await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${msisdn}@s.whatsapp.net`, { text: txt })
   } catch {}
@@ -224,7 +231,7 @@ async function makeChild(msisdn) {
 
       try {
         const exp = info.expiresAt ? new Date(info.expiresAt).toLocaleString("id-ID") : "∞"
-        await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}`, null)
+        await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}\n\n_Untuk memperpanjang masa aktif bot, gunakan command_\n_*#perpanjangbot 10d*_`, null)
       } catch {}
     }
     if (connection === "close") {
