@@ -10,7 +10,7 @@ import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysV
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
 
-let handler = async (m, { conn, text, usedPrefix, user }) => {
+let handler = async (m, { conn, text, usedPrefix, user, senderKey }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
@@ -62,7 +62,7 @@ Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
 Masa aktif hingga: ${new Date(expired).toLocaleString("id-ID")}`
     await conn.reply(m.chat, msg, m)
     user.jadibotList.push({ nomor: canon(msisdn), expired: expired })
-    bot.jadibot[msisdn] = { expiredAt: expired, owner: m.sender, aktif: true }
+    bot.jadibot[msisdn] = { expiredAt: expired, owner: senderKey, aktif: true }
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
