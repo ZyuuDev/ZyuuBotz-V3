@@ -14,9 +14,7 @@ let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
   }
 
-  if (!isMods && !user.jadibotList.find((v) => v.nomor === msisdn)) {
-    return conn.reply(m.chat, `Nomor ${msisdn} tidak terdaftar pada akun anda.`)
-  }
+  if (!isMods && !user.jadibotList.find((v) => v.nomor === msisdn)) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghubungi jadibot dengan nomor ${msisdn}`, m)
 
   const bot = global.db.data.bots || {}
 

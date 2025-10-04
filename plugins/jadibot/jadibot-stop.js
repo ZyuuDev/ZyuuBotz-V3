@@ -8,8 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isMods, user }) => {
   const num = canon(text || "")
   if (!num) return conn.reply(m.chat, `Kamu harus memasukan nomor jadibot. \n\nContoh:\n${usedPrefix + command} 6281234567890`, m)
 
-  const isMyBot = !isMods && user.jadibotList.find((v) => v.nomor === num)
-  if (!isMyBot) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghentikan jadibot dengan nomor ${num}`, m)
+  if (!isMods && !user.jadibotList.find((v) => v.nomor === num)) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghentikan jadibot dengan nomor ${num}`, m)
 
   const child = global.conns.find((c) => digit(c.__number || c.user?.id || "") === num)
   if (!child) return conn.reply(m.chat, `Jadibot ${num} tidak ditemukan.`, m)
