@@ -1,22 +1,80 @@
-// plugins/jadibot/jadibot.js
-// .jadibot 628xxxx 1d|2d|3d|... → wajib make durasi
-// Created By HaidarMahiru
-process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
-
 import pino from "pino"
 import fs from "fs"
 import path from "path"
 import os from "os"
 
-// jangan diubah ubah!! kalo gamau error
 import { makeWASocket } from "../../lib/simple.js"
 
 import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysVersion, DisconnectReason, Browsers } from "@whiskeysockets/baileys"
 
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
-if (!global.__jadibotExpiryLoaded) global.__jadibotExpiryLoaded = false
-if (!global.__jadibotScheduler) global.__jadibotScheduler = null
+
+let handler = async (m, { conn, text, usedPrefix, user }) => {
+  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
+    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+  }
+
+  const parts = String(text || "")
+    .trim()
+    .split(/\s+/)
+  const msisdn = normalizeMsisdn(parts[0] || "")
+
+  const bot = global.db.data.bots || {}
+
+  if (!msisdn) {
+    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
+  }
+
+  global.lastJadiBotChat = m.chat
+
+  await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMohon tunggu…`, m)
+
+  const child = await makeChild(msisdn)
+
+  let waitingPairAck = false
+  child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
+    if (connection === "close") {
+      const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
+      const isLoggedOut = code === DisconnectReason.loggedOut
+      if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
+        waitingPairAck = false
+        await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
+      }
+    }
+  })
+
+  if (child?.__already || child?.user?.id) {
+    return conn.reply(m.chat, `Sesi ${canon(msisdn)} sudah terdaftar. Mencoba tersambung tanpa pairing…`, m)
+  }
+
+  bot.jadibot[msisdn] = { expiredAt: 86400000, owner: m.sender, aktif: true }
+
+  try {
+    const code = await requestCodeWithRetry(child, msisdn, 5)
+    waitingPairAck = true
+    const msg = `Pairing Code untuk ${canon(msisdn)}
+Masukkan Pairing ini di Wa Bot Yang Mau Disewa:
+
+• KODE: ${code}
+
+WA → Perangkat Tertaut → *Tautkan dengan nomor telepon*.
+Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
+Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
+    await conn.reply(m.chat, msg, m)
+    user.jadibotList.push({ nomor: canon(msisdn), expired: until })
+  } catch (e) {
+    const sc = e?.output?.statusCode || e?.data?.statusCode
+    await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
+  }
+}
+
+handler.help = ["jadibot"]
+handler.tags = ["jadibot"]
+handler.command = /^jadibot$/i
+export default handler
+
+export { ensureScheduler, stopChild, makeChild, getChildByNumber, restartAfterPair, normalizeMsisdn, canon }
 
 const log = pino({ level: "info" })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -26,12 +84,11 @@ function canon(raw) {
   let n = digit(raw || "")
   if (!n) return ""
   if (n.startsWith("00")) n = n.replace(/^00+/, "")
-  if (n.startsWith("0")) n = "62" + n.slice(1) // bias ID
+  if (n.startsWith("0")) n = "62" + n.slice(1)
   return n
 }
 const normalizeMsisdn = (raw) => canon(raw)
 
-// sessions nya
 function pickWritableBase() {
   const cands = [process.env.JADIBOT_DIR && path.resolve(process.env.JADIBOT_DIR), path.join(process.cwd(), "sessions-jadibot"), path.join(process.cwd(), ".data", "sessions-jadibot"), path.join(os.tmpdir(), "elaina-jadibot")].filter(Boolean)
   for (const base of cands) {
@@ -45,47 +102,6 @@ function pickWritableBase() {
 }
 const BASE = pickWritableBase()
 const authDirOf = (msisdn) => path.join(BASE, msisdn)
-const EXP_PATH = path.join(BASE, "expiry.json")
-
-// exp
-function loadExpiry() {
-  if (global.__jadibotExpiryLoaded) return
-  try {
-    const raw = fs.existsSync(EXP_PATH) ? fs.readFileSync(EXP_PATH, "utf-8") : "{}"
-    const obj = JSON.parse(raw || "{}")
-    global.jadibotExpiry = obj // { "62xxxx": expiresAtMs }
-  } catch {
-    global.jadibotExpiry = {}
-  }
-  global.__jadibotExpiryLoaded = true
-}
-function saveExpiry() {
-  try {
-    fs.writeFileSync(EXP_PATH, JSON.stringify(global.jadibotExpiry || {}, null, 2))
-  } catch {}
-}
-function getExpiry(num) {
-  loadExpiry()
-  const n = canon(num)
-  return Number((global.jadibotExpiry || {})[n] || 0)
-}
-function setExpiry(num, expiresAtMs) {
-  loadExpiry()
-  const n = canon(num)
-  if (!global.jadibotExpiry) global.jadibotExpiry = {}
-  if (expiresAtMs) global.jadibotExpiry[n] = Number(expiresAtMs)
-  else delete global.jadibotExpiry[n]
-  saveExpiry()
-}
-
-function parseDays(spec) {
-  const m = String(spec || "")
-    .trim()
-    .match(/^(\d+)\s*d$/i)
-  if (!m) return 0
-  const days = Math.max(1, parseInt(m[1], 10))
-  return Date.now() + days * 86400e3
-}
 
 function setMeta(msisdn, info) {
   const k = canon(msisdn)
@@ -137,6 +153,7 @@ async function bindHandlersToChild(child) {
 async function stopChild(num, reason = "stopped") {
   const msisdn = canon(num)
   const child = getChildByNumber(msisdn)
+  const bot = global.db.data.bots || {}
   if (child) {
     try {
       await child.ws.close()
@@ -149,7 +166,12 @@ async function stopChild(num, reason = "stopped") {
     if (dir) fs.rmSync(dir, { recursive: true, force: true })
   } catch {}
   delMeta(msisdn)
-  setExpiry(msisdn, 0)
+  delete bot.jadibot[msisdn]
+  Object.values(global.db.data.users).map((u) => {
+    if (u.jadibotList && u.jadibotList.find((v) => v.nomor === k)) {
+      u.jadibotList = u.jadibotList.filter((v) => v.nomor !== k)
+    }
+  })
   const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxx 1d*\n\n_Terimakasih sudah sewa jadibot_`
   try {
     await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${msisdn}@s.whatsapp.net`, { text: txt })
@@ -162,6 +184,7 @@ async function makeChild(msisdn) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o755 })
   const { state, saveCreds } = await useMultiFileAuthState(dir)
   const { version } = await fetchLatestBaileysVersion()
+  const bot = global.db.data.bots || {}
 
   const sock = makeWASocket({
     version,
@@ -193,14 +216,12 @@ async function makeChild(msisdn) {
         since: meta?.since || Date.now(),
         dir: sock.__stateDir,
         state: "open",
-        expiresAt: getExpiry(msisdn) || meta.expiresAt,
+        expiresAt: bot.jadibot[msisdn].expiredAt || meta.expiresAt,
       }
       setMeta(msisdn, info)
 
       await wait(450)
-      // try {
-      //   await global.conn?.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
-      // } catch {}
+
       try {
         const exp = info.expiresAt ? new Date(info.expiresAt).toLocaleString("id-ID") : "∞"
         await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}`, null)
@@ -210,8 +231,7 @@ async function makeChild(msisdn) {
       const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
       const isLoggedOut = code === DisconnectReason.loggedOut
       if (isLoggedOut) {
-        delMeta(msisdn)
-        setExpiry(msisdn, 0)
+        await stopChild(msisdn, "logged out")
       }
     }
   })
@@ -254,119 +274,19 @@ async function restartAfterPair({ msisdn, m, conn, why = "" }) {
     if (i >= 0) global.conns.splice(i, 1)
   }
   const child2 = await makeChild(msisdn)
-  // child2.ev.on("connection.update", async ({ connection }) => {
-  //   if (connection === "open") {
-  //     await wait(500)
-  //     // try {
-  //     //   await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: "Perangkat berhasil ditautkan. Bot siap digunakan sampai waktu sewa." })
-  //     // } catch {}
-  //     // try {
-  //     //   await conn.reply(m.chat, `Berhasil sewa Jadibot untuk nomor ${canon(msisdn)} tersambung sebagai ${child2.user?.id}`, m)
-  //     // } catch {}
-  //   }
-  // })
   return child2
 }
 
 async function ensureScheduler() {
-  loadExpiry()
-
   try {
-    const now = Date.now()
-    const entries = global.jadibotExpiry || {}
-    for (const k of Object.keys(entries)) {
-      const exp = Number(entries[k] || 0)
-      if (exp && now >= exp) {
-        await stopChild(k, "expired")
-        Object.values(global.db.data.users).map((u) => {
-          if (u.jadibotList && u.jadibotList.find((v) => v.nomor === k)) {
-            u.jadibotList = u.jadibotList.filter((v) => v.nomor !== k)
-          }
-        })
+    const bot = global.db.data.bots || {}
+    if (bot.jadibot) {
+      for (const k of Object.keys(bot.jadibot)) {
+        const exp = Number(bot.jadibot[k].expiredAt || 0)
+        if (exp && now >= exp) {
+          await stopChild(k, "expired")
+        }
       }
     }
   } catch {}
 }
-
-let handler = async (m, { conn, text, usedPrefix, user }) => {
-  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
-    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
-  }
-
-  const parts = String(text || "")
-    .trim()
-    .split(/\s+/)
-  const msisdn = normalizeMsisdn(parts[0] || "")
-  let spec = parts[1] || "1d"
-
-  if (!msisdn) {
-    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx 1`, m)
-  }
-
-  let until = parseDays(spec)
-  let day = parseInt(spec)
-  if (!until) {
-    return conn.reply(m.chat, "Durasi tidak valid. Gunakan format hari: 1d / 2d / 3d / ...", m)
-  }
-
-  if (user.limitjb < day) {
-    return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command \nContoh:\n*${usedPrefix}buylimitjb <jumlah>*`, m)
-  }
-
-  if (!user.jadibotList.find((v) => v.nomor === canon(msisdn))) {
-    user.limitjb -= day
-    await conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
-  }
-
-  global.lastJadiBotChat = m.chat
-
-  await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMohon tunggu…`, m)
-
-  const child = await makeChild(msisdn)
-
-  let waitingPairAck = false
-  child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
-    if (connection === "close") {
-      const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
-      const isLoggedOut = code === DisconnectReason.loggedOut
-      if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
-        waitingPairAck = false
-        await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
-      }
-    }
-  })
-
-  if (child?.__already || child?.user?.id) {
-    return conn.reply(m.chat, `Sesi ${canon(msisdn)} sudah terdaftar. Mencoba tersambung tanpa pairing…`, m)
-  }
-
-  setExpiry(msisdn, until)
-
-  try {
-    const code = await requestCodeWithRetry(child, msisdn, 5)
-    waitingPairAck = true
-    const RAW = code.replace(/[^A-Za-z0-9]/g, "")
-    const msg = `Pairing Code untuk ${canon(msisdn)}
-Masukkan Pairing ini di Wa Bot Yang Mau Disewa:
-
-• KODE: ${code}
-
-WA → Perangkat Tertaut → *Tautkan dengan nomor telepon*.
-Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
-Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
-    await conn.reply(m.chat, msg, m)
-    // try {
-    //   await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
-    // } catch {}
-    user.jadibotList.push({ nomor: canon(msisdn), expired: until })
-  } catch (e) {
-    const sc = e?.output?.statusCode || e?.data?.statusCode
-    await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
-  }
-}
-
-handler.help = ["jadibot"]
-handler.tags = ["jadibot"]
-handler.command = /^jadibot$/i
-export default handler
-export { getExpiry, setExpiry, ensureScheduler, stopChild, makeChild, getChildByNumber }

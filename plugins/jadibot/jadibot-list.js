@@ -1,12 +1,47 @@
-// plugins/jadibot/listjadibot.js
-//  contoh:
-// 1. Beck
-//    wa.me/961713504813
-// • Up: 0h 0m 47s
-// • Sisa: 23h 59m 12s
-// • Expired: 30/09/2025 10.15.00
+let handler = async (m, { conn }) => {
+  if (!global.conns) global.conns = []
+  if (!global.jadibotMap) global.jadibotMap = new Map()
+  const bot = global.db.data?.bots || {}
 
-import { getExpiry } from "./jadibot-main.js"
+  const rows = []
+  const pushRow = (meta, key) => {
+    const num = canon(meta?.jid || key || "")
+    const name = meta?.name || meta?.jid || key || num
+    const up = meta?.since ? fmtUptime(Date.now() - meta.since) : "-"
+    const expMsStore = Number(bot.jadibot?.[key]?.expiredAt || 0)
+    const expMsMeta = Number(meta?.expiresAt || 0)
+    const expMs = expMsStore || expMsMeta || 0
+    const left = expMs ? humanLeft(expMs) : "∞"
+    const until = expMs ? fmtDate(expMs) : "∞"
+    rows.push({ name, num, up, left, until })
+  }
+
+  if (global.jadibotMap instanceof Map) {
+    for (const [key, meta] of global.jadibotMap.entries()) pushRow(meta, key)
+  } else {
+    for (const key of Object.keys(global.jadibotMap)) pushRow(global.jadibotMap[key], key)
+  }
+
+  if (!rows.length) {
+    const alive = global.conns.filter((c) => c?.user)
+    for (const c of alive) {
+      const num = canon(c.user?.id || "")
+      const name = c.user?.name || c.user?.id || num
+      rows.push({ name, num, up: "-", left: "?", until: "?" })
+    }
+  }
+
+  if (!rows.length) return conn.reply(m.chat, "Tidak ada sub-bot aktif.", m)
+
+  const msg = ["*Daftar JadiBot Aktif:*", ...rows.map((r, i) => [`${i + 1}. ${r.name}`, `   wa.me/${r.num}`, `• Up: ${r.up}`, `• Sisa: ${r.left}`, `• Expired: ${r.until}`].join("\n"))].join("\n")
+
+  await conn.reply(m.chat, msg, m)
+}
+
+handler.help = ["listjadibot"]
+handler.tags = ["jadibot"]
+handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif)$/i
+export default handler
 
 const digit = (s = "") => String(s).replace(/[^0-9]/g, "")
 function canon(raw) {
@@ -47,49 +82,3 @@ function fmtDate(ts) {
   // make titik buat pemisah jam-menit-detik sesuai contoh
   return `${DD}/${MM}/${YYYY} ${HH}.${mm}.${ss}`
 }
-
-let handler = async (m, { conn }) => {
-  if (!global.conns) global.conns = []
-  if (!global.jadibotMap) global.jadibotMap = new Map()
-
-  const rows = []
-  const pushRow = (meta, key) => {
-    const num = canon(meta?.jid || key || "")
-    const name = meta?.name || meta?.jid || key || num
-    const up = meta?.since ? fmtUptime(Date.now() - meta.since) : "-"
-    // expiry: dari jadibot nya; kalau kosong coba meta.expiresAt
-    const expMsStore = getExpiry(num)
-    const expMsMeta = Number(meta?.expiresAt || 0)
-    const expMs = expMsStore || expMsMeta || 0
-    const left = expMs ? humanLeft(expMs) : "∞"
-    const until = expMs ? fmtDate(expMs) : "∞"
-    rows.push({ name, num, up, left, until })
-  }
-
-  if (global.jadibotMap instanceof Map) {
-    for (const [key, meta] of global.jadibotMap.entries()) pushRow(meta, key)
-  } else {
-    for (const key of Object.keys(global.jadibotMap)) pushRow(global.jadibotMap[key], key)
-  }
-
-  // cuman fallbck ini
-  if (!rows.length) {
-    const alive = global.conns.filter((c) => c?.user)
-    for (const c of alive) {
-      const num = canon(c.user?.id || "")
-      const name = c.user?.name || c.user?.id || num
-      rows.push({ name, num, up: "-", left: "?", until: "?" })
-    }
-  }
-
-  if (!rows.length) return conn.reply(m.chat, "Tidak ada sub-bot aktif.", m)
-
-  const msg = ["*Daftar JadiBot Aktif:*", ...rows.map((r, i) => [`${i + 1}. ${r.name}`, `   wa.me/${r.num}`, `• Up: ${r.up}`, `• Sisa: ${r.left}`, `• Expired: ${r.until}`].join("\n"))].join("\n")
-
-  return conn.reply(m.chat, msg, m)
-}
-
-handler.help = ["listjadibot"]
-handler.tags = ["jadibot"]
-handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif)$/i
-export default handler

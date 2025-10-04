@@ -1,0 +1,54 @@
+import { makeChild, stopChild, restartAfterPair, normalizeMsisdn } from "./jadibot-main.js"
+
+let handler = async (m, { conn, text, usedPrefix, user }) => {
+  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
+    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+  }
+
+  const parts = String(text || "")
+    .trim()
+    .split(/\s+/)
+  const msisdn = normalizeMsisdn(parts[0] || "")
+
+  if (!msisdn) {
+    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
+  }
+
+  if (!user.jadibotList.find((v) => v.number === msisdn)) {
+    return conn.reply(m.chat, `Nomor ${msisdn} tidak terdaftar pada akun anda.`)
+  }
+
+  const bot = global.db.data.bots || {}
+
+  if (bot.jadibot[msisdn].expiredAt && bot.jadibot[msisdn].expiredAt < Date.now()) {
+    return await stopChild(msisdn, "expired")
+  }
+
+  const child = await makeChild(msisdn)
+
+  let waitingPairAck = false
+  child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
+    if (connection === "close") {
+      const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
+      const isLoggedOut = code === DisconnectReason.loggedOut
+      if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
+        waitingPairAck = false
+        await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
+      } else if (isLoggedOut) {
+        await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah keluar (logged out). Silahkan daftar ulang dengan perintah yang sama.`, m)
+        await stopChild(msisdn, "logged out")
+      }
+    }
+  })
+
+  if (child?.__already || child?.user?.id) {
+    await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${canon(msisdn)} sebagai ${child.user?.id}`, m)
+  } else {
+    await conn.reply(m.chat, `Gagal menyambungkan sesi ${canon(msisdn)}. Silahkan hapus sesi terlebih dahulu dengan perintah *${usedPrefix}stopjadibot 62xxxxxxxxxx*`, m)
+  }
+}
+
+handler.help = ["reconnect"]
+handler.tags = ["jadibot"]
+handler.command = /^(reconnect|reconnectbot|reconnectjadibot)$/i
+export default handler
