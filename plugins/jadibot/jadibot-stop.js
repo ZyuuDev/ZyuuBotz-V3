@@ -4,10 +4,14 @@ import path from "path"
 import { setExpiry } from "./jadibot-main.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, isMods, user }) => {
-  const num = digit(text || "")
+  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
+    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+  }
+
+  const num = canon(text || "")
   if (!num) return conn.reply(m.chat, `Kamu harus memasukan nomor jadibot. \n\nContoh:\n${usedPrefix + command} 6281234567890`, m)
 
-  const isMyBot = !isMods && user.jadibotList && user.jadibotList.find((v) => v.nomor === num)
+  const isMyBot = !isMods && user.jadibotList.find((v) => v.nomor === num)
   if (!isMyBot) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghentikan jadibot dengan nomor ${num}`, m)
 
   const child = global.conns.find((c) => digit(c.__number || c.user?.id || "") === num)
@@ -44,6 +48,14 @@ handler.command = /^(stopbot|stopjadibot)$/i
 export default handler
 
 const digit = (s = "") => String(s).replace(/[^0-9]/g, "")
+
+function canon(raw) {
+  let n = digit(raw || "")
+  if (!n) return ""
+  if (n.startsWith("00")) n = n.replace(/^00+/, "")
+  if (n.startsWith("0")) n = "62" + n.slice(1) // bias ID
+  return n
+}
 
 function pickBase() {
   const c = [process.env.JADIBOT_DIR && path.resolve(process.env.JADIBOT_DIR), path.join(process.cwd(), "sessions-jadibot"), path.join(process.cwd(), ".data", "sessions-jadibot"), path.join(os.tmpdir(), "elaina-jadibot")].filter(Boolean)
