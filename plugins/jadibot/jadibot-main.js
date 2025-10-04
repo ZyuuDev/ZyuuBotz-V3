@@ -150,7 +150,7 @@ async function stopChild(num, reason = "stopped") {
   } catch {}
   delMeta(msisdn)
   setExpiry(msisdn, 0)
-  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\nTerimakasih sudah sewa jadibot _${global.config.watermark}_\nBot Telah dimatikan oleh owner, maku perpanjangan? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxxx 1d` : `Bot Telah dimatikan oleh owner/sistem, maku perpanjangan? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxx 1d`
+  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara\nKetik *.jadibot 628xxx 1d*\n\n_Terimakasih sudah sewa jadibot_`
   try {
     await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${msisdn}@s.whatsapp.net`, { text: txt })
   } catch {}
@@ -310,7 +310,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
   }
 
   if (user.limitjb < day) {
-    return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command *${usedPrefix}buylimitjb <jumlah>*`, m)
+    return conn.reply(m.chat, `Limit jadibot kamu tidak cukup untuk durasi tersebut. Silahkan membeli limit terlebih dahulu menggunakan command \nContoh:\n*${usedPrefix}buylimitjb <jumlah>*`, m)
   }
 
   if (!user.jadibotList.find((v) => v.nomor === canon(msisdn))) {
@@ -320,7 +320,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   global.lastJadiBotChat = m.chat
 
-  await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMasa aktif: hingga ${new Date(until).toLocaleString("id-ID")}\nMohon tunggu…`, m)
+  await conn.reply(m.chat, `Menyiapkan sesi di: ${authDirOf(msisdn)}\nMohon tunggu…`, m)
 
   const child = await makeChild(msisdn)
 
