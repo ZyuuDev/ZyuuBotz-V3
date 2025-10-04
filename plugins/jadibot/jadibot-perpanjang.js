@@ -12,7 +12,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isMods, user }) => {
   if (!days || isNaN(days)) return conn.reply(m.chat, `Kamu harus memasukan durasi perpanjangan dalam hari. \n\nContoh:\n${usedPrefix + command} 6281234567890 30d`, m)
 
   const isMyBot = !isMods && user.jadibotList.find((v) => v.nomor === num)
-  if (!isMyBot) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghentikan jadibot dengan nomor ${num}`, m)
+  if (!isMyBot) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk memperpanjang jadibot dengan nomor ${num}`, m)
 
   const child = global.conns.find((c) => digit(c.__number || c.user?.id || "") === num)
   if (!child) return conn.reply(m.chat, `Jadibot ${num} tidak ditemukan.`, m)
