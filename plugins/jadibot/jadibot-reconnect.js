@@ -20,7 +20,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   const bot = global.db.data.bots || {}
 
-  if (bot.jadibot[msisdn].expiredAt && bot.jadibot[msisdn].expiredAt < Date.now()) {
+  if (bot.jadibot[msisdn]?.expiredAt && bot.jadibot[msisdn].expiredAt < Date.now()) {
     return await stopChild(msisdn, "expired")
   }
 
