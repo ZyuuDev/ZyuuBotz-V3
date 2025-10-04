@@ -32,8 +32,8 @@ let handler = async (m, { conn, text, usedPrefix, command, isMods, user }) => {
   } catch {}
 
   Object.values(global.db.data.users).map((u) => {
-    if (u.jadibotList && u.jadibotList.find((v) => v.nomor === k)) {
-      u.jadibotList = u.jadibotList.filter((v) => v.nomor !== k)
+    if (u.jadibotList && u.jadibotList.find((v) => v.nomor === num)) {
+      u.jadibotList = u.jadibotList.filter((v) => v.nomor !== num)
     }
   })
 
