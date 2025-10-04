@@ -1,11 +1,11 @@
-export async function before(m, { isAdmin, isBotAdmin }) {
+export async function before(m, { conn, isAdmin, isBotAdmin }) {
   if (m.fromMe || !m.isGroup) return
   let isVn = m.mtype
   let chat = global.db.data.chats[m.chat]
   if (chat.antiVn) {
     if (/opus/i.test(isVn)) {
       if (!isAdmin || isBotAdmin) {
-        this.sendMessage(m.chat, { delete: m.key })
+        conn.sendMessage(m.chat, { delete: m.key })
       }
     }
   }

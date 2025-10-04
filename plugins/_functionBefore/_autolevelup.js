@@ -27,14 +27,14 @@ export async function before(m, { conn, senderKey }) {
             return totalB - totalA
           })
         let { min, xp, max } = xpRange(user[senderKey].level, 38)
-        const pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
-        const name = user[senderKey].registered ? user[senderKey].name : this.getName(senderKey)
+        const pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+        const name = user[senderKey].registered ? user[senderKey].name : conn.getName(senderKey)
         try {
           let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
-          await this.sendFile(m.chat, img, "levelup.jpg", str, m)
+          await conn.sendFile(m.chat, img, "levelup.jpg", str, m)
         } catch (e) {
           let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
-          await this.sendFile(m.chat, img, "levelup.jpg", str, m)
+          await conn.sendFile(m.chat, img, "levelup.jpg", str, m)
         }
       }
     }

@@ -13,7 +13,7 @@ export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
   if (chat.antiLinkGc) {
     if (isGroupLink && !isAdmin) {
       if (isBotAdmin) {
-        const linkThisGroup = `https://chat.whatsapp.com/${(await this.groupInviteCode(m.chat)) ? await this.groupInviteCode(m.chat) : "123"}`
+        const linkThisGroup = `https://chat.whatsapp.com/${(await conn.groupInviteCode(m.chat)) ? await conn.groupInviteCode(m.chat) : "123"}`
         if (m.text.includes(linkThisGroup)) return !0
       }
       if (chat.teks) {

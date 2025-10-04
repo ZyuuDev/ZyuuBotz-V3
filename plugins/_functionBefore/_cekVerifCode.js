@@ -1,20 +1,20 @@
 export async function before(m, { senderKey, conn }) {
-  if (!this.verif) this.verif = {}
-  if (!(senderKey in this.verif) || m.fromMe) return
+  if (!conn.verif) conn.verif = {}
+  if (!(senderKey in conn.verif) || m.fromMe) return
 
   const user = global.db.data.users
   const bot = global.db.data.bots.users
 
-  if (this.verif[senderKey].codeEmail && m.text === this.verif[senderKey].codeEmail) {
+  if (conn.verif[senderKey].codeEmail && m.text === conn.verif[senderKey].codeEmail) {
     conn.readAndComposing(m)
 
-    if (Date.now() - this.verif[senderKey].lastCode > 180000) {
+    if (Date.now() - conn.verif[senderKey].lastCode > 180000) {
       return m.reply("Kode verifikasi telah Expired!")
     }
 
-    if (this.verif[senderKey].login) {
-      const dataUser = Object.keys(user).find((v) => user[v].email === this.verif[senderKey].login)
-      const dataBot = Object.keys(bot).find((v) => bot[v].email === this.verif[senderKey].login)
+    if (conn.verif[senderKey].login) {
+      const dataUser = Object.keys(user).find((v) => user[v].email === conn.verif[senderKey].login)
+      const dataBot = Object.keys(bot).find((v) => bot[v].email === conn.verif[senderKey].login)
 
       if (dataUser) {
         user[senderKey] = { ...user[dataUser], verif: true }
@@ -24,13 +24,13 @@ export async function before(m, { senderKey, conn }) {
         delete bot[dataBot]
       }
       m.reply("Login berhasil! Email terverifikasi dan akun berhasil dipindahkan.")
-      delete this.verif[senderKey]
+      delete conn.verif[senderKey]
     } else {
       m.reply(`Email telah terverifikasi!\nLimit chat kamu telah menjadi 1000`)
       user[senderKey].verif = true
-      user[senderKey].email = this.verif[senderKey].email
+      user[senderKey].email = conn.verif[senderKey].email
       user[senderKey].commandLimit = 1000
     }
-    delete this.verif[senderKey]
+    delete conn.verif[senderKey]
   }
 }

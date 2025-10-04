@@ -11,7 +11,7 @@ export async function before(m, { conn }) {
 
     conn.readAndComposing(m)
 
-    await this.sendFile(m.chat, buffer, null, caption, m)
+    await conn.sendFile(m.chat, buffer, null, caption, m)
   }
   return !0
 }

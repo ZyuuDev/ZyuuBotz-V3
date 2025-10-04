@@ -1025,13 +1025,6 @@ export async function handler(chatUpdate) {
 }
 
 export async function participantsUpdate({ id, participants, action }) {
-  try {
-    const isSubBot = this?.user?.jid && global?.conn?.user?.jid && this.user.jid !== global.conn.user.jid
-    if (isSubBot) {
-      isOwner = false
-    }
-  } catch {}
-
   if (opts["self"]) return
   if (this.isInit) return
   let chat = global.db.data.chats[id] || {}

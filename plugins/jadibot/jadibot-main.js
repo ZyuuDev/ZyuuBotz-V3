@@ -315,7 +315,7 @@ let handler = async (m, { conn, text, usedPrefix, user }) => {
 
   if (!user.jadibotList.find((v) => v.nomor === canon(msisdn))) {
     user.limitjb -= day
-    conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
+    await conn.reply(m.chat, `Limit jadibot kamu tersisa ${user.limitjb}`, m)
   }
 
   global.lastJadiBotChat = m.chat
@@ -355,9 +355,9 @@ WA → Perangkat Tertaut → *Tautkan dengan nomor telepon*.
 Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
 Masa aktif hingga: ${new Date(until).toLocaleString("id-ID")}`
     await conn.reply(m.chat, msg, m)
-    try {
-      await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
-    } catch {}
+    // try {
+    //   await conn.sendMessage(`${canon(msisdn)}@s.whatsapp.net`, { text: msg })
+    // } catch {}
     user.jadibotList.push({ nomor: canon(msisdn), expired: until })
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode

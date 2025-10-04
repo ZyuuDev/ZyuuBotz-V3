@@ -10,71 +10,71 @@ export async function before(m, { senderKey, conn }) {
   // if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
 
   let text = m.text.replace(/\n+/g, " ")
-  const ephemeral = this.chats[m.chat]?.metadata?.ephemeralDuration || this.chats[m.chat]?.ephemeralDuration || false
+  const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
   if ((chat.autodownload || user.autodownload) && text.match(regex)) {
-    this.autodownload = this.autodownload || {}
+    conn.autodownload = conn.autodownload || {}
     let link = text.match(regex)[0]
 
     if (/(?:https?:\/{2})?(?:w{3}\.)?youtu(?:be)?/i.test(link)) {
       const response = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: link }, "apikey"))
       const { result } = response.data
       if (result.success) return
-      const buffer = await this.getFile(result.link)
+      const buffer = await conn.getFile(result.link)
       const fileSize = buffer.data.length
-      if (!(senderKey in this.autodownload)) {
+      if (!(senderKey in conn.autodownload)) {
         try {
-          this.autodownload[senderKey] = true
-          this.readAndComposing(m)
-          await this.loading(m, this)
+          conn.autodownload[senderKey] = true
+          conn.readAndComposing(m)
+          await conn.loading(m, this)
 
           if (fileSize / 1024 / 1024 > 50) {
-            await this.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral })
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral })
           } else {
-            await this.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
+            await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
           }
         } catch (e) {
           return !0
         } finally {
-          await this.loading(m, this, true)
-          delete this.autodownload[senderKey]
+          await conn.loading(m, this, true)
+          delete conn.autodownload[senderKey]
         }
       }
     }
 
     if (/^http(s)?:\/\/(www|v(t|m)).tiktok.com\/[-a-zA-Z0-9@:%._+~#=]/i.test(link)) {
-      if (!(senderKey in this.autodownload)) {
+      if (!(senderKey in conn.autodownload)) {
         try {
-          this.autodownload[senderKey] = true
-          this.readAndComposing(m)
-          await this.loading(m, this)
+          conn.autodownload[senderKey] = true
+          conn.readAndComposing(m)
+          await conn.loading(m, this)
           let { data } = await tiktok(link)
           if (data.images) {
-            await this.sendFile(m.chat, data.images[0], false, link, m)
+            await conn.sendFile(m.chat, data.images[0], false, link, m)
           } else {
-            await this.sendFile(m.chat, data.play, false, link, m)
+            await conn.sendFile(m.chat, data.play, false, link, m)
           }
         } catch (e) {
           return !0
         } finally {
-          await this.loading(m, this, true)
-          delete this.autodownload[senderKey]
+          await conn.loading(m, this, true)
+          delete conn.autodownload[senderKey]
         }
       }
     }
 
     if (/^http(s)?:\/\/(www)?.instagram.com\/(p|reel|v)\/[-a-zA-Z0-9@:%._+~#=]|https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._%+-]+(\/[A-Za-z0-9._%+-]+)*(\/\?[A-Za-z0-9=&._%+-]*)?/i.test(link)) {
-      if (!(senderKey in this.autodownload)) {
+      if (!(senderKey in conn.autodownload)) {
         try {
-          this.autodownload[senderKey] = true
-          this.readAndComposing(m)
-          await this.loading(m, this)
+          conn.autodownload[senderKey] = true
+          conn.readAndComposing(m)
+          await conn.loading(m, this)
           let media = await ig.download(link)
-          await this.sendFile(m.chat, media.url[0].url, false, link, m)
+          await conn.sendFile(m.chat, media.url[0].url, false, link, m)
         } catch {
           return !0
         } finally {
-          await this.loading(m, this, true)
-          delete this.autodownload[senderKey]
+          await conn.loading(m, this, true)
+          delete conn.autodownload[senderKey]
         }
       }
     }

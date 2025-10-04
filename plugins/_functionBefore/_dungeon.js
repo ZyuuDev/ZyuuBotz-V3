@@ -31,7 +31,7 @@ ${P}
 `.trim()
       m.reply(str, room.player1, {
         contextInfo: {
-          mentionedJid: this.parseMention(str),
+          mentionedJid: conn.parseMention(str),
         },
       })
 
@@ -89,7 +89,7 @@ ${P}
           let str3 = `${__sword1 ? `➞ ʏᴏᴜʀ sᴡᴏʀᴅ ${_sword1 ? ` ᴛʜᴇ ʟᴇᴠᴇʟ ɪs ʀᴇᴅᴜᴄᴇᴅ ʙʏ 1 ᴅᴜᴇ ᴛᴏ ᴅᴇsᴛᴜᴄᴛɪᴏɴ` : ` ᴅᴇsᴛʀᴏʏᴇᴅ, ᴘʟᴇᴀsᴇ ᴄʀᴀғᴛ ᴀ sᴡᴏʀᴅ ᴀɢᴀɪɴ ʙʏ ᴛʏᴘɪɴɢ`}craft sword` : ""} ${health1 ? `${__sword1 ? "ᴀɴᴅ " : ""}ʏᴏᴜʀ ʟɪғᴇ ɪs ᴏᴠᴇʀ, ᴘʟᴇᴀsᴇ ғɪʟʟ ᴀɢᴀɪɴ ʙʏ ᴛʏᴘɪɴɢ #heal` : ""}`
           m.reply(str3, room.player1, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         }
@@ -104,25 +104,25 @@ ${P}
 `.trim()
       m.reply(str, c1, {
         contextInfo: {
-          mentionedJid: this.parseMention(str),
+          mentionedJid: conn.parseMention(str),
         },
       })
       if (c2 && ![c1, c3, c4].includes(c2))
         m.reply(str, c2, {
           contextInfo: {
-            mentionedJid: this.parseMention(str),
+            mentionedJid: conn.parseMention(str),
           },
         })
       if (c3 && ![c1, c2, c4].includes(c3))
         m.reply(str, c3, {
           contextInfo: {
-            mentionedJid: this.parseMention(str),
+            mentionedJid: conn.parseMention(str),
           },
         })
       if (c4 && ![c1, c2, c3].includes(c4))
         m.reply(str, c4, {
           contextInfo: {
-            mentionedJid: this.parseMention(str),
+            mentionedJid: conn.parseMention(str),
           },
         })
 
@@ -159,19 +159,19 @@ ${P}
         if (c2 && ![c1, c3, c4].includes(c2))
           m.reply(str2, c2, {
             contextInfo: {
-              mentionedJid: this.parseMention(str2),
+              mentionedJid: conn.parseMention(str2),
             },
           })
         if (c3 && ![c1, c2, c4].includes(c3))
           m.reply(str2, c3, {
             contextInfo: {
-              mentionedJid: this.parseMention(str2),
+              mentionedJid: conn.parseMention(str2),
             },
           })
         if (c4 && ![c1, c2, c3].includes(c4))
           m.reply(str2, c4, {
             contextInfo: {
-              mentionedJid: this.parseMention(str2),
+              mentionedJid: conn.parseMention(str2),
             },
           })
       }, pickRandom([1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000]))
@@ -210,25 +210,25 @@ ${P}
         let str3 = "🎉 ᴄᴏɴɢʀᴀᴛs 🎉\n " + P + "\nʏᴏᴜ ɢᴇᴛ ᴀs ᴍᴀɴʏ ʀᴀʀᴇ ɪᴛᴇᴍs ᴀs *" + mythic * orang + "* ᴍʏᴛʜɪᴄ ᴄʀᴀᴛᴇ"
         m.reply(str3, c1, {
           contextInfo: {
-            mentionedJid: this.parseMention(str3),
+            mentionedJid: conn.parseMention(str3),
           },
         })
         if (c2 && ![c1, c3, c4].includes(c2))
           m.reply(str3, c2, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c3 && ![c1, c2, c4].includes(c3))
           m.reply(str3, c3, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c4 && ![c1, c2, c3].includes(c4))
           m.reply(str3, c4, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
       }
@@ -238,25 +238,25 @@ ${P}
         let str3 = (mythic > 0 ? "ᴀɴᴅ" : "ᴄᴏɴɢʀᴀᴛs " + P + " ʏᴏᴜ") + " ɢᴇᴛ ᴀs ᴍᴀɴʏ ᴇᴘɪᴄ ɪᴛᴇᴍs ᴀs " + (pet > 0 && legendary > 0 ? `*${legendary * orang}* ʟᴇɢᴇɴᴅᴀʀʏ ᴄʀᴀᴛᴇ ᴀɴᴅ *${pet * orang}* ᴘᴇᴛ ᴛᴏᴋᴇɴ` : pet > 0 && legendary < 1 ? `*${pet * orang}* ᴘᴇᴛ ᴛᴏᴋᴇɴ` : legendary > 0 && pet < 1 ? `*${legendary * orang}* ʟᴇɢᴇɴᴅᴀʀʏ ᴄʀᴀᴛᴇ` : "")
         m.reply(str3, c1, {
           contextInfo: {
-            mentionedJid: this.parseMention(str3),
+            mentionedJid: conn.parseMention(str3),
           },
         })
         if (c2 && ![c1, c3, c4].includes(c2))
           m.reply(str3, c2, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c3 && ![c1, c2, c4].includes(c3))
           m.reply(str3, c3, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c4 && ![c1, c2, c3].includes(c4))
           m.reply(str3, c4, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
       }
@@ -303,25 +303,25 @@ ${P}
         let str3 = `${SDH || SDH.length > 0 || SDM1L || SDM1L.length > 0 ? `⚔️Sword ${(SDH || SDH.length > 0 ? sI + " Hancur, silahkan crafting ⚔️Sword kembali dengan mengetik *#craft sword*" : "") + (SDM1L || SDM1L.length > 0 ? (SDH || SDH.length > 0 ? ", Sedangkan ⚔️Sword " : "") + sH + " Hancur, dan Menurun *1* Level" : "")}` : ""}${HEALT || HEALT.length > 0 ? `❤️Nyawa ${H} habis, silahkan isi ❤️Nyawa dengan mengetik #heal` : ""}`
         m.reply(str3, c1, {
           contextInfo: {
-            mentionedJid: this.parseMention(str3),
+            mentionedJid: conn.parseMention(str3),
           },
         })
         if (c2 && ![c1, c3, c4].includes(c2))
           m.reply(str3, c2, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c3 && ![c1, c2, c4].includes(c3))
           m.reply(str3, c3, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
         if (c4 && ![c1, c2, c3].includes(c4))
           m.reply(str3, c4, {
             contextInfo: {
-              mentionedJid: this.parseMention(str3),
+              mentionedJid: conn.parseMention(str3),
             },
           })
       }
