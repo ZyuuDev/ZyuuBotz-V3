@@ -1,3 +1,5 @@
+import { canon, digit } from "./jadibot-main.js"
+
 let handler = async (m, { conn, args, usedPrefix, command, isMods, user }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)

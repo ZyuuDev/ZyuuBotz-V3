@@ -74,7 +74,7 @@ handler.tags = ["jadibot"]
 handler.command = /^jadibot$/i
 export default handler
 
-export { ensureScheduler, stopChild, makeChild, getChildByNumber, restartAfterPair, normalizeMsisdn, canon }
+export { ensureScheduler, stopChild, makeChild, getChildByNumber, restartAfterPair, normalizeMsisdn, canon, digit }
 
 const log = pino({ level: "info" })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
