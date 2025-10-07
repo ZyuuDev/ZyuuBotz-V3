@@ -7,8 +7,8 @@ let handler = async (m, { conn }) => {
 
   const rows = []
   const pushRow = (meta, key) => {
-    const num = canon(meta?.jid || key || "")
-    const name = meta?.name || meta?.jid || key || num
+    const num = canon(conn.decodeJid(meta?.jid) || key || "")
+    const name = meta?.name || conn.decodeJid(meta?.jid) || key || num
     const up = meta?.since ? fmtUptime(Date.now() - meta.since) : "-"
     const expMsStore = Number(bot.jadibot?.[key]?.expiredAt || 0)
     const expMsMeta = Number(meta?.expiresAt || 0)
