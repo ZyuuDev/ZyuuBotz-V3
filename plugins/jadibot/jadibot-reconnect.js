@@ -1,4 +1,5 @@
 import { makeChild, stopChild, restartAfterPair, normalizeMsisdn, canon } from "./jadibot-main.js"
+import { DisconnectReason } from "@whiskeysockets/baileys"
 
 let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
