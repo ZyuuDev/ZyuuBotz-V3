@@ -1,4 +1,5 @@
 export async function before(m, { senderKey }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   if (m.fromMe) return
 
   let user = global.db.data.users[senderKey]

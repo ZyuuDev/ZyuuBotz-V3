@@ -1,6 +1,7 @@
 import { getLidFromJid } from "../../lib/checkUser.js"
 
 export async function before(m, { conn }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   if (m.isGroup) return
   if (!m.sender.endsWith("@s.whatsapp.net")) return
   try {

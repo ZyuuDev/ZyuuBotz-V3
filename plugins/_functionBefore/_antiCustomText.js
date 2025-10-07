@@ -1,4 +1,5 @@
 export async function before(m, { conn, isAdmin, isBotAdmin, senderKey }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   if (!m.isGroup || isAdmin || m.fromMe) return
   if (!conn.customText) conn.customText = {}
   let chat = global.db.data.chats[m.chat]

@@ -8,6 +8,7 @@
 // const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 
 // export async function before(m, { conn, senderKey }) {
+//   if (m.sender.endsWith("@newsletter")) return !0
 //   if (!conn.ai) conn.ai = {}
 
 //   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return

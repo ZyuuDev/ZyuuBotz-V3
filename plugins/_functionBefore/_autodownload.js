@@ -2,6 +2,7 @@ import axios from "axios"
 import { Instagram } from "../../lib/scrape.js"
 const ig = new Instagram()
 export async function before(m, { senderKey, conn }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   let user = global.db.data.users[senderKey]
   let chat = global.db.data.chats[m.chat]
 

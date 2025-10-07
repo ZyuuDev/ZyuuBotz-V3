@@ -1,4 +1,5 @@
 export async function before(m, { conn, senderKey }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   if (!m.quoted && !m.quoted?.fromMe) return
   let regexPattern = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
   let id = Object.keys(global.db.data.bots.replyText).find((v) => regexPattern(global.db.data.bots.replyText[v].text).test(m.quoted.text))

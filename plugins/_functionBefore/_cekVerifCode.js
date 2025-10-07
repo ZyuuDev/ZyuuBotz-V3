@@ -1,4 +1,5 @@
 export async function before(m, { senderKey, conn }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   if (!conn.verif) conn.verif = {}
   if (!(senderKey in conn.verif) || m.fromMe) return
 

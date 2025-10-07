@@ -2,6 +2,7 @@ import { canLevelUp, xpRange } from "../../lib/levelling.js"
 import canvafy from "canvafy"
 import fs from "fs"
 export async function before(m, { conn, senderKey }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   let user = global.db.data.users
   let chat = global.db.data.chats[m.chat]
   if (m.fromMe || !m.isGroup || chat.mute || chat.isBanned || user[senderKey].banned) return

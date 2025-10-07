@@ -1,6 +1,7 @@
 import { generateWAMessage, proto } from "@whiskeysockets/baileys"
 import { checkUser } from "../../lib/checkUser.js"
 export async function before(m, chatUpdate) {
+  if (m.sender.endsWith("@newsletter")) return !0
   try {
     const senderKey = await checkUser(this, m.sender)
     if (m.fromMe) return

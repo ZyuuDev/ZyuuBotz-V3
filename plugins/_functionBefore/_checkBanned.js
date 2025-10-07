@@ -1,4 +1,5 @@
 export async function before(m) {
+  if (m.sender.endsWith("@newsletter")) return !0
   let user = global.db.data.users
   let chat = global.db.data.chats
 

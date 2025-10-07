@@ -1,5 +1,6 @@
 import fs from "fs"
 export async function before(m, { conn, senderKey }) {
+  if (m.sender.endsWith("@newsletter")) return !0
   conn.dungeon = conn.dungeon ? conn.dungeon : {}
   let room = Object.values(conn.dungeon).find((room) => room.id.startsWith("dungeon-") && [room.game.player1, room.game.player2, room.game.player3, room.game.player4].includes(senderKey) && room.state == "WAITING")
   if (room) {
