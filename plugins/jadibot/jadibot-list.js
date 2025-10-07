@@ -1,3 +1,5 @@
+import { canon } from "./jadibot-main.js"
+
 let handler = async (m, { conn }) => {
   if (!global.conns) global.conns = []
   if (!global.jadibotMap) global.jadibotMap = new Map()
@@ -25,8 +27,8 @@ let handler = async (m, { conn }) => {
   if (!rows.length) {
     const alive = global.conns.filter((c) => c?.user)
     for (const c of alive) {
-      const num = canon(c.user?.id || "")
-      const name = c.user?.name || c.user?.id || num
+      const num = canon(conn.decodeJid(c.user?.id) || "")
+      const name = c.user?.name || conn.decodeJid(c.user?.id) || num
       rows.push({ name, num, up: "-", left: "?", until: "?" })
     }
   }
@@ -43,14 +45,6 @@ handler.tags = ["jadibot"]
 handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif)$/i
 export default handler
 
-const digit = (s = "") => String(s).replace(/[^0-9]/g, "")
-function canon(raw) {
-  let n = digit(raw || "")
-  if (!n) return ""
-  if (n.startsWith("00")) n = n.replace(/^00+/, "")
-  if (n.startsWith("0")) n = "62" + n.slice(1) // bias ID
-  return n
-}
 function pad2(x) {
   return String(x).padStart(2, "0")
 }
@@ -79,6 +73,5 @@ function fmtDate(ts) {
   const HH = pad2(d.getHours())
   const mm = pad2(d.getMinutes())
   const ss = pad2(d.getSeconds())
-  // make titik buat pemisah jam-menit-detik sesuai contoh
   return `${DD}/${MM}/${YYYY} ${HH}.${mm}.${ss}`
 }
