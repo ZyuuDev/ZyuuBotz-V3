@@ -6,12 +6,11 @@ import os from "os"
 import { makeWASocket } from "../../lib/simple.js"
 
 import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysVersion, DisconnectReason, Browsers } from "@whiskeysockets/baileys"
-import { command } from "yargs"
 
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
 
-let handler = async (m, { conn, text, usedPrefix, user, senderKey }) => {
+let handler = async (m, { conn, text, usedPrefix, user, senderKey, command }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
