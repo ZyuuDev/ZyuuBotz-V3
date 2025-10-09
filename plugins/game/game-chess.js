@@ -61,7 +61,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
   }
 
   if (feature === "start") {
-    if (gameData.status !== "ready") {
+    if (gameData?.status !== "ready") {
       return conn.reply(m.chat, "⚠️ *Tidak dapat memulai permainan. Tunggu hingga dua pemain bergabung.*", m)
     }
     gameData.status = "playing"
