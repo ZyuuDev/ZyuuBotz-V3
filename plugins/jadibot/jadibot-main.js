@@ -20,23 +20,23 @@ let handler = async (m, { conn, text, usedPrefix, user, senderKey, command }) =>
 Cara Penggunaan - JadiBot
 
 - Untuk menyambungkan nomor kamu ke bot ini, ketik:
-${usedPrefix}jadibot 62xxxxxxxxxx
-Contoh: ${usedPrefix}jadibot 6281234567890
+> ${usedPrefix}jadibot 62xxxxxxxxxx
+> Contoh: ${usedPrefix}jadibot 6281234567890
 
 - Untuk menyambungkan ulang nomor yang sudah terdaftar, ketik:
-${usedPrefix}reconnect 62xxxxxxxxxx
-Contoh: ${usedPrefix}reconnect 6281234567890
+> ${usedPrefix}reconnect 62xxxxxxxxxx
+> Contoh: ${usedPrefix}reconnect 6281234567890
 
 - Untuk memperpanjang masa aktif bot, ketik:
-${usedPrefix}perpanjangbot 10d
-Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
+> ${usedPrefix}perpanjangbot 10d
+> Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
 
 - Untuk menghapus sesi bot, ketik:
-${usedPrefix}stopjadibot 62xxxxxxxxxx
-Contoh: ${usedPrefix}stopjadibot 6281234567890
+> ${usedPrefix}stopjadibot 62xxxxxxxxxx
+> Contoh: ${usedPrefix}stopjadibot 6281234567890
 
 - Untuk melihat daftar nomor yang tersambung, ketik:
-${usedPrefix}listjadibot
+> ${usedPrefix}listjadibot
 `
     return conn.reply(m.chat, caption.trim(), m)
   }
