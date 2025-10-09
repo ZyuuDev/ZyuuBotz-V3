@@ -6,6 +6,7 @@ import os from "os"
 import { makeWASocket } from "../../lib/simple.js"
 
 import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysVersion, DisconnectReason, Browsers } from "@whiskeysockets/baileys"
+import { command } from "yargs"
 
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
@@ -13,6 +14,32 @@ if (!global.jadibotMap) global.jadibotMap = new Map()
 let handler = async (m, { conn, text, usedPrefix, user, senderKey }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+  }
+
+  if (/help/i.test(text)) {
+    const caption = `
+Cara Penggunaan - JadiBot
+
+- Untuk menyambungkan nomor kamu ke bot ini, ketik:
+${usedPrefix}jadibot 62xxxxxxxxxx
+Contoh: ${usedPrefix}jadibot 6281234567890
+
+- Untuk menyambungkan ulang nomor yang sudah terdaftar, ketik:
+${usedPrefix}reconnect 62xxxxxxxxxx
+Contoh: ${usedPrefix}reconnect 6281234567890
+
+- Untuk memperpanjang masa aktif bot, ketik:
+${usedPrefix}perpanjangbot 10d
+Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
+
+- Untuk menghapus sesi bot, ketik:
+${usedPrefix}stopjadibot 62xxxxxxxxxx
+Contoh: ${usedPrefix}stopjadibot 6281234567890
+
+- Untuk melihat daftar nomor yang tersambung, ketik:
+${usedPrefix}listjadibot
+`
+    return conn.reply(m.chat, caption.trim(), m)
   }
 
   const parts = String(text || "")
@@ -23,7 +50,7 @@ let handler = async (m, { conn, text, usedPrefix, user, senderKey }) => {
   const bot = global.db.data.bots || {}
 
   if (!msisdn) {
-    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
+    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx \n\nAtau\n${usedPrefix + command} help`, m)
   }
 
   if (user.limitjb < 1) {
