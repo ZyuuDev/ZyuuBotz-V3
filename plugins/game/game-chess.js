@@ -6,6 +6,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
   let chessData = conn.chess[key] || {
     chat: null,
     gameData: null,
+    status: null,
     fen: null,
     currentTurn: null,
     players: [],
