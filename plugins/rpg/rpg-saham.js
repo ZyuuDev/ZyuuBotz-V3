@@ -229,7 +229,7 @@ function filterSameValues(data) {
   const result = {}
 
   for (const [key, arr] of Object.entries(data)) {
-    if (Array.isArray(arr) && arr.every((v) => v !== arr[0])) {
+    if (Array.isArray(arr) && !arr.every((v) => v === arr[0])) {
       result[key] = arr
     }
   }
