@@ -126,10 +126,7 @@ Contoh Penggunaan:
       }
 
       let range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
-      let filteredData = filterByDateRange(
-        Object.entries(coinData.chart).map(([timestamp, price]) => parseInt(price)),
-        range
-      )
+      let filteredData = filterByDateRange(Object.keys(coinData.chart), range)
 
       if (filteredData.length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
       let caption = `
