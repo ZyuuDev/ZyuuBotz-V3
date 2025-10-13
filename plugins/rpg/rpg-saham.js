@@ -132,7 +132,7 @@ Contoh Penggunaan:
       if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
 
       // Ambil nilai rata-rata per timestamp biar jadi angka tunggal
-      const chartPoints = Object.values(cleanedData).map((arr) => arr.reduce((a, b) => a + b, 0) / arr.length) // rata-rata tiap array
+      const chartPoints = Object.values(cleanedData)
 
       const caption = `
 Harga ${capitalize(range)} :
