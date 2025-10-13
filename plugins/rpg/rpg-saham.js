@@ -137,7 +137,7 @@ Lowest : ${toRupiah(coinData.low)}
 Close  : ${toRupiah(coinData.harga)}
 `.trim()
 
-      let chart = await chartImage(Object.values(coinData.chart).slice(-100))
+      let chart = await chartImage(Object.values(filteredData.filter((v) => coinData.chart[v][0] !== coinData.chart[v][3])).slice(-100))
       await conn.sendFile(m.chat, chart, null, caption, m)
       break
     }
