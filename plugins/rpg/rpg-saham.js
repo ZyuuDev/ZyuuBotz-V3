@@ -119,17 +119,22 @@ Contoh Penggunaan:
     }
     case "chart":
     case "candle": {
-      let rangeOptions = ["today", "3d", "7d", "30d", "all"]
+      const rangeOptions = ["today", "3d", "7d", "30d", "all"]
 
       if (!args[1]) {
-        return m.reply(`Silakan pilih rentang waktu untuk grafik:\n${rangeOptions.map((v) => `*•* ${v}`).join("\n")} \n\nContoh: ${usedPrefix + command} ${coinKey} 7d`)
+        return m.reply(`Silakan pilih rentang waktu untuk grafik:\n${rangeOptions.map((v) => `*•* ${v}`).join("\n")}\n\nContoh: ${usedPrefix + command} ${coinKey} 7d`)
       }
 
-      let range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
-      let filteredData = filterTimestampData(coinData.chart, range)
+      const range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
+      const filteredData = filterTimestampData(coinData.chart, range)
+      const cleanedData = filterSameValues(filteredData)
 
-      if (filteredData.length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
-      let caption = `
+      if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
+
+      // Ambil nilai rata-rata per timestamp biar jadi angka tunggal
+      const chartPoints = Object.values(cleanedData).map((arr) => arr.reduce((a, b) => a + b, 0) / arr.length) // rata-rata tiap array
+
+      const caption = `
 Harga ${capitalize(range)} :
 Open   : ${toRupiah(coinData.open)}
 Highest: ${toRupiah(coinData.high)}
@@ -137,10 +142,11 @@ Lowest : ${toRupiah(coinData.low)}
 Close  : ${toRupiah(coinData.harga)}
 `.trim()
 
-      let chart = await chartImage(Object.values(filterSameValues(filteredData)).slice(-100))
+      const chart = await chartImage(chartPoints)
       await conn.sendFile(m.chat, chart, null, caption, m)
       break
     }
+
     default:
       return m.reply("Perintah tidak dikenali!")
   }
