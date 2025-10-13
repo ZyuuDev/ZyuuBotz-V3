@@ -118,20 +118,21 @@ Contoh Penggunaan:
     }
     case "chart":
     case "candle": {
-      let rangeOptions = ["today", "3d", "7d", "30d", "all"]
+      const rangeOptions = ["today", "3d", "7d", "30d", "all"]
 
       if (!args[1]) {
-        return m.reply(`Silakan pilih rentang waktu untuk grafik:\n${rangeOptions.map((v) => `*•* ${v}`).join("\n")} \n\nContoh: ${usedPrefix + command} ${coinKey} 7d`)
+        return m.reply(`Silakan pilih rentang waktu untuk grafik:\n${rangeOptions.map((v) => `*•* ${v}`).join("\n")}\n\nContoh: ${usedPrefix + command} ${coinKey} 7d`)
       }
 
-      let range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
-      let filteredData = filterByDateRange(
-        Object.entries(coinData.chart).map(([timestamp, price]) => parseInt(price)),
-        range
-      )
+      const range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
+      const filteredData = filterTimestampData(coinData.chart, range)
+      const cleanedData = filterSameValues(filteredData)
 
-      if (filteredData.length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
-      let caption = `
+      if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
+
+      const chartPoints = Object.values(cleanedData)
+
+      const caption = `
 Harga ${capitalize(range)} :
 Open   : ${toRupiah(coinData.open)}
 Highest: ${toRupiah(coinData.high)}
@@ -139,7 +140,7 @@ Lowest : ${toRupiah(coinData.low)}
 Close  : ${toRupiah(coinData.harga)}
 `.trim()
 
-      let chart = await chartImage(Object.values(filteredData.filter((v) => v[0] !== v[1])))
+      const chart = await chartImage(chartPoints)
       await conn.sendFile(m.chat, chart, null, caption, m)
       break
     }
@@ -182,16 +183,17 @@ function capitalize(word) {
   return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
-function filterByDateRange(data, range = "all") {
+function filterTimestampData(data, range = "all") {
   const now = Date.now()
-
   let startTime = 0
+
   switch (range) {
-    case "today":
+    case "today": {
       const startOfDay = new Date()
       startOfDay.setHours(0, 0, 0, 0)
       startTime = startOfDay.getTime()
       break
+    }
     case "3d":
       startTime = now - 3 * 24 * 60 * 60 * 1000
       break
@@ -207,7 +209,25 @@ function filterByDateRange(data, range = "all") {
       break
   }
 
-  return data.filter((item) => {
-    return range === "all" ? true : item >= startTime && item <= now
-  })
+  const result = {}
+  for (const [key, value] of Object.entries(data)) {
+    const t = Number(key)
+    if (range === "all" || (t >= startTime && t <= now)) {
+      result[key] = value
+    }
+  }
+
+  return result
+}
+
+function filterSameValues(data) {
+  const result = {}
+
+  for (const [key, arr] of Object.entries(data)) {
+    if (Array.isArray(arr) && !arr.every((v) => v === arr[0])) {
+      result[key] = arr
+    }
+  }
+
+  return result
 }

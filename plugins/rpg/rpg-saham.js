@@ -129,11 +129,8 @@ Contoh Penggunaan:
       const filteredData = filterTimestampData(coinData.chart, range)
       const cleanedData = filterSameValues(filteredData)
 
-      console.log({ filteredData, cleanedData })
-
       if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
 
-      // Ambil nilai rata-rata per timestamp biar jadi angka tunggal
       const chartPoints = Object.values(cleanedData)
 
       const caption = `
@@ -165,10 +162,6 @@ async function calculateAverage(hargaOld, stockOld, hargaBaru, stockBaru) {
   let totalBiaya = hargaOld * stockOld + hargaBaru * stockBaru
   let totalStock = stockOld + stockBaru
   return totalStock === 0 ? 0 : totalBiaya / totalStock
-}
-
-function isNumber(value) {
-  return !isNaN(parseInt(value))
 }
 
 function toRupiah(number) {
