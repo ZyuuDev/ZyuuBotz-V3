@@ -129,6 +129,8 @@ Contoh Penggunaan:
       const filteredData = filterTimestampData(coinData.chart, range)
       const cleanedData = filterSameValues(filteredData)
 
+      console.log({ filteredData, cleanedData })
+
       if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
 
       // Ambil nilai rata-rata per timestamp biar jadi angka tunggal
