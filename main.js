@@ -327,7 +327,7 @@ if (jadibot) {
         continue
       }
 
-      await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`, m)
+      await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`)
       console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
       jadibot[id].aktif = true
       jadibot[id].lastConnected = Date.now()
