@@ -13,7 +13,7 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler } from "./plugins/jadibot/jadibot-main.js"
+import { ensureScheduler, makeChild, stopChild } from "./plugins/jadibot/jadibot-main.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -152,6 +152,38 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
     code = code?.match(/.{1,4}/g)?.join("-") || code
     console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)))
   }, 3000)
+}
+
+const jadibot = global.db.data.bots?.jadibot ?? {}
+if (jadibot) {
+  const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
+  if (_jadibot) {
+    for (let id of _jadibot) {
+      console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
+      const child = await makeChild(id)
+
+      let waitingPairAck = false
+      child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
+        if (connection === "close") {
+          const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
+          const isLoggedOut = code === DisconnectReason.loggedOut
+          if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
+            waitingPairAck = false
+            await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
+          }
+        }
+      })
+
+      if (!child?.__already && !child?.user?.id) {
+        return await stopChild(msisdn, "stopped")
+      }
+
+      await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`, m)
+      console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
+      jadibot[id].aktif = true
+      jadibot[id].lastConnected = Date.now()
+    }
+  }
 }
 
 loadPluginFiles(pluginFolder, pluginFilter, {
