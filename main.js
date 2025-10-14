@@ -13,7 +13,7 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler, makeChild, stopChild } from "./plugins/jadibot/jadibot-main.js"
+import { ensureScheduler, makeChild, stopChild, restartAfterPair } from "./plugins/jadibot/jadibot-main.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -312,25 +312,13 @@ global.reloadHandler = async function (restatConn) {
 
 await global.reloadHandler()
 
-const jadibot = global?.db?.data?.bots?.jadibot ?? {}
+let jadibot = global.db.data.bots.jadibot
 if (jadibot) {
   const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
   if (_jadibot) {
     for (let id of _jadibot) {
       console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
       const child = await makeChild(id)
-
-      let waitingPairAck = false
-      child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
-        if (connection === "close") {
-          const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
-          const isLoggedOut = code === DisconnectReason.loggedOut
-          if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
-            waitingPairAck = false
-            await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
-          }
-        }
-      })
 
       if (!child?.__already && !child?.user?.id) {
         await stopChild(msisdn, "stopped")
