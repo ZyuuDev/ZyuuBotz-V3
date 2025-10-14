@@ -154,40 +154,6 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
   }, 3000)
 }
 
-const jadibot = global?.db?.data?.bots?.jadibot ?? {}
-if (jadibot) {
-  const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
-  if (_jadibot) {
-    for (let id of _jadibot) {
-      console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
-      const child = await makeChild(id)
-
-      let waitingPairAck = false
-      child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
-        if (connection === "close") {
-          const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
-          const isLoggedOut = code === DisconnectReason.loggedOut
-          if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
-            waitingPairAck = false
-            await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
-          }
-        }
-      })
-
-      if (!child?.__already && !child?.user?.id) {
-        await stopChild(msisdn, "stopped")
-        console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
-        continue
-      }
-
-      await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`, m)
-      console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
-      jadibot[id].aktif = true
-      jadibot[id].lastConnected = Date.now()
-    }
-  }
-}
-
 loadPluginFiles(pluginFolder, pluginFilter, {
   logger: conn.logger,
   recursiveRead: true,
@@ -345,6 +311,40 @@ global.reloadHandler = async function (restatConn) {
 }
 
 await global.reloadHandler()
+
+const jadibot = global?.db?.data?.bots?.jadibot ?? {}
+if (jadibot) {
+  const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
+  if (_jadibot) {
+    for (let id of _jadibot) {
+      console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
+      const child = await makeChild(id)
+
+      let waitingPairAck = false
+      child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
+        if (connection === "close") {
+          const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
+          const isLoggedOut = code === DisconnectReason.loggedOut
+          if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
+            waitingPairAck = false
+            await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
+          }
+        }
+      })
+
+      if (!child?.__already && !child?.user?.id) {
+        await stopChild(msisdn, "stopped")
+        console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
+        continue
+      }
+
+      await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`, m)
+      console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
+      jadibot[id].aktif = true
+      jadibot[id].lastConnected = Date.now()
+    }
+  }
+}
 
 async function _quickTest() {
   let test = await Promise.all(
