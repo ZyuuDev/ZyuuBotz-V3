@@ -154,7 +154,7 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
   }, 3000)
 }
 
-const jadibot = global.db.data.bots?.jadibot ?? {}
+const jadibot = global?.db?.data?.bots?.jadibot ?? {}
 if (jadibot) {
   const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
   if (_jadibot) {
