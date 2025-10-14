@@ -175,7 +175,8 @@ if (jadibot) {
       })
 
       if (!child?.__already && !child?.user?.id) {
-        return await stopChild(msisdn, "stopped")
+        await stopChild(msisdn, "stopped")
+        return console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
       }
 
       await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`, m)
