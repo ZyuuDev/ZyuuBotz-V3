@@ -312,6 +312,7 @@ global.reloadHandler = async function (restatConn) {
 
 await global.reloadHandler()
 
+if (global.db.data == null) await global.loadDatabase()
 let jadibot = global.db.data.bots.jadibot
 if (jadibot) {
   const _jadibot = Object.keys(jadibot).find((key) => jadibot[key].aktif === true)
