@@ -12,9 +12,9 @@ let handler = async (m, { conn, senderKey, text }) => {
     to: id,
     chat: m.chat,
     catatan: text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan",
-    group: conn.getName(m.chat),
+    group: await conn.getName(m.chat),
   }
-  const caption = `*「 PROSES TRANSAKSI 」*\n\nTransaksi Oleh : ${conn.tagUser(senderKey)}\nUser : ${conn.tagUser(id)}\nWaktu : ${new Date(conn.prosesTransaksi[id].waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}\nGrup : ${conn.getName(m.chat)}\n\nCatatan : ${text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"}\n\n_Untuk menyelesaikan transaksi, silahkan kirim perintah_ *.done*`.trim()
+  const caption = `*「 PROSES TRANSAKSI 」*\n\nTransaksi Oleh : ${await conn.tagUser(senderKey)}\nUser : ${await conn.tagUser(id)}\nWaktu : ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date(conn.prosesTransaksi[id].waktu))}\n\nCatatan : ${text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"}\n\n_Untuk menyelesaikan transaksi, silahkan kirim perintah_ *.done*`.trim()
   m.reply(caption)
 }
 handler.help = ["proses"]

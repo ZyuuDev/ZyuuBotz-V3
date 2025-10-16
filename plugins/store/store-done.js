@@ -5,8 +5,8 @@ let handler = async (m, { conn }) => {
   let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
   if (!target) return m.reply("Tag User Yang Ingin Diselesaikan Transaksinya")
   const id = await checkUser(conn, target)
-  if (!conn.prosesTransaksi[id]) return m.reply(`User ${conn.tagUser(id)} Tidak Sedang Dalam Proses Transaksi`)
-  const caption = `*「 SELESAI TRANSAKSI 」*\n\nTransaksi Oleh : ${conn.tagUser(conn.prosesTransaksi[id].by)}\nUser : ${conn.tagUser(id)}\nWaktu Mulai : ${new Date(conn.prosesTransaksi[id].waktu).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}\nWaktu Selesai : ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}\nGrup : ${conn.prosesTransaksi[id].group}\n\nCatatan : ${conn.prosesTransaksi[id].catatan}\n\n_Transaksi Selesai_`.trim()
+  if (!conn.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(id)} Tidak Sedang Dalam Proses Transaksi`)
+  const caption = `*「 SELESAI TRANSAKSI 」*\n\nTransaksi Oleh : ${await conn.tagUser(conn.prosesTransaksi[id].by)}\nUser : ${await conn.tagUser(id)}\nWaktu Mulai : ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date(conn.prosesTransaksi[id].waktu))}\nWaktu Selesai : ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date())}\nGrup : ${conn.prosesTransaksi[id].group}\n\nCatatan : ${conn.prosesTransaksi[id].catatan}\n\n_Transaksi Selesai_`.trim()
   m.reply(caption)
   delete conn.prosesTransaksi[id]
 }
