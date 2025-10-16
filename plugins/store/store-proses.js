@@ -1,6 +1,6 @@
 import { checkUser } from "../../lib/checkUser.js"
 
-let handler = async (m, { conn, senderKey }) => {
+let handler = async (m, { conn, senderKey, text }) => {
   if (!conn.prosesTransaksi) conn.prosesTransaksi = {}
   let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
   if (!target) return m.reply("Tag User Yang Ingin Diproses Transaksinya")
