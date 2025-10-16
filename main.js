@@ -220,7 +220,13 @@ if (!opts["test"]) {
         await updateSaham()
         await newChartCrypto()
         await newChartSaham()
-        await checkGempa()
+
+        await checkGempa(global.conn)
+        if (global.conns.length > 0) {
+          for (let c of global.conns) {
+            await checkGempa(c)
+          }
+        }
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
       }, global.config.botKe * 2500 + 5000)
     },
@@ -231,10 +237,30 @@ if (!opts["test"]) {
     "* * * * *",
     async () => {
       await updateCrypto()
-      await checkSewa()
+
+      await checkSewa(global.conn)
+      if (global.conns.length > 0) {
+        for (let c of global.conns) {
+          await checkSewa(c)
+        }
+      }
+
       await checkPremium()
-      await openAndCloseGC()
-      await checkSholat()
+
+      await openAndCloseGC(global.conn)
+      if (global.conns.length > 0) {
+        for (let c of global.conns) {
+          await openAndCloseGC(c)
+        }
+      }
+
+      await checkSholat(global.conn)
+      if (global.conns.length > 0) {
+        for (let c of global.conns) {
+          await checkSholat(c)
+        }
+      }
+
       await ensureScheduler()
     },
     { scheduled: true, timezone: "Asia/Jakarta" }
@@ -320,6 +346,12 @@ if (jadibot) {
     for (let id of _jadibot) {
       console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
       const child = await makeChild(id)
+
+      if (jadibot[id].expired < Date.now()) {
+        console.log(chalk.redBright(`Masa aktif sesi jadibot ${id} telah berakhir, mohon perpanjang untuk dapat menggunakan layanan ini.`))
+        await stopChild(id, "expired")
+        continue
+      }
 
       if (!child?.__already && !child?.user?.id) {
         await stopChild(msisdn, "stopped")
