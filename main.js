@@ -354,7 +354,7 @@ if (jadibot) {
       }
 
       if (!child?.__already && !child?.user?.id) {
-        await stopChild(msisdn, "stopped")
+        await stopChild(id, "stopped")
         console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
         continue
       }
