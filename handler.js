@@ -1058,7 +1058,7 @@ export async function participantsUpdate({ id, participants, action }) {
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", senderKey.endsWith("@lid") ? name : "@" + senderKey.split("@")[0])
+          .replace("@user", senderKey.endsWith("@lid") ? name : await conn.tagUser(senderKey))
         this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
@@ -1077,7 +1077,7 @@ export async function participantsUpdate({ id, participants, action }) {
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", senderKey.endsWith("@lid") ? name : "@" + senderKey.split("@")[0])
+          .replace("@user", senderKey.endsWith("@lid") ? name : await conn.tagUser(senderKey))
         this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
@@ -1089,7 +1089,7 @@ export async function participantsUpdate({ id, participants, action }) {
       const senderKey = await checkUser(this, participants[0])
       if (!senderKey) return
 
-      text = text.replace("@user", senderKey.endsWith("@lid") ? this.getName(senderKey) : "@" + senderKey.split("@")[0])
+      text = text.replace("@user", senderKey.endsWith("@lid") ? this.getName(senderKey) : await this.tagUser(senderKey))
       if (chat.detect) this.reply(id, text, false)
       break
   }
@@ -1113,7 +1113,7 @@ export async function deleteUpdate(message) {
     await this.reply(
       msg.chat,
       `
-⧻Terdeteksi @${senderKey.endsWith("@lid") ? this.getName(senderKey) : "@" + senderKey.split("@")[0]} telah menghapus pesan
+⧻Terdeteksi @${senderKey.endsWith("@lid") ? this.getName(senderKey) : await this.tagUser(senderKey)} telah menghapus pesan
 Untuk mematikan fitur ini, ketik
 *.enable delete*
 `.trim(),

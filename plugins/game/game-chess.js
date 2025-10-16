@@ -52,7 +52,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
       gameData.black = black
       gameData.white = white
       chessData.currentTurn = white
-      return conn.reply(m.chat, `🙌 *Pemain yang telah bergabung:*\n${hasJoined.map((playerId) => `- @${playerId.split("@")[0]}`).join("\n")}\n\n*Hitam:* @${black.split("@")[0]}\n*Putih:* @${white.split("@")[0]}\n\nSilakan gunakan *'chess start'* untuk memulai permainan.`, m, {
+      return conn.reply(m.chat, `🙌 *Pemain yang telah bergabung:*\n${(await Promise.all(hasJoined.map(async (playerId) => `- ${await conn.tagUser(playerId)}`))).join("\n")}\n\n*Hitam:* ${await conn.tagUser(black)}\n*Putih:* ${await conn.tagUser(white)}\n\nSilakan gunakan *'chess start'* untuk memulai permainan.`, m, {
         mentions: hasJoined,
       })
     } else {
@@ -70,7 +70,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
       const fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
       chessData.fen = fen
       const encodedFen = encodeURIComponent(fen)
-      const giliran = `🎲 *Giliran:* Putih @${gameData.white.split("@")[0]}`
+      const giliran = `🎲 *Giliran:* Putih ${await conn.tagUser(gameData.white)}}`
       const flipParam = senderId === gameData.black ? "" : "&flip=true"
       const flipParam2 = senderId === gameData.black ? "" : "-flip"
       const boardUrl = `https://www.chess.com/dynboard?fen=${encodedFen}&board=graffiti&piece=graffiti&size=3&coordinates=inside${flipParam}`
@@ -105,7 +105,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     const chess = new Chess(fen)
     if (chess.isCheckmate()) {
       delete conn.chess[key]
-      return conn.reply(m.chat, `⚠️ *Game Checkmate.*\n🏳️ *Permainan catur dihentikan.*\n*Pemenang:* @${senderKey.split("@")[0]}`, m, {
+      return conn.reply(m.chat, `⚠️ *Game Checkmate.*\n🏳️ *Permainan catur dihentikan.*\n*Pemenang:* ${await conn.tagUser(senderKey)}`, m, {
         contextInfo: {
           mentionedJid: [senderKey],
         },
@@ -113,7 +113,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     }
     if (chess.isDraw()) {
       delete conn.chess[key]
-      return conn.reply(m.chat, `⚠️ *Game Draw.*\n🏳️ *Permainan catur dihentikan.*\n*Pemain:* ${hasJoined.map((playerId) => `- @${playerId.split("@")[0]}`).join("\n")}`, m, {
+      return conn.reply(m.chat, `⚠️ *Game Draw.*\n🏳️ *Permainan catur dihentikan.*\n*Pemain:* ${(await Promise.all(hasJoined.map(async (playerId) => `- ${await conn.tagUser(playerId)}`))).join("\n")}`, m, {
         contextInfo: {
           mentionedJid: hasJoined,
         },
@@ -132,7 +132,7 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     chessData.currentTurn = players[nextTurnIndex]
     const encodedFen = encodeURIComponent(chess.fen())
     const currentColor = chessData.currentTurn === gameData.white ? "Putih" : "Hitam"
-    const giliran = `🎲 *Giliran:* ${currentColor} @${chessData.currentTurn.split("@")[0]}\n\n${chess.getComment() || ""}`
+    const giliran = `🎲 *Giliran:* ${currentColor} ${await conn.tagUser(chessData.currentTurn)}\n\n${chess.getComment() || ""}`
     const flipParam = senderId === gameData.black ? "" : "&flip=true"
     const flipParam2 = senderId === gameData.black ? "" : "-flip"
     const boardUrl = `https://www.chess.com/dynboard?fen=${encodedFen}&board=graffiti&piece=graffiti&size=3&coordinates=inside${flipParam}`

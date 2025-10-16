@@ -10,7 +10,7 @@ handler.before = async function (m, { conn, senderKey }) {
     let tie = false
     if (senderKey == room.p2 && /^(acc(ept)?|terima|gas|oke?|tolak|gamau|nanti|ga(k.)?bisa)/i.test(m.text) && m.isGroup && room.status == "wait") {
       if (/^(tolak|gamau|nanti|ga(k.)?bisa)/i.test(m.text)) {
-        conn.reply(m.chat, `@${room.p2.split`@`[0]} menolak suit, suit dibatalkan`, m, {
+        conn.reply(m.chat, `${await conn.tagUser(room.p2)} menolak suit, suit dibatalkan`, m, {
           contextInfo: {
             mentionedJid: [room.p2],
           },
@@ -24,8 +24,8 @@ handler.before = async function (m, { conn, senderKey }) {
       conn.reply(
         m.chat,
         `Suit telah dikirimkan ke chat
-@${room.p.split`@`[0]} dan
-@${room.p2.split`@`[0]}
+${await conn.tagUser(room.p)} dan
+${await conn.tagUser(room.p2)}
 
 Silahkan pilih suit di chat masing"
 klik wa.me/${conn.user.jid.split`@`[0]}`,
@@ -38,11 +38,11 @@ klik wa.me/${conn.user.jid.split`@`[0]}`,
         delay(1500)
         await conn.reply(room.p2, `Silahkan pilih *batu/gunting/kertas*\n\nMenang +${room.poin}XP\nKalah -${room.poin_lose}XP`, null)
       }
-      room.waktu_milih = setTimeout(() => {
+      room.waktu_milih = setTimeout(async () => {
         if (!room.pilih && !room.pilih2) return conn.reply(m.chat, `Kedua pemain tidak niat main,\nSuit dibatalkan`, m)
         else if (!room.pilih || !room.pilih2) {
           win = !room.pilih ? room.p2 : room.p
-          conn.reply(m.chat, `@${(room.pilih ? room.p2 : room.p).split`@`[0]} tidak memilih suit, game berakhir`, m, {
+          conn.reply(m.chat, `${await conn.tagUser(room.pilih ? room.p2 : room.p)} tidak memilih suit, game berakhir`, m, {
             mentions: [room.pilih ? room.p2 : room.p],
           })
           user[win == room.p ? room.p : room.p2].exp += room.poin
@@ -86,8 +86,8 @@ klik wa.me/${conn.user.jid.split`@`[0]}`,
         `
                 _*Hasil Suit*_${tie ? "\nSERI" : ""}
 
-                @${room.p.split`@`[0]} (${room.text}) ${tie ? "" : room.p == win ? ` Menang \n+${room.poin}XP` : ` Kalah \n-${room.poin_lose}XP`}
-                @${room.p2.split`@`[0]} (${room.text2}) ${tie ? "" : room.p2 == win ? ` Menang \n+${room.poin}XP` : ` Kalah \n-${room.poin_lose}XP`}
+                ${await conn.tagUser(room.p)} (${room.text}) ${tie ? "" : room.p == win ? ` Menang \n+${room.poin}XP` : ` Kalah \n-${room.poin_lose}XP`}
+                ${await conn.tagUser(room.p2)} (${room.text2}) ${tie ? "" : room.p2 == win ? ` Menang \n+${room.poin}XP` : ` Kalah \n-${room.poin_lose}XP`}
                 `.trim(),
         null,
         {

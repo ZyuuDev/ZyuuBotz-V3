@@ -28,8 +28,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 │ • Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 │ • Verified : ${user?.verif ? "✅" : "❌"}
 │ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"}
-│ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan @${user.pacar.split("@")[0]} sejak ${dateTime(user.pacaranTime)}` : "Tidak ada"}
-└ • Link : https://wa.me/${quotedKey.split`@`[0]}
+└ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan ${await conn.tagUser(user.pacar)} sejak ${dateTime(user.pacaranTime)}` : "Tidak ada"}
 
 – RPG Info
 

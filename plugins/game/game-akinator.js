@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
       room[senderKey] = new Akinator({ region: "id" })
       await room[senderKey].start()
       let { question } = room[senderKey]
-      let txt = `🎮 *Akinator* 🎮\n\n@${senderKey.split("@")[0]}\n${question}\n\n`
+      let txt = `🎮 *Akinator* 🎮\n\n`
       txt += "🎮 _*Silahkan Jawab Dengan Cara:*_\n"
       txt += `_*Ya* - ${usedPrefix}answer 0_\n`
       txt += `_*Tidak* - ${usedPrefix}answer 1_\n`

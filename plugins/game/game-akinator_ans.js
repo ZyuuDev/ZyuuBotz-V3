@@ -12,7 +12,7 @@ let handler = async (m, { conn, usedPrefix, args, senderKey }) => {
     conn.sendFile(m.chat, guess.photo, "", cap, m)
     delete conn.akinator[senderKey]
   } else {
-    let txt = `🎮 *Akinator* 🎮\n\n@${senderKey.split("@")[0]}\n`
+    let txt = `🎮 *Akinator* 🎮\n\n`
     txt += `_step ${currentStep} ( ${progress.toFixed(2)} % )_\n\n${question}\n\n`
     txt += "🎮 _*Silahkan Jawab Dengan Cara:*_\n"
     txt += `_*Ya* - ${usedPrefix}answer 0_\n`

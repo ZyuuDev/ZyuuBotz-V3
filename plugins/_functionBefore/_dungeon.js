@@ -365,8 +365,8 @@ ${sw ? "➞ ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴀ sᴡᴏʀᴅ ʏᴇᴛ" : ""}${
  * @param {String} jid
  * @returns String
  */
-function M(jid) {
-  return "@" + jid.split("@")[0]
+async function M(jid) {
+  return await conn.tagUser(jid)
 }
 
 /**

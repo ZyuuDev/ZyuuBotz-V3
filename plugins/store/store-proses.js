@@ -14,7 +14,7 @@ let handler = async (m, { conn, senderKey, text }) => {
     catatan: text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan",
     group: await conn.getName(m.chat),
   }
-  const caption = `*「 PROSES TRANSAKSI 」*\n\nTransaksi Oleh : ${await conn.tagUser(senderKey)}\nUser : ${await conn.tagUser(id)}\nWaktu : ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date(conn.prosesTransaksi[id].waktu))}\n\nCatatan : ${text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"}\n\n_Untuk menyelesaikan transaksi, silahkan kirim perintah_ *.done*`.trim()
+  const caption = `*「 PROSES TRANSAKSI 」*\n\nTransaksi Oleh : ${await conn.tagUser(senderKey)}\nUser : ${await conn.tagUser(id)}\nWaktu : ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(conn.prosesTransaksi[id].waktu))}\n\nCatatan : ${text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"}\n\n_Untuk menyelesaikan transaksi, silahkan kirim perintah_ *.done*`.trim()
   m.reply(caption)
 }
 handler.help = ["proses"]

@@ -10,7 +10,7 @@ export async function before(m, { senderKey, conn }) {
     conn.readAndComposing(m)
     await m.reply(
       `
-@${senderKey.split("@")[0]} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
+${await conn.tagUser(senderKey)} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
 Selama ${(new Date() - user.afk).toTimeString()}
 `.trim(),
       false,
