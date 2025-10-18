@@ -22,11 +22,14 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
       txt += `_*Mungkin* - ${usedPrefix}answer 3_\n`
       txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_\n\n`
       txt += `*${usedPrefix + command} end* untuk keluar dari sesi Akinator`
+
+      aki.currentStep = 0
+
       room[senderKey].chat = await conn.reply(m.chat, txt, m)
       room[senderKey].waktu = setTimeout(() => {
         conn.reply(m.chat, `Waktu Memilih Akinator Habis`, room[senderKey].chat)
         delete conn.akinator[senderKey]
-      }, 60000)
+      }, 5 * 60000)
       break
     default:
       let cap = "Akinator adalah sebuah permainan dan aplikasi perangkat bergerak yang berupaya menebak secara rinci dan pasti isi pikiran pengguna permainan ini melalui serentetan pertanyaan.\n\n"

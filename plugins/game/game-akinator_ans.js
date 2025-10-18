@@ -24,11 +24,13 @@ let handler = async (m, { conn, usedPrefix, args, senderKey }) => {
     txt += `_*Mungkin* - ${usedPrefix}answer 3_\n`
     txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_`
 
+    aki.currentStep += 1
+
     conn.akinator[senderKey].chat = await conn.reply(m.chat, txt, m, { mentions: [senderKey] })
     conn.akinator[senderKey].waktu = setTimeout(() => {
       conn.reply(m.chat, `Waktu Memilih Akinator Habis`, conn.akinator[senderKey].chat)
       delete conn.akinator[senderKey]
-    }, 60000)
+    }, 5 * 60000)
   }
 }
 handler.command = /^(answer)$/i
