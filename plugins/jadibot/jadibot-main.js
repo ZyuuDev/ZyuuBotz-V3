@@ -210,7 +210,7 @@ async function stopChild(num, reason = "stopped") {
       }
     })
   }
-  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh owner/sistem, mau jadibot lagi? Chat Owner Saja Atau bisa otomatis dengan cara Ketik \n*.jadibot 628xxxxxxx*\n\n_Terimakasih sudah sewa jadibot_`
+  const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh sistem, untuk mengaktifkan kembali ketik \n*.jadibot 628xxxxxxx*\n\n_Terimakasih sudah sewa jadibot_`
   try {
     await (global.conn || global?.primaryConn || global?.mainConn)?.sendMessage(`${msisdn}@s.whatsapp.net`, { text: txt })
   } catch {}
