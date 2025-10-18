@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
       room[senderKey] = new Akinator({ region: "id" })
       await room[senderKey].start()
       let { question } = room[senderKey]
-      let txt = `🎮 *Akinator* 🎮\n\n`
+      let txt = `🎮 *Akinator* 🎮\n\n${question}\n\n`
       txt += "🎮 _*Silahkan Jawab Dengan Cara:*_\n"
       txt += `_*Ya* - ${usedPrefix}answer 0_\n`
       txt += `_*Tidak* - ${usedPrefix}answer 1_\n`
@@ -22,7 +22,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
       txt += `_*Mungkin* - ${usedPrefix}answer 3_\n`
       txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_\n\n`
       txt += `*${usedPrefix + command} end* untuk keluar dari sesi Akinator`
-      room[senderKey].chat = await conn.reply(m.chat, txt, m, { mentions: [senderKey] })
+      room[senderKey].chat = await conn.reply(m.chat, txt, m)
       room[senderKey].waktu = setTimeout(() => {
         conn.reply(m.chat, `Waktu Memilih Akinator Habis`, room[senderKey].chat)
         delete conn.akinator[senderKey]
