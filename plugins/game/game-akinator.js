@@ -23,7 +23,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
       txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_\n\n`
       txt += `*${usedPrefix + command} end* untuk keluar dari sesi Akinator`
 
-      room[senderKey].currentStep = 0
+      room[senderKey].currentStep = 1
 
       room[senderKey].chat = await conn.reply(m.chat, txt, m)
       room[senderKey].waktu = setTimeout(() => {
