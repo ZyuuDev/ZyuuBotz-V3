@@ -29,9 +29,9 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     }
   }
 }
-handler.help = ["addlist"]
+handler.help = ["updatelist"]
 handler.tags = ["store"]
-handler.command = /^(add(store|list))$/i
+handler.command = /^(update(store|list))$/i
 
 handler.group = true
 handler.admin = true
