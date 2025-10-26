@@ -1,7 +1,7 @@
 import { makeChild, stopChild, restartAfterPair, normalizeMsisdn, canon } from "./jadibot-main.js"
 import { DisconnectReason } from "@whiskeysockets/baileys"
 
-let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
+let handler = async (m, { conn, text, usedPrefix, senderKey, isMods }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
@@ -15,14 +15,10 @@ let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
   }
 
-  if (!isMods && !user.jadibotList.find((v) => v.nomor === msisdn)) return conn.reply(m.chat, `Kamu tidak memiliki akses untuk menghubungi jadibot dengan nomor ${msisdn}`, m)
+  const bot = global.db.data.bots
 
-  const bot = global.db.data.bots || {}
-
-  if (bot.jadibot[msisdn]?.expiredAt && bot.jadibot[msisdn].expiredAt < Date.now()) {
-    await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah kadaluarsa. Silahkan daftar ulang dengan perintah\n*${usedPrefix}jadibot 62xxxxxxxxxx*.`, m)
-    return await stopChild(msisdn, "expired")
-  }
+  if (!bot.jadibot[msisdn]) return conn.reply(m.chat, `Data jadibot ${canon(msisdn)} tidak ditemukan.`, m)
+  if (!isMods && bot.jadibot[msisdn].owner !== senderKey) return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${canon(msisdn)}`, m)
 
   const child = await makeChild(msisdn)
 
@@ -35,8 +31,8 @@ let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
         waitingPairAck = false
         await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
       } else if (isLoggedOut) {
-        await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah keluar (logged out). Silahkan daftar ulang dengan perintah yang sama.`, m)
-        await stopChild(msisdn, "logged out")
+        await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah keluar (logged out). Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
+        await stopChild(msisdn, "stopped")
       }
     }
   })
@@ -45,7 +41,7 @@ let handler = async (m, { conn, text, usedPrefix, user, isMods }) => {
     await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${canon(msisdn)} sebagai ${child.user?.id}`, m)
   } else {
     await conn.reply(m.chat, `Gagal menyambungkan sesi ${canon(msisdn)}. Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
-    await stopChild(msisdn, "failed")
+    await stopChild(msisdn, "stopped")
   }
 }
 

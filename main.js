@@ -341,7 +341,7 @@ await global.reloadHandler()
 if (global.db.data == null) await global.loadDatabase()
 let jadibot = global.db.data.bots.jadibot
 if (jadibot) {
-  const _jadibot = Object.keys(jadibot)
+  const _jadibot = Object.keys(jadibot).filter((id) => jadibot[id].aktif)
   if (_jadibot) {
     for (let id of _jadibot) {
       console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))

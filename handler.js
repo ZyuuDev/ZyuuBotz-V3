@@ -229,7 +229,6 @@ export async function handler(chatUpdate) {
           if (!("invest" in user)) user.invest = {}
           if (!("saham" in user)) user.saham = {}
           if (!("task" in user)) user.task = {}
-          if (!("jadibotList" in user)) user.jadibotList = []
           if (!("historyTrx" in user)) user.historyTrx = []
           if (!("rumah" in user)) user.rumah = {}
           if (!isNumber(user.premiumTime)) user.premiumTime = 0
@@ -399,7 +398,6 @@ export async function handler(chatUpdate) {
             saham: {},
             task: {},
             historyTrx: [],
-            jadibotList: [],
             rumah: {},
             premiumTime: 0,
           }

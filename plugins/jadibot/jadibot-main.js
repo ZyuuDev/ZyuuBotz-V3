@@ -37,7 +37,7 @@ Cara Penggunaan - JadiBot
 
 - Untuk melihat daftar nomor yang tersambung, ketik:
 > ${usedPrefix}listjadibot
-`
+`.trim()
     return conn.reply(m.chat, caption.trim(), m)
   }
 
@@ -46,17 +46,21 @@ Cara Penggunaan - JadiBot
     .split(/\s+/)
   const msisdn = normalizeMsisdn(parts[0] || "")
 
-  const bot = global.db.data.bots || {}
-
   if (!msisdn) {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx \n\nAtau\n${usedPrefix + command} help`, m)
   }
 
-  if (user.limitjb < 1) {
-    return conn.reply(m.chat, `Limit jadibot kamu habis. silahkan beli terlebih dahulu, dengan command\n*${usedPrefix}buylimitjb 10d*`, m)
+  const bot = global.db.data.bots
+
+  if (bot.jadibot?.[msisdn]) {
+    if (!isMods && bot.jadibot[msisdn].owner !== senderKey) return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${msisdn}`, m)
   } else {
-    user.limitjb -= 1
-    await conn.reply(m.chat, `Berhasil menggunakan 1 limit jadibot, Sisa limit jadibot kamu ${user.limitjb}JB`, m)
+    if (user.limitjb < 1) {
+      return conn.reply(m.chat, `Limit jadibot kamu habis. silahkan beli terlebih dahulu, dengan command\n*${usedPrefix}buylimitjb 10d*`, m)
+    } else {
+      user.limitjb -= 1
+      await conn.reply(m.chat, `Berhasil menggunakan 1 limit jadibot, Sisa limit jadibot kamu ${user.limitjb}JB`, m)
+    }
   }
 
   global.lastJadiBotChat = m.chat
@@ -94,8 +98,7 @@ WA → Perangkat Tertaut → *Tautkan dengan nomor telepon*.
 Setelah benar, koneksi akan restart otomatis lalu bot kirim *SUKSES*.
 Masa aktif hingga: ${new Date(expired).toLocaleString("id-ID")}`
     await conn.reply(m.chat, msg, m)
-    user.jadibotList.push({ nomor: canon(msisdn), expired: expired })
-    bot.jadibot[msisdn] = { expiredAt: expired, owner: senderKey, aktif: true }
+    bot.jadibot[msisdn] = { expiredAt: expired, owner: senderKey, aktif: true, connectedAt: Date.now() }
   } catch (e) {
     const sc = e?.output?.statusCode || e?.data?.statusCode
     await conn.reply(m.chat, `Gagal ambil pairing code${sc ? ` (HTTP ${sc})` : ""}:\n${e?.message || e}`, m)
@@ -204,11 +207,6 @@ async function stopChild(num, reason = "stopped") {
 
   if (reason === "expired") {
     delete bot.jadibot[msisdn]
-    Object.values(global.db.data.users).map((u) => {
-      if (u.jadibotList && u.jadibotList.find((v) => v.nomor === msisdn)) {
-        u.jadibotList = u.jadibotList.filter((v) => v.nomor !== msisdn)
-      }
-    })
   }
   const txt = reason === "expired" ? `Masa aktif jadibot telah habis. jadibot ini telah dimatikan otomatis oleh sistem.\n_Terimakasih sudah sewa jadibot_` : `Bot Telah dimatikan oleh sistem, untuk mengaktifkan kembali ketik \n*.jadibot 628xxxxxxx*\n\n_Terimakasih sudah sewa jadibot_`
   try {
@@ -318,6 +316,7 @@ async function restartAfterPair({ msisdn, m, conn, why = "" }) {
 async function ensureScheduler() {
   try {
     const bot = global.db.data.bots || {}
+    const now = Date.now()
     if (bot.jadibot) {
       for (const k of Object.keys(bot.jadibot)) {
         const exp = Number(bot.jadibot[k].expiredAt || 0)
