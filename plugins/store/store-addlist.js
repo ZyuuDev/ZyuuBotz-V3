@@ -3,8 +3,8 @@ import uploadFile from "../../lib/uploadFile.js"
 let handler = async (m, { conn, text, command, usedPrefix }) => {
   let store = global.db.data.chats[m.chat].store
   let [cmdRaw, captionRaw] = text.split("@")
-  const cmd = cmdRaw.trim()
-  const caption = captionRaw.trim()
+  const cmd = (cmdRaw || "").trim()
+  const caption = (captionRaw || "").trim()
   if (!cmd) return m.reply(`Masukan nama command! \n\nContoh : \n${usedPrefix + command} diamond`)
   if (typeof store[cmd] !== "undefined") return m.reply("Command tersebut telah ada!")
   let q = m.quoted ? m.quoted : m
