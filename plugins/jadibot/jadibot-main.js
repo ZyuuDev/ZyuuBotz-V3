@@ -10,7 +10,7 @@ import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysV
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
 
-let handler = async (m, { conn, text, usedPrefix, user, senderKey, command }) => {
+let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMods }) => {
   if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
     return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
   }
