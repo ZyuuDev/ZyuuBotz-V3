@@ -3,12 +3,13 @@ import { Instagram } from "../../lib/scrape.js"
 const ig = new Instagram()
 export async function before(m, { senderKey, conn }) {
   if (m.sender.endsWith("@newsletter")) return !0
+  if (!conn.ai) conn.ai = {}
   let user = global.db.data.users[senderKey]
   let chat = global.db.data.chats[m.chat]
 
   if (!m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
-  // if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
+  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
 
   let text = m.text.replace(/\n+/g, " ")
   const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false

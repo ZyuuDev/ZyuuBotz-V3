@@ -76,5 +76,11 @@
     "description": "cari foto di pinterest",
     "example": "carikan saya foto elaina",
     "format": "[.pinterest NAMA FOTO]"
+  },
+  {
+    "name": "kick",
+    "description": "kick orang dari grup",
+    "example": "kick dia dari grup",
+    "format": "[.kick QUOTED_MESSAGE]"
   }
 ]
