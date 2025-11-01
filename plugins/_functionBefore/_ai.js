@@ -13,6 +13,7 @@ export async function before(m, { conn, senderKey }) {
   if (m.sender.endsWith("@newsletter")) return !0
   if (!conn.ai) conn.ai = {}
 
+  if (m.fromMe) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
   if (m.isGroup) {
     const chat = global.db.data.chats[m.chat]
