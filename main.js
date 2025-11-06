@@ -309,6 +309,7 @@ global.reloadHandler = async function (restatConn) {
     })
     isInit = true
   }
+
   if (!isInit) {
     conn.ev.off("messages.upsert", conn.handler)
     conn.ev.off("group-participants.update", conn.participantsUpdate)
@@ -316,11 +317,13 @@ global.reloadHandler = async function (restatConn) {
     conn.ev.off("connection.update", conn.connectionUpdate)
     conn.ev.off("creds.update", conn.credsUpdate)
   }
+
   conn.spromote = "@user sekarang admin!"
   conn.sdemote = "@user sekarang bukan admin!"
   conn.welcome = "Hallo @user Selamat datang di @subject\n\n@desc"
   conn.bye = "Selamat tinggal @user"
   conn.sRevoke = "Link group telah diubah ke \n@revoke"
+
   conn.handler = handler.handler.bind(global.conn)
   conn.participantsUpdate = handler.participantsUpdate.bind(global.conn)
   conn.onDelete = handler.deleteUpdate.bind(global.conn)

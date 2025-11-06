@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 ❃ Open In Enkanetwork : https://enka.network/u/${text}
 `.trim()
-    let screenshot = await screenshotWeb(`https://enka.network/u/${text}`, { width: 1024, height: 2236 }, 2000)
+    let screenshot = global.API("ryhar", "/api/tools/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
     let { filename } = await conn.getFile(screenshot, true)
     let image = await Jimp.read(filename)
     // x, y, width, height

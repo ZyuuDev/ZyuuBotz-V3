@@ -669,12 +669,12 @@ export async function handler(chatUpdate) {
 
     const groupMetadata = (m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
     const participants = (m.isGroup ? groupMetadata.participants : []) || []
-    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.id) === m.sender) : {}) || {}
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber || u.id) === m.sender) : {}) || {}
     const bot =
       (m.isGroup
         ? participants.find((u) => {
-            const idBot = this.decodeJid(u.id)
-            return idBot === (idBot.endsWith("lid") ? this.decodeJid(this.user.lid) : this.decodeJid(this.user.jid))
+            const idBot = this.decodeJid(u.phoneNumber || u.id)
+            return idBot === this.decodeJid(this.user.id)
           })
         : {}) || {}
     const isRAdmin = user?.admin == "superadmin" || false
@@ -1025,17 +1025,8 @@ export async function handler(chatUpdate) {
 }
 
 export async function participantsUpdate({ id, participants, action }) {
-  if (opts["self"]) return
-  if (this.isInit) return
   let chat = global.db.data.chats[id] || {}
   let text = ""
-  let d = new Date(new Date() + 3600000)
-  let locale = "id"
-  let date = d.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
 
   switch (action) {
     case "add": {
@@ -1052,11 +1043,11 @@ export async function participantsUpdate({ id, participants, action }) {
         let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : this.getName(user)
         let pp = await this.profilePictureUrl(user, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
-        text = chat.sWelcome || this.welcome || this.welcome || "Welcome, @user"
+        text = chat.sWelcome || this.welcome || "Welcome, @user"
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", senderKey.endsWith("@lid") ? name : await conn.tagUser(senderKey))
+          .replace("@user", await conn.tagUser(senderKey))
         this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
@@ -1075,7 +1066,7 @@ export async function participantsUpdate({ id, participants, action }) {
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", senderKey.endsWith("@lid") ? name : await conn.tagUser(senderKey))
+          .replace("@user", await conn.tagUser(senderKey))
         this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
@@ -1087,7 +1078,7 @@ export async function participantsUpdate({ id, participants, action }) {
       const senderKey = await checkUser(this, participants[0])
       if (!senderKey) return
 
-      text = text.replace("@user", senderKey.endsWith("@lid") ? this.getName(senderKey) : await this.tagUser(senderKey))
+      text = text.replace("@user", await this.tagUser(senderKey))
       if (chat.detect) this.reply(id, text, false)
       break
   }
@@ -1111,7 +1102,7 @@ export async function deleteUpdate(message) {
     await this.reply(
       msg.chat,
       `
-⧻Terdeteksi @${senderKey.endsWith("@lid") ? this.getName(senderKey) : await this.tagUser(senderKey)} telah menghapus pesan
+⧻Terdeteksi @${await this.tagUser(senderKey)} telah menghapus pesan
 Untuk mematikan fitur ini, ketik
 *.enable delete*
 `.trim(),

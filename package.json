@@ -23,7 +23,7 @@
     "@bochilteam/scraper": "^4.2.3",
     "@google/generative-ai": "^0.11.3",
     "@shineiichijo/nhentai-ts": "^1.0.3",
-    "@whiskeysockets/baileys": "^6.7.20",
+    "@whiskeysockets/baileys": "^7.0.0-rc.6",
     "@zanixongroup/uploader": "^1.11.6",
     "archiver": "^7.0.1",
     "awesome-phonenumber": "^2.68.0",
