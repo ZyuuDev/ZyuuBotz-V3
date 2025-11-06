@@ -669,7 +669,7 @@ export async function handler(chatUpdate) {
 
     const groupMetadata = (m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
     const participants = (m.isGroup ? groupMetadata.participants : []) || []
-    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber || u.id) === m.sender) : {}) || {}
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber || u.id) === senderKey) : {}) || {}
     const bot =
       (m.isGroup
         ? participants.find((u) => {
@@ -969,7 +969,9 @@ export async function handler(chatUpdate) {
     }
     let user,
       stats = global.db.data.stats
+
     let senderKey = await checkUser(this, m.sender)
+
     if (m) {
       if (senderKey && (user = global.db.data.users[senderKey])) {
         user.exp += m.exp
