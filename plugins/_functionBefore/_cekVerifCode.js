@@ -1,5 +1,5 @@
 export async function before(m, { senderKey, conn }) {
-  if (m.sender.endsWith("@newsletter")) return !0
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.verif) conn.verif = {}
   if (!(senderKey in conn.verif) || m.fromMe) return
 

@@ -1,5 +1,5 @@
 export async function before(m, { conn }) {
-  if (m.sender.endsWith("@newsletter")) return !0
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!m.isGroup || m.fromMe) return
   let chat = global.db.data.chats[m.chat]
   if (!chat.viewOnce && (m.mtype == "viewOnceMessageV2" || m.mtype.hasOwnProperty("viewOnce"))) {

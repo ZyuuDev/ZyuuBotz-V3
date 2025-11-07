@@ -1,8 +1,8 @@
 import { checkUser } from "../../lib/checkUser.js"
 
 export async function before(m, { senderKey, conn }) {
-  if (m.sender.endsWith("@newsletter")) return !0
   if (m.fromMe || !m.isGroup) return
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!m.text && !/sticker|image/i.test(m.mediaType)) return
   let user = global.db.data.users[senderKey]
 

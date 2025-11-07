@@ -1,5 +1,5 @@
 export async function before(m, { isBotAdmin, senderKey, conn }) {
-  if (m.sender.endsWith("@newsletter")) return !0
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe || !m.isGroup) return
   const chat = global.db.data.chats[m.chat]
   const isForwarded = m.mtype === "groupStatusMentionMessage" || (m.quoted && m.quoted.mtype === "groupStatusMentionMessage") || (m.message && m.message.groupStatusMentionMessage) || (m.message && m.message.protocolMessage && m.message.protocolMessage.type === 25)

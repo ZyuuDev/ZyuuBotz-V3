@@ -1,5 +1,5 @@
 export async function before(m) {
-  if (m.sender.endsWith("@newsletter")) return !0
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   let crypto = global.db.data.bots.invest.item
   let saham = global.db.data.bots.saham.item
   Object.keys(crypto).forEach((key) => {
