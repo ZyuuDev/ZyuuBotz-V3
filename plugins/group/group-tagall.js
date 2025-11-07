@@ -1,12 +1,12 @@
-let handler = async(m, { conn, usedPrefix, text, participants }) => {
-    let teks = `${text ? text: '*––––––『 TAG All 』––––––*'}\n\n${readMore}`
-    for (let mem of participants) {
-        teks += `\n@${mem.id.split('@')[0]}`
-    }
-    await conn.sendMessage(m.chat, { text: teks, mentions: participants.map(a => a.id) })
+let handler = async (m, { conn, usedPrefix, text, participants }) => {
+  let teks = `${text ? text : "*––––––『 TAG All 』––––––*"}\n\n${readMore}`
+  for (let mem of participants) {
+    teks += `\n@${mem.id.split("@")[0]}`
+  }
+  await conn.sendMessage(m.chat, { text: teks, mentions: participants.map((a) => a.id) })
 }
-handler.help = ['tagall']
-handler.tags = ['group']
+handler.help = ["tagall"]
+handler.tags = ["group"]
 handler.command = /^(tagall|all)$/i
 
 handler.group = true
