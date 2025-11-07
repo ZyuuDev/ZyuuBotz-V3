@@ -1,4 +1,4 @@
-export async function before(m, { isAdmin, isBotAdmin, conn }) {
+export async function before(m, { isAdmin, isBotAdmin, conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe || !m.isGroup) return
   let chat = global.db.data.chats[m.chat]

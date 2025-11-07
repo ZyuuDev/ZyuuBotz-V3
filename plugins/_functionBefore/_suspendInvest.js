@@ -1,4 +1,4 @@
-export async function before(m) {
+export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   let crypto = global.db.data.bots.invest.item
   let saham = global.db.data.bots.saham.item

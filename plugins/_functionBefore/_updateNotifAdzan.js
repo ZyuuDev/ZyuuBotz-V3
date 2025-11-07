@@ -1,6 +1,6 @@
 import { jadwalSholat } from "../../lib/scrape.js"
 
-export async function before(m, { conn }) {
+export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   const groups = Object.entries(conn.chats)
     .filter(([jid, chat]) => jid.endsWith("@g.us") && chat.isChats && !chat.metadata?.read_only && !chat.metadata?.announce && !chat.isCommunity && !chat.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce)

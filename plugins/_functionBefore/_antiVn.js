@@ -1,4 +1,4 @@
-export async function before(m, { conn, isAdmin, isBotAdmin }) {
+export async function before(m, { conn, isAdmin, isBotAdmin, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe || !m.isGroup) return
   let isVn = m.mtype

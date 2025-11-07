@@ -1,7 +1,6 @@
 import { generateWAMessage, proto } from "@whiskeysockets/baileys"
 import { checkUser } from "../../lib/checkUser.js"
 export async function before(m, chatUpdate) {
-  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   try {
     const senderKey = await checkUser(this, m.sender)
     if (m.fromMe) return
