@@ -1,4 +1,5 @@
 import { areJidsSameUser } from "@whiskeysockets/baileys"
+import { use } from "react"
 
 let handler = async (m, { conn, args, isBotAdmin }) => {
   let group = m.chat
@@ -8,8 +9,8 @@ let handler = async (m, { conn, args, isBotAdmin }) => {
   if (!groupMetadata) return m.reply("groupMetadata is undefined :\\")
   if (!("participants" in groupMetadata)) return m.reply("participants is not defined :(")
   let bot = groupMetadata.participants.find((user) => {
-    const userId = conn.decodeJid(user.phoneNumber)
-    return areJidsSameUser(userId, conn.user.id)
+    const userId = conn.decodeJid(user.id)
+    return areJidsSameUser(userId, userId.includes("lid") ? conn.decodeJid(conn.user.lid) : conn.decodeJid(conn.user.jid))
   })
   if (!bot) return m.reply("Aku tidak ada di grup itu :(")
   if (!bot.admin) return m.reply("Aku bukan admin T_T")

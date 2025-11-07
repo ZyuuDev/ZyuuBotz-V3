@@ -46,13 +46,7 @@ ${usedPrefix + command} demote @user`.trim(),
   if (act)
     return conn.participantsUpdate({
       id: m.chat,
-      participants: part.map((v) => {
-        return {
-          id: v,
-          phoneNumber: v,
-          admin: act == "promote" ? "superadmin" : "admin",
-        }
-      }),
+      participants: part,
       action: act,
     })
 }

@@ -669,12 +669,12 @@ export async function handler(chatUpdate) {
 
     const groupMetadata = (m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
     const participants = (m.isGroup ? groupMetadata.participants : []) || []
-    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber || u.id) === senderKey) : {}) || {}
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.id) === m.sender) : {}) || {}
     const bot =
       (m.isGroup
         ? participants.find((u) => {
-            const idBot = this.decodeJid(u.phoneNumber || u.id)
-            return idBot === this.decodeJid(this.user.id)
+            const idBot = this.decodeJid(u.id)
+            return idBot === (idBot.includes("lid") ? this.decodeJid(this.user.lid) : this.decodeJid(this.user.jid))
           })
         : {}) || {}
     const isRAdmin = user?.admin == "superadmin" || false
@@ -1035,7 +1035,7 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
+        const senderKey = await checkUser(this, user)
         if (!senderKey) continue
         if (chat.member[senderKey]) chat.member[senderKey].joined = Date.now()
 
@@ -1059,7 +1059,7 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
+        const senderKey = await checkUser(this, user)
         if (!senderKey) continue
 
         let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : await this.getName(senderKey)
@@ -1078,7 +1078,7 @@ export async function participantsUpdate({ id, participants, action }) {
       text = chat.sPromote || this.spromote || this.spromote || "@user ```is now Admin```"
     case "demote":
       if (!text) text = chat.sDemote || this.sdemote || this.sdemote || "@user ```is no longer Admin```"
-      const senderKey = await checkUser(this, participants[0].phoneNumber || participants[0].id)
+      const senderKey = await checkUser(this, participants[0])
       if (!senderKey) return
 
       text = text.replace("@user", await this.tagUser(senderKey))
