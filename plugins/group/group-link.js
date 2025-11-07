@@ -1,5 +1,4 @@
 import { areJidsSameUser } from "@whiskeysockets/baileys"
-import { use } from "react"
 
 let handler = async (m, { conn, args, isBotAdmin }) => {
   let group = m.chat
