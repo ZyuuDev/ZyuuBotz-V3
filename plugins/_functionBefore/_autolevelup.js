@@ -7,7 +7,7 @@ export async function before(m, { conn, senderKey }) {
   let chat = global.db.data.chats[m.chat]
   if (m.fromMe || !m.isGroup || chat?.mute || chat?.isBanned || user?.[senderKey]?.banned) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
-  if (chat.autolevelup || user[senderKey].autolevelup) {
+  if (chat.autolevelup || user[senderKey]?.autolevelup) {
     if (canLevelUp(user[senderKey]?.level || 0, user[senderKey]?.exp || 0, 38)) {
       await conn.readAndComposing(m)
 
