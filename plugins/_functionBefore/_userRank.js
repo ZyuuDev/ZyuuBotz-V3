@@ -2,6 +2,7 @@ export async function before(m, { senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe) return
   let user = global.db.data.users[senderKey]
+  if (!user) return
   if (user.historyTrx.length < 0) return
   let totalSpend = user.historyTrx.reduce((a, c) => {
     return a + Number(c.nominal)

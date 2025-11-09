@@ -5,6 +5,9 @@ export async function before(m, chatUpdate) {
     const senderKey = await checkUser(this, m.sender)
     if (m.fromMe) return
     const user = global.db.data.users[senderKey]
+
+    if (!user) return
+
     const isMods = [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
     const isOwner = m.fromMe || isMods || [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
     const isPrems = isOwner || new Date() - user.premiumTime < 0

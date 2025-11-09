@@ -4,6 +4,8 @@ export async function before(m, { senderKey }) {
 
   let user = global.db.data.users[senderKey]
 
+  if (!user) return
+
   //Sword
   if (user.sword > 0) {
     if (user.sworddurability < 1) {
