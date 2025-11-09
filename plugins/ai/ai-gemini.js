@@ -1,29 +1,38 @@
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import { GoogleGenAI } from "@google/genai"
 import fs from "fs"
-let genAI = new GoogleGenerativeAI(process.env.GEMINI_APIKEY)
 
-let handler = async (m, { conn, usedPrefix, command, text }) => {
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_APIKEY })
+
+const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
   try {
     if (!text) return m.reply(`Masukan prompt! \n\nContoh: \n${usedPrefix + command} apakah hari ini bakal cerah?`)
-    await conn.loading(m, conn)
-    let q = m.quoted ? m.quoted : m
-    let mime = (q.msg || q).mimetype || ""
-    if (mime) {
-      let download = await q.download(true)
-      let model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
-      let image = {
-        inlineData: {
-          data: Buffer.from(fs.readFileSync(download)).toString("base64"),
-          mimeType: "image/png",
-        },
+
+    if (!conn.gemini) conn.gemini = {}
+
+    if (!(senderKey in conn.gemini)) {
+      conn.gemini[senderKey] = {
+        timeOut: setTimeout(() => {
+          delete conn.gemini[senderKey]
+        }, 600000),
+        history: [],
       }
-      let result = await model.generateContent([text, image])
-      m.reply(result.response.text(), false, false, { smlcap: false })
     } else {
-      let model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
-      let result = await model.generateContent(text)
-      m.reply(result.response.text(), false, false, { smlcap: false })
+      clearTimeout(conn.gemini[senderKey].timeOut)
     }
+
+    await conn.loading(m, conn)
+
+    const chat = ai.chats.create({
+      model: "gemini-2.0-flash",
+      history: conn.gemini[senderKey].history,
+    })
+
+    const response = await chat.sendMessage({
+      message: text,
+    })
+    conn.gemini[senderKey].history.push({ role: "user", parts: [{ text: text }] })
+    conn.gemini[senderKey].history.push({ role: "model", parts: [{ text: response.text }] })
+    m.reply(response.text, false, false, { smlcap: false })
   } finally {
     await conn.loading(m, conn, true)
   }

@@ -21,7 +21,7 @@
   "dependencies": {
     "@aqul/akinator-api": "^3.0.1",
     "@bochilteam/scraper": "^4.2.3",
-    "@google/generative-ai": "^0.11.3",
+    "@google/genai": "^1.29.0",
     "@shineiichijo/nhentai-ts": "^1.0.3",
     "@whiskeysockets/baileys": "^6.7.21",
     "@zanixongroup/uploader": "^1.11.6",
