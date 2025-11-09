@@ -8,8 +8,8 @@ export async function before(m, { conn, senderKey }) {
   if (m.fromMe || !m.isGroup || chat?.mute || chat?.isBanned || user?.[senderKey]?.banned) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
   if (chat.autolevelup || user[senderKey].autolevelup) {
-    if (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) {
-      conn.readAndComposing(m)
+    if (canLevelUp(user[senderKey]?.level || 0, user[senderKey]?.exp || 0, 38)) {
+      await conn.readAndComposing(m)
 
       let before = user[senderKey].level * 1
       while (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) user[senderKey].level++
