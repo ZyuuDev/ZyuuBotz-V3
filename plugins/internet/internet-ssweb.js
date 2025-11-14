@@ -1,32 +1,27 @@
-import { screenshotWeb } from "../../lib/scrape.js"
-
 let handler = async (m, { conn, usedPrefix, command, args }) => {
-    try {
-        if (!args[0]) return m.reply(`Masukan Urls! \n\nContoh : \n${usedPrefix + command} https://google.com dekstop`)
-        if (!args[0].startsWith('http')) return m.reply('Link hanya diawali http/https')
-        let screen = type.filter(v => v.type === args[1])
-        if (!screen.length) return m.reply("Masukan tipe layar\n\n" + type.map(v => { return `*•* ${v.type}` }).join("\n"))
-        await conn.loading(m, conn)
-        let screenshot = await screenshotWeb(args[0], { width: screen[0].width, height: screen[0].height }, 2000)
-        await conn.sendFile(m.chat, screenshot, false, `Link : ${args[0]}`, m)
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+  try {
+    if (args.length < 1 || !args[0].startsWith("http")) return m.reply(`Masukan Urls yang benar! \n\nContoh : \n${usedPrefix + command} https://google.com dekstop`)
+    const screen = type.find((v) => v === args[1])
+    if (!screen)
+      return m.reply(
+        "Masukan tipe layar yang benar\n\n" +
+          type
+            .map((v) => {
+              return `*•* ${v}`
+            })
+            .join("\n")
+      )
+    await conn.loading(m, conn)
+    const screenshot = await global.API("ryhar", "/api/tools/ssweb", { url: args[0], device: screen }, "apikey")
+    await conn.sendFile(m.chat, screenshot, false, `Link : ${args[0]}`, m)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['ssweb']
-handler.tags = ['internet']
+handler.help = ["ssweb"]
+handler.tags = ["internet"]
 handler.command = /^(screenshot(web(site)?)|ss(web(site)?))$/i
 handler.limit = true
 export default handler
 
-const type = [
-    {
-        type: "dekstop",
-        width: 1920,
-        height: 1080
-    }, {
-        type: "phone",
-        width: 1080,
-        height: 2400
-    }
-]
+const type = ["mobile", "tablet", "dekstop"]

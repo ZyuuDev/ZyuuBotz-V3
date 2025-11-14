@@ -1,14 +1,13 @@
 import fetch from "node-fetch"
 import Jimp from "jimp"
-import { screenshotWeb } from "../../lib/scrape.js"
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     if (!text) return m.reply(`Masukan uid genshin! \n\nContoh : \n${usedPrefix + command} 828342426`)
     if (isNaN(text)) return m.reply("Hanya berupa angka!")
     await conn.loading(m, conn)
-    let src = await (await fetch(`https://enka.network/api/uid/${text}/`)).json()
-    let teks = `
+    const src = await (await fetch(`https://enka.network/api/uid/${text}/`)).json()
+    const teks = `
 ❃ Nickname : ${src.playerInfo.nickname}
 ❃ Signature : ${src.playerInfo.signature ? src.playerInfo.signature : "Tidak Ada Signature"}
 ❃ Adventure Level : ${src.playerInfo.level}
@@ -19,11 +18,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 ❃ Open In Enkanetwork : https://enka.network/u/${text}
 `.trim()
-    let screenshot = global.API("ryhar", "/api/tools/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
-    let { filename } = await conn.getFile(screenshot, true)
-    let image = await Jimp.read(filename)
-    // x, y, width, height
-    let crop = await image.crop(15, 380, 990, 410).getBufferAsync("image/png")
+    const screenshot = global.API("ryhar", "/api/tools/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
+    const { filename } = await conn.getFile(screenshot, true)
+    const image = await Jimp.read(filename)
+    const crop = await image.crop(310, 350, 1300, 535).getBufferAsync("image/png")
     await conn.sendFile(m.chat, crop, "profilgenshin.jpg", teks, m)
   } finally {
     await conn.loading(m, conn, true)
