@@ -634,20 +634,13 @@ export async function handler(chatUpdate) {
       console.error(e)
     }
 
-    const isMods = global.config.owner
-      .filter(([number, _, isDeveloper]) => number && isDeveloper)
-      .map(([number]) => number)
-      .map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
-      .includes(senderKey)
-    const isOwner =
-      m.fromMe ||
-      isMods ||
-      global.config.owner
-        .filter(([number, _, isDeveloper]) => number && !isDeveloper)
-        .map(([number]) => number)
-        .map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
-        .includes(senderKey)
-    const isPrems = isOwner || new Date() - global.db.data.users[senderKey]?.premiumTime < 0
+    const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+    const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+
+    const isMods = devs.includes(senderKey)
+    const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey)
+
+    const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
     if (opts["queque"] && m.text && !(isMods || isPrems)) {
       let queque = this.msgqueque,
@@ -667,19 +660,15 @@ export async function handler(chatUpdate) {
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
 
-    const groupMetadata = (m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch((_) => null)) : {}) || {}
-    const participants = (m.isGroup ? groupMetadata.participants : []) || []
-    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.id) === m.sender) : {}) || {}
-    const bot =
-      (m.isGroup
-        ? participants.find((u) => {
-            const idBot = this.decodeJid(u.id)
-            return idBot === (idBot.includes("lid") ? this.decodeJid(this.user.lid) : this.decodeJid(this.user.jid))
-          })
-        : {}) || {}
-    const isRAdmin = user?.admin == "superadmin" || false
-    const isAdmin = isRAdmin || user?.admin == "admin" || false
-    const isBotAdmin = bot?.admin || false
+    const groupMetadata = m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
+    const participants = groupMetadata.participants || []
+
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.jid) === senderKey) : null) || { admin: null }
+    const bot = (m.isGroup ? participants.find((u) => this.decodeJid(u.jid) === this.decodeJid(this.user.jid || this.user.id)) : null) || { admin: null }
+
+    const isRAdmin = user.admin === "superadmin"
+    const isAdmin = isRAdmin || user.admin === "admin"
+    const isBotAdmin = bot.admin === "superadmin" || bot.admin === "admin"
 
     const ___dirname = path.join(path.dirname(fileURLToPath(import.meta.url)), "./plugins")
     for (let name in plugins) {
@@ -1019,9 +1008,11 @@ export async function handler(chatUpdate) {
     }
 
     if (m.isGroup) {
-      chat.member[senderKey].chat++
-      chat.member[senderKey].chatTotal++
-      chat.member[senderKey].lastseen = Date.now()
+      try {
+        chat.member[senderKey].chat++
+        chat.member[senderKey].chatTotal++
+        chat.member[senderKey].lastseen = Date.now()
+      } catch (e) {}
     }
   }
 }
