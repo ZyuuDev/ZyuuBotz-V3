@@ -1,12 +1,23 @@
-let toM = async (a) => await conn.tagUser(a)
-function handler(m, { groupMetadata }) {
-  let ps = groupMetadata.participants.map((v) => v.id)
+let toM = async (jid) => {
+  return await conn.tagUser(jid)
+}
+
+async function handler(m, { groupMetadata }) {
+  const ps = groupMetadata.participants.map((v) => v.id || v.jid)
+
+  if (ps.length < 2) return m.reply("Butuh minimal 2 anggota untuk jadian!")
+
   let a = ps.getRandom()
   let b
   do b = ps.getRandom()
   while (b === a)
-  m.reply(`${toM(a)} ❤️ ${toM(b)}`, null, { mentions: [a, b] })
+
+  const tagA = await toM(a)
+  const tagB = await toM(b)
+
+  m.reply(`${tagA} ❤️ ${tagB}`, null, { mentions: [a, b] })
 }
+
 handler.help = ["jadian"]
 handler.tags = ["fun"]
 handler.command = /^jadian$/i
