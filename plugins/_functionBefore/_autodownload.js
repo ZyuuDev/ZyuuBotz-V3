@@ -1,6 +1,5 @@
 import axios from "axios"
-import { Instagram } from "../../lib/scrape.js"
-const ig = new Instagram()
+
 export async function before(m, { senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.ai) conn.ai = {}
@@ -70,8 +69,25 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let media = await ig.download(link)
-          await conn.sendFile(m.chat, media.url[0].url, false, link, m)
+          let media = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: link }, "apikey"))
+          await conn.sendFile(m.chat, media.data.result.link[0], false, link, m)
+        } catch {
+          return !0
+        } finally {
+          await conn.loading(m, this, true)
+          delete conn.autodownload[senderKey]
+        }
+      }
+    }
+
+    if (/^https?:\/\/(?:www\.)?facebook\.com\/(?:(?:profile\.php\?id=([0-9]+))|([A-Za-z0-9._\-]+))(?:\/videos\/([0-9]+)\/?|\/video.php\?v=([0-9]+))(?:[\/?&#].*)?$/i.test(link)) {
+      if (!(senderKey in conn.autodownload)) {
+        try {
+          conn.autodownload[senderKey] = true
+          conn.readAndComposing(m)
+          await conn.loading(m, this)
+          let media = await axios.get(global.API("ryhar", "/api/downloader/facebook", { url: args[0] }, "apikey"))
+          await conn.sendFile(m.chat, media.data.result[0].link, false, link, m)
         } catch {
           return !0
         } finally {

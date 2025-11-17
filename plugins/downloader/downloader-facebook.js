@@ -1,5 +1,5 @@
 import axios from "axios"
-const regex = /(?:https|git)(?::\/\/|@)facebook\.com[\/:]([^\/:]+)\/(.+)/i
+const regex = /^https?:\/\/(?:www\.)?facebook\.com\/(?:(?:profile\.php\?id=([0-9]+))|([A-Za-z0-9._\-]+))(?:\/videos\/([0-9]+)\/?|\/video.php\?v=([0-9]+))(?:[\/?&#].*)?$/i
 
 const handler = async (m, { conn, usedPrefix, command, args }) => {
   try {
