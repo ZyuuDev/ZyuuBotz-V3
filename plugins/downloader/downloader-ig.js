@@ -25,9 +25,9 @@ ${result.caption}
 
     if (result.link.length > 1) {
       const list = result.link.map((v, i) => {
-        return [`${usedPrefix + command} ${v}`, (i + 1).toString(), `Result ke ${i + 1}`]
+        return [`${usedPrefix}instagram-download ${v}`, (i + 1).toString(), `Result ke ${i + 1}`]
       })
-      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.link.length} Hasil* \nSilahkan pilih salah satu!`, false, list, m)
+      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.link.length} Hasil* \nSilahkan pilih salah satu!`, result.link[0], list, m)
     } else {
       await conn.sendFile(m.chat, result.link[0], "", caption, m)
     }

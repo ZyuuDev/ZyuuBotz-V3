@@ -10,6 +10,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     const quotedKey = await checkUser(conn, who)
 
     const user = global.db.data.users[quotedKey]
+    const userGroup = global.db.data.chats[m.chat].member[quotedKey]
 
     const isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(quotedKey)
     const isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(quotedKey)
@@ -27,7 +28,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 │ • Umur : ${user.registered ? user.age : ""}
 │ • Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 │ • Verified : ${user?.verif ? "✅" : "❌"}
-│ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"}
+│ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"} ${m.isGroup ? `\n│ • Masuk Group : ${userGroup?.joined ? `Pada ${dateTime(userGroup?.joined)}` : "Tidak ada"}` : ""}
 └ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan ${await conn.tagUser(user.pacar)} sejak ${dateTime(user.pacaranTime)}` : "Tidak ada"}
 
 – RPG Info
@@ -38,7 +39,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 └ • Bank : ${toRupiah(user.bank)}
 
 🌟 Premium : ${isPrems ? "✅" : "❌"}
-📑 Registered : ${user.registered ? "✅ ( " + (await dateTime(user.regTime)) + " )" : "❌"}
+📑 Registered : ${user.registered ? "✅ ( " + dateTime(user.regTime) + " )" : "❌"}
 `.trim()
 
     await conn.sendFile(m.chat, pp, "profile.jpeg", caption, m, false, { contextInfo: { mentionedJid: [quotedKey, user.pacar] } })

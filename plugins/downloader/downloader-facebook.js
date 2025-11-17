@@ -14,9 +14,9 @@ const handler = async (m, { conn, usedPrefix, command, args }) => {
     const { result } = response.data
     if (result.length > 1) {
       const list = result.map((v, i) => {
-        return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), v.quality]
+        return [`${usedPrefix}facebook-download ${v.link}`, (i + 1).toString(), v.quality]
       })
-      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih salah satu!`, false, list, m)
+      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih salah satu!`, result[0].link, list, m)
     } else {
       await conn.sendFile(m.chat, result[0].link, null, "*Facebook Downloader*", m)
     }

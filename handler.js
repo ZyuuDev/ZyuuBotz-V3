@@ -1028,7 +1028,7 @@ export async function participantsUpdate({ id, participants, action }) {
       for (let user of participants) {
         const senderKey = await checkUser(this, user)
         if (!senderKey) continue
-        if (chat.member[senderKey]) chat.member[senderKey].joined = Date.now()
+        if (chat.member[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
 
         if (chat.blacklist.includes(senderKey)) {
           await this.groupParticipantsUpdate(id, [senderKey], "remove")
@@ -1042,7 +1042,8 @@ export async function participantsUpdate({ id, participants, action }) {
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
           .replace("@user", await conn.tagUser(senderKey))
-        this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
+        this.sendFile(id, img, "welcome.jpg", text.trim())
+        // this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
     }
@@ -1061,7 +1062,8 @@ export async function participantsUpdate({ id, participants, action }) {
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
           .replace("@user", await conn.tagUser(senderKey))
-        this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
+        this.sendFile(id, img, "bye.jpg", text.trim())
+        // this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
       break
     }
