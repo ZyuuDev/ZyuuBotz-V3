@@ -33,8 +33,8 @@ let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
     await conn.loading(m, conn, true)
   }
 }
-handler.help = ["iqc"]
+handler.help = ["fakecall"]
 handler.tags = ["maker"]
-handler.command = /^(iqc)$/i
+handler.command = /^(fakecall)$/i
 handler.limit = true
 export default handler
