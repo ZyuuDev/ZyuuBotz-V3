@@ -80,7 +80,7 @@ export async function before(m, { senderKey, conn }) {
       }
     }
 
-    if (/^https?:\/\/(?:www\.)?facebook\.com\/(?:(?:profile\.php\?id=([0-9]+))|([A-Za-z0-9._\-]+))(?:\/videos\/([0-9]+)\/?|\/video.php\?v=([0-9]+))(?:[\/?&#].*)?$/i.test(link)) {
+    if (/^https?:\/\/(?:www\.)?facebook\.com/i.test(link)) {
       if (!(senderKey in conn.autodownload)) {
         try {
           conn.autodownload[senderKey] = true
