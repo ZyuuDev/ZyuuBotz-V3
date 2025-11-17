@@ -15,7 +15,7 @@ async function handler(m, { groupMetadata }) {
   const tagA = await toM(a)
   const tagB = await toM(b)
 
-  m.reply(`${tagA} ❤️ ${tagB}`, null, { mentions: [a, b] })
+  m.reply(`${tagA} ❤️ ${tagB}`)
 }
 
 handler.help = ["jadian"]

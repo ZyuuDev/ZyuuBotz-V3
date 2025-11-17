@@ -13,22 +13,23 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     const response = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: args[0] }, "apikey"))
     const { result } = response.data
 
-    if (Array.isArray(result)) {
-      let list = result.map((v, i) => {
-        return [`${usedPrefix}instagram-download ${v.url[0].url}`, (i + 1).toString(), `Result ke ${i + 1}`]
-      })
-      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih mana yang mau kamu Download!`, result[0].url[0].url, list, m, { noList: true })
-    } else {
-      const caption = `
+    const caption = `
 *Instagram Downloader*
 
-Username : ${result.meta.username}
-Likes : ${result.meta.like_count}
-Comments : ${result.meta.comment_count}
+Likes: ${result.like}
+Comments: ${result.comment}
+Uploaded: ${result.uploaded}
 
-${result.meta.title}
-`.trim()
-      await conn.sendFile(m.chat, result.url[0].url, "", caption, m)
+${result.caption}
+    `.trim()
+
+    if (result.link.length > 1) {
+      const list = result.link.map((v, i) => {
+        return [`${usedPrefix + command} ${v}`, (i + 1).toString(), `Result ke ${i + 1}`]
+      })
+      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.link.length} Hasil* \nSilahkan pilih salah satu!`, false, list, m)
+    } else {
+      await conn.sendFile(m.chat, result.link[0], "", caption, m)
     }
   } finally {
     await conn.loading(m, conn, true)
