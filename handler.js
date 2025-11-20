@@ -603,10 +603,38 @@ export async function handler(chatUpdate) {
         if (!("sellRumah" in bot)) bot.sellRumah = {}
         if (!("transaksi" in bot)) bot.transaksi = {}
         if (!("jadibot" in bot)) bot.jadibot = {}
-        if (!("invest" in bot)) bot.invest = JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8"))
-        if (!("stock" in bot)) bot.stock = JSON.parse(fs.readFileSync("./json/stock.json", "utf-8"))
-        if (!("rumah" in bot)) bot.rumah = JSON.parse(fs.readFileSync("./json/rumah.json", "utf-8"))
-        if (!("saham" in bot)) bot.saham = JSON.parse(fs.readFileSync("./json/saham.json", "utf-8"))
+
+        const sahamJson = JSON.parse(fs.readFileSync("./json/saham.json", "utf-8"))
+        if (!("saham" in bot)) bot.saham = sahamJson
+        if ("saham" in bot) {
+          Object.entries(sahamJson.item).forEach(([key, value]) => {
+            if (bot.saham.item[key] === undefined) bot.saham.item[key] = value
+          })
+        }
+
+        const investJson = JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8"))
+        if (!("invest" in bot)) bot.invest = investJson
+        if ("invest" in bot) {
+          Object.entries(investJson.item).forEach(([key, value]) => {
+            if (bot.invest.item[key] === undefined) bot.invest.item[key] = value
+          })
+        }
+
+        const stockJson = JSON.parse(fs.readFileSync("./json/stock.json", "utf-8"))
+        if (!("stock" in bot)) bot.stock = stockJson
+        if ("stock" in bot) {
+          Object.entries(stockJson).forEach(([key, value]) => {
+            if (bot.stock[key] === undefined) bot.stock[key] = value
+          })
+        }
+
+        const rumahJson = JSON.parse(fs.readFileSync("./json/rumah.json", "utf-8"))
+        if (!("rumah" in bot)) bot.rumah = rumahJson
+        if ("rumah" in bot) {
+          Object.entries(rumahJson).forEach(([key, value]) => {
+            if (bot.rumah[key] === undefined) bot.rumah[key] = value
+          })
+        }
       } else
         global.db.data.bots = {
           cekSaldoDG: false,
