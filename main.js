@@ -282,37 +282,39 @@ async function connectionUpdate(update) {
   if (lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode !== DisconnectReason.loggedOut) {
     await global.reloadHandler(true)
     console.log(chalk.red("Connecting..."))
+  }
+  if (global.db.data == null) await global.loadDatabase()
+}
 
-    if (global.db.data == null) await global.loadDatabase()
-    let jadibot = global.db.data.bots.jadibot
-    if (jadibot) {
-      const _jadibot = Object.keys(jadibot).filter((id) => jadibot[id].aktif)
-      if (_jadibot) {
-        for (let id of _jadibot) {
-          console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
-          const child = await makeChild(id)
+async function connectJadibot() {
+  if (global.db.data == null) await global.loadDatabase()
+  let jadibot = global.db.data.bots.jadibot
+  if (jadibot) {
+    const _jadibot = Object.keys(jadibot).filter((id) => jadibot[id].aktif)
+    if (_jadibot) {
+      for (let id of _jadibot) {
+        console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
+        const child = await makeChild(id)
 
-          if (jadibot[id].expired < Date.now()) {
-            console.log(chalk.redBright(`Masa aktif sesi jadibot ${id} telah berakhir, mohon perpanjang untuk dapat menggunakan layanan ini.`))
-            await stopChild(id, "expired")
-            continue
-          }
-
-          if (!child?.__already && !child?.user?.id) {
-            await stopChild(id, "stopped")
-            console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
-            continue
-          }
-
-          await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`)
-          console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
-          jadibot[id].aktif = true
-          jadibot[id].lastConnected = Date.now()
+        if (jadibot[id].expired < Date.now()) {
+          console.log(chalk.redBright(`Masa aktif sesi jadibot ${id} telah berakhir, mohon perpanjang untuk dapat menggunakan layanan ini.`))
+          await stopChild(id, "expired")
+          continue
         }
+
+        if (!child?.__already && !child?.user?.id) {
+          await stopChild(id, "stopped")
+          console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
+          continue
+        }
+
+        await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`)
+        console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
+        jadibot[id].aktif = true
+        jadibot[id].lastConnected = Date.now()
       }
     }
   }
-  if (global.db.data == null) await global.loadDatabase()
 }
 
 process.on("uncaughtException", console.error)
@@ -369,6 +371,7 @@ global.reloadHandler = async function (restatConn) {
 }
 
 await global.reloadHandler()
+await connectJadibot()
 
 async function _quickTest() {
   let test = await Promise.all(
