@@ -2,7 +2,6 @@ import pino from "pino"
 import fs from "fs"
 import path from "path"
 import os from "os"
-
 import { makeWASocket } from "../../lib/simple.js"
 
 import { useMultiFileAuthState, makeCacheableSignalKeyStore, fetchLatestBaileysVersion, DisconnectReason, Browsers } from "@whiskeysockets/baileys"
@@ -17,25 +16,28 @@ let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMo
 
   if (/help/i.test(text)) {
     const caption = `
-Cara Penggunaan - JadiBot
+\`\`\`\Cara Penggunaan - JadiBot\`\`\`
 
-- Untuk menyambungkan nomor kamu ke bot ini, ketik:
-> ${usedPrefix}jadibot 62xxxxxxxxxx
-> Contoh: ${usedPrefix}jadibot 6281234567890
+*- Untuk menyambungkan nomor kamu ke bot ini, ketik:*
+${usedPrefix}jadibot 62xxxxxxxxxx
+Contoh: 
+> ${usedPrefix}jadibot 6281234567890
 
-- Untuk menyambungkan ulang nomor yang sudah terdaftar, ketik:
-> ${usedPrefix}reconnect 62xxxxxxxxxx
-> Contoh: ${usedPrefix}reconnect 6281234567890
+*- Untuk menyambungkan ulang nomor yang sudah terdaftar, ketik:*
+${usedPrefix}reconnect 62xxxxxxxxxx
+Contoh: 
+> ${usedPrefix}reconnect 6281234567890
 
-- Untuk memperpanjang masa aktif bot, ketik:
+*- Untuk memperpanjang masa aktif bot, ketik:*
 > ${usedPrefix}perpanjangbot 10d
-> Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
+Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
 
-- Untuk menghapus sesi bot, ketik:
-> ${usedPrefix}stopjadibot 62xxxxxxxxxx
-> Contoh: ${usedPrefix}stopjadibot 6281234567890
+*- Untuk menghapus sesi bot, ketik:*
+${usedPrefix}stopjadibot 62xxxxxxxxxx
+Contoh: 
+> ${usedPrefix}stopjadibot 6281234567890
 
-- Untuk melihat daftar nomor yang tersambung, ketik:
+*- Untuk melihat daftar nomor yang tersambung, ketik:*
 > ${usedPrefix}listjadibot
 `.trim()
     return conn.reply(m.chat, caption.trim(), m)
@@ -112,7 +114,6 @@ export default handler
 
 export { ensureScheduler, stopChild, makeChild, getChildByNumber, restartAfterPair, normalizeMsisdn, canon, digit }
 
-const log = pino({ level: "info" })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const digit = (s = "") => String(s).replace(/[^0-9]/g, "")
@@ -233,7 +234,9 @@ async function makeChild(msisdn) {
     syncFullHistory: false,
     markOnlineOnConnect: false,
     connectTimeoutMs: 30_000,
-    logger: log,
+    logger: pino({
+      level: "silent",
+    }),
   })
 
   sock.__number = canon(msisdn)
