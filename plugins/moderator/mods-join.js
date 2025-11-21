@@ -14,7 +14,7 @@ let handler = async (m, { conn, text, isOwner }) => {
   else chats.expired = now + jumlahHari
 }
 handler.help = ["ojoin"]
-handler.tags = ["owner"]
+handler.tags = ["mods"]
 handler.command = /^ojoin$/i
 handler.mods = true
 

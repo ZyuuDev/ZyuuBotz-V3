@@ -12,7 +12,7 @@ let handler = async (m, { usedPrefix, command, text }) => {
   m.reply(`✔️ successfully removed *${user.name}* from premium user`)
 }
 handler.help = ["delprem"]
-handler.tags = ["owner"]
+handler.tags = ["mods"]
 handler.command = /^(-|del)p(rem)?$/i
 handler.mods = true
 export default handler

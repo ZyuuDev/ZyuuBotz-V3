@@ -31,7 +31,7 @@ let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
 📉 *Countdown:* ️ ${timers.toTimeString()}`)
 }
 handler.help = ["addprem"]
-handler.tags = ["owner"]
+handler.tags = ["mods"]
 handler.command = /^(add(prem|premium))$/i
 handler.mods = true
 export default handler

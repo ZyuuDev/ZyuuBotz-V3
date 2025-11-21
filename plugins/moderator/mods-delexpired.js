@@ -8,7 +8,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   conn.reply(m.chat, `Berhasil menghapus hari kadaluarsa untuk Grup ini`, m)
 }
 handler.help = ["delexpired"]
-handler.tags = ["owner"]
+handler.tags = ["mods"]
 handler.command = /^(delexpired|delsewa)$/i
 handler.mods = true
 

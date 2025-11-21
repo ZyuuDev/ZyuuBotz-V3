@@ -12,7 +12,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   conn.reply(m.chat, `Berhasil menetapkan hari kadaluarsa untuk Grup ini selama ${args[0]} hari.\n\nHitung Mundur : ${msToDate(global.db.data.chats[who].expired - now)}`, m)
 }
 handler.help = ["addexpired"]
-handler.tags = ["owner"]
+handler.tags = ["mods"]
 handler.command = /^(set(sewa|expired)|add(sewa|expired))$/i
 handler.mods = true
 
