@@ -609,6 +609,9 @@ export async function handler(chatUpdate) {
         if ("saham" in bot) {
           Object.entries(sahamJson.item).forEach(([key, value]) => {
             if (bot.saham.item[key] === undefined) bot.saham.item[key] = value
+            Object.entries(value).forEach(([key2, value2]) => {
+              if (bot.saham.item[key][key2] === undefined) bot.saham.item[key][key2] = value2
+            })
           })
         }
 
@@ -617,6 +620,9 @@ export async function handler(chatUpdate) {
         if ("invest" in bot) {
           Object.entries(investJson.item).forEach(([key, value]) => {
             if (bot.invest.item[key] === undefined) bot.invest.item[key] = value
+            Object.entries(value).forEach(([key2, value2]) => {
+              if (bot.invest.item[key][key2] === undefined) bot.invest.item[key][key2] = value2
+            })
           })
         }
 
@@ -879,6 +885,7 @@ export async function handler(chatUpdate) {
           fail("unreg", m, this)
           continue
         }
+
         if (plugin.onlyprem && !m.isGroup && !isPrems) {
           fail("onlyprem", m, this)
           continue
@@ -918,6 +925,9 @@ export async function handler(chatUpdate) {
         }
         if ((plugin.nsfw && !setting.nsfw) || (plugin.rpg && !setting.rpg) || (plugin.game && !setting.game)) {
           this.adReply(m.chat, "Fitur ini sedang DI-Nonaktifkan oleh Owner!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+          continue
+        }
+        if (plugin.botUtama && global.conn.user.jid != this.user.jid) {
           continue
         }
         let extra = {

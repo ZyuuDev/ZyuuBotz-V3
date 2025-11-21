@@ -33,7 +33,7 @@ let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
 handler.help = ["addprem"]
 handler.tags = ["owner"]
 handler.command = /^(add(prem|premium))$/i
-handler.owner = true
+handler.mods = true
 export default handler
 
 const delay = (time) => new Promise((res) => setTimeout(res, time))

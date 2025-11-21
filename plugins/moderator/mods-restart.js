@@ -1,5 +1,4 @@
-import { spawn } from "child_process"
-let handler = async (m, { conn, isROwner, text }) => {
+let handler = async (m, { conn }) => {
   if (!process.send) return m.reply("Dont: node main.js\nDo: node index.js")
   if (global.conn.user.jid == conn.user.jid) {
     await m.reply("```R E S T A R T . . .```")

@@ -16,29 +16,23 @@ let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMo
 
   if (/help/i.test(text)) {
     const caption = `
-\`\`\`\Cara Penggunaan - JadiBot\`\`\`
+\`\`\`\Jadibot Command Help\`\`\`
 
-*- Untuk menyambungkan nomor kamu ke bot ini, ketik:*
-${usedPrefix}jadibot 62xxxxxxxxxx
-Contoh: 
-> ${usedPrefix}jadibot 6281234567890
+*Menghubungkan Sesi Jadibot:*
+Contoh:
+> .jadibot 62895xxxxxxxx
 
-*- Untuk menyambungkan ulang nomor yang sudah terdaftar, ketik:*
-${usedPrefix}reconnect 62xxxxxxxxxx
-Contoh: 
-> ${usedPrefix}reconnect 6281234567890
+*Menghubungkan ulang sesi Jadibot:*
+Contoh:
+> .reconnect
 
-*- Untuk memperpanjang masa aktif bot, ketik:*
-> ${usedPrefix}perpanjangbot 10d
-Keterangan: 10d = 10 hari, 30d = 30 hari, dst.
+*Menghentikan sesi Jadibot:*
+Contoh:
+> .stopjadibot
 
-*- Untuk menghapus sesi bot, ketik:*
-${usedPrefix}stopjadibot 62xxxxxxxxxx
-Contoh: 
-> ${usedPrefix}stopjadibot 6281234567890
-
-*- Untuk melihat daftar nomor yang tersambung, ketik:*
-> ${usedPrefix}listjadibot
+*Memperpanjang sesi Jadibot:*
+Contoh:
+> .perpanjangbot 5hari
 `.trim()
     return conn.reply(m.chat, caption.trim(), m)
   }
@@ -263,7 +257,7 @@ async function makeChild(msisdn) {
 
       try {
         const exp = info.expiresAt ? new Date(info.expiresAt).toLocaleString("id-ID") : "∞"
-        await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}\n\n_Untuk memperpanjang masa aktif bot, gunakan command_\n_*#perpanjangbot 10d*_`, null)
+        await global.conn?.reply(global.lastJadiBotChat || "", `Sukses jadibot untuk nomor ini ${canon(msisdn)} tersambung sebagai ${sock.user?.id}.\n*Masa aktif hingga*: ${exp}\n\n_Untuk memperpanjang masa aktif bot, gunakan command_\n_*#perpanjangbot 10hari*_`, null)
       } catch {}
     }
     if (connection === "close") {

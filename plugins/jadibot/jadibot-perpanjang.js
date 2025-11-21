@@ -1,26 +1,28 @@
 import { canon, digit } from "./jadibot-main.js"
 
-let handler = async (m, { conn, args, usedPrefix, command, isMods, user, senderKey }) => {
-  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
-    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+let handler = async (m, { conn, args, usedPrefix, user, command, senderKey }) => {
+  const days = parseInt(args[0]?.replace(/[^0-9]/g, "")) || 1
+  let num = canon(args[1] || "")
+
+  const jadibot = global.db.data.bots.jadibot
+
+  if (!num) {
+    const keys = Object.keys(jadibot).filter((v) => jadibot[v].owner === senderKey)
+    if (keys.length > 1) {
+      const list = await Promise.all(
+        keys.map(async (v, i) => {
+          return [`${usedPrefix + command} ${days} ${v}`, (i + 1).toString(), `${await conn.getName(v + "@s.whatsapp.net")} ( ${v} )`]
+        })
+      )
+      await conn.textList(m.chat, `Silahkan Pilih Jadibot Yang Mau Diperpanjang.`, false, list, m)
+    } else if (keys.length === 1) {
+      num = keys[0]
+    } else {
+      return m.reply("Tidak ada sesi jadibot yang kamu miliki.")
+    }
   }
 
-  const num = canon(args[0] || "")
-  const days = parseInt(args[1].replace(/[^0-9]/g, "")) || 1
-
-  if (!num) return conn.reply(m.chat, `Kamu harus memasukan nomor jadibot. \n\nContoh:\n${usedPrefix + command} 6281234567890 30d`, m)
-  if (!days || isNaN(days)) return conn.reply(m.chat, `Kamu harus memasukan durasi perpanjangan dalam hari. \n\nContoh:\n${usedPrefix + command} 6281234567890 30d`, m)
-
-  const bot = global.db.data.bots
-
-  if (!bot.jadibot[num]) return conn.reply(m.chat, `Data jadibot ${num} tidak ditemukan.`, m)
-  if (!isMods && bot.jadibot[num].owner !== senderKey) return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${num}`, m)
-
-  const child = global.conns.find((c) => digit(c.__number || c.user?.id || "") === num)
-  if (!child) return conn.reply(m.chat, `Jadibot ${num} tidak ditemukan.`, m)
-
   if (user.limitjb < days) return conn.reply(m.chat, `Limit jadibot kamu tidak mencukupi untuk memperpanjang ${days} hari.`, m)
-
   user.limitjb -= days
 
   if (!bot.jadibot[num].expiredAt || bot.jadibot[num].expiredAt < Date.now()) {
@@ -36,4 +38,5 @@ let handler = async (m, { conn, args, usedPrefix, command, isMods, user, senderK
 handler.help = ["perpanjangbot"]
 handler.tags = ["jadibot"]
 handler.command = /^(perpanjangbot|perpanjangjadibot)$/i
+handler.botUtama = true
 export default handler

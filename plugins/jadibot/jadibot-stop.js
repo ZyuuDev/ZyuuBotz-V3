@@ -1,17 +1,25 @@
 import { stopChild, canon, digit } from "./jadibot-main.js"
 
-let handler = async (m, { conn, text, usedPrefix, command, isMods, senderKey }) => {
-  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
-    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+let handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
+  let num = canon(text || "")
+
+  const jadibot = global.db.data.bots.jadibot
+
+  if (!num) {
+    const keys = Object.keys(jadibot).filter((v) => jadibot[v].owner === senderKey)
+    if (keys.length > 1) {
+      const list = await Promise.all(
+        keys.map(async (v, i) => {
+          return [`${usedPrefix + command} ${v}`, (i + 1).toString(), `${await conn.getName(v + "@s.whatsapp.net")} ( ${v} )`]
+        })
+      )
+      await conn.textList(m.chat, `Silahkan Pilih Jadibot Yang Mau Diperpanjang.`, false, list, m)
+    } else if (keys.length === 1) {
+      num = keys[0]
+    } else {
+      return m.reply("Tidak ada sesi jadibot yang kamu miliki.")
+    }
   }
-
-  const num = canon((text || "").trim())
-  if (!num) return conn.reply(m.chat, `Kamu harus memasukan nomor jadibot. \n\nContoh:\n${usedPrefix + command} 6281234567890`, m)
-
-  const bot = global.db.data.bots
-
-  if (!bot.jadibot[num]) return conn.reply(m.chat, `Data jadibot ${num} tidak ditemukan.`, m)
-  if (!isMods && bot.jadibot[num].owner !== senderKey) return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${num}`, m)
 
   const child = global.conns.find((c) => digit(c.__number || c.user?.id || "") === num)
   if (!child) return conn.reply(m.chat, `Jadibot ${num} tidak ditemukan.`, m)
@@ -27,4 +35,5 @@ let handler = async (m, { conn, text, usedPrefix, command, isMods, senderKey }) 
 handler.help = ["stopbot"]
 handler.tags = ["jadibot"]
 handler.command = /^(stopbot|stopjadibot)$/i
+handler.botUtama = true
 export default handler

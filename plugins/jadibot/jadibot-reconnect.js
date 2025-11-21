@@ -1,26 +1,28 @@
-import { makeChild, stopChild, restartAfterPair, normalizeMsisdn, canon } from "./jadibot-main.js"
+import { makeChild, stopChild, restartAfterPair, canon } from "./jadibot-main.js"
 import { DisconnectReason } from "@whiskeysockets/baileys"
 
-let handler = async (m, { conn, text, usedPrefix, senderKey, isMods }) => {
-  if (conn.user?.jid && global.conn?.user?.jid && conn.user.jid !== global.conn.user.jid) {
-    return conn.reply(m.chat, "Perintah ini hanya di bot utama.", m)
+let handler = async (m, { conn, text, usedPrefix, senderKey }) => {
+  let num = canon(text || "")
+
+  const jadibot = global.db.data.bots.jadibot
+
+  if (!num) {
+    const keys = Object.keys(jadibot).filter((v) => jadibot[v].owner === senderKey)
+    if (keys.length > 1) {
+      const list = await Promise.all(
+        keys.map(async (v, i) => {
+          return [`${usedPrefix + command} ${v}`, (i + 1).toString(), `${await conn.getName(v + "@s.whatsapp.net")} ( ${v} )`]
+        })
+      )
+      await conn.textList(m.chat, `Silahkan Pilih Jadibot Yang Mau Diperpanjang.`, false, list, m)
+    } else if (keys.length === 1) {
+      num = keys[0]
+    } else {
+      return m.reply("Tidak ada sesi jadibot yang kamu miliki.")
+    }
   }
 
-  const parts = String(text || "")
-    .trim()
-    .split(/\s+/)
-  const msisdn = normalizeMsisdn(parts[0] || "")
-
-  if (!msisdn) {
-    return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx`, m)
-  }
-
-  const bot = global.db.data.bots
-
-  if (!bot.jadibot[msisdn]) return conn.reply(m.chat, `Data jadibot ${canon(msisdn)} tidak ditemukan.`, m)
-  if (!isMods && bot.jadibot[msisdn].owner !== senderKey) return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${canon(msisdn)}`, m)
-
-  const child = await makeChild(msisdn)
+  const child = await makeChild(num)
 
   let waitingPairAck = false
   child.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
@@ -29,23 +31,24 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, isMods }) => {
       const isLoggedOut = code === DisconnectReason.loggedOut
       if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
         waitingPairAck = false
-        await restartAfterPair({ msisdn, m, conn, why: `code ${code || "stream closed"}` })
+        await restartAfterPair({ num, m, conn, why: `code ${code || "stream closed"}` })
       } else if (isLoggedOut) {
-        await conn.reply(m.chat, `Sesi ${canon(msisdn)} telah keluar (logged out). Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
-        await stopChild(msisdn, "stopped")
+        await conn.reply(m.chat, `Sesi ${num} telah keluar (logged out). Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
+        await stopChild(num, "stopped")
       }
     }
   })
 
   if (child?.__already || child?.user?.id) {
-    await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${canon(msisdn)} sebagai ${child.user?.id}`, m)
+    await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${num} sebagai ${child.user?.id}`, m)
   } else {
-    await conn.reply(m.chat, `Gagal menyambungkan sesi ${canon(msisdn)}. Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
-    await stopChild(msisdn, "stopped")
+    await conn.reply(m.chat, `Gagal menyambungkan sesi ${num}. Silahkan daftar ulang dengan perintah *${usedPrefix}jadibot 62xxxxxxxxxx*`, m)
+    await stopChild(num, "stopped")
   }
 }
 
 handler.help = ["reconnect"]
 handler.tags = ["jadibot"]
 handler.command = /^(reconnect|reconnectbot|reconnectjadibot)$/i
+handler.botUtama = true
 export default handler
