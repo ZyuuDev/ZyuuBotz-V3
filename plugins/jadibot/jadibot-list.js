@@ -11,10 +11,16 @@ let handler = async (m, { conn, usedPrefix, isMods, senderKey }) => {
 
   const pushRow = (meta, key) => {
     try {
-      const num = canon(conn.decodeJid(meta?.jid) || key || "")
+      const jidNum = meta?.jid ? canon(conn.decodeJid(meta.jid)) : ""
+      const keyNum = key ? canon(key) : ""
+
+      const num = jidNum || keyNum
 
       if (!num || seen.has(num)) return
       seen.add(num)
+
+      if (jidNum && jidNum !== num) seen.add(jidNum)
+      if (keyNum && keyNum !== num) seen.add(keyNum)
 
       if (!isMods && bot.jadibot?.[num]?.owner !== senderKey) return
 
@@ -123,7 +129,7 @@ let handler = async (m, { conn, usedPrefix, isMods, senderKey }) => {
       const statusIcon = r.aktif ? "✅" : "❌"
       const expiredWarning = r.left === "expired" ? " ⚠️" : ""
 
-      return [``, `*${i + 1}.* *${r.name}* ( ${statusIcon}  )`, `Link: wa.me/${r.num}`, `Uptime: ${r.up}`, `Sisa: ${r.left}${expiredWarning}`, `Expired: ${r.until}`, isMods ? `Owner: ${r.owner}` : ""].filter(Boolean).join("\n")
+      return [``, `*${i + 1}.* *${r.name}* ( ${statusIcon} )`, `Link: wa.me/${r.num}`, `Uptime: ${r.up}`, `Sisa: ${r.left}${expiredWarning}`, `Expired: ${r.until}`, isMods ? `Owner: ${r.owner}` : ""].filter(Boolean).join("\n")
     })
     .join("\n\n")
 
@@ -139,10 +145,6 @@ handler.tags = ["jadibot"]
 handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif|jadibotlist)$/i
 
 export default handler
-
-function pad2(x) {
-  return String(x).padStart(2, "0")
-}
 
 function fmtUptime(ms) {
   const s = Math.max(1, Math.floor(ms / 1000))
