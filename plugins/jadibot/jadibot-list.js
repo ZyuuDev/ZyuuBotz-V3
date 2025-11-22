@@ -123,11 +123,11 @@ let handler = async (m, { conn, usedPrefix, isMods, senderKey }) => {
       const statusIcon = r.aktif ? "✅" : "❌"
       const expiredWarning = r.left === "expired" ? " ⚠️" : ""
 
-      return [``, `*${i + 1}.* ${statusIcon} *${r.name}*`, `wa.me/${r.num}`, `Uptime: ${r.up}`, `Sisa: ${r.left}${expiredWarning}`, `Expired: ${r.until}`, isMods ? `Owner: ${r.owner}` : ""].filter(Boolean).join("\n")
+      return [``, `*${i + 1}.* *${r.name}* ( ${statusIcon}  )`, `Link: wa.me/${r.num}`, `Uptime: ${r.up}`, `Sisa: ${r.left}${expiredWarning}`, `Expired: ${r.until}`, isMods ? `Owner: ${r.owner}` : ""].filter(Boolean).join("\n")
     })
     .join("\n\n")
 
-  const footer = [``, `━━━━━━━━━━━━━━━━━━━━`, ``, `💡 *Tips:*`, `• Reconnect bot: *${usedPrefix}reconnect*`, `• Perpanjang bot: *${usedPrefix}perpanjangbot 10hari*`, `• Stop bot: *${usedPrefix}stopjadibot*`].join("\n")
+  const footer = [``, ``, ``, `💡 *Tips:*`, `• Reconnect bot: *${usedPrefix}reconnect*`, `• Perpanjang bot: *${usedPrefix}perpanjangbot 10hari*`, `• Stop bot: *${usedPrefix}stopjadibot*`].join("\n")
 
   const msg = header + botList + footer
 

@@ -84,7 +84,7 @@ Contoh:
   let connectionListener
 
   try {
-    child = await makeChild(msisdn)
+    child = await makeChild(msisdn, true)
 
     if (child?.__already || child?.user?.id) {
       if (isExistingBot) {
