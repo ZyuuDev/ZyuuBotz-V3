@@ -99,6 +99,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
             m,
             conn,
             why: `code ${code || "stream closed"}`,
+            code: code || "stream closed",
           })
         }
       }

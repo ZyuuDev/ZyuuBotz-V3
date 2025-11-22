@@ -76,15 +76,13 @@ Contoh:
     }
   }
 
-  global.lastJadiBotChat = m.chat
-
   await conn.reply(m.chat, `⏳ Menyiapkan sesi untuk ${msisdn}...\nMohon tunggu...`, m)
 
   let child
   let connectionListener
 
   try {
-    child = await makeChild(msisdn, true)
+    child = await makeChild(msisdn, true, senderKey)
 
     if (child?.__already || child?.user?.id) {
       if (isExistingBot) {
@@ -128,6 +126,7 @@ Contoh:
             m,
             conn,
             why: `code ${code || "stream closed"}`,
+            code: code || "stream closed",
           })
         }
       }
