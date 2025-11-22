@@ -13,7 +13,7 @@ let handler = async (m, { conn, isMods, senderKey }) => {
     // Filter: user non-mod hanya melihat bot miliknya
     if (!isMods && data.owner !== senderKey) continue
 
-    const name = data.name || num
+    const name = await conn.getName(num + "@s.whatsapp.net").catch(() => num)
     const aktif = data.aktif ?? false
 
     const expMs = Number(data.expiredAt || 0)
@@ -37,7 +37,7 @@ let handler = async (m, { conn, isMods, senderKey }) => {
 
   let txt = `*Daftar Jadibot (Database)*\n\n`
   for (const r of rows) {
-    txt += `• *${r.name}* (${r.num})
+    txt += `• *${r.name}*
   ├ Aktif: ${r.aktif ? "✔️" : "❌"}
   ├ Owner: ${r.owner}
   ├ Uptime: ${r.up}
