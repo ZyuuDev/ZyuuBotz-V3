@@ -13,7 +13,7 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler, makeChild, stopChild } from "./plugins/jadibot/jadibot-main.js"
+import { ensureScheduler, makeChild, stopChild } from "./lib/jadibot.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -304,8 +304,8 @@ async function connectJadibot() {
         }
 
         if (!child?.__already && !child?.user?.id) {
-          await stopChild(id, "stopped")
-          console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan coba lagi nanti atau hubungi owner untuk mendapatkan bantuan.`))
+          await stopChild(id)
+          console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan koneksi ulang.`))
           continue
         }
 
