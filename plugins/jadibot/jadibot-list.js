@@ -1,75 +1,111 @@
 import { canon } from "../../lib/jadibot.js"
 
-let handler = async (m, { conn }) => {
-  const bot = global.db.data?.bots || {}
+let handler = async (m, { conn, isMods, senderKey }) => {
+  const bot = global.db.data.bots
+  const store = bot.jadibot || {}
 
   const rows = []
-  const pushRow = (meta, key) => {
-    const num = canon(conn.decodeJid(meta?.jid) || key || "")
-    const name = meta?.name || conn.decodeJid(meta?.jid) || key || num
-    const up = meta?.since ? fmtUptime(Date.now() - meta.since) : "-"
-    const expMsStore = Number(bot.jadibot?.[key]?.expiredAt || 0)
-    const expMsMeta = Number(meta?.expiresAt || 0)
-    const expMs = expMsStore || expMsMeta || 0
+
+  for (const num of Object.keys(store)) {
+    const data = store[num]
+    if (!data) continue
+
+    // Filter: user non-mod hanya melihat bot miliknya
+    if (!isMods && data.owner !== senderKey) continue
+
+    const name = await conn.getName(num + "@s.whatsapp.net")
+    const aktif = data.aktif ?? false
+
+    const expMs = Number(data.expiredAt || 0)
     const left = expMs ? humanLeft(expMs) : "∞"
     const until = expMs ? fmtDate(expMs) : "∞"
-    rows.push({ name, num, up, left, until })
+
+    const up = data.since ? fmtUptime(Date.now() - data.since) : "-"
+
+    rows.push({
+      name,
+      num,
+      aktif,
+      left,
+      until,
+      up,
+      owner: data.owner,
+    })
   }
 
-  if (global.jadibotMap instanceof Map) {
-    for (const [key, meta] of global.jadibotMap.entries()) pushRow(meta, key)
-  } else {
-    for (const key of Object.keys(global.jadibotMap)) pushRow(global.jadibotMap[key], key)
+  if (!rows.length) return m.reply("Tidak ada bot tercatat di database.")
+
+  let txt = `╭─━━━━━━━━━━━━─╮
+│ *📋 DAFTAR JADIBOT* │
+╰─━━━━━━━━━━━━─╯
+
+Total Bot: *${rows.length}*\n\n`
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]
+    txt += `┌─ 🤖 *Bot #${i + 1}*
+│ 👤 Nama: *${r.name}*
+│ 📱 Nomor: ${r.num}
+│ ${r.aktif ? "✅" : "❌"} Status: ${r.aktif ? "*Aktif*" : "*Nonaktif*"}
+│ 👑 Owner: ${r.owner}
+│ ⏰ Uptime: ${r.up}
+│ ⏳ Sisa Waktu: ${r.left}
+│ 📅 Expired: ${r.until}
+└─────────────────\n\n`
   }
 
-  if (!rows.length) {
-    const alive = global.conns.filter((c) => c?.user)
-    for (const c of alive) {
-      const num = canon(conn.decodeJid(c.user?.id) || "")
-      const name = c.user?.name || conn.decodeJid(c.user?.id) || num
-      rows.push({ name, num, up: "-", left: "?", until: "?" })
-    }
-  }
+  txt += `_Total: ${rows.length} bot terdaftar_`
 
-  if (!rows.length) return conn.reply(m.chat, "Tidak ada sub-bot aktif.", m)
-
-  const msg = ["*Daftar JadiBot Aktif:*", ...rows.map((r, i) => [`${i + 1}. ${r.name}`, `   wa.me/${r.num}`, `• Up: ${r.up}`, `• Sisa: ${r.left}`, `• Expired: ${r.until}`].join("\n"))].join("\n")
-
-  await conn.reply(m.chat, msg, m)
+  m.reply(txt)
 }
-
 handler.help = ["listjadibot"]
 handler.tags = ["jadibot"]
-handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif)$/i
+handler.command = /^(listjadibot|listbot|listjadibotaktif|listbotaktif|jadibotlist)$/i
+
 export default handler
 
-function pad2(x) {
-  return String(x).padStart(2, "0")
-}
 function fmtUptime(ms) {
-  const s = Math.max(1, (ms / 1000) | 0)
-  const h = (s / 3600) | 0,
-    m = ((s % 3600) / 60) | 0,
-    sc = s % 60
-  return `${h}h ${m}m ${sc}s`
+  const s = Math.max(1, Math.floor(ms / 1000))
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sc = s % 60
+
+  if (d > 0) return `${d}d ${h}h ${m}m`
+  if (h > 0) return `${h}h ${m}m ${sc}s`
+  if (m > 0) return `${m}m ${sc}s`
+  return `${sc}s`
 }
+
 function humanLeft(ts) {
   const left = ts - Date.now()
   if (left <= 0) return "expired"
-  const s = (left / 1000) | 0,
-    h = (s / 3600) | 0,
-    m = ((s % 3600) / 60) | 0,
-    sc = s % 60
-  return `${h}h ${m}m ${sc}s`
+
+  const s = Math.floor(left / 1000)
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+
+  if (d > 0) return `${d}d ${h}h`
+  if (h > 0) return `${h}h ${m}m`
+  if (m > 0) return `${m}m`
+  return "< 1m"
 }
+
 function fmtDate(ts) {
-  const d = new Date(Number(ts))
-  if (isNaN(d)) return String(ts)
-  const DD = pad2(d.getDate())
-  const MM = pad2(d.getMonth() + 1)
-  const YYYY = d.getFullYear()
-  const HH = pad2(d.getHours())
-  const mm = pad2(d.getMinutes())
-  const ss = pad2(d.getSeconds())
-  return `${DD}/${MM}/${YYYY} ${HH}.${mm}.${ss}`
+  try {
+    const d = new Date(Number(ts))
+    if (isNaN(d.getTime())) return String(ts)
+
+    return d.toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+  } catch (e) {
+    return String(ts)
+  }
 }

@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
     if (keys.length > 1) {
       const list = await Promise.all(
         keys.map(async (v, i) => {
-          const name = await conn.getName(v + "@s.whatsapp.net").catch(() => v)
+          const name = await conn.getName(v + "@s.whatsapp.net")
           const status = jadibot[v].aktif ? "✅ Aktif" : "❌ Tidak Aktif"
           const expired = jadibot[v].expiredAt ? new Date(jadibot[v].expiredAt).toLocaleString("id-ID") : "∞"
 

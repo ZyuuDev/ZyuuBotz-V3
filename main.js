@@ -209,6 +209,7 @@ if (!opts["test"]) {
       setTimeout(async () => {
         clearTmp()
         clearMemory()
+        await connectJadibot(false)
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
       }, global.config.botKe * 2500 + 10000)
     },
@@ -341,7 +342,6 @@ global.reloadHandler = async function (restatConn) {
 }
 
 await global.reloadHandler()
-await connectJadibot()
 
 async function _quickTest() {
   let test = await Promise.all(
@@ -370,3 +370,5 @@ async function _quickTest() {
 _quickTest()
   .then(() => conn.logger.info("☑️ Quick Test Done"))
   .catch(console.error)
+
+await connectJadibot()
