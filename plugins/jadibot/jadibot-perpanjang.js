@@ -1,4 +1,4 @@
-import { canon, digit } from "./jadibot-main.js"
+import { canon } from "./jadibot-main.js"
 
 let handler = async (m, { conn, args, usedPrefix, user, command, senderKey }) => {
   const days = parseInt(args[0]?.replace(/[^0-9]/g, "")) || 1
@@ -25,13 +25,13 @@ let handler = async (m, { conn, args, usedPrefix, user, command, senderKey }) =>
   if (user.limitjb < days) return conn.reply(m.chat, `Limit jadibot kamu tidak mencukupi untuk memperpanjang ${days} hari.`, m)
   user.limitjb -= days
 
-  if (!bot.jadibot[num].expiredAt || bot.jadibot[num].expiredAt < Date.now()) {
-    bot.jadibot[num].expiredAt = Date.now() + days * 86400000
+  if (!jadibot[num].expiredAt || jadibot[num].expiredAt < Date.now()) {
+    jadibot[num].expiredAt = Date.now() + days * 86400000
   } else {
-    bot.jadibot[num].expiredAt += days * 86400000
+    jadibot[num].expiredAt += days * 86400000
   }
 
-  const expDate = new Date(bot.jadibot[num].expiredAt).toLocaleString("id-ID")
+  const expDate = new Date(jadibot[num].expiredAt).toLocaleString("id-ID")
   await conn.reply(m.chat, `✅ Jadibot ${num} diperpanjang ${days} hari.\n📅 Berlaku hingga: ${expDate}\n💰 Sisa limit: ${user.limitjb}JB`, m)
 }
 

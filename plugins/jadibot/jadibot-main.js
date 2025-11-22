@@ -42,6 +42,12 @@ Contoh:
     .split(/\s+/)
   const msisdn = normalizeMsisdn(parts[0] || "")
 
+  const data = await conn.onWhatsApp(msisdn)
+
+  if (!data?.[0]?.exist) {
+    return conn.reply(m.chat, `Nomor ${msisdn} tidak terdaftar di WhatsApp`, m)
+  }
+
   if (!msisdn) {
     return conn.reply(m.chat, `Masukan format yang benar!\n\nContoh:\n${usedPrefix}jadibot 62xxxxxxxxxx \n\nAtau\n${usedPrefix + command} help`, m)
   }
