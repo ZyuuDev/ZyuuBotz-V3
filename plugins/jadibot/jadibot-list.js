@@ -15,7 +15,8 @@ let handler = async (m, { conn }) => {
     const expMs = expMsStore || expMsMeta || 0
     const left = expMs ? humanLeft(expMs) : "∞"
     const until = expMs ? fmtDate(expMs) : "∞"
-    rows.push({ name, num, up, left, until })
+    const aktif = bot.jadibot?.[key]?.aktif
+    rows.push({ name, num, up, left, until, aktif })
   }
 
   if (global.jadibotMap instanceof Map) {
@@ -35,7 +36,7 @@ let handler = async (m, { conn }) => {
 
   if (!rows.length) return conn.reply(m.chat, "Tidak ada sub-bot aktif.", m)
 
-  const msg = ["*Daftar JadiBot Aktif:*", ...rows.map((r, i) => [`${i + 1}. ${r.name}`, `   wa.me/${r.num}`, `• Up: ${r.up}`, `• Sisa: ${r.left}`, `• Expired: ${r.until}`].join("\n"))].join("\n")
+  const msg = ["*Daftar JadiBot Aktif:*", ...rows.map((r, i) => [`${i + 1}. ${r.name}`, `   wa.me/${r.num}`, `• Up: ${r.up}`, `• Sisa: ${r.left}`, `• Aktif: ${r.aktif ? "✅" : "❌"}`, `• Expired: ${r.until}`].join("\n"))].join("\n")
 
   await conn.reply(m.chat, msg, m)
 }
