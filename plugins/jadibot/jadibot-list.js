@@ -116,14 +116,14 @@ let handler = async (m, { conn, usedPrefix, isMods, senderKey }) => {
   const totalActive = rows.filter((r) => r.aktif).length
   const totalInactive = rows.length - totalActive
 
-  const header = [`*📋 Daftar JadiBot ${isMods ? "Aktif" : "Milikmu"}*`, ``, `📊 Total: ${rows.length} bot`, `✅ Aktif: ${totalActive} | ❌ Tidak Aktif: ${totalInactive}`, ``, `━━━━━━━━━━━━━━━━━━━━`].join("\n")
+  const header = [`*📋 Daftar JadiBot ${isMods ? "Aktif" : "Milikmu"}*`, ``, `📊 Total: ${rows.length} bot`, `✅ Aktif: ${totalActive} | ❌ Tidak Aktif: ${totalInactive}`, ``, ``].join("\n")
 
   const botList = rows
     .map((r, i) => {
       const statusIcon = r.aktif ? "✅" : "❌"
       const expiredWarning = r.left === "expired" ? " ⚠️" : ""
 
-      return [``, `${i + 1}. ${statusIcon} *${r.name}*`, `   📱 wa.me/${r.num}`, `   ⏰ Uptime: ${r.up}`, `   ⏳ Sisa: ${r.left}${expiredWarning}`, `   📅 Expired: ${r.until}`, isMods ? `   👤 Owner: ${r.owner}` : ""].filter(Boolean).join("\n")
+      return [``, `${i + 1}. ${statusIcon} *${r.name}*`, `wa.me/${r.num}`, `Uptime: ${r.up}`, `Sisa: ${r.left}${expiredWarning}`, `Expired: ${r.until}`, isMods ? `Owner: ${r.owner}` : ""].filter(Boolean).join("\n\n")
     })
     .join("\n")
 

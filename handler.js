@@ -928,6 +928,7 @@ export async function handler(chatUpdate) {
           continue
         }
         if (plugin.botUtama && global.conn.user.jid != this.user.jid) {
+          this.adReply(m.chat, "Fitur ini hanya dapat digunakan oleh Bot Utama!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
           continue
         }
         let extra = {
