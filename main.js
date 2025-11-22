@@ -196,7 +196,6 @@ if (!opts["test"]) {
     "0 */5 * * *",
     async () => {
       setTimeout(async () => {
-        await connectJadibot()
         await Backup()
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
       }, global.config.botKe * 2500 + 15000)
