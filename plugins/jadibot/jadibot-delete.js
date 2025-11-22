@@ -1,6 +1,6 @@
 import { stopChild, canon, digit, getChildByNumber } from "../../lib/jadibot.js"
 
-let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) => {
+let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods, user }) => {
   let num = canon(text || "")
 
   const bot = global.db.data.bots
