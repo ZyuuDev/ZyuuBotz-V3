@@ -36,15 +36,13 @@ let handler = async (m, { conn, isMods, senderKey }) => {
   if (!rows.length) return m.reply("Tidak ada bot tercatat di database.")
 
   let txt = `*Daftar Jadibot (Database)*\n\n`
-  for (const r of rows) {
-    txt += `• *${r.name}*
+  for (let i = 0; i < rows.length; i++) {
+    txt += `${i} *${r.name}*
   ├ Aktif: ${r.aktif ? "✔️" : "❌"}
   ├ Owner: ${r.owner}
   ├ Uptime: ${r.up}
   ├ Sisa: ${r.left}
-  └ Expired: ${r.until}
-
-`
+  └ Expired: ${r.until}\n\n`
   }
 
   m.reply(txt)
