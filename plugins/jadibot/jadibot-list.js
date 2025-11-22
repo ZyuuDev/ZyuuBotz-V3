@@ -9,34 +9,30 @@ let handler = async (m, { conn, usedPrefix, isMods, senderKey }) => {
   const rows = []
   const seen = new Set()
 
-  const pushRow = (meta, key) => {
+  const pushRow = (meta, keyRaw) => {
     try {
-      const jidNum = meta?.jid ? canon(conn.decodeJid(meta.jid)) : ""
-      const keyNum = key ? canon(key) : ""
+      const jidNum = meta?.jid ? canon(meta.jid) : ""
+      const keyNum = keyRaw ? canon(keyRaw) : ""
 
+      // Ini akan selalu cocok dengan database
       const num = jidNum || keyNum
 
       if (!num || seen.has(num)) return
       seen.add(num)
 
-      if (jidNum && jidNum !== num) seen.add(jidNum)
-      if (keyNum && keyNum !== num) seen.add(keyNum)
-
       if (!isMods && bot.jadibot?.[num]?.owner !== senderKey) return
 
-      const name = meta?.name || conn.decodeJid(meta?.jid) || key || num
-      const up = meta?.since ? fmtUptime(Date.now() - meta.since) : "-"
+      const store = bot.jadibot?.[num] || {}
+      const aktif = store.aktif ?? false
+      const owner = store.owner || "?"
 
-      const expMsStore = Number(bot.jadibot?.[num]?.expiredAt || 0)
-      const expMsMeta = Number(meta?.expiresAt || 0)
-      const expMs = expMsStore || expMsMeta || 0
-
-      const left = expMs ? humanLeft(expMs) : "∞"
-      const until = expMs ? fmtDate(expMs) : "∞"
-      const aktif = bot.jadibot?.[num]?.aktif ?? false
-      const owner = bot.jadibot?.[num]?.owner || "?"
-
-      rows.push({ name, num, up, left, until, aktif, owner, expMs })
+      rows.push({
+        name: meta?.name || jidNum || keyNum || num,
+        num,
+        aktif,
+        owner,
+        // dst...
+      })
     } catch (e) {
       console.error("Error processing bot row:", e)
     }
