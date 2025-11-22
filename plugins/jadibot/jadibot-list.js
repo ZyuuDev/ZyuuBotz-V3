@@ -13,7 +13,7 @@ let handler = async (m, { conn, isMods, senderKey }) => {
     // Filter: user non-mod hanya melihat bot miliknya
     if (!isMods && data.owner !== senderKey) continue
 
-    const name = await conn.getName(num + "@s.whatsapp.net").catch(() => num)
+    const name = await conn.getName(num + "@s.whatsapp.net")
     const aktif = data.aktif ?? false
 
     const expMs = Number(data.expiredAt || 0)
