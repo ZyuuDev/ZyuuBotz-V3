@@ -14,6 +14,7 @@ import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
 import { ensureScheduler, makeChild, stopChild } from "./lib/jadibot.js"
+import { connectJadibot } from "./lib/connectJadibot.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -285,37 +286,6 @@ async function connectionUpdate(update) {
     console.log(chalk.red("Connecting..."))
   }
   if (global.db.data == null) await global.loadDatabase()
-}
-
-async function connectJadibot() {
-  if (global.db.data == null) await global.loadDatabase()
-  let jadibot = global.db.data.bots.jadibot
-  if (jadibot) {
-    const _jadibot = Object.keys(jadibot).filter((id) => jadibot[id].aktif)
-    if (_jadibot) {
-      for (let id of _jadibot) {
-        console.log(chalk.greenBright(`Membuka koneksi jadibot untuk ${id}`))
-        const child = await makeChild(id)
-
-        if (jadibot[id].expired < Date.now()) {
-          console.log(chalk.redBright(`Masa aktif sesi jadibot ${id} telah berakhir, mohon perpanjang untuk dapat menggunakan layanan ini.`))
-          await stopChild(id, "expired")
-          continue
-        }
-
-        if (!child?.__already && !child?.user?.id) {
-          await stopChild(id)
-          console.log(chalk.redBright(`Gagal menyambungkan sesi jadibot ${id}, silahkan koneksi ulang.`))
-          continue
-        }
-
-        await conn.reply(jadibot[id].owner, `Sesi jadibot Anda telah tersambung sebagai @${child.user?.id}`)
-        console.log(chalk.greenBright(`Berhasil menyambungkan sesi jadibot ${id} sebagai ${child.user?.id}`))
-        jadibot[id].aktif = true
-        jadibot[id].lastConnected = Date.now()
-      }
-    }
-  }
 }
 
 process.on("uncaughtException", console.error)
