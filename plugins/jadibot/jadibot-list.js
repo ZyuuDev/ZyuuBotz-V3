@@ -1,4 +1,4 @@
-import { canon } from "./jadibot-main.js"
+import { canon } from "../../jadibot.js"
 
 let handler = async (m, { conn }) => {
   if (!global.conns) global.conns = []
