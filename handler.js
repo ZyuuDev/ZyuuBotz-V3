@@ -1080,7 +1080,7 @@ export async function participantsUpdate({ id, participants, action }) {
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", await conn.tagUser(senderKey))
+          .replace("@user", await this.tagUser(senderKey))
         this.sendFile(id, img, "welcome.jpg", text.trim())
         // this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }
@@ -1100,7 +1100,7 @@ export async function participantsUpdate({ id, participants, action }) {
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", await conn.tagUser(senderKey))
+          .replace("@user", await this.tagUser(senderKey))
         this.sendFile(id, img, "bye.jpg", text.trim())
         // this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
       }

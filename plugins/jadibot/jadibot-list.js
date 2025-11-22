@@ -1,8 +1,6 @@
 import { canon } from "../../lib/jadibot.js"
 
 let handler = async (m, { conn }) => {
-  if (!global.conns) global.conns = []
-  if (!global.jadibotMap) global.jadibotMap = new Map()
   const bot = global.db.data?.bots || {}
 
   const rows = []
