@@ -6,30 +6,30 @@ export async function before(m, { conn }) {
     const user = global.db.data.users
     try {
       for (const participant of groupMetadata.participants) {
-        if (!participant.jid || !participant.lid) continue // Skip jika properti tidak ada
-        const jid = conn.decodeJid(participant.jid)
-        const lid = conn.decodeJid(participant.lid)
+        if (!participant.phoneNumber || !participant.id) continue
+        const jid = conn.decodeJid(participant.phoneNumber)
+        const id = conn.decodeJid(participant.id)
 
-        if (!user[jid] && user[lid]) {
-          user[jid] = { ...user[lid], lid: lid }
-          delete user[lid]
-          console.log(`Migrated lid ${lid} to ${jid}`)
-        } else if (user[jid] && user[lid]) {
-          if (typeof user[lid].exp === "number" && typeof user[jid].exp === "number") {
-            if (user[lid].exp > user[jid].exp) {
-              user[jid] = { ...user[lid], lid: lid }
-              delete user[lid]
-              console.log(`Replaced jid ${jid} with lid ${lid} (higher exp)`)
+        if (!user[jid] && user[id]) {
+          user[jid] = { ...user[id], id: id }
+          delete user[id]
+          console.log(`Migrated id ${id} to ${jid}`)
+        } else if (user[jid] && user[id]) {
+          if (typeof user[id].exp === "number" && typeof user[jid].exp === "number") {
+            if (user[id].exp > user[jid].exp) {
+              user[jid] = { ...user[id], id: id }
+              delete user[id]
+              console.log(`Replaced jid ${jid} with id ${id} (higher exp)`)
             } else {
-              // Jika exp sama atau lebih kecil, hapus lid tanpa mengubah jid
-              user[jid] = { ...user[jid], lid: lid }
-              delete user[lid]
-              console.log(`Kept jid ${jid}, deleted lid ${lid}`)
+              // Jika exp sama atau lebih kecil, hapus id tanpa mengubah jid
+              user[jid] = { ...user[jid], id: id }
+              delete user[id]
+              console.log(`Kept jid ${jid}, deleted id ${id}`)
             }
           } else {
-            // Jika exp tidak valid, hapus lid untuk bersihkan
-            delete user[lid]
-            console.log(`Deleted lid ${lid} due to invalid exp`)
+            // Jika exp tidak vaid, hapus id untuk bersihkan
+            delete user[id]
+            console.log(`Deleted id ${id} due to invaid exp`)
           }
         }
       }

@@ -1065,7 +1065,7 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user)
+        const senderKey = await checkUser(this, user.phoneNumber)
         if (!senderKey) continue
         if (chat.member[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
 
@@ -1073,7 +1073,7 @@ export async function participantsUpdate({ id, participants, action }) {
           await this.groupParticipantsUpdate(id, [senderKey], "remove")
           continue
         }
-        let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : await this.getName(senderKey)
+        let name = global.db.data.users?.[senderKey]?.name || (await this.getName(senderKey))
         let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
         text = chat.sWelcome || this.welcome || "Welcome, @user"
@@ -1090,10 +1090,10 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user)
+        const senderKey = await checkUser(this, user.phoneNumber)
         if (!senderKey) continue
 
-        let name = global.db.data.users?.[senderKey]?.registered ? global.db.data.users?.[senderKey]?.name : await this.getName(senderKey)
+        let name = global.db.data.users?.[senderKey]?.name || (await this.getName(senderKey))
         let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
         text = chat.sBye || this.bye || this.bye || "Bye @user"
@@ -1110,7 +1110,7 @@ export async function participantsUpdate({ id, participants, action }) {
       text = chat.sPromote || this.spromote || this.spromote || "@user ```is now Admin```"
     case "demote":
       if (!text) text = chat.sDemote || this.sdemote || this.sdemote || "@user ```is no longer Admin```"
-      const senderKey = await checkUser(this, participants[0])
+      const senderKey = await checkUser(this, participants[0].phoneNumber)
       if (!senderKey) return
 
       text = text.replace("@user", await this.tagUser(senderKey))
