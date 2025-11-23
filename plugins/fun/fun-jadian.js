@@ -3,7 +3,7 @@ let toM = async (jid) => {
 }
 
 async function handler(m, { groupMetadata }) {
-  const ps = groupMetadata.participants.map((v) => v.id || v.jid)
+  const ps = groupMetadata.participants.map((v) => v.id || v.phoneNumber)
 
   if (ps.length < 2) return m.reply("Butuh minimal 2 anggota untuk jadian!")
 

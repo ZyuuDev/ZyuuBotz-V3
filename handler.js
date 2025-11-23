@@ -697,8 +697,8 @@ export async function handler(chatUpdate) {
     const groupMetadata = m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
     const participants = groupMetadata.participants || []
 
-    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.jid) === senderKey) : null) || { admin: null }
-    const bot = (m.isGroup ? participants.find((u) => this.decodeJid(u.jid) === this.decodeJid(this.user.jid || this.user.id)) : null) || { admin: null }
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber) === senderKey) : null) || { admin: null }
+    const bot = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber) === this.decodeJid(this.user.jid || this.user.id)) : null) || { admin: null }
 
     const isRAdmin = user.admin === "superadmin"
     const isAdmin = isRAdmin || user.admin === "admin"
