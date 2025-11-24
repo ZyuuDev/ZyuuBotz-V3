@@ -670,9 +670,10 @@ export async function handler(chatUpdate) {
 
     const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
     const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+    const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
     const isMods = devs.includes(senderKey)
-    const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey)
+    const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
 
     const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
@@ -792,7 +793,7 @@ export async function handler(chatUpdate) {
         let bot = global.db.data.bots
 
         if (typeof m.text !== "string") m.text = ""
-        if (opts["self"] && !m.fromMe && !isMods) return
+        if (setting.self && !isOwner) return
         if (opts["pconly"] && m.isGroup) return
 
         if (!/jadibot|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return

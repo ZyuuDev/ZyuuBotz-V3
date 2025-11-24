@@ -154,7 +154,7 @@ Masukkan kode ini di WhatsApp yang ingin dijadikan bot:
 
 _Setelah berhasil, bot akan restart otomatis dan mengirim notifikasi_`
 
-    await conn.reply(m.chat, msg, m)
+    await conn.reply(m.chat, msg, m, false, { smlcap: true, except: [code] })
 
     if (isExistingBot) {
       bot.jadibot[msisdn].aktif = true

@@ -46,9 +46,6 @@ ${
 • autobackup ${bot.backup ? "*( ON )*" : "*( OFF )*"}
 • autoread ${bot.autoread ? "*( ON )*" : "*( OFF )*"}
 • composing ${bot.composing ? "*( ON )*" : "*( OFF )*"}
-• gconly ${opts.gconly ? "*( ON )*" : "*( OFF )*"}
-• pconly ${opts.pconly ? "*( ON )*" : "*( OFF )*"}
-• public ${!opts.self ? "*( ON )*" : "*( OFF )*"}
 • swonly ${opts.swonly ? "*( ON )*" : "*( OFF )*"}
 • anticall ${bot.anticall ? "*( ON )*" : "*( OFF )*"}
 • noprint ${opts.noprint ? "*( ON )*" : "*( OFF )*"}
@@ -60,6 +57,7 @@ ${
 • loading ${bot.loading ? "*( ON )*" : "*( OFF )*"}
 • textloading ${bot.loadingText ? "*( ON )*" : "*( OFF )*"}
 • button ${bot.isButton ? "*( ON )*" : "*( OFF )*"}
+• smlcap ${bot.smlcap ? "*( ON )*" : "*( OFF )*"}
 `
       : ""
   }
@@ -237,14 +235,6 @@ ${usedPrefix + command} adminonly
         chat.teks = isEnable
       } else return global.dfail("group", m, conn)
       break
-    case "public":
-      isAll = true
-      if (!isMods) {
-        global.dfail("mods", m, conn)
-        return
-      }
-      global.opts["self"] = !isEnable
-      break
     case "antilink":
       if (m.isGroup) {
         if (!(isAdmin || isOwner)) {
@@ -306,6 +296,14 @@ ${usedPrefix + command} adminonly
         return
       }
       bot.composing = isEnable
+      break
+    case "smlcap":
+      isAll = true
+      if (!isMods) {
+        global.dfail("mods", m, conn)
+        return
+      }
+      bot.smlcap = isEnable
       break
     case "adreply":
       isAll = true

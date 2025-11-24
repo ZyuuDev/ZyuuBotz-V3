@@ -28,7 +28,7 @@ let handler = async (m, { conn, args }) => {
         width: towidth,
       },
     }
-    let resized = await source.resize(size.after.width, size.after.height).getBufferAsync(Jimp.MIME_PNG)
+    let resized = await conn.resize(link, size.after.width, size.after.height)
     let linkresized = await uploadFile(resized)
 
     await conn.sendFile(
