@@ -7,22 +7,16 @@ let handler = async (m, { senderKey, conn }) => {
 
   const user = global.db.data.users[quotedKey]
   if (typeof user === "undefined") return m.reply(`User ${quotedKey} not in database`)
-  const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
-  const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
-  const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
 
-  const jadibotOwner = new Set(
-    Object.values(global.db.data.bots?.jadibot || {})
-      .filter((v) => v?.owner)
-      .map((v) => normalizeJid(v.owner))
-  )
+  const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+  const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+  const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
-  const isMods = devs.has(quotedKey)
-  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+  const isMods = devs.includes(quotedKey)
+  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
 
-  const userData = global.db.data.users?.[quotedKey]
-  const premiumTime = userData?.premiumTime || 0
-  const isPrems = isOwner || Date.now() < premiumTime
+  const isPrems = isOwner || Date.now() < (global.db.data.users[quotedKey] || { premiumTime: 0 }).premiumTime
+
   const caption = `
 ▧「 *BANK INFO* 」
 │ Name: ${user.registered ? user.name : conn.getName(quotedKey)}

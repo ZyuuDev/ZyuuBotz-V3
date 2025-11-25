@@ -163,22 +163,15 @@ let handler = async (m, { senderKey, conn }) => {
   let sortedgold = Object.entries(global.db.data.users).sort((a, b) => b[1].gold - a[1].gold)
   let usersgold = sortedgold.map((v) => v[0])
 
-  const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
-  const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
-  const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
+  const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+  const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+  const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
-  const jadibotOwner = new Set(
-    Object.values(global.db.data.bots?.jadibot || {})
-      .filter((v) => v?.owner)
-      .map((v) => normalizeJid(v.owner))
-  )
+  const isMods = devs.includes(senderKey)
+  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
 
-  const isMods = devs.has(quotedKey)
-  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+  const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
-  const userData = global.db.data.users?.[quotedKey]
-  const premiumTime = userData?.premiumTime || 0
-  const isPrems = isOwner || Date.now() < premiumTime
   const bot = global.db.data.bots
   let activeItemsCrypto = Object.entries(bot.invest.item)
     .filter(([key, val]) => val.suspend === false)
