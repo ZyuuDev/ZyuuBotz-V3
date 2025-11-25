@@ -1,5 +1,3 @@
-import { areJidsSameUser } from "@whiskeysockets/baileys"
-
 let handler = async (m, { conn, args, isBotAdmin }) => {
   let group = m.chat
   if (/^[0-9]{5,16}-?[0-9]+@g\.us$/.test(args[0])) group = args[0]
@@ -9,7 +7,7 @@ let handler = async (m, { conn, args, isBotAdmin }) => {
   if (!("participants" in groupMetadata)) return m.reply("participants is not defined :(")
   let bot = groupMetadata.participants.find((user) => {
     const userId = conn.decodeJid(user.phoneNumber || user.id)
-    return areJidsSameUser(userId, conn.decodeJid(conn.user.id))
+    return userId === conn.decodeJid(userId.endsWith("@s.whatsapp.net") ? conn.user.jid : conn.user.lid)
   })
   if (!bot) return m.reply("Aku tidak ada di grup itu :(")
   if (!bot.admin) return m.reply("Aku bukan admin T_T")

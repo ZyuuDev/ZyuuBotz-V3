@@ -1,5 +1,3 @@
-import { areJidsSameUser } from "@whiskeysockets/baileys"
-import fetch from "node-fetch"
 import fs from "fs"
 import canvafy from "canvafy"
 
@@ -52,7 +50,7 @@ ${usedPrefix}${command} legendary`.trim()
 
                 *• ${global.rpg.emoticon(type)} ${type} •*
 
-${sortedItem.slice(page * 0, page * 5 + 5).map((user, i) => `${i + 1}.*﹙${toRupiah(user[type])}﹚*- ${participants.some((p) => areJidsSameUser(user.jid, p.phoneNumber)) ? `${user.registered ? user.name : conn.getName(user.jid)} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`).join`\n\n`}
+${sortedItem.slice(page * 0, page * 5 + 5).map((user, i) => `${i + 1}.*﹙${toRupiah(user[type])}﹚*- ${participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid)) ? `${user.registered ? user.name : conn.getName(user.jid)} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`).join`\n\n`}
 `.trim()
   await conn.sendFile(m.chat, imageLb, "", text, m, false, { contextInfo: { mentionedJid: conn.parseMention(text) } })
 }
