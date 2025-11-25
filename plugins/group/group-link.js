@@ -8,8 +8,8 @@ let handler = async (m, { conn, args, isBotAdmin }) => {
   if (!groupMetadata) return m.reply("groupMetadata is undefined :\\")
   if (!("participants" in groupMetadata)) return m.reply("participants is not defined :(")
   let bot = groupMetadata.participants.find((user) => {
-    const userId = conn.decodeJid(user.id)
-    return areJidsSameUser(userId, userId.endsWith("@s.whatsapp.net") ? conn.decodeJid(conn.user.jid) : conn.decodeJid(conn.user.lid))
+    const userId = conn.decodeJid(user.phoneNumber || user.id)
+    return areJidsSameUser(userId, conn.decodeJid(conn.user.id))
   })
   if (!bot) return m.reply("Aku tidak ada di grup itu :(")
   if (!bot.admin) return m.reply("Aku bukan admin T_T")
