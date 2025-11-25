@@ -14,6 +14,7 @@ let handler = async (m, { conn, isMods, senderKey }) => {
     if (!isMods && data.owner !== senderKey) continue
 
     const name = await conn.getName(num + "@s.whatsapp.net")
+    const owner = await conn.getName(data.owner)
     const aktif = data.aktif ?? false
 
     const expMs = Number(data.expiredAt || 0)
@@ -24,12 +25,12 @@ let handler = async (m, { conn, isMods, senderKey }) => {
 
     rows.push({
       name,
-      num,
+      num: "wa.me/" + num,
       aktif,
       left,
       until,
       up,
-      owner: data.owner,
+      owner,
     })
   }
 

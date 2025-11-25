@@ -12,9 +12,9 @@ export async function before(m, { conn, senderKey }) {
     conn.readAndComposing(m)
 
     if (media) {
-      await conn.sendFile(m.chat, media, false, caption, m)
+      await conn.sendFile(m.chat, media, false, caption, m, false, false, { smlcap: false })
     } else {
-      await m.reply(caption)
+      await conn.reply(m.chat, caption, m, false, { smlcap: false })
     }
   }
   return !0
