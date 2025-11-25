@@ -8,9 +8,22 @@ export async function before(m, chatUpdate) {
 
     if (!user) return
 
-    const isMods = [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
-    const isOwner = m.fromMe || isMods || [this.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map((v) => v.replace(/[^0-9]/g, "") + "@s.whatsapp.net").includes(senderKey)
-    const isPrems = isOwner || new Date() - user.premiumTime < 0
+    const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
+    const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
+    const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
+
+    const jadibotOwner = new Set(
+      Object.values(global.db.data.bots?.jadibot || {})
+        .filter((v) => v?.owner)
+        .map((v) => normalizeJid(v.owner))
+    )
+
+    const isMods = devs.has(senderKey)
+    const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(senderKey) || jadibotOwner.has(senderKey)
+
+    const userData = global.db.data.users?.[senderKey]
+    const premiumTime = userData?.premiumTime || 0
+    const isPrems = isOwner || Date.now() < premiumTime
 
     if (m.fromMe || !m.message || !isPrems || !m.msg.fileSha256) return
 

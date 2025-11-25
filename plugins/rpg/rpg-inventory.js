@@ -1,7 +1,7 @@
-import daily from './rpg-daily.js'
-import weekly from './rpg-weekly.js'
-import monthly from './rpg-monthly.js'
-import adventure from './rpg-adventure.js'
+import daily from "./rpg-daily.js"
+import weekly from "./rpg-weekly.js"
+import monthly from "./rpg-monthly.js"
+import adventure from "./rpg-adventure.js"
 import { checkUser } from "../../lib/checkUser.js"
 
 let inventory = {
@@ -43,7 +43,7 @@ let inventory = {
     bacon: true,
     gandum: true,
     minyak: true,
-    garam: true
+    garam: true,
   },
   durabi: {
     sworddurability: true,
@@ -53,61 +53,61 @@ let inventory = {
   },
   tools: {
     armor: {
-      '0': '❌',
-      '1': 'Leather Armor',
-      '2': 'Iron Armor',
-      '3': 'Gold Armor',
-      '4': 'Diamond Armor',
-      '5': 'Emerald Armor',
-      '6': 'Crystal Armor',
-      '7': 'Obsidian Armor',
-      '8': 'Netherite Armor',
-      '9': 'Wither Armor',
-      '10': 'Dragon Armor',
-      '11': 'Hacker Armor'
+      0: "❌",
+      1: "Leather Armor",
+      2: "Iron Armor",
+      3: "Gold Armor",
+      4: "Diamond Armor",
+      5: "Emerald Armor",
+      6: "Crystal Armor",
+      7: "Obsidian Armor",
+      8: "Netherite Armor",
+      9: "Wither Armor",
+      10: "Dragon Armor",
+      11: "Hacker Armor",
     },
     sword: {
-      '0': '❌',
-      '1': 'Wooden Sword',
-      '2': 'Stone Sword',
-      '3': 'Iron Sword',
-      '4': 'Gold Sword',
-      '5': 'Copper Sword',
-      '6': 'Diamond Sword',
-      '7': 'Emerald Sword',
-      '8': 'Obsidian Sword',
-      '9': 'Netherite Sword',
-      '10': 'Samurai Slayer Green Sword',
-      '11': 'Hacker Sword'
+      0: "❌",
+      1: "Wooden Sword",
+      2: "Stone Sword",
+      3: "Iron Sword",
+      4: "Gold Sword",
+      5: "Copper Sword",
+      6: "Diamond Sword",
+      7: "Emerald Sword",
+      8: "Obsidian Sword",
+      9: "Netherite Sword",
+      10: "Samurai Slayer Green Sword",
+      11: "Hacker Sword",
     },
     pickaxe: {
-      '0': '❌',
-      '1': 'Wooden Pickaxe',
-      '2': 'Stone Pickaxe',
-      '3': 'Iron Pickaxe',
-      '4': 'Gold Pickaxe',
-      '5': 'Copper Pickaxe',
-      '6': 'Diamond Pickaxe',
-      '7': 'Emerlad Pickaxe',
-      '8': 'Crystal Pickaxe',
-      '9': 'Obsidian Pickaxe',
-      '10': 'Netherite Pickaxe',
-      '11': 'Hacker Pickaxe'
+      0: "❌",
+      1: "Wooden Pickaxe",
+      2: "Stone Pickaxe",
+      3: "Iron Pickaxe",
+      4: "Gold Pickaxe",
+      5: "Copper Pickaxe",
+      6: "Diamond Pickaxe",
+      7: "Emerlad Pickaxe",
+      8: "Crystal Pickaxe",
+      9: "Obsidian Pickaxe",
+      10: "Netherite Pickaxe",
+      11: "Hacker Pickaxe",
     },
     fishingrod: {
-      '0': '❌',
-      '1': 'Wooden Fishingrod',
-      '2': 'Stone Fishingrod',
-      '3': 'Iron Fishingrod',
-      '4': 'Gold Fishingrod',
-      '5': 'Copper Fishingrod',
-      '6': 'Diamond Fishingrod',
-      '7': 'Emerald Fishingrod',
-      '8': 'Crystal Fishingrod',
-      '9': 'Obsidian Fishingrod',
-      '10': 'God Fishingrod',
-      '11': 'Hacker Fishingrod'
-     }
+      0: "❌",
+      1: "Wooden Fishingrod",
+      2: "Stone Fishingrod",
+      3: "Iron Fishingrod",
+      4: "Gold Fishingrod",
+      5: "Copper Fishingrod",
+      6: "Diamond Fishingrod",
+      7: "Emerald Fishingrod",
+      8: "Crystal Fishingrod",
+      9: "Obsidian Fishingrod",
+      10: "God Fishingrod",
+      11: "Hacker Fishingrod",
+    },
   },
   crates: {
     common: true,
@@ -124,105 +124,185 @@ let inventory = {
   },
   cooldowns: {
     lastclaim: {
-      name: 'claim',
-      time: daily.cooldown
+      name: "claim",
+      time: daily.cooldown,
     },
     lastweekly: {
-    	name: 'weekly',
-        time: weekly.cooldown
-        },
+      name: "weekly",
+      time: weekly.cooldown,
+    },
     lastmonthly: {
-      name: 'monthly',
-      time: monthly.cooldown
+      name: "monthly",
+      time: monthly.cooldown,
     },
     lastadventure: {
-      name: 'adventure',
-      time: adventure.cooldown
-    }
-  }
+      name: "adventure",
+      time: adventure.cooldown,
+    },
+  },
 }
 let handler = async (m, { senderKey, conn }) => {
   let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
-  
+
   const quotedKey = await checkUser(conn, who)
-  
+
   let user = global.db.data.users[quotedKey]
 
   if (!(quotedKey in global.db.data.users)) return m.reply(`User ${quotedKey} not in database`)
 
   let sortedlevel = Object.entries(global.db.data.users).sort((a, b) => b[1].level - a[1].level)
-  let userslevel = sortedlevel.map(v => v[0])
+  let userslevel = sortedlevel.map((v) => v[0])
   let sortedchip = Object.entries(global.db.data.users).sort((a, b) => b[1].chip - a[1].chip)
-  let userschip = sortedchip.map(v => v[0])
+  let userschip = sortedchip.map((v) => v[0])
   let sortedmoney = Object.entries(global.db.data.users).sort((a, b) => b[1].money - a[1].money)
-  let usersmoney = sortedmoney.map(v => v[0])
+  let usersmoney = sortedmoney.map((v) => v[0])
   let sorteddiamond = Object.entries(global.db.data.users).sort((a, b) => b[1].diamond - a[1].diamond)
-  let usersdiamond = sorteddiamond.map(v => v[0])
+  let usersdiamond = sorteddiamond.map((v) => v[0])
   let sortedbank = Object.entries(global.db.data.users).sort((a, b) => b[1].bank - a[1].bank)
-  let usersbank = sortedbank.map(v => v[0])
+  let usersbank = sortedbank.map((v) => v[0])
   let sortedgold = Object.entries(global.db.data.users).sort((a, b) => b[1].gold - a[1].gold)
-  let usersgold = sortedgold.map(v => v[0])
+  let usersgold = sortedgold.map((v) => v[0])
 
-  let isMods = [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
-  let isOwner = m.fromMe || isMods || [conn.decodeJid(global.conn.user.id), ...global.config.owner.filter(([number, _, isDeveloper]) => number && !isDeveloper).map(([number]) => number)].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(quotedKey)
-  let isPrems =  isOwner || new Date() - user.premiumTime < 0
+  const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
+  const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
+  const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
+
+  const jadibotOwner = new Set(
+    Object.values(global.db.data.bots?.jadibot || {})
+      .filter((v) => v?.owner)
+      .map((v) => normalizeJid(v.owner))
+  )
+
+  const isMods = devs.has(quotedKey)
+  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+
+  const userData = global.db.data.users?.[quotedKey]
+  const premiumTime = userData?.premiumTime || 0
+  const isPrems = isOwner || Date.now() < premiumTime
   const bot = global.db.data.bots
   let activeItemsCrypto = Object.entries(bot.invest.item)
-        .filter(([key, val]) => val.suspend === false)
-        .map(([key]) => key)
+    .filter(([key, val]) => val.suspend === false)
+    .map(([key]) => key)
   let activeItemsSaham = Object.entries(bot.saham.item)
-        .filter(([key, val]) => val.suspend === false)
-        .map(([key]) => key)
+    .filter(([key, val]) => val.suspend === false)
+    .map(([key]) => key)
 
-  let limit = isPrems ? 'Unlimited' : toRupiah(user.limit)
-  let tools = Object.keys(inventory.tools).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${typeof inventory.tools[v] === 'object' ? inventory.tools[v][user[v]?.toString()] : `Level(s) ${toRupiah(user[v])}`}`).filter(v => v).join('\n').trim()
-  let items = Object.keys(inventory.items).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
-  let crates = Object.keys(inventory.crates).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`).filter(v => v).join('\n').trim()
-  let pets = Object.keys(inventory.pets).map(v => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${user[v] >= inventory.pets[v] ? 'Max Levels' : `Level(s) ${toRupiah(user[v])}`}`).filter(v => v).join('\n').trim()
-  let cooldowns = Object.entries(inventory.cooldowns).map(([cd, { name, time }]) => cd in user && `*✧ ${name}*: ${new Date() - user[cd] >= time ? '✅' : '❌'}`).filter(v => v).join('\n').trim()
-  let crypto = Object.entries(user.invest).filter(v => v[1].stock != 0 && activeItemsCrypto.includes(v[0])).map(v => `*${bot.invest.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock)}`).join("\n").trim()
-  let saham = Object.entries(user.saham).filter(v => v[1].stock != 0 && activeItemsSaham.includes(v[0])).map(v => `*${bot.saham.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock / 100)}`).join("\n").trim()
+  let limit = isPrems ? "Unlimited" : toRupiah(user.limit)
+  let tools = Object.keys(inventory.tools)
+    .map((v) => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${typeof inventory.tools[v] === "object" ? inventory.tools[v][user[v]?.toString()] : `Level(s) ${toRupiah(user[v])}`}`)
+    .filter((v) => v)
+    .join("\n")
+    .trim()
+  let items = Object.keys(inventory.items)
+    .map((v) => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`)
+    .filter((v) => v)
+    .join("\n")
+    .trim()
+  let crates = Object.keys(inventory.crates)
+    .map((v) => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${toRupiah(user[v])}`)
+    .filter((v) => v)
+    .join("\n")
+    .trim()
+  let pets = Object.keys(inventory.pets)
+    .map((v) => user[v] && `*${global.rpg.emoticon(v)} ${v}:* ${user[v] >= inventory.pets[v] ? "Max Levels" : `Level(s) ${toRupiah(user[v])}`}`)
+    .filter((v) => v)
+    .join("\n")
+    .trim()
+  let cooldowns = Object.entries(inventory.cooldowns)
+    .map(([cd, { name, time }]) => cd in user && `*✧ ${name}*: ${new Date() - user[cd] >= time ? "✅" : "❌"}`)
+    .filter((v) => v)
+    .join("\n")
+    .trim()
+  let crypto = Object.entries(user.invest)
+    .filter((v) => v[1].stock != 0 && activeItemsCrypto.includes(v[0]))
+    .map((v) => `*${bot.invest.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock)}`)
+    .join("\n")
+    .trim()
+  let saham = Object.entries(user.saham)
+    .filter((v) => v[1].stock != 0 && activeItemsSaham.includes(v[0]))
+    .map((v) => `*${bot.saham.item[v[0]].symbol} ${v[0]}:* ${toRupiah(v[1].stock / 100)}`)
+    .join("\n")
+    .trim()
   let caption = `
-🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(quotedKey)}* ${user.level ? `
-➠ ${global.rpg.emoticon('level')} level: ${toRupiah(user.level)}` : ''} ${user.limit ? `
-➠ ${global.rpg.emoticon('limit')} limit: ${limit}` : ''}
-${Object.keys(inventory.others).map(v => user[v] && `➠ ${global.rpg.emoticon(v)} ${v}: ${toRupiah(user[v])}`).filter(v => v).join('\n')} ${crypto ? `
+🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(quotedKey)}* ${
+    user.level
+      ? `
+➠ ${global.rpg.emoticon("level")} level: ${toRupiah(user.level)}`
+      : ""
+  } ${
+    user.limit
+      ? `
+➠ ${global.rpg.emoticon("limit")} limit: ${limit}`
+      : ""
+  }
+${Object.keys(inventory.others)
+  .map((v) => user[v] && `➠ ${global.rpg.emoticon(v)} ${v}: ${toRupiah(user[v])}`)
+  .filter((v) => v)
+  .join("\n")} ${
+    crypto
+      ? `
 
 *List Crypto* :
-${crypto}` : ''} ${saham ? `
+${crypto}`
+      : ""
+  } ${
+    saham
+      ? `
 
 *List Saham* : 
-${saham}` : ''} ${tools ? `
+${saham}`
+      : ""
+  } ${
+    tools
+      ? `
 
 *List Tools* :
-${tools}` : ''}${items ? `
+${tools}`
+      : ""
+  }${
+    items
+      ? `
 
 *List Items* :
-${items}` : ''}${crates ? `
+${items}`
+      : ""
+  }${
+    crates
+      ? `
 
 *List Crates* :
-${crates}` : ''}${pets ? `
+${crates}`
+      : ""
+  }${
+    pets
+      ? `
 
 *List Pets* :
-${pets}` : ''}${cooldowns ? `
+${pets}`
+      : ""
+  }${
+    cooldowns
+      ? `
 
 *List Archievement* :
-${global.rpg.emoticon('chip')} top chip *${toRupiah(userschip.indexOf(quotedKey) + 1)}* dari *${toRupiah(userschip.length)}*
-${global.rpg.emoticon('money')} top money *${toRupiah(usersmoney.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersmoney.length)}*
-${global.rpg.emoticon('bank')} top bank *${toRupiah(usersbank.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersbank.length)}*
-${global.rpg.emoticon('level')} top level *${toRupiah(userslevel.indexOf(quotedKey) + 1)}* dari *${toRupiah(userslevel.length)}*
-${global.rpg.emoticon('diamond')} top diamond *${toRupiah(usersdiamond.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersdiamond.length)}*
-${global.rpg.emoticon('gold')} top gold *${toRupiah(usersgold.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersgold.length)}*
+${global.rpg.emoticon("chip")} top chip *${toRupiah(userschip.indexOf(quotedKey) + 1)}* dari *${toRupiah(userschip.length)}*
+${global.rpg.emoticon("money")} top money *${toRupiah(usersmoney.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersmoney.length)}*
+${global.rpg.emoticon("bank")} top bank *${toRupiah(usersbank.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersbank.length)}*
+${global.rpg.emoticon("level")} top level *${toRupiah(userslevel.indexOf(quotedKey) + 1)}* dari *${toRupiah(userslevel.length)}*
+${global.rpg.emoticon("diamond")} top diamond *${toRupiah(usersdiamond.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersdiamond.length)}*
+${global.rpg.emoticon("gold")} top gold *${toRupiah(usersgold.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersgold.length)}*
 
 ♻️ *Collect Rewards* :
-${cooldowns}` : ''}
-*✧ Dungeon: ${user.lastdungeon == 0 ? '✅': '❌'}*
-*✧ Mining: ${user.lastmining == 0 ? '✅': '❌'}*
+${cooldowns}`
+      : ""
+  }
+*✧ Dungeon: ${user.lastdungeon == 0 ? "✅" : "❌"}*
+*✧ Mining: ${user.lastmining == 0 ? "✅" : "❌"}*
 `.trim()
-    conn.adReply(m.chat, caption, 'I N V E N T O R Y', '', flaImg.getRandom() + 'INVENTORY', global.config.website, m)
+  conn.adReply(m.chat, caption, "I N V E N T O R Y", "", flaImg.getRandom() + "INVENTORY", global.config.website, m)
 }
-handler.help = ['inventory']
-handler.tags = ['rpg']
+handler.help = ["inventory"]
+handler.tags = ["rpg"]
 handler.command = /^(inv(entory)?|bal(ance)?|money|e?xp)$/i
 
 handler.register = true
@@ -232,11 +312,11 @@ handler.rpg = true
 export default handler
 
 const flaImg = [
-    'https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=water-logo&script=water-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextColor=%23000&shadowGlowColor=%23000&backgroundColor=%23000&text=',
-    'https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=crafts-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&text=',
-    'https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=amped-logo&doScale=true&scaleWidth=800&scaleHeight=500&text=',
-    'https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&text=',
-    'https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&fillColor1Color=%23f2aa4c&fillColor2Color=%23f2aa4c&fillColor3Color=%23f2aa4c&fillColor4Color=%23f2aa4c&fillColor5Color=%23f2aa4c&fillColor6Color=%23f2aa4c&fillColor7Color=%23f2aa4c&fillColor8Color=%23f2aa4c&fillColor9Color=%23f2aa4c&fillColor10Color=%23f2aa4c&fillOutlineColor=%23f2aa4c&fillOutline2Color=%23f2aa4c&backgroundColor=%23101820&text='
+  "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=water-logo&script=water-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextColor=%23000&shadowGlowColor=%23000&backgroundColor=%23000&text=",
+  "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=crafts-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&text=",
+  "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=amped-logo&doScale=true&scaleWidth=800&scaleHeight=500&text=",
+  "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&text=",
+  "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&fillColor1Color=%23f2aa4c&fillColor2Color=%23f2aa4c&fillColor3Color=%23f2aa4c&fillColor4Color=%23f2aa4c&fillColor5Color=%23f2aa4c&fillColor6Color=%23f2aa4c&fillColor7Color=%23f2aa4c&fillColor8Color=%23f2aa4c&fillColor9Color=%23f2aa4c&fillColor10Color=%23f2aa4c&fillOutlineColor=%23f2aa4c&fillOutline2Color=%23f2aa4c&backgroundColor=%23101820&text=",
 ]
 
-const toRupiah = number => parseInt(number).toLocaleString().replace(/,/g, ".")
+const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

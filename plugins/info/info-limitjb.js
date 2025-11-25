@@ -8,15 +8,22 @@ let handler = async (m, { conn, senderKey }) => {
   const user = global.db.data.users[quotedKey]
   if (!user) return m.reply("Pengguna tidak ada di dalam database.")
 
-  const developerList = global.config.owner.filter(([number, _, isDev]) => number && isDev).map(([number]) => number)
-  const ownerList = global.config.owner.filter(([number, _, isDev]) => number && !isDev).map(([number]) => number)
-  const botId = conn.decodeJid(global.conn?.user?.id)
+  const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
+  const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
+  const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
 
-  const normalize = (v) => (v.endsWith("@s.whatsapp.net") ? v : v.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
+  const jadibotOwner = new Set(
+    Object.values(global.db.data.bots?.jadibot || {})
+      .filter((v) => v?.owner)
+      .map((v) => normalizeJid(v.owner))
+  )
 
-  const isMods = [botId, ...developerList.map(normalize)].includes(quotedKey)
-  const isOwner = m.fromMe || isMods || [botId, ...ownerList.map(normalize)].includes(quotedKey)
-  const isPrems = isOwner || (user.premiumTime && new Date() - user.premiumTime < 0)
+  const isMods = devs.has(quotedKey)
+  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+
+  const userData = global.db.data.users?.[quotedKey]
+  const premiumTime = userData?.premiumTime || 0
+  const isPrems = isOwner || Date.now() < premiumTime
 
   const jbEntries = Object.entries(global.db.data?.bots?.jadibot || {})
 
