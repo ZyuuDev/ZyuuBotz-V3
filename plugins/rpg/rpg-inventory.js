@@ -174,7 +174,7 @@ let handler = async (m, { senderKey, conn }) => {
   )
 
   const isMods = devs.has(quotedKey)
-  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
 
   const userData = global.db.data.users?.[quotedKey]
   const premiumTime = userData?.premiumTime || 0
