@@ -106,7 +106,7 @@ let handler = async (m, { conn, senderKey }) => {
   )
 
   const isMods = devs.has(senderKey)
-  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.has(senderKey) || jadibotOwner.has(senderKey)
+  const isOwner = this.__isSubBot || m.fromMe || isMods || nonDevs.has(senderKey) || jadibotOwner.has(senderKey)
 
   const userData = global.db.data.users?.[senderKey]
   const premiumTime = userData?.premiumTime || 0
