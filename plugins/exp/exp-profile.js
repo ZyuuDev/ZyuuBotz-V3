@@ -55,7 +55,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 📑 Registered : ${user.registered ? "✅ ( " + dateTime(user.regTime) + " )" : "❌"}
 `.trim()
 
-    await conn.sendFile(m.chat, pp, "profile.jpeg", caption, m, false, { contextInfo: { mentionedJid: [quotedKey, user.pacar] } })
+    await conn.sendFile(m.chat, pp, "profile.jpeg", caption, m)
   } finally {
     await conn.loading(m, conn, true)
   }
