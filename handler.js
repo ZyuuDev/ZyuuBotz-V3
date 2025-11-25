@@ -706,25 +706,8 @@ export async function handler(chatUpdate) {
     const groupMetadata = m.isGroup ? this.chats[m.chat]?.metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
     const participants = groupMetadata.participants || []
 
-    let user = null
-    let bot = null
-
-    if (m.isGroup) {
-      const botJid = conn.decodeJid(conn.user.id)
-
-      for (const participant of participants) {
-        const userId = await checkUser(conn, participant.id)
-
-        if (userId === senderKey) {
-          user = participant
-        }
-        if (userId === botJid) {
-          bot = participant
-        }
-
-        if (user && bot) break
-      }
-    }
+    const user = (m.isGroup ? participants.find((u) => this.decodeJid(u.phoneNumber || u.id) === senderKey) : null) || { admin: null }
+    const bot = (m.isGroup ? participants.find((u) => (this.decodeJid(u.phoneNumber || u.id) === this.decodeJid(u.phoneNumber || u.id).endsWith("@s.whatsapp.net") ? this.decodeJid(this.user.jid) : this.decodeJid(u.id))) : null) || { admin: null }
 
     const isRAdmin = user?.admin === "superadmin"
     const isAdmin = isRAdmin || user?.admin === "admin"
@@ -1091,7 +1074,7 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
+        const senderKey = await checkUser(this, user.phoneNumber)
         if (!senderKey) continue
         if (chat.member[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
 
@@ -1116,7 +1099,7 @@ export async function participantsUpdate({ id, participants, action }) {
       if (!chat.welcome) return
       let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
+        const senderKey = await checkUser(this, user.phoneNumber)
         if (!senderKey) continue
 
         let name = global.db.data.users?.[senderKey]?.name || (await this.getName(senderKey))
@@ -1136,7 +1119,7 @@ export async function participantsUpdate({ id, participants, action }) {
       text = chat.sPromote || this.spromote || this.spromote || "@user ```is now Admin```"
     case "demote":
       if (!text) text = chat.sDemote || this.sdemote || this.sdemote || "@user ```is no longer Admin```"
-      const senderKey = await checkUser(this, participants[0].phoneNumber || participants[0].id)
+      const senderKey = await checkUser(this, participants[0].phoneNumber)
       if (!senderKey) return
 
       text = text.replace("@user", await this.tagUser(senderKey))
