@@ -3,7 +3,7 @@ import { checkUser } from "../../lib/checkUser.js"
 let handler = async (m, { senderKey, conn, usedprefix }) => {
   try {
     await conn.loading(m, conn)
-    let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe || conn?.__isSubBot ? conn.user.jid : senderKey
+    let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
 
     const quotedKey = await checkUser(m, who)
 

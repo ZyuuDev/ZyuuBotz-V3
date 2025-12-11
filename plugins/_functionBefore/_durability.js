@@ -1,6 +1,6 @@
 export async function before(m, { senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  if (m.fromMe || conn?.__isSubBot) return
+  if (m.fromMe) return
 
   let user = global.db.data.users[senderKey]
 

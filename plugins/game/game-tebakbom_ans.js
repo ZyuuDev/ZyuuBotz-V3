@@ -2,7 +2,7 @@ import fs from "fs"
 export async function before(m, { conn, senderKey }) {
   let id = m.chat
   let reward = 9999
-  if (m.fromMe || conn?.__isSubBot) return
+  if (m.fromMe) return
   let body = typeof m.text == "string" ? m.text : false
   conn.tebakbom = conn.tebakbom ? conn.tebakbom : {}
   if (!(id in conn.tebakbom) && m.quoted && /❏  *B O M B*|❏  *ʙ ᴏ ᴍ ʙ*/i.test(m.quoted.text)) return conn.reply(m.chat, `Sesi telah berakhir, silahkan kirim .tebakbom untuk membuat sesi baru.`, m)

@@ -15,7 +15,7 @@ let handler = async (m, { conn, senderKey }) => {
   const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
   const isMods = devs.includes(quotedKey)
-  const isOwner = this?.__isSubBot || m.fromMe || conn?.__isSubBot || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
+  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
 
   const isPrems = isOwner || Date.now() < (global.db.data.users[quotedKey] || { premiumTime: 0 }).premiumTime
 

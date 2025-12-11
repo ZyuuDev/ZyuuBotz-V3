@@ -1,7 +1,7 @@
 import { checkUser } from "../../lib/checkUser.js"
 
 let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
-  let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : m.fromMe || conn?.__isSubBot ? conn.user.jid : senderKey
+  let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : m.fromMe ? conn.user.jid : senderKey
 
   const quotedKey = await checkUser(conn, who)
 

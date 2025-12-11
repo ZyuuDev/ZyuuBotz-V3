@@ -2,7 +2,7 @@ export async function before(m, { conn, senderKey }) {
   conn.judipvp = conn.judipvp ? conn.judipvp : {}
   let room = Object.values(conn.judipvp).find((room) => room.id.startsWith("judipvp") && room.status && [room.p, room.p2].includes(senderKey))
   let user = global.db.data.users
-  if (m.fromMe || conn?.__isSubBot) return
+  if (m.fromMe) return
   let score = Math.ceil(Math.random() * 100) * 1
   let score2 = Math.ceil(Math.random() * 100) * 1
   if (room) {

@@ -5,7 +5,7 @@ const handler = async (m, { conn, text, senderKey }) => {
   try {
     await conn.loading(m, conn)
 
-    const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe || conn?.__isSubBot ? conn.user.jid : text ? text.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : senderKey
+    const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : text ? text.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : senderKey
 
     const quotedKey = await checkUser(conn, who)
 
@@ -23,7 +23,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     )
 
     const isMods = devs.has(quotedKey)
-    const isOwner = this?.__isSubBot || m.fromMe || conn?.__isSubBot || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+    const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
 
     const userData = global.db.data.users?.[quotedKey]
     const premiumTime = userData?.premiumTime || 0

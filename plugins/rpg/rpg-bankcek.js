@@ -1,7 +1,7 @@
 import { checkUser } from "../../lib/checkUser.js"
 
 let handler = async (m, { senderKey, conn }) => {
-  const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe || conn?.__isSubBot ? conn.user.jid : senderKey
+  const who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
 
   const quotedKey = await checkUser(conn, who)
 
@@ -13,7 +13,7 @@ let handler = async (m, { senderKey, conn }) => {
   const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
   const isMods = devs.includes(quotedKey)
-  const isOwner = this?.__isSubBot || m.fromMe || conn?.__isSubBot || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
+  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
 
   const isPrems = isOwner || Date.now() < (global.db.data.users[quotedKey] || { premiumTime: 0 }).premiumTime
 

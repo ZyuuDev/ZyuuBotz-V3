@@ -1,7 +1,7 @@
 export async function before(m, { senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.verif) conn.verif = {}
-  if (!(senderKey in conn.verif) || m.fromMe || conn?.__isSubBot) return
+  if (!(senderKey in conn.verif) || m.fromMe) return
 
   const user = global.db.data.users
   const bot = global.db.data.bots.users

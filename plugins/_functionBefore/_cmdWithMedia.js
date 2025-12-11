@@ -3,7 +3,7 @@ import { checkUser } from "../../lib/checkUser.js"
 export async function before(m, chatUpdate) {
   try {
     const senderKey = await checkUser(this, m.sender)
-    if (m.fromMe || conn?.__isSubBot) return
+    if (m.fromMe) return
     const user = global.db.data.users[senderKey]
 
     if (!user) return
@@ -13,11 +13,11 @@ export async function before(m, chatUpdate) {
     const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
     const isMods = devs.includes(senderKey)
-    const isOwner = this?.__isSubBot || m.fromMe || conn?.__isSubBot || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
+    const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
 
     const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
-    if (m.fromMe || conn?.__isSubBot || !m.message || !isPrems || !m.msg.fileSha256) return
+    if (m.fromMe || !m.message || !isPrems || !m.msg.fileSha256) return
 
     global.db.data.users[senderKey].sticker = global.db.data.users[senderKey].sticker || {}
 

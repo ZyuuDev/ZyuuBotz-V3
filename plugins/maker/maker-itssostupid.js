@@ -4,7 +4,7 @@ let handler = async (m, { senderKey, conn, args }) => {
   try {
     await conn.loading(m, conn)
     let text = args.slice(1).join(" ")
-    let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe || conn?.__isSubBot ? conn.user.jid : senderKey
+    let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
 
     const quotedKey = await checkUser(m, who)
 
