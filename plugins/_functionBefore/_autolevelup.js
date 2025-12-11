@@ -5,7 +5,7 @@ export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   let user = global.db.data.users
   let chat = global.db.data.chats[m.chat]
-  if (m.fromMe || !m.isGroup || chat?.mute || chat?.isBanned || user?.[senderKey]?.banned) return
+  if (m.fromMe || conn?.__isSubBot || !m.isGroup || chat?.mute || chat?.isBanned || user?.[senderKey]?.banned) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
   if (chat.autolevelup || user[senderKey]?.autolevelup) {
     if (canLevelUp(user[senderKey]?.level || 0, user[senderKey]?.exp || 0, 38)) {

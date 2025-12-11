@@ -4,7 +4,7 @@ const linkRegex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\
 
 export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  if (m.fromMe || !m.isGroup) return
+  if (m.fromMe || conn?.__isSubBot || !m.isGroup) return
   let chat = global.db.data.chats[m.chat]
 
   let isGroupLink = gclinkRegex.exec(m.text)

@@ -170,7 +170,12 @@ if (!opts["test"]) {
     if (checkBayar) return
     try {
       checkBayar = true
-      await checkPembayaran()
+      await checkPembayaran(global.conn)
+      if (global.conns.length > 0) {
+        for (let c of global.conns) {
+          await checkPembayaran(c)
+        }
+      }
     } catch (e) {
       console.error(e)
     } finally {

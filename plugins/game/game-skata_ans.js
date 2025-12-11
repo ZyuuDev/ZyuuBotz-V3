@@ -1,7 +1,7 @@
 import { sKata, cKata } from "../../lib/sambung-kata.js"
 export async function before(m, { conn, senderKey }) {
   let id = m.chat
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   conn.skata = conn.skata ? conn.skata : {}
   if (!(id in conn.skata)) return !0
   let room = conn.skata[id]

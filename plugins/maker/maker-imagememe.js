@@ -1,15 +1,15 @@
-import fetch from 'node-fetch'
-import fs from 'fs'
+import fetch from "node-fetch"
+import fs from "fs"
 import { checkUser } from "../../lib/checkUser.js"
 
-let handler = async(m, { senderKey, conn, usedPrefix, args, command }) => {
-    try {
-        let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0]: m.fromMe ? conn.user.jid: senderKey
-        
-        const quotedKey = await checkUser(m, who)
-        
-        let pp = await conn.profilePictureUrl(quotedKey).catch(_ => fs.readFileSync('./src/avatar_contact.png'))
-        let caption = `
+let handler = async (m, { senderKey, conn, usedPrefix, args, command }) => {
+  try {
+    let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe || conn?.__isSubBot ? conn.user.jid : senderKey
+
+    const quotedKey = await checkUser(m, who)
+
+    let pp = await conn.profilePictureUrl(quotedKey).catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    let caption = `
 Masukan id dan text yang ingin dibuat
 
 _*List id :*_
@@ -117,18 +117,18 @@ _*List id :*_
 Contoh:
 ${usedPrefix + command} id|teks1|teks2
 `.trim()
-        if (!(args[0] || args[1] || args[2])) return m.reply(caption)
-        await conn.loading(m, conn)
-        let res = await fetch(`https://api.imgflip.com/caption_image?template_id=${args[0]}&username=Wudysoft&password=Wudysoft&text0=${args[1]}&urut[1]=${args[2]}`)
-        let x = await res.json()
-        await conn.sendFile(m.chat, x.data.url, null, `Result from *${command}*`, m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+    if (!(args[0] || args[1] || args[2])) return m.reply(caption)
+    await conn.loading(m, conn)
+    let res = await fetch(`https://api.imgflip.com/caption_image?template_id=${args[0]}&username=Wudysoft&password=Wudysoft&text0=${args[1]}&urut[1]=${args[2]}`)
+    let x = await res.json()
+    await conn.sendFile(m.chat, x.data.url, null, `Result from *${command}*`, m)
+  } catch (e) {
+    throw e
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['memaker']
-handler.tags = ['maker']
+handler.help = ["memaker"]
+handler.tags = ["maker"]
 handler.command = /^(memaker)$/i
 export default handler

@@ -1,7 +1,7 @@
 let handler = (m) => m
 handler.before = async function (m, { conn, senderKey }) {
   if (!conn.suit) conn.suit = {}
-  if (!senderKey.endsWith("s.whatsapp.net") || m.fromMe) return
+  if (!senderKey.endsWith("s.whatsapp.net") || m.fromMe || conn?.__isSubBot) return
   let user = global.db.data.users
   if (user[senderKey].suit < 0) user[senderKey].suit = 0
   let room = Object.values(conn.suit).find((room) => room.id && room.status && [room.p, room.p2].includes(senderKey))

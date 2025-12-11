@@ -13,7 +13,7 @@ export async function before(m, { conn, senderKey }) {
   if (!conn.ai) conn.ai = {}
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
 
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
   if (m.isGroup) {
     const chat = global.db.data.chats[m.chat]

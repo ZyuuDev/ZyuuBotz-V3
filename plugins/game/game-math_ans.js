@@ -1,7 +1,7 @@
 export async function before(m, { conn, senderKey }) {
   if (!/^-?[0-9]+(\.[0-9]+)?$/.test(m.text)) return !0
   let id = m.chat
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   if (!m.quoted || !m.quoted.fromMe || !m.text || !/^Berapa hasil dari|ʙᴇʀᴀᴘᴀ ʜᴀꜱɪʟ ᴅᴀʀɪ/i.test(m.quoted.text)) return !0
   conn.math = conn.math ? conn.math : {}
   conn.readAndComposing(m)

@@ -2,7 +2,7 @@ import similarity from "similarity"
 const threshold = 0.72
 export async function before(m, { conn, senderKey }) {
   let id = m.chat
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   if (!m.quoted || !m.quoted.fromMe || !m.text || !/Ketik.*hro|ᴋᴇᴛɪᴋ.*ʜʀᴏ/i.test(m.quoted.text) || /.*hro|.*ʜʀᴏ/i.test(m.text)) return !0
   conn.tebakhero = conn.tebakhero ? conn.tebakhero : {}
   conn.readAndComposing(m)

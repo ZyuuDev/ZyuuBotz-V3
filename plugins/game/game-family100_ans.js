@@ -3,7 +3,7 @@ const threshold = 0.72 // semakin tinggi nilai, semakin mirip
 export async function before(m, { conn, senderKey }) {
   conn.family = conn.family ? conn.family : {}
   let id = m.chat
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   if (!(id in conn.family)) return !0
   let room = conn.family[id]
   let text = m.text.toLowerCase().replace(/[^\w\s\-]+/, "")

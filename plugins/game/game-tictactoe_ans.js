@@ -10,7 +10,7 @@ export async function before(m, { conn, senderKey }) {
   let isWin = !1
   let isTie = !1
   let isSurrender = !1
-  if (m.fromMe) return
+  if (m.fromMe || conn?.__isSubBot) return
   conn.tictactoe = conn.tictactoe ? conn.tictactoe : {}
   let room = Object.values(conn.tictactoe).find((room) => room.id && room.game && room.state && room.id.startsWith("tictactoe") && [room.game.playerX, room.game.playerO].includes(senderKey) && room.state == "PLAYING")
   if (room) {

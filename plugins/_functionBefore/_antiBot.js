@@ -1,6 +1,6 @@
 export async function before(m, { conn, isBotAdmin, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  if (!m.fromMe || !m.isGroup) return
+  if (!(m.fromMe || conn?.__isSubBot) || !m.isGroup) return
   let chat = global.db.data.chats[m.chat]
 
   if (m.id.startsWith("BAE5") || m.id.startsWith("3EB0")) {
