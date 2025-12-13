@@ -53,7 +53,7 @@ let handler = async (m, _2) => {
 }
 handler.help = [">", "=>"]
 handler.tags = ["mods"]
-handler.customPrefix = /^=?> /
+handler.customPrefix = /^=?>> /
 handler.command = /(?:)/i
 handler.mods = true
 export default handler
