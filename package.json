@@ -77,7 +77,7 @@
     "terminal-image": "^2.0.0",
     "tough-cookie": "^5.1.1",
     "url-regex-safe": "^3.0.0",
-    "wa-sticker-js": "^1.0.7",
+    "wa-sticker-js": "github:RyHarJr/wa-sticker-js",
     "yargs": "^17.5.1"
   }
 }
