@@ -49,11 +49,13 @@ ${usedPrefix + command} demote @user`.trim(),
   if (act)
     return conn.participantsUpdate({
       id: m.chat,
-      participants: {
-        id: part,
-        phoneNumber: part,
-        admin: act == "promote" ? true : false,
-      },
+      participants: [
+        {
+          id: part,
+          phoneNumber: part,
+          admin: act == "promote" ? true : false,
+        },
+      ],
       action: act,
     })
 }
