@@ -11,7 +11,7 @@ const handler = async (m, { conn }) => {
     const imageBuffer = await q.download()
     const imageUrl = await uploadFile(imageBuffer)
     const result = await axios.get(global.API("ryhar", "/api/ai/upscale", { url: imageUrl }, "apikey"))
-    await conn.sendFile(m.chat, result.data.result_url, "", "Ini Dia Kak", m)
+    await conn.sendFile(m.chat, result.data.result.result_url, "", "Ini Dia Kak", m)
   } finally {
     await conn.loading(m, conn, true)
   }
