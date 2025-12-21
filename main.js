@@ -2,7 +2,7 @@ process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
 import "./config.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
+import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
 import yargs from "yargs"
 import { spawn } from "child_process"
 import lodash from "lodash"
@@ -253,6 +253,7 @@ if (!opts["test"]) {
       }
 
       await checkPremium()
+      await cekExpiredPanel()
 
       await openAndCloseGC(global.conn)
       if (global.conns.length > 0) {

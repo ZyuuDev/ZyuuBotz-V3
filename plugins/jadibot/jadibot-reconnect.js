@@ -47,7 +47,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
   const now = Date.now()
   const expiredAt = jadibot[num].expiredAt || 0
   if (expiredAt && now >= expiredAt) {
-    return conn.reply(m.chat, `❌ Masa aktif jadibot ${num} telah habis.\n\n_Silakan perpanjang terlebih dahulu dengan:_\n*${usedPrefix}perpanjangbot 10hari*`, m)
+    return conn.reply(m.chat, `❌ Masa aktif jadibot ${num} telah habis.\n\n_Silakan perpanjang terlebih dahulu dengan:_\n*${usedPrefix}perpanjang*`, m)
   }
 
   const existingChild = getChildByNumber(num)

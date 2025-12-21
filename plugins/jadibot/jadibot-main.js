@@ -24,7 +24,7 @@ Contoh:
 
 *Memperpanjang sesi Jadibot:*
 Contoh:
-> .perpanjangbot 5hari
+> .perpanjang
 `.trim()
     return conn.reply(m.chat, caption, m)
   }
@@ -61,7 +61,7 @@ Contoh:
     const now = Date.now()
     const expiredAt = bot.jadibot[msisdn].expiredAt || 0
     if (expiredAt && now >= expiredAt) {
-      return conn.reply(m.chat, `❌ Masa aktif jadibot ${msisdn} telah habis.\n\n_Silakan perpanjang terlebih dahulu dengan:_\n*${usedPrefix}perpanjangbot 10hari*`, m)
+      return conn.reply(m.chat, `❌ Masa aktif jadibot ${msisdn} telah habis.\n\n_Silakan perpanjang terlebih dahulu dengan:_\n*${usedPrefix}perpanjang*`, m)
     }
 
     if (existingChild?.user?.id) {

@@ -1,0 +1,32 @@
+[
+  {
+    "index": 1,
+    "durasi": 15,
+    "price": 5000
+  },
+  {
+    "index": 2,
+    "durasi": 30,
+    "price": 10000
+  },
+  {
+    "index": 3,
+    "durasi": 45,
+    "price": 15000
+  },
+  {
+    "index": 4,
+    "durasi": 60,
+    "price": 20000
+  },
+  {
+    "index": 5,
+    "durasi": 75,
+    "price": 25000
+  },
+  {
+    "index": 6,
+    "durasi": 90,
+    "price": 30000
+  }
+]

@@ -28,7 +28,9 @@ const TRANSACTION_STATUS = {
 const PRODUCT_TYPES = {
   PANEL: /panel/i,
   LIMIT: /limitjb/i,
-  EXTENSION: /ppj/i,
+  PANELPPJ: /panelppj/i,
+  PREMIUMPPJ: /premiumppj/i,
+  SEWAPPJ: /sewappj/i,
   PREMIUM: /prem/i,
   DONATION: /donasi/i,
   DEPOSIT: /deposit/i,
@@ -59,7 +61,7 @@ async function processQrisPayment(m, conn, usedPrefix, command, code, number, ha
     let item = null
     let finalHarga = 0
 
-    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.EXTENSION.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
+    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.SEWAPPJ.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
       item = await getProduk(code)
 
       if (!item || (!item.buyer_product_status && !item.seller_product_status)) {
@@ -139,13 +141,71 @@ async function processLimitPurchase(m, conn, user, name, code, refID, produk, ha
   await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 }
 
-async function processGroupExtension(m, conn, user, name, code, refID, produk, harga, senderKey) {
+async function processPanelPPJ(m, conn, user, name, code, refID, produk, harga, senderKey) {
+  const bot = global.db.data.bots
+
+  const panelId = parseValidInteger(code.replace("panelppj", ""), 1, 999)
+
+  const panelData = bot.panel.find((p) => p.id == panelId)
+  if (!panelData) {
+    throw new Error("Panel data not found")
+  }
+
+  const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+  const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  const jumlahHari = MILLISECONDS_PER_DAY * 30
+  const now = Date.now()
+  const currentExpired = panelData.expired || 0
+
+  panelData.expired = now < currentExpired ? currentExpired + jumlahHari : now + jumlahHari
+
+  user.deposit -= harga
+
+  addTransactionHistory(senderKey, true, refID, harga, produk)
+
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
+}
+
+async function processPremiumPPJ(m, conn, user, name, code, refID, produk, harga, senderKey) {
+  const userData = global.db.data.users[senderKey]
+  if (!userData) {
+    return m.reply("Data grup tidak ditemukan!")
+  }
+
+  const hari = parseValidInteger(code.replace("premiumppj", ""), 1, 365)
+  if (hari === null) {
+    return m.reply("Jumlah hari tidak valid (1-365)")
+  }
+
+  const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+  const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  const jumlahHari = MILLISECONDS_PER_DAY * hari
+  const now = Date.now()
+  userData.premiumTime = now < userData.premiumTime ? userData.premiumTime + jumlahHari : now + jumlahHari
+
+  user.deposit -= harga
+  addTransactionHistory(senderKey, true, refID, harga, produk)
+
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
+}
+
+async function processSewaPPJ(m, conn, user, name, code, refID, produk, harga, senderKey) {
   const groupData = global.db.data.chats[m.chat]
   if (!groupData) {
     return m.reply("Data grup tidak ditemukan!")
   }
 
-  const hari = parseValidInteger(code.replace("ppj", ""), 1, 365)
+  const hari = parseValidInteger(code.replace("sewappj", ""), 1, 365)
   if (hari === null) {
     return m.reply("Jumlah hari tidak valid (1-365)")
   }
@@ -161,9 +221,6 @@ async function processGroupExtension(m, conn, user, name, code, refID, produk, h
 
   user.deposit -= harga
   addTransactionHistory(senderKey, true, refID, harga, produk)
-
-  const groupName = await conn.getName(m.chat)
-  const timers = groupData.expired - now
 
   await delay(1000)
 
@@ -226,18 +283,10 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
 
     if (!global.db.data.bots.panel) throw new Error("Panel data not found")
 
-    global.db.data.bots.panel.push({
-      id: panelUser.attributes.id,
-      username: panelUser.attributes.username,
-      password: randomPassword,
-      created: Date.now(),
-      expired: expiredPanel,
-    })
-
     const egg = await panel.getEggDetails()
     const allocation = await panel.getAvailableAllocations()
 
-    await panel.createServer({
+    const serverData = await panel.createServer({
       name: panelData.title,
       user: panelUser.attributes.id,
       egg: egg.id,
@@ -260,6 +309,19 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
       allocation: { default: allocation },
     })
 
+    if (!serverData?.attributes.id) throw new Error("Failed to create panel server")
+
+    global.db.data.bots.panel.push({
+      id: panelUser.attributes.id,
+      username: panelUser.attributes.username,
+      password: randomPassword,
+      owner: senderKey,
+      serverId: serverData.attributes.id,
+      serverName: panelData.title,
+      created: Date.now(),
+      expired: expiredPanel,
+    })
+
     const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
     const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
 
@@ -273,7 +335,7 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
     addTransactionHistory(senderKey, true, refID, harga, produk)
 
     await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
-    await conn.reply(number + "@s.whatsapp.net", ["========= Informasi Panel =========", `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, "===================================", `Link Panel: ${process.env.LINK_PANEL || "https://panel.yourdomain.com"}`].join("\n"))
+    await conn.reply(number + "@s.whatsapp.net", ["*Panel Account*", "", `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, "", `Link Panel:`, process.env.PANEL_API_URL].join("\n"))
 
     await delay(1000)
 
@@ -425,7 +487,7 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
     let item = null
     let finalHarga = 0
 
-    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.EXTENSION.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
+    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.SEWAPPJ.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
       item = await getProduk(code)
 
       if (!item || (!item.buyer_product_status && !item.seller_product_status)) {
@@ -447,12 +509,16 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
 
     const name = user.registered ? user.name : m.name
 
-    if (PRODUCT_TYPES.PANEL.test(code)) {
+    if (PRODUCT_TYPES.PANELPPJ.test(code)) {
+      await processPanelPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
+    } else if (PRODUCT_TYPES.PREMIUMPPJ.test(code)) {
+      await processPremiumPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
+    } else if (PRODUCT_TYPES.PANEL.test(code)) {
       await processPanelPurchase(m, conn, user, name, code, refID, produk, finalHarga, number, null, null, senderKey)
     } else if (PRODUCT_TYPES.LIMIT.test(code)) {
       await processLimitPurchase(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
-    } else if (PRODUCT_TYPES.EXTENSION.test(code)) {
-      await processGroupExtension(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
+    } else if (PRODUCT_TYPES.SEWAPPJ.test(code)) {
+      await processSewaPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.PREMIUM.test(code)) {
       await processPremiumPurchase(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.DONATION.test(text) || PRODUCT_TYPES.DEPOSIT.test(text)) {
