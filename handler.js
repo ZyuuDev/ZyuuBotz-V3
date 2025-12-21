@@ -603,6 +603,7 @@ export async function handler(chatUpdate) {
         if (!("sellRumah" in bot)) bot.sellRumah = {}
         if (!("transaksi" in bot)) bot.transaksi = {}
         if (!("jadibot" in bot)) bot.jadibot = {}
+        if (!("panel" in bot)) bot.panel = []
 
         const sahamJson = JSON.parse(fs.readFileSync("./json/saham.json", "utf-8"))
         if (!("saham" in bot)) bot.saham = sahamJson
@@ -659,6 +660,7 @@ export async function handler(chatUpdate) {
           sellRumah: {},
           transaksi: {},
           jadibot: {},
+          panel: [],
           invest: JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8")),
           stock: JSON.parse(fs.readFileSync("./json/stock.json", "utf-8")),
           saham: JSON.parse(fs.readFileSync("./json/saham.json", "utf-8")),
