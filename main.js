@@ -104,6 +104,7 @@ console.log(chalk.green(`[BAILEYS] using WA v${version.join(".")}, isLatest: ${i
 
 const connectionOptions = {
   version,
+  syncFullHistory: false,
   logger: pino({
     level: "silent",
   }),
