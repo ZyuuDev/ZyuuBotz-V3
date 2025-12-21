@@ -14,7 +14,7 @@ try {
   console.error("Error loading panelPrice.json:", error)
 }
 
-const MILLISECONDS_PER_DAY = process.env.MILLISECONDS_PER_DAY
+const MILLISECONDS_PER_DAY = 86400000
 const TRANSACTION_TIMEOUT = 15 * 60 * 1000
 const MAX_POLLING_ATTEMPTS = 60
 const POLL_INTERVAL = 5000
@@ -84,7 +84,7 @@ async function processQrisPayment(m, conn, usedPrefix, command, code, number, ha
 
     const caption = ["*TRANSAKSI TELAH DIBUAT*", "", `Produk : ${produk}`, `Harga : Rp ${toRupiah(finalHarga)}`, `Dibuat : ${formattedDate(Date.now())}`, `Expired : 15 Menit`, "", `_Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(finalHarga)}* yang telah ditentukan! Jika sudah, transaksi akan otomatis selesai._`, "", `_*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_`].join("\n").trim()
 
-    const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} ${code}|${number}|${finalHarga}|${produk}|qris|cancel`, "Cancel"]], m)
+    const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} ${code}|${number || ""}|${finalHarga}|${produk}|qris|cancel`, "Cancel"]], m)
 
     conn.pembayaran[senderKey] = {
       key: sent.key,
@@ -107,6 +107,8 @@ async function processQrisPayment(m, conn, usedPrefix, command, code, number, ha
       }, TRANSACTION_TIMEOUT),
     }
 
+    if (!global.db.data.bots.transaksi) throw new Error("transaksi not found")
+
     global.db.data.bots.transaksi[refID] = {
       status: qris.transaction_status,
     }
@@ -116,7 +118,7 @@ async function processQrisPayment(m, conn, usedPrefix, command, code, number, ha
   }
 }
 
-async function processLimitPurchase(m, conn, user, name, code, refID, produk, harga) {
+async function processLimitPurchase(m, conn, user, name, code, refID, produk, harga, senderKey) {
   const limit = parseValidInteger(code.replace("limitjb", ""), 1, 100)
 
   if (limit === null) {
@@ -130,12 +132,12 @@ async function processLimitPurchase(m, conn, user, name, code, refID, produk, ha
 
   user.limitjb = (user.limitjb || 0) + limit
   user.deposit -= harga
-  addTransactionHistory(user, true, refID, harga, produk)
+  addTransactionHistory(senderKey, true, refID, harga, produk)
 
   await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
 }
 
-async function processGroupExtension(m, conn, user, name, code, refID, produk, harga) {
+async function processGroupExtension(m, conn, user, name, code, refID, produk, harga, senderKey) {
   const groupData = global.db.data.chats[m.chat]
   if (!groupData) {
     return m.reply("Data grup tidak ditemukan!")
@@ -156,7 +158,7 @@ async function processGroupExtension(m, conn, user, name, code, refID, produk, h
   groupData.expired = now < groupData.expired ? groupData.expired + jumlahHari : now + jumlahHari
 
   user.deposit -= harga
-  addTransactionHistory(user, true, refID, harga, produk)
+  addTransactionHistory(senderKey, true, refID, harga, produk)
 
   const groupName = await conn.getName(m.chat)
   const timers = groupData.expired - now
@@ -164,7 +166,7 @@ async function processGroupExtension(m, conn, user, name, code, refID, produk, h
   await notifyOwner(conn, [`✔️ Success Perpanjangan Group ${groupName}`, `📛 *Name:* ${name}`, `👨‍👩‍👧‍👦 *Group:* ${groupName}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
 }
 
-async function processPremiumPurchase(m, conn, user, name, code, refID, produk, harga) {
+async function processPremiumPurchase(m, conn, user, name, code, refID, produk, harga, senderKey) {
   const hari = parseValidInteger(code.replace("prem", ""), 1, 365)
   if (hari === null) {
     return m.reply("Jumlah hari tidak valid (1-365)")
@@ -181,14 +183,14 @@ async function processPremiumPurchase(m, conn, user, name, code, refID, produk, 
   user.premium = true
 
   user.deposit -= harga
-  addTransactionHistory(user, true, refID, harga, produk)
+  addTransactionHistory(senderKey, true, refID, harga, produk)
 
   const timers = user.premiumTime - now
 
   await notifyOwner(conn, ["✔️ Success", `📛 *Name:* ${name}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
 }
 
-async function processPanelPurchase(m, conn, user, name, code, refID, produk, harga, number, chatKey, expired) {
+async function processPanelPurchase(m, conn, user, name, code, refID, produk, harga, number, chatKey, expired, senderKey) {
   try {
     const panelCode = parseValidInteger(code.replace("panel", ""), 0, 999)
     if (panelCode === null) {
@@ -216,6 +218,10 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
 
     if (!panelUser?.attributes?.id) {
       throw new Error("Failed to create panel user")
+    }
+
+    if (!global.db.data.bots.panel) {
+      global.db.data.bots.panel = []
     }
 
     global.db.data.bots.panel.push({
@@ -262,10 +268,10 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
     }
 
     user.deposit -= harga
-    addTransactionHistory(user, true, refID, harga, produk)
+    addTransactionHistory(senderKey, true, refID, harga, produk)
 
     await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
-    await conn.reply(number + "@s.whatsapp.net", [`========= Informasi Panel =========`, `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, `===================================`, `Link Panel: ${process.env.LINK_PANEL}`].join("\n"))
+    await conn.reply(number + "@s.whatsapp.net", ["========= Informasi Panel =========", `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, "===================================", `Link Panel: ${process.env.LINK_PANEL || "https://panel.yourdomain.com"}`].join("\n"))
 
     await notifyOwner(conn, ["✔️ Transaksi Panel Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
 
@@ -277,13 +283,13 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
 
     await m.reply("Terjadi kesalahan saat membuat panel!\n" + `RefID: ${refID}\n` + "Saldo akan dikembalikan. Silahkan hubungi admin!")
 
-    addTransactionHistory(user, false, refID, harga, "refund")
+    addTransactionHistory(senderKey, false, refID, harga, "refund")
 
     await notifyOwner(conn, ["❌ Error Pembuatan Panel!", `📛 *Produk:* ${produk}`, `🆔 *RefID:* ${refID}`, `⚠️ *Error:* ${error.message}`].join("\n"))
   }
 }
 
-async function processDonationOrDeposit(m, conn, user, name, type, refID, harga) {
+async function processDonationOrDeposit(m, conn, user, name, type, refID, harga, senderKey) {
   const caption = ["*TRANSAKSI SUKSES!*", "", `Nominal : Rp.${toRupiah(harga)}`, `Type : ${capitalize(type)}`, `${capitalize(type)} : +Rp ${toRupiah(harga)}`, `${capitalize(type)} Sekarang : Rp ${toRupiah((user[type] || 0) + harga)}`, `Waktu Penyelesaian : ${formattedDate(Date.now())}`, "", `_Terimakasih Sudah ${type === "donasi" ? "Berdonasi" : "Mendeposit"} Ke *${conn.user.name}* Dan Terimakasih Atas Kepercayaan-Nya!_`].join("\n").trim()
 
   const imagePath = sanitizePath(`./media/${type}.jpg`)
@@ -292,12 +298,12 @@ async function processDonationOrDeposit(m, conn, user, name, type, refID, harga)
   await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
 
   user[type] = (user[type] || 0) + harga
-  addTransactionHistory(user, true, refID, harga, type)
+  addTransactionHistory(senderKey, true, refID, harga, type)
 
   await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${capitalize(type)}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
 }
 
-async function processDigitalOrder(m, conn, user, name, code, refID, number, item) {
+async function processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey) {
   let attempts = 0
 
   try {
@@ -311,7 +317,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-      addTransactionHistory(user, false, refID, item.price, "refund")
+      addTransactionHistory(senderKey, false, refID, item.price, "refund")
       return
     }
 
@@ -322,7 +328,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
       user.deposit -= item.price
-      addTransactionHistory(user, true, refID, item.price, item.product_name)
+      addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
 
       await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
       return
@@ -334,7 +340,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-      addTransactionHistory(user, false, refID, item.price, "refund")
+      addTransactionHistory(senderKey, false, refID, item.price, "refund")
       return
     }
 
@@ -360,7 +366,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
         await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
         user.deposit -= item.price
-        addTransactionHistory(user, true, refID, item.price, item.product_name)
+        addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
 
         await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
         break
@@ -372,7 +378,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
         await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-        addTransactionHistory(user, false, refID, item.price, "refund")
+        addTransactionHistory(senderKey, false, refID, item.price, "refund")
         break
       }
     }
@@ -426,18 +432,18 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
     const name = user.registered ? user.name : m.name
 
     if (PRODUCT_TYPES.PANEL.test(code)) {
-      await processPanelPurchase(m, conn, user, name, code, refID, produk, finalHarga, number, null, null)
+      await processPanelPurchase(m, conn, user, name, code, refID, produk, finalHarga, number, null, null, senderKey)
     } else if (PRODUCT_TYPES.LIMIT.test(code)) {
-      await processLimitPurchase(m, conn, user, name, code, refID, produk, finalHarga)
+      await processLimitPurchase(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.EXTENSION.test(code)) {
-      await processGroupExtension(m, conn, user, name, code, refID, produk, finalHarga)
+      await processGroupExtension(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.PREMIUM.test(code)) {
-      await processPremiumPurchase(m, conn, user, name, code, refID, produk, finalHarga)
+      await processPremiumPurchase(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.DONATION.test(text) || PRODUCT_TYPES.DEPOSIT.test(text)) {
       const type = PRODUCT_TYPES.DONATION.test(text) ? "donasi" : "deposit"
-      await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga)
+      await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga, senderKey)
     } else if (item) {
-      await processDigitalOrder(m, conn, user, name, code, refID, number, item)
+      await processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey)
     } else {
       return m.reply("Jenis transaksi tidak dikenali!")
     }
