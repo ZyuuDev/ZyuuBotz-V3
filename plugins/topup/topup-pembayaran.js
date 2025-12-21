@@ -134,7 +134,9 @@ async function processLimitPurchase(m, conn, user, name, code, refID, produk, ha
   user.deposit -= harga
   addTransactionHistory(senderKey, true, refID, harga, produk)
 
-  await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 }
 
 async function processGroupExtension(m, conn, user, name, code, refID, produk, harga, senderKey) {
@@ -163,7 +165,9 @@ async function processGroupExtension(m, conn, user, name, code, refID, produk, h
   const groupName = await conn.getName(m.chat)
   const timers = groupData.expired - now
 
-  await notifyOwner(conn, [`✔️ Success Perpanjangan Group ${groupName}`, `📛 *Name:* ${name}`, `👨‍👩‍👧‍👦 *Group:* ${groupName}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 }
 
 async function processPremiumPurchase(m, conn, user, name, code, refID, produk, harga, senderKey) {
@@ -187,7 +191,9 @@ async function processPremiumPurchase(m, conn, user, name, code, refID, produk, 
 
   const timers = user.premiumTime - now
 
-  await notifyOwner(conn, ["✔️ Success", `📛 *Name:* ${name}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 }
 
 async function processPanelPurchase(m, conn, user, name, code, refID, produk, harga, number, chatKey, expired, senderKey) {
@@ -216,13 +222,9 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
       root_admin: false,
     })
 
-    if (!panelUser?.attributes?.id) {
-      throw new Error("Failed to create panel user")
-    }
+    if (!panelUser?.attributes?.id) throw new Error("Failed to create panel user")
 
-    if (!global.db.data.bots.panel) {
-      global.db.data.bots.panel = []
-    }
+    if (!global.db.data.bots.panel) throw new Error("Panel data not found")
 
     global.db.data.bots.panel.push({
       id: panelUser.attributes.id,
@@ -273,7 +275,9 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
     await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
     await conn.reply(number + "@s.whatsapp.net", ["========= Informasi Panel =========", `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, "===================================", `Link Panel: ${process.env.LINK_PANEL || "https://panel.yourdomain.com"}`].join("\n"))
 
-    await notifyOwner(conn, ["✔️ Transaksi Panel Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+    await delay(1000)
+
+    await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 
     if (expired) {
       clearTimeout(expired)
@@ -285,7 +289,9 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
 
     addTransactionHistory(senderKey, false, refID, harga, "refund")
 
-    await notifyOwner(conn, ["❌ Error Pembuatan Panel!", `📛 *Produk:* ${produk}`, `🆔 *RefID:* ${refID}`, `⚠️ *Error:* ${error.message}`].join("\n"))
+    await delay(1000)
+
+    await notifyOwner(conn, TRANSACTION_STATUS.FAILED, produk, harga)
   }
 }
 
@@ -300,7 +306,9 @@ async function processDonationOrDeposit(m, conn, user, name, type, refID, harga,
   user[type] = (user[type] || 0) + harga
   addTransactionHistory(senderKey, true, refID, harga, type)
 
-  await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${capitalize(type)}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+  await delay(1000)
+
+  await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, type, harga)
 }
 
 async function processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey) {
@@ -330,7 +338,9 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
       user.deposit -= item.price
       addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
 
-      await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
+      await delay(1000)
+
+      await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, item.price)
       return
     }
 
@@ -368,7 +378,9 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
         user.deposit -= item.price
         addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
 
-        await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
+        await delay(1000)
+
+        await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, item.price)
         break
       }
 
@@ -386,13 +398,17 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
     if (attempts >= MAX_POLLING_ATTEMPTS && status === TRANSACTION_STATUS.PENDING) {
       await m.reply(`⚠️ Transaksi timeout setelah ${(MAX_POLLING_ATTEMPTS * POLL_INTERVAL) / 1000} detik.\n` + `RefID: ${refID}\n` + `Silakan hubungi admin untuk pengecekan manual.`)
 
-      await notifyOwner(conn, ["⚠️ Transaksi Timeout!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`, `🆔 *RefID:* ${refID}`].join("\n"))
+      await delay(1000)
+
+      await notifyOwner(conn, "Timeout", item.product_name, item.price)
     }
   } catch (error) {
     console.error("Error in processDigitalOrder:", error)
     await m.reply("Terjadi kesalahan saat memproses transaksi. Silakan hubungi admin!")
 
-    await notifyOwner(conn, ["❌ Error Transaksi!", `📛 *Produk:* ${item.product_name}`, `🆔 *RefID:* ${refID}`, `⚠️ *Error:* ${error.message}`].join("\n"))
+    await delay(1000)
+
+    await notifyOwner(conn, "Error", item.product_name, item.price)
   }
 }
 
@@ -468,11 +484,11 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 
   switch (payment) {
     case "qris":
-      await processQrisPayment(m, conn, usedPrefix, command, code, number, harga, produk, cancel, senderKey)
+      await processQrisPayment(m, conn, usedPrefix, command, code, number.split("@")[0], harga, produk, cancel, senderKey)
       break
 
     case "deposit":
-      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number, harga, produk, text)
+      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number.split("@")[0], harga, produk, text)
       break
 
     default:
