@@ -1,311 +1,488 @@
 import { createQris } from "../../lib/midtrans.js"
 import { getProduk, orderProduk } from "../../lib/digiflazz.js"
-import moment from "moment-timezone"
+import { Mutex } from "async-mutex"
 import fs from "fs"
+import { notifyOwner, addTransactionHistory, getCaption, imageTransaksi, parseValidInteger, sanitizePath, generateRandom, isNumber, delay, toRupiah, generateRefID, formattedDate, wish, capitalize, msToTime } from "../../lib/autoScedule.js"
 
-let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
-  let [code, number, harga, produk, payment, cancel] = text.split("|")
-  switch (payment) {
-    case "qris": {
-      if (!conn.pembayaran) conn.pembayaran = {}
+import Panel from "../../lib/panel.js"
+const panel = new Panel()
 
-      if (cancel) {
-        if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
-        await m.reply("Berhasil Menghapus Transaksi!")
-        await conn.sendMessage(m.chat, { delete: conn.pembayaran[senderKey].key })
-        clearTimeout(conn.pembayaran[senderKey].expired)
-        delete conn.pembayaran[senderKey]
-        return
+let panelPrice = []
+try {
+  panelPrice = JSON.parse(fs.readFileSync("./json/panel.json", "utf-8"))
+} catch (error) {
+  console.error("Error loading panel.json:", error)
+}
+
+const MILLISECONDS_PER_DAY = process.env.MILLISECONDS_PER_DAY
+const TRANSACTION_TIMEOUT = 15 * 60 * 1000
+const MAX_POLLING_ATTEMPTS = 60
+const POLL_INTERVAL = 5000
+
+const TRANSACTION_STATUS = {
+  PENDING: "Pending",
+  SUCCESS: "Sukses",
+  FAILED: "Gagal",
+}
+
+const PRODUCT_TYPES = {
+  PANEL: /panel/i,
+  LIMIT: /limitjb/i,
+  EXTENSION: /ppj/i,
+  PREMIUM: /prem/i,
+  DONATION: /donasi/i,
+  DEPOSIT: /deposit/i,
+}
+
+const transactionMutex = new Mutex()
+
+async function processQrisPayment(m, conn, usedPrefix, command, code, number, harga, produk, cancel, senderKey) {
+  if (!conn.pembayaran) conn.pembayaran = {}
+
+  if (cancel) {
+    if (typeof conn.pembayaran[senderKey] === "undefined") {
+      return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
+    }
+
+    await m.reply("Berhasil Menghapus Transaksi!")
+    await conn.sendMessage(m.chat, { delete: conn.pembayaran[senderKey].key })
+    clearTimeout(conn.pembayaran[senderKey].expired)
+    delete conn.pembayaran[senderKey]
+    return
+  }
+
+  if (typeof conn.pembayaran[senderKey] !== "undefined") {
+    return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
+  }
+
+  try {
+    let item = null
+    let finalHarga = 0
+
+    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.EXTENSION.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
+      item = await getProduk(code)
+
+      if (!item || (!item.buyer_product_status && !item.seller_product_status)) {
+        return m.reply("Status item ini Tidak Ready!")
       }
 
-      if (typeof conn.pembayaran[senderKey] !== "undefined") return m.reply("Kamu Masih Mempunyai Transaksi Yang Berjalan!")
-      let item = await getProduk(code)
-      if (!/prem|ppj|limitjb/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
+      finalHarga = Number(item.price)
+    } else {
+      finalHarga = Number(harga)
+    }
 
-      if (item) {
-        harga = Number(item.price)
-      } else {
-        harga = Number(harga)
-      }
+    if (!isNumber(finalHarga) || finalHarga <= 0) {
+      return m.reply("Harga tidak valid!")
+    }
 
-      let refID = generateRefID()
+    const refID = generateRefID()
+    const qris = await createQris(finalHarga, refID)
 
-      let qris = await createQris(harga, refID)
+    if (!qris || !qris.actions || !qris.actions[0]) {
+      return m.reply("Gagal membuat QRIS, silakan coba lagi!")
+    }
 
-      let caption = `
-*TRANSAKSI TELAH DIBUAT*
+    const caption = ["*TRANSAKSI TELAH DIBUAT*", "", `Produk : ${produk}`, `Harga : Rp ${toRupiah(finalHarga)}`, `Dibuat : ${formattedDate(Date.now())}`, `Expired : 15 Menit`, "", `_Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(finalHarga)}* yang telah ditentukan! Jika sudah, transaksi akan otomatis selesai._`, "", `_*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_`].join("\n").trim()
 
-Produk : ${produk}
-Harga : Rp ${toRupiah(harga)}
-Dibuat : ${formattedDate(Date.now())}
-Expired : 15 Menit
+    const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} ${code}|${number}|${finalHarga}|${produk}|qris|cancel`, "Cancel"]], m)
 
-_Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah ditentukan! Jika sudah, transaksi akan otomatis selesai._
-
-_*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
-`.trim()
-
-      const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris|cancel`, "Cancel"]], m)
-      conn.pembayaran[senderKey] = {
-        key: sent.key,
-        chat: m.chat,
-        type: "qris",
-        refID,
-        code,
-        produk,
-        harga,
-        number: senderKey.split("@")[0],
-        time: Date.now(),
-        expired: setTimeout(async () => {
+    conn.pembayaran[senderKey] = {
+      key: sent.key,
+      chat: m.chat,
+      type: "qris",
+      refID,
+      code,
+      produk,
+      harga: finalHarga,
+      number: number || senderKey.split("@")[0],
+      time: Date.now(),
+      expired: setTimeout(async () => {
+        try {
           await m.reply("Transaksi telah Expired!")
           await conn.sendMessage(m.chat, { delete: sent.key })
           delete conn.pembayaran[senderKey]
-        }, 15 * 60 * 1000),
-      }
-
-      global.db.data.bots.transaksi[refID] = {
-        status: qris.transaction_status,
-      }
-
-      break
+        } catch (error) {
+          console.error("Error handling expired transaction:", error)
+        }
+      }, TRANSACTION_TIMEOUT),
     }
-    case "deposit": {
-      let user = global.db.data.users[senderKey]
-      let refID = generateRefID()
-      let item = await getProduk(code)
-      if (item) harga = Number(item.price)
-      let name = user.registered ? user.name : m.name
 
-      if (!/prem|ppj|limitjb/i.test(code) && !(item.buyer_product_status || item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
-      if (user.deposit < harga) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
-
-      if (item) {
-        harga = Number(item.price)
-      } else {
-        harga = Number(harga)
-      }
-
-      if (/limitjb/i.test(code)) {
-        let limit = Number(code.replace("limitjb", ""))
-        if (limit < 1) return m.reply("Limit tidak boleh kurang dari 1")
-        if (limit > 100) return m.reply("Limit tidak boleh lebih dari 100")
-        let caption = await getCaption("Sukses", refID, produk, harga, "")
-        let image = imageTransaksi("Sukses")
-        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
-        user.limitjb += limit
-        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
-        return
-      } else if (/ppj/i.test(code)) {
-        let groupData = global.db.data.chats[m.chat]
-        let groupName = await conn.getName(senderKey)
-        let hari = Number(code.replace("ppj", ""))
-        let caption = await getCaption("Sukses", refID, produk, harga, "")
-        let image = imageTransaksi("Sukses")
-        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
-        let jumlahHari = 86400000 * hari
-        let now = Date.now()
-        groupData.expired = now < groupData.expired ? groupData.expired + jumlahHari : now + jumlahHari
-        let timers = groupData.expired - now
-        await conn.reply(
-          global.config.owner[0][0] + "@s.whatsapp.net",
-          `
-✔️ Success Perpanjangan Group ${groupName}
-📛 *Name:* ${name}
-👨‍👩‍👧‍👦 *Group:* ${groupName}
-📆 *Days:* ${hari} days
-📉 *Countdown:* ${msToTime(timers)}
-`.trim()
-        )
-        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
-      } else if (/prem/i.test(code)) {
-        let hari = Number(code.replace("prem", ""))
-        let caption = await getCaption("Sukses", refID, produk, harga, "")
-        let image = imageTransaksi("Sukses")
-        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
-        let jumlahHari = 86400000 * hari
-        let now = Date.now()
-        user.premiumTime = now < user.premiumTime ? user.premiumTime + jumlahHari : now + jumlahHari
-        user.premium = true
-        let timers = user.premiumTime - now
-        await conn.reply(
-          global.config.owner[0][0] + "@s.whatsapp.net",
-          `
-✔️ Success
-📛 *Name:* ${name}
-📆 *Days:* ${hari} days
-📉 *Countdown:* ${msToTime(timers)}
-`.trim()
-        )
-        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time })
-      } else if (/donasi|deposit/i.test(type)) {
-        let caption = `
-*TRANSAKSI SUKSES!*
-
-Nominal : Rp.${toRupiah(harga)}
-Type : ${capitalize(type)}
-${capitalize(type)} : +Rp ${toRupiah(harga)}
-${capitalize(type)} Sekarang : Rp ${toRupiah(user[type] + harga)}
-Waktu Penyelesaian : ${formattedDate(Date.now())}
-
-_Terimakasih Sudah ${type === "donasi" ? "Berdonasi" : "Mendeposit"} Ke *${conn.user.name}* Dan Terimakasih Atas Kepercayaan-Nya!_
-`.trim()
-        let image = fs.readFileSync(`./media/${type}.jpg`)
-        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
-        user[type] += harga
-        user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type, time })
-      } else {
-        orderProduk(code, refID, number).then(async (v) => {
-          let status = v.data.status
-          let caption = await getCaption("Pending", refID, item.product_name, item.price, user.deposit, v.data.sn)
-          let image = await imageTransaksi("Pending")
-          if (!/Pending|Sukses|Gagal/i.test(status)) {
-            image = await imageTransaksi(status)
-            caption = await getCaption(status, refID, produk, harga, v.data.sn)
-            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-            user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
-            return
-          }
-          if (status == "Sukses") {
-            image = await imageTransaksi(status)
-            caption = await getCaption(status, refID, produk, harga, v.data.sn)
-            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-            user.historyTrx.push({ status: true, trxId: refID, nominal: harga, type: produk, time: Date.now() })
-            user.deposit -= harga
-            return
-          } else if (status == "Gagal") {
-            image = await imageTransaksi(status)
-            caption = await getCaption(status, refID, produk, harga, v.data.sn)
-            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-            user.historyTrx.push({ status: false, trxId: refID, nominal: harga, type: "refund", time: Date.now() })
-            return
-          }
-          await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-          while (status !== "Sukses" && status !== "Gagal") {
-            await delay(5000)
-            let i = await orderProduk(code, refID, number)
-            status = i.data.status
-            if (status == "Sukses") {
-              image = await imageTransaksi(status)
-              caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
-              await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-              user.historyTrx.push({ status: true, trxId: refID, nominal: item.price, type: item.product_name, time: Date.now() })
-              user.deposit -= harga
-              break
-            } else if (status == "Gagal") {
-              image = await imageTransaksi(status)
-              caption = await getCaption(status, refID, item.product_name, item.price, user.deposit, i.data.sn)
-              await conn.adReply(m.chat, caption, `Halo ${m.name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
-              user.historyTrx.push({ status: false, trxId: refID, nominal: item.price, type: "refund", time: Date.now() })
-              break
-            }
-          }
-        })
-      }
-      break
+    global.db.data.bots.transaksi[refID] = {
+      status: qris.transaction_status,
     }
+  } catch (error) {
+    console.error("Error processing QRIS payment:", error)
+    await m.reply("Terjadi kesalahan saat membuat transaksi. Silakan coba lagi!")
+  }
+}
+
+async function processLimitPurchase(m, conn, user, name, code, refID, produk, harga) {
+  const limit = parseValidInteger(code.replace("limitjb", ""), 1, 100)
+
+  if (limit === null) {
+    return m.reply("Limit harus antara 1 dan 100")
+  }
+
+  const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+  const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  user.limitjb = (user.limitjb || 0) + limit
+  user.deposit -= harga
+  addTransactionHistory(user, true, refID, harga, produk)
+
+  await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+}
+
+async function processGroupExtension(m, conn, user, name, code, refID, produk, harga) {
+  const groupData = global.db.data.chats[m.chat]
+  if (!groupData) {
+    return m.reply("Data grup tidak ditemukan!")
+  }
+
+  const hari = parseValidInteger(code.replace("ppj", ""), 1, 365)
+  if (hari === null) {
+    return m.reply("Jumlah hari tidak valid (1-365)")
+  }
+
+  const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+  const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  const jumlahHari = MILLISECONDS_PER_DAY * hari
+  const now = Date.now()
+  groupData.expired = now < groupData.expired ? groupData.expired + jumlahHari : now + jumlahHari
+
+  user.deposit -= harga
+  addTransactionHistory(user, true, refID, harga, produk)
+
+  const groupName = await conn.getName(m.chat)
+  const timers = groupData.expired - now
+
+  await notifyOwner(conn, [`✔️ Success Perpanjangan Group ${groupName}`, `📛 *Name:* ${name}`, `👨‍👩‍👧‍👦 *Group:* ${groupName}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
+}
+
+async function processPremiumPurchase(m, conn, user, name, code, refID, produk, harga) {
+  const hari = parseValidInteger(code.replace("prem", ""), 1, 365)
+  if (hari === null) {
+    return m.reply("Jumlah hari tidak valid (1-365)")
+  }
+
+  const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+  const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  const jumlahHari = MILLISECONDS_PER_DAY * hari
+  const now = Date.now()
+  user.premiumTime = now < user.premiumTime ? user.premiumTime + jumlahHari : now + jumlahHari
+  user.premium = true
+
+  user.deposit -= harga
+  addTransactionHistory(user, true, refID, harga, produk)
+
+  const timers = user.premiumTime - now
+
+  await notifyOwner(conn, ["✔️ Success", `📛 *Name:* ${name}`, `📆 *Days:* ${hari} days`, `📉 *Countdown:* ${msToTime(timers)}`].join("\n"))
+}
+
+async function processPanelPurchase(m, conn, user, name, code, refID, produk, harga, number, chatKey, expired) {
+  try {
+    const panelCode = parseValidInteger(code.replace("panel", ""), 0, 999)
+    if (panelCode === null) {
+      return m.reply("Kode panel tidak valid!")
+    }
+
+    const panelData = panelPrice.find((v) => v.index === panelCode)
+    if (!panelData) {
+      return m.reply("Paket panel tidak tersedia!")
+    }
+
+    const expiredPanel = Date.now() + 30 * MILLISECONDS_PER_DAY
+    const randomCode = generateRandom(4, "alphanumeric")
+    const randomPassword = generateRandom(8, "alphanumeric")
+
+    const panelUser = await panel.createUser({
+      email: number + "@ryhar.my.id",
+      username: "user-" + randomCode,
+      first_name: "User-" + randomCode,
+      last_name: "Panel",
+      password: randomPassword,
+      language: "en",
+      root_admin: false,
+    })
+
+    if (!panelUser?.attributes?.id) {
+      throw new Error("Failed to create panel user")
+    }
+
+    global.db.data.bots.panel.push({
+      id: panelUser.attributes.id,
+      username: panelUser.attributes.username,
+      password: randomPassword,
+      created: Date.now(),
+      expired: expiredPanel,
+    })
+
+    const egg = await panel.getEggDetails()
+    const allocation = await panel.getAvailableAllocations()
+
+    await panel.createServer({
+      name: panelData.title,
+      user: panelUser.attributes.id,
+      egg: egg.id,
+      docker_image: egg.docker_image,
+      startup: egg.startup,
+      environment: egg.environment,
+      limits: {
+        memory: panelData.ram * 1024,
+        swap: 0,
+        disk: panelData.disk * 1024,
+        io: 500,
+        cpu: panelData.cpu,
+        oom_disabled: false,
+      },
+      feature_limits: {
+        databases: 1,
+        allocations: 1,
+        backups: 1,
+      },
+      allocation: { default: allocation },
+    })
+
+    const caption = getCaption(TRANSACTION_STATUS.SUCCESS, refID, produk, harga, user.deposit, "")
+    const image = imageTransaksi(TRANSACTION_STATUS.SUCCESS)
+
+    await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+    if (chatKey) {
+      conn.sendMessage(m.chat, { delete: chatKey })
+    }
+
+    user.deposit -= harga
+    addTransactionHistory(user, true, refID, harga, produk)
+
+    await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
+    await conn.reply(number + "@s.whatsapp.net", [`========= Informasi Panel =========`, `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, `===================================`, `Link Panel: ${process.env.LINK_PANEL}`].join("\n"))
+
+    await notifyOwner(conn, ["✔️ Transaksi Panel Berhasil!", `📛 *Produk:* ${produk}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+
+    if (expired) {
+      clearTimeout(expired)
+    }
+  } catch (error) {
+    console.error("Error in processPanelPurchase:", error)
+
+    await m.reply("Terjadi kesalahan saat membuat panel!\n" + `RefID: ${refID}\n` + "Saldo akan dikembalikan. Silahkan hubungi admin!")
+
+    addTransactionHistory(user, false, refID, harga, "refund")
+
+    await notifyOwner(conn, ["❌ Error Pembuatan Panel!", `📛 *Produk:* ${produk}`, `🆔 *RefID:* ${refID}`, `⚠️ *Error:* ${error.message}`].join("\n"))
+  }
+}
+
+async function processDonationOrDeposit(m, conn, user, name, type, refID, harga) {
+  const caption = ["*TRANSAKSI SUKSES!*", "", `Nominal : Rp.${toRupiah(harga)}`, `Type : ${capitalize(type)}`, `${capitalize(type)} : +Rp ${toRupiah(harga)}`, `${capitalize(type)} Sekarang : Rp ${toRupiah((user[type] || 0) + harga)}`, `Waktu Penyelesaian : ${formattedDate(Date.now())}`, "", `_Terimakasih Sudah ${type === "donasi" ? "Berdonasi" : "Mendeposit"} Ke *${conn.user.name}* Dan Terimakasih Atas Kepercayaan-Nya!_`].join("\n").trim()
+
+  const imagePath = sanitizePath(`./media/${type}.jpg`)
+  const image = fs.readFileSync(imagePath)
+
+  await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, null)
+
+  user[type] = (user[type] || 0) + harga
+  addTransactionHistory(user, true, refID, harga, type)
+
+  await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${capitalize(type)}`, `🪙 *Harga:* Rp ${toRupiah(harga)}`].join("\n"))
+}
+
+async function processDigitalOrder(m, conn, user, name, code, refID, number, item) {
+  let attempts = 0
+
+  try {
+    const orderResult = await orderProduk(code, refID, number)
+    let status = orderResult.data.status
+    const sn = orderResult.data.sn || ""
+
+    if (!Object.values(TRANSACTION_STATUS).some((s) => new RegExp(s, "i").test(status))) {
+      const image = imageTransaksi(status)
+      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+
+      await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+
+      addTransactionHistory(user, false, refID, item.price, "refund")
+      return
+    }
+
+    if (status === TRANSACTION_STATUS.SUCCESS) {
+      const image = imageTransaksi(status)
+      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+
+      await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+
+      user.deposit -= item.price
+      addTransactionHistory(user, true, refID, item.price, item.product_name)
+
+      await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
+      return
+    }
+
+    if (status === TRANSACTION_STATUS.FAILED) {
+      const image = imageTransaksi(status)
+      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+
+      await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+
+      addTransactionHistory(user, false, refID, item.price, "refund")
+      return
+    }
+
+    if (status === TRANSACTION_STATUS.PENDING) {
+      const image = imageTransaksi(status)
+      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+
+      await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+    }
+
+    while (status === TRANSACTION_STATUS.PENDING && attempts < MAX_POLLING_ATTEMPTS) {
+      await delay(POLL_INTERVAL)
+      attempts++
+
+      const pollResult = await orderProduk(code, refID, number)
+      status = pollResult.data.status
+      const newSn = pollResult.data.sn || ""
+
+      if (status === TRANSACTION_STATUS.SUCCESS) {
+        const image = imageTransaksi(status)
+        const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, newSn)
+
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+
+        user.deposit -= item.price
+        addTransactionHistory(user, true, refID, item.price, item.product_name)
+
+        await notifyOwner(conn, ["✔️ Transaksi Berhasil!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`].join("\n"))
+        break
+      }
+
+      if (status === TRANSACTION_STATUS.FAILED) {
+        const image = imageTransaksi(status)
+        const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, newSn)
+
+        await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
+
+        addTransactionHistory(user, false, refID, item.price, "refund")
+        break
+      }
+    }
+
+    if (attempts >= MAX_POLLING_ATTEMPTS && status === TRANSACTION_STATUS.PENDING) {
+      await m.reply(`⚠️ Transaksi timeout setelah ${(MAX_POLLING_ATTEMPTS * POLL_INTERVAL) / 1000} detik.\n` + `RefID: ${refID}\n` + `Silakan hubungi admin untuk pengecekan manual.`)
+
+      await notifyOwner(conn, ["⚠️ Transaksi Timeout!", `📛 *Produk:* ${item.product_name}`, `🪙 *Harga:* Rp ${toRupiah(item.price)}`, `🆔 *RefID:* ${refID}`].join("\n"))
+    }
+  } catch (error) {
+    console.error("Error in processDigitalOrder:", error)
+    await m.reply("Terjadi kesalahan saat memproses transaksi. Silakan hubungi admin!")
+
+    await notifyOwner(conn, ["❌ Error Transaksi!", `📛 *Produk:* ${item.product_name}`, `🆔 *RefID:* ${refID}`, `⚠️ *Error:* ${error.message}`].join("\n"))
+  }
+}
+
+async function processDepositPayment(m, conn, usedPrefix, senderKey, code, number, harga, produk, text) {
+  const release = await transactionMutex.acquire()
+
+  try {
+    const user = global.db.data.users[senderKey]
+    if (!user) {
+      return m.reply("User data tidak ditemukan!")
+    }
+
+    const refID = generateRefID()
+    let item = null
+    let finalHarga = 0
+
+    if (!PRODUCT_TYPES.PREMIUM.test(code) && !PRODUCT_TYPES.EXTENSION.test(code) && !PRODUCT_TYPES.LIMIT.test(code) && !PRODUCT_TYPES.PANEL.test(code)) {
+      item = await getProduk(code)
+
+      if (!item || (!item.buyer_product_status && !item.seller_product_status)) {
+        return m.reply("Status item ini Tidak Ready!")
+      }
+
+      finalHarga = Number(item.price)
+    } else {
+      finalHarga = Number(harga)
+    }
+
+    if (!isNumber(finalHarga) || finalHarga <= 0) {
+      return m.reply("Harga tidak valid!")
+    }
+
+    if (!isNumber(user.deposit) || user.deposit < finalHarga) {
+      return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini!\n` + `Saldo: Rp ${toRupiah(user.deposit || 0)}\n` + `Harga: Rp ${toRupiah(finalHarga)}\n\n` + `Silahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
+    }
+
+    const name = user.registered ? user.name : m.name
+
+    if (PRODUCT_TYPES.PANEL.test(code)) {
+      await processPanelPurchase(m, conn, user, name, code, refID, produk, finalHarga, number, null, null)
+    } else if (PRODUCT_TYPES.LIMIT.test(code)) {
+      await processLimitPurchase(m, conn, user, name, code, refID, produk, finalHarga)
+    } else if (PRODUCT_TYPES.EXTENSION.test(code)) {
+      await processGroupExtension(m, conn, user, name, code, refID, produk, finalHarga)
+    } else if (PRODUCT_TYPES.PREMIUM.test(code)) {
+      await processPremiumPurchase(m, conn, user, name, code, refID, produk, finalHarga)
+    } else if (PRODUCT_TYPES.DONATION.test(text) || PRODUCT_TYPES.DEPOSIT.test(text)) {
+      const type = PRODUCT_TYPES.DONATION.test(text) ? "donasi" : "deposit"
+      await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga)
+    } else if (item) {
+      await processDigitalOrder(m, conn, user, name, code, refID, number, item)
+    } else {
+      return m.reply("Jenis transaksi tidak dikenali!")
+    }
+  } catch (error) {
+    console.error("Error processing deposit payment:", error)
+    await m.reply("Terjadi kesalahan saat memproses transaksi. Silakan coba lagi!")
+  } finally {
+    release()
+  }
+}
+
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
+  if (!text) {
+    return m.reply(`Format salah!\n\n` + `Contoh: ${usedPrefix + command} code|number|harga|produk|payment`)
+  }
+
+  let [code, number, harga, produk, payment, cancel] = text.split("|")
+
+  if (!code || !produk) {
+    return m.reply("Code dan produk harus diisi!")
+  }
+
+  switch (payment) {
+    case "qris":
+      await processQrisPayment(m, conn, usedPrefix, command, code, number, harga, produk, cancel, senderKey)
+      break
+
+    case "deposit":
+      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number, harga, produk, text)
+      break
+
     default:
       await conn.textList(
         m.chat,
         `Silahkan Pilih Metode Pembayaran Kamu!`,
         false,
         [
-          [`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|qris`, "1", "QRIS"],
-          [`${usedPrefix + command} ${code}|${number}|${harga}|${produk}|deposit`, "2", "Deposit"],
+          [`${usedPrefix + command} ${code}|${number || ""}|${harga || ""}|${produk}|qris`, "1", "QRIS"],
+          [`${usedPrefix + command} ${code}|${number || ""}|${harga || ""}|${produk}|deposit`, "2", "Deposit"],
         ],
         m
       )
   }
 }
+
 handler.command = /(pembayaran)/i
+
 export default handler
-
-const isNumber = (x) => typeof x === "number" && !isNaN(x)
-const delay = (ms) =>
-  isNumber(ms) &&
-  new Promise((resolve) =>
-    setTimeout(function () {
-      clearTimeout(this)
-      resolve()
-    }, ms)
-  )
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
-
-function generateRefID() {
-  return "ry-" + Math.random().toString(36).substr(2, 9)
-}
-
-function formattedDate(ms) {
-  return moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
-}
-
-function wish() {
-  let wishloc = ""
-  const time = moment.tz("Asia/Jakarta").format("HH")
-  wishloc = "Hi"
-  if (time >= 0) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 4) {
-    wishloc = "Selamat Pagi"
-  }
-  if (time >= 11) {
-    wishloc = "Selamat Siang"
-  }
-  if (time >= 15) {
-    wishloc = "️Selamat Sore"
-  }
-  if (time >= 18) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 23) {
-    wishloc = "Selamat Malam"
-  }
-  return wishloc
-}
-
-function getCaption(status, refID, produk, harga, userDeposit, sn) {
-  let desc = {
-    Pending: "",
-    Sukses: "_Silahkan Cek Akun Anda, Jika Belum Masuk Hubungi Owner._",
-    Gagal: "_Mohon Maaf, Saldo Anda Sudah Di-Convert Menjadi Saldo Deposit, Silahkan Ulangi Transaksi Atau Hubungi Owner._",
-  }
-  let caption = `
-*TRANSAKSI ${status.toUpperCase()}!*
-
-RefID : ${refID} ${
-    sn
-      ? `
-SN : *${sn}*`
-      : ""
-  }
-Pembelian : ${produk}
-Harga : Rp ${toRupiah(harga)}
-Status : ${status} ${
-    status == "Sukses"
-      ? `
-Saldo : - Rp ${toRupiah(harga)}
-Sisa Saldo : Rp ${toRupiah(userDeposit - harga)}`
-      : ""
-  }
-Waktu : ${formattedDate(Date.now())}
-
-_Pembelian ${produk} ${status}!_ ${desc[status]}
-`.trim()
-  return caption
-}
-
-function imageTransaksi(status) {
-  let image = {
-    Pending: "pembayaran_diproses.png",
-    Sukses: "pembayaran_berhasil.png",
-    Gagal: "pembayaran_gagal.png",
-  }
-  return fs.readFileSync(`./media/${image[status]}`)
-}
-
-function getRandomNumber() {
-  return Math.floor(Math.random() * 100) + 1
-}

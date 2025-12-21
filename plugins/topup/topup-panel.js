@@ -1,0 +1,36 @@
+import fs from "fs"
+const panelPrice = JSON.parse(fs.readFileSync("./json/panel.json", "utf-8"))
+
+const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
+  if (!text) {
+    let caption = `Silahkan Pilih Produk Dibawah Ini, Tersedia Berbagai Macam Kebutuhan Dan Yang Pasti Murah!`
+    let list = panelPrice.map((v, i) => {
+      return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `${v.title} ( Rp ${toRupiah(v.price)} )\nCPU : ${v.cpu} Core\nRAM : ${v.ram} GB\nDISK : ${v.disk} GB`]
+    })
+    await conn.textList(m.chat, caption, false, list, m)
+  } else {
+    let inputIndex = parseInt(text)
+    if (isNaN(inputIndex)) return m.reply(`Format tidak valid! Gunakan ${usedPrefix}panel untuk melihat daftar.`)
+
+    let panel = panelPrice.find((v) => v.index == parseInt(inputIndex))
+    if (!panel) return m.reply(`Paket Tidak Tersedia!`)
+    let caption = `Paket Panel ${panel.title}\n\nCPU : ${panel.cpu} Core\nRAM : ${panel.ram} GB\nDISK : ${panel.disk} GB\nHarga : Rp ${toRupiah(panel.price)}`
+    await conn.textList(
+      m.chat,
+      `${caption} \n\nSilahkan Pilih Metode Pembayaran Kamu!`,
+      false,
+      [
+        [`${usedPrefix}pembayaran panel${panel.index}|${senderKey}|${panel.price}|${panel.title}|qris`, "1", "QRIS"],
+        [`${usedPrefix}pembayaran panel${panel.index}|${senderKey}|${panel.price}|${panel.title}|deposit`, "2", "Deposit"],
+      ],
+      m
+    )
+  }
+}
+handler.help = ["panel"]
+handler.tags = ["topup"]
+handler.command = /^(panel)$/i
+
+export default handler
+
+const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

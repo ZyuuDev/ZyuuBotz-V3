@@ -25,6 +25,7 @@
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
     "@zanixongroup/uploader": "^1.11.6",
     "archiver": "^7.0.1",
+    "async-mutex": "^0.5.0",
     "awesome-phonenumber": "^2.68.0",
     "axios": "^0.24.0",
     "axios-cookiejar-support": "^5.0.5",
