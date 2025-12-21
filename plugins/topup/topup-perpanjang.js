@@ -230,7 +230,7 @@ ${isExpired ? `Bot sebelumnya sudah expired.\nGunakan:\n${usedPrefix}reconnect $
         const panel = panelPrice.find((p) => p.title === panelku.serverName)
         if (!panel) return m.reply(`Paket "${panelku.serverName}" tidak ditemukan.`)
 
-        const caption = [`Perpanjang Paket Panel ${panel.title}`, "", `Username: ${panelku.username}`, `Harga: Rp ${toRupiah(panel.price)}`, "", "Silakan pilih metode pembayaran."].join("\n")
+        const caption = [`Perpanjang ${panel.title}`, "", `Username: ${panelku.username}`, `Harga: Rp ${toRupiah(panel.price)}`, "", "Silakan pilih metode pembayaran."].join("\n")
 
         await conn.textList(
           m.chat,
