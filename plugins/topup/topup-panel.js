@@ -5,7 +5,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
     let caption = `Silahkan Pilih Produk Dibawah Ini, Tersedia Berbagai Macam Kebutuhan Dan Yang Pasti Murah!`
     let list = panelPrice.map((v, i) => {
-      return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `${v.title} ( Rp ${toRupiah(v.price)} )\nCPU : ${v.cpu ? v.cpu : "Unlimited"} Core\nRAM : ${v.ram ? v.ram : "Unlimited"} GB\nDISK : ${v.disk ? v.disk : "Unlimited"} GB`]
+      return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `${v.title} ( Rp ${toRupiah(v.price)} )\nCPU : ${v.cpu ? v.cpu : "Unlimited"} %\nRAM : ${v.ram ? v.ram : "Unlimited"} GB\nDISK : ${v.disk ? v.disk : "Unlimited"} GB`]
     })
     await conn.textList(m.chat, caption, false, list, m)
   } else {
@@ -14,7 +14,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
 
     let panel = panelPrice.find((v) => v.index == parseInt(inputIndex))
     if (!panel) return m.reply(`Paket Tidak Tersedia!`)
-    let caption = `Paket Panel ${panel.title}\n\nCPU : ${panel.cpu ? panel.cpu : "Unlimited"} Core\nRAM : ${panel.ram ? panel.ram : "Unlimited"} GB\nDISK : ${panel.disk ? panel.disk : "Unlimited"} GB\nHarga : Rp ${toRupiah(panel.price)}`
+    let caption = `Paket Panel ${panel.title}\n\nCPU : ${panel.cpu ? panel.cpu : "Unlimited"} %\nRAM : ${panel.ram ? panel.ram : "Unlimited"} GB\nDISK : ${panel.disk ? panel.disk : "Unlimited"} GB\nHarga : Rp ${toRupiah(panel.price)}`
     await conn.textList(
       m.chat,
       `${caption} \n\nSilahkan Pilih Metode Pembayaran Kamu!`,
@@ -28,7 +28,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   }
 }
 handler.help = ["panel"]
-handler.tags = ["topup"]
+handler.tags = ["topup", "main"]
 handler.command = /^(panel)$/i
 
 export default handler
