@@ -1,5 +1,5 @@
 import fs from "fs"
-const panelPrice = JSON.parse(fs.readFileSync("./json/panel.json", "utf-8"))
+const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8"))
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
