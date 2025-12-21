@@ -205,7 +205,7 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
     const randomPassword = generateRandom(8, "alphanumeric")
 
     const panelUser = await panel.createUser({
-      email: number + "@ryhar.my.id",
+      email: "user-" + randomCode + "@ryhar.my.id",
       username: "user-" + randomCode,
       first_name: "User-" + randomCode,
       last_name: "Panel",
