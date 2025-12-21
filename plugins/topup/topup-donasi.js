@@ -80,5 +80,5 @@ function generateRefID() {
 }
 
 function formattedDate(ms) {
-  return moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
+  return moment(ms).tz(process.env.TIMEZONE).format("YYYY-MM-DD HH:mm")
 }

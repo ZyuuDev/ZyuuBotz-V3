@@ -28,7 +28,7 @@ export async function before(m, { conn, senderKey }) {
 
     const infoChat = `
 Info :
-Time : ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta", hour12: false })}
+Time : ${new Date().toLocaleString("id-ID", { timeZone: process.env.TIMEZONE, hour12: false })}
 Quoted : ${quoted ? quoted : "No"}
 Quoted Text : ${m.quoted ? m.quoted.text : "No"}
 Is Group : ${m.isGroup ? "Yes" : "No"}

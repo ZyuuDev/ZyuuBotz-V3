@@ -195,7 +195,7 @@ if (!opts["test"]) {
         await resetVolumeCrypto()
       }, global.config.botKe * 2500 + 20000)
     },
-    { scheduled: true, timezone: "Asia/Jakarta" }
+    { scheduled: true, timezone: process.env.TIMEZONE }
   )
 
   cron.schedule(
@@ -206,7 +206,7 @@ if (!opts["test"]) {
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
       }, global.config.botKe * 2500 + 15000)
     },
-    { scheduled: true, timezone: "Asia/Jakarta" }
+    { scheduled: true, timezone: process.env.TIMEZONE }
   )
 
   cron.schedule(
@@ -219,7 +219,7 @@ if (!opts["test"]) {
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
       }, global.config.botKe * 2500 + 10000)
     },
-    { scheduled: true, timezone: "Asia/Jakarta" }
+    { scheduled: true, timezone: process.env.TIMEZONE }
   )
 
   cron.schedule(
@@ -238,7 +238,7 @@ if (!opts["test"]) {
         }
       }, global.config.botKe * 2500 + 5000)
     },
-    { scheduled: true, timezone: "Asia/Jakarta" }
+    { scheduled: true, timezone: process.env.TIMEZONE }
   )
 
   cron.schedule(
@@ -272,7 +272,7 @@ if (!opts["test"]) {
 
       await ensureScheduler()
     },
-    { scheduled: true, timezone: "Asia/Jakarta" }
+    { scheduled: true, timezone: process.env.TIMEZONE }
   )
 }
 

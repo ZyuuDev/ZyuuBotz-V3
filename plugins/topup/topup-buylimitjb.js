@@ -1,6 +1,3 @@
-import { createQris } from "../../lib/midtrans.js"
-import moment from "moment-timezone"
-
 const listharga = `
 Harga Topup:
 1JB = Rp 500
@@ -51,14 +48,8 @@ function formatTimestampToWIB(timestamp) {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Asia/Jakarta",
+    timeZone: process.env.TIMEZONE,
     timeZoneName: "short",
   }
   return date.toLocaleString("id-ID", options)
-}
-
-function sumNominal(transactions) {
-  return transactions.reduce((total, transaction) => {
-    return total + Number(transaction.nominal)
-  }, 0)
 }

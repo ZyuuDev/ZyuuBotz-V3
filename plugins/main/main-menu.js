@@ -193,7 +193,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
       tags = {
         sound: "Sound",
       }
-    let wib = moment.tz("Asia/Jakarta").format("HH:mm:ss")
+    let wib = moment.tz(process.env.TIMEZONE).format("HH:mm:ss")
     let _package = JSON.parse(await promises.readFile(join(__dirname, "../package.json")).catch((_) => ({}))) || {}
     let { exp, level, role } = global.db.data.users[senderKey]
     let { min, xp, max } = xpRange(level, global.multiplier)
@@ -385,7 +385,7 @@ const readMore = more.repeat(4001)
 
 function wish() {
   let wishloc = ""
-  const time = moment.tz("Asia/Jakarta").format("HH")
+  const time = moment.tz(process.env.TIMEZONE).format("HH")
   wishloc = "Hi"
   if (time >= 0) {
     wishloc = "Selamat Malam"

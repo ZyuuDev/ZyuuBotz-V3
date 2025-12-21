@@ -1,7 +1,7 @@
 let handler = async (m, { conn, text, groupMetadata }) => {
   var lama = 86400000 * 7
   const now = new Date().toLocaleString("en-US", {
-    timeZone: "Asia/Jakarta",
+    timeZone: process.env.TIMEZONE,
   })
   const milliseconds = new Date(now).getTime()
 

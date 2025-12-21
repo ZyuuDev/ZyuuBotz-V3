@@ -509,7 +509,7 @@ export default handler
 
 function wish() {
   let wishloc = ""
-  const time = moment.tz("Asia/Jakarta").format("HH")
+  const time = moment.tz(process.env.TIMEZONE).format("HH")
   wishloc = "Hi"
   if (time >= 0) {
     wishloc = "Selamat Malam"

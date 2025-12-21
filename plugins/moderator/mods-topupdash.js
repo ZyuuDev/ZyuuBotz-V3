@@ -128,4 +128,4 @@ function isThisYear(timestampMs) {
   return now.getFullYear() === date.getFullYear()
 }
 
-const formattedDate = (ms) => moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
+const formattedDate = (ms) => moment(ms).tz(process.env.TIMEZONE).format("YYYY-MM-DD HH:mm")

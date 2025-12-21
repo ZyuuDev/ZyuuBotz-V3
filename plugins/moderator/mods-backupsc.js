@@ -3,7 +3,7 @@ import moment from "moment-timezone"
 import fs from "fs"
 
 let handler = async (m, { conn }) => {
-  const filename = `backupsc-${moment.tz("Asia/Jakarta").format("DD-MM-YYYY-HH-mm-ss")}.zip`
+  const filename = `backupsc-${moment.tz(process.env.TIMEZONE).format("DD-MM-YYYY-HH-mm-ss")}.zip`
 
   try {
     const output = fs.createWriteStream(filename)

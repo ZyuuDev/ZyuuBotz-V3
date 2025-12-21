@@ -169,7 +169,7 @@ function toRupiah(number) {
 }
 
 function wish() {
-  let time = moment.tz("Asia/Jakarta").format("HH")
+  let time = moment.tz(process.env.TIMEZONE).format("HH")
   if (time >= 0 && time < 4) return "Selamat Malam"
   if (time >= 4 && time < 11) return "Selamat Pagi"
   if (time >= 11 && time < 15) return "Selamat Siang"

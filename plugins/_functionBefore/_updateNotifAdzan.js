@@ -6,7 +6,7 @@ export async function before(m, { conn, senderKey }) {
     .filter(([jid, chat]) => jid.endsWith("@g.us") && chat.isChats && !chat.metadata?.read_only && !chat.metadata?.announce && !chat.isCommunity && !chat.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce)
     .map((v) => v[0])
 
-  const d = new Date().toLocaleDateString("id", { timeZone: "Asia/Jakarta" }).split("/").join("-")
+  const d = new Date().toLocaleDateString("id", { timeZone: process.env.TIMEZONE }).split("/").join("-")
 
   for (let id of groups) {
     let chat = global.db.data.chats[id]
