@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     if (!result) return m.reply("Kode tidak valid!")
 
     const jpegThumbnail = await extractImageThumb((await conn.getFile(result.thumbnail)).data)
-    const images = result.images.map((url) => "https://external-content.duckduckgo.com/iu/?u=" + url)
+    const images = result.images.map((url) => url)
     const pdf = await toPDF(images)
     const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
     await conn.sendMessage(m.chat, { document: pdf, jpegThumbnail, fileName: result.title + ".pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral })
