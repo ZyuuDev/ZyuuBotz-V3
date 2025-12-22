@@ -1,5 +1,7 @@
 import axios from "axios"
 import { toPDF } from "../../lib/converter.js"
+import { isNumber } from "../../lib/autoScedule.js"
+import { extractImageThumb } from "@whiskeysockets/baileys"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
@@ -29,5 +31,3 @@ handler.premium = true
 handler.nsfw = true
 handler.age = 18
 export default handler
-
-const isNumber = (x) => typeof x === "number" && !isNaN(x)
