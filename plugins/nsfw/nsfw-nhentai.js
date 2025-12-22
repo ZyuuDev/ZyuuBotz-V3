@@ -1,34 +1,33 @@
-import { NHentai } from '@shineiichijo/nhentai-ts'
-import { extractImageThumb } from "@whiskeysockets/baileys"
-import { toPDF } from '../../lib/converter.js'
-const nhentai = new NHentai()
+import axios from "axios"
+import { toPDF } from "../../lib/converter.js"
 
-let handler = async(m, { conn, usedPrefix, command, text }) => {
-    try {
-        if (!text) return m.reply(`Masukan kode nuclear! \n\nContoh: \n${usedPrefix + command} 405397`)
-        if (isNumber(text)) return m.reply(`Hanya nomor!`)
-        await conn.loading(m, conn)
-        let result = await nhentai.getDoujin(text)
-        let { data } = await conn.getFile(result.images.pages[0])
-        let jpegThumbnail = await extractImageThumb(data)
-        let pages = result.images.pages.map(v => {
-            return `https://external-content.duckduckgo.com/iu/?u=${v}`
-        })
-        let imagepdf = await toPDF(pages)
-        let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
-        await conn.sendMessage(m.chat, { document: imagepdf, jpegThumbnail, fileName: result.title + '.pdf', mimetype: 'application/pdf' }, { quoted: m, ephemeralExpiration: ephemeral })
-    } catch {
-    	m.reply(`Tidak dapat menemukan kode *${text}*`)
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+let handler = async (m, { conn, usedPrefix, command, text }) => {
+  try {
+    if (!text) return m.reply(`Masukan kode nuclear! \n\nContoh: \n${usedPrefix + command} 405397`)
+    if (isNumber(text)) return m.reply(`Hanya nomor!`)
+    await conn.loading(m, conn)
+    const url = "https://nhentai.net/g/" + text
+    const { data } = await axios.get(global.API("ryhar", "/api/nsfw/nhentai-detail", { url }, "apikey"))
+    const { result } = data
+    if (!result) return m.reply("Kode tidak valid!")
+
+    const jpegThumbnail = await extractImageThumb((await conn.getFile(result.thumbnail)).data)
+    const images = result.images.map((url) => "https://external-content.duckduckgo.com/iu/?u=" + url)
+    const pdf = await toPDF(images)
+    const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
+    await conn.sendMessage(m.chat, { document: pdf, jpegThumbnail, fileName: result.title + ".pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral })
+  } catch {
+    m.reply(`Tidak dapat menemukan kode *${text}*`)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['nhentai']
-handler.tags = ['nsfw', 'premium']
+handler.help = ["nhentai"]
+handler.tags = ["nsfw", "premium"]
 handler.command = /^(nhentai)$/i
 handler.premium = true
 handler.nsfw = true
 handler.age = 18
 export default handler
 
-const isNumber = x => typeof x === 'number' && !isNaN(x)
+const isNumber = (x) => typeof x === "number" && !isNaN(x)
