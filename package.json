@@ -21,7 +21,6 @@
   "dependencies": {
     "@aqul/akinator-api": "^3.0.1",
     "@google/genai": "^1.29.0",
-    "@shineiichijo/nhentai-ts": "^1.0.3",
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
     "@zanixongroup/uploader": "^1.11.6",
     "archiver": "^7.0.1",
@@ -45,6 +44,7 @@
     "human-readable": "^0.2.1",
     "jimp": "^0.22.12",
     "jsdom": "^18.1.1",
+    "jspdf": "^3.0.4",
     "knights-canvas": "^1.2.7",
     "link-preview-js": "^3.0.4",
     "lodash": "^4.17.21",
