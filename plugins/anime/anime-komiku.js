@@ -1,4 +1,4 @@
-import { toPDF } from "../../lib/converter.js"
+import { toPDFv2 } from "../../lib/converter.js"
 import axios from "axios"
 const handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
@@ -42,7 +42,7 @@ Cara Baca : ${result.cara_baca}
           const response = await axios.get(global.API("ryhar", "/api/anime/komiku-download", { url: link }, "apikey"))
           const { result } = response.data
           if (result.length == 0) return m.reply("Link tidak valid!")
-          const imagepdf = await toPDF(result)
+          const imagepdf = await toPDFv2(result, conn, { margin: 10, orientation: "portrait", format: "a4" })
           await conn.sendFile(m.chat, imagepdf, title, "", m)
         }
         break

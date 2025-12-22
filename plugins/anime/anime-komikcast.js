@@ -1,5 +1,5 @@
 import { Komikcast } from "../../lib/scrape.js"
-import { toPDF } from "../../lib/converter.js"
+import { toPDFv2 } from "../../lib/converter.js"
 let komikcast = new Komikcast()
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
@@ -49,7 +49,7 @@ ${result.synopsis}
             return "https://external-content.duckduckgo.com/iu/?u=" + v
           })
 
-          let imagepdf = await toPDF(images)
+          let imagepdf = await toPDFv2(images, conn, { margin: 10, orientation: "portrait", format: "a4" })
           await conn.sendFile(m.chat, imagepdf, result.title, "", m)
         }
         break
