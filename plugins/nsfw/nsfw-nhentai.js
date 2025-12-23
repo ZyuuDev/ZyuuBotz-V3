@@ -9,7 +9,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     if (isNumber(text)) return m.reply(`Hanya nomor!`)
     await conn.loading(m, conn)
     const url = "https://nhentai.net/g/" + text
-    const { data } = await axios.get(global.API("ryhar", "/api/nsfw/nhentai-detail", { url }, "apikey"))
+    const { data } = await axios.get(global.API("ryhar", "/api/nsfw/nhentai/detail", { url }, "apikey"))
     const { result } = data
     if (!result) return m.reply("Kode tidak valid!")
 

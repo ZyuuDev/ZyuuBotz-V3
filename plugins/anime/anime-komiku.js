@@ -7,7 +7,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
       case "komiku":
         {
           if (!text) return m.reply(`Masukan nama komik yang kamu cari! \n\nContoh: \n${usedPrefix + command} solo leveling`)
-          const response = await axios.get(global.API("ryhar", "/api/anime/komiku-search", { query: text }, "apikey"))
+          const response = await axios.get(global.API("ryhar", "/api/anime/komiku/search", { q: text }, "apikey"))
           const { result } = response.data
           if (result.length == 0) return m.reply(`Tidak dapat menemukan *${text}*`)
           const list = result.map((v, i) => {
@@ -18,7 +18,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
         break
       case "komiku-detail":
         {
-          const response = await axios.get(global.API("ryhar", "/api/anime/komiku-detail", { url: text }, "apikey"))
+          const response = await axios.get(global.API("ryhar", "/api/anime/komiku/detail", { url: text }, "apikey"))
           const { result } = response.data
           if (!result.judul_komik) return m.reply("Link tidak valid!")
           const caption = `
@@ -39,7 +39,7 @@ Cara Baca : ${result.cara_baca}
       case "komiku-chapter":
         {
           const [link, title] = text.split("|")
-          const response = await axios.get(global.API("ryhar", "/api/anime/komiku-download", { url: link }, "apikey"))
+          const response = await axios.get(global.API("ryhar", "/api/anime/komiku/download", { url: link }, "apikey"))
           const { result } = response.data
           if (result.length == 0) return m.reply("Link tidak valid!")
           const imagepdf = await toPDFv2(result, conn, { margin: 10, orientation: "portrait", format: "a4" })

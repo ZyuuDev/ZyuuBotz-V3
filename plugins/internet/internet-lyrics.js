@@ -6,7 +6,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     await conn.loading(m, conn)
     switch (command) {
       case "lyrics": {
-        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics-search", { q: text }, "apikey"))
+        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics/search", { q: text }, "apikey"))
         const result = response.data.result
         if (result.length > 0) {
           const list = result.map((v, i) => {
@@ -30,7 +30,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         break
       }
       case "lyrics-details": {
-        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics-detail", { url: text }, "apikey"))
+        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics/detail", { url: text }, "apikey"))
         const result = response.data.result
         const caption = `
 *Lyrics* :
