@@ -54,12 +54,12 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     let player = []
     let text = `\n*⌂ W E R E W O L F - P L A Y E R*\n\n`
     for (let i = 0; i < ww[chat].player.length; i++) {
-      text += `${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)}\n`
+      text += `${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)}\n`
       player.push(ww[chat].player[i].id)
     }
     text += "\nJumlah player minimal adalah 5 dan maximal 15"
     text += "\n\n_Silahkan Chat Bot terlebih dahulu sebelum memainkan game ini untuk menghindari spam!_"
-    conn.adReply(m.chat, text.trim(), "W E R E - W O L F", "", await conn.resize(thumb, 300, 175), false, m)
+    await conn.adReply(m.chat, text.trim(), "W E R E - W O L F", "", thumb, false, m)
 
     // [ Game Play ]
   } else if (value === "start") {
@@ -91,14 +91,14 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     addTimer(chat, ww)
     startGame(chat, ww)
     for (let i = 0; i < ww[chat].player.length; i++) {
-      list1 += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)}\n`
+      list1 += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)}\n`
       player.push(ww[chat].player[i].id)
     }
     for (let i = 0; i < ww[chat].player.length; i++) {
-      list2 += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
+      list2 += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
-    await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", await conn.resize(thumb, 300, 175), false, m)
+    await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", thumb, false, m)
     for (let i = 0; i < ww[chat].player.length; i++) {
       // [ Werewolf ]
       if (ww[chat].player[i].role === "werewolf") {
@@ -188,10 +188,10 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     let player = []
     let text = "\n*⌂ W E R E W O L F - G A M E*\n\nLIST PLAYER:\n"
     for (let i = 0; i < ww[chat].player.length; i++) {
-      text += `(${ww[chat].player[i].number}) ${conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
+      text += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
-    conn.adReply(m.chat, text, "W E R E - W O L F", "", await conn.resize(thumb, 300, 175), false, m)
+    conn.adReply(m.chat, text, "W E R E - W O L F", "", thumb, false, m)
   } else {
     let text = `\n*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini\n\n*⌂ C O M M A N D*\n`
     text += ` • ww create\n`
@@ -201,7 +201,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     text += ` • ww delete\n`
     text += ` • ww player\n`
     text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`
-    conn.adReply(m.chat, text, "W E R E - W O L F", "", await conn.resize(thumb, 300, 175), false, m)
+    await conn.adReply(m.chat, text, "W E R E - W O L F", "", thumb, false, m)
   }
 }
 handler.help = ["werewolf"]
