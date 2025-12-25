@@ -199,7 +199,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     text += ` • ww delete\n`
     text += ` • ww player\n`
     text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`
-    await conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), false, m)
+    await conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
   }
 }
 handler.help = ["werewolf"]
