@@ -1,8 +1,6 @@
 const delay = (time) => new Promise((res) => setTimeout(res, time))
 import { emoji_role, sesi, playerOnGame, playerOnRoom, playerExit, dataPlayer, dataPlayerById, getPlayerById, getPlayerById2, killWerewolf, killww, dreamySeer, sorcerer, protectGuardian, roleShuffle, roleChanger, roleAmount, roleGenerator, addTimer, startGame, playerHidup, playerMati, vote, voteResult, clearAllVote, getWinner, win, pagi, malam, skill, voteStart, voteDone, voting, run, run_vote, run_malam, run_pagi } from "../../lib/werewolf.js"
-
-// [ Thumbnail ]
-let thumb = "https://user-images.githubusercontent.com/72728486/235316834-f9f84ba0-8df3-4444-81d8-db5270995e6d.jpg"
+import fs from "fs"
 
 let handler = async (m, { conn, command, usedPrefix, args }) => {
   let { sender, chat } = m
@@ -59,7 +57,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     }
     text += "\nJumlah player minimal adalah 5 dan maximal 15"
     text += "\n\n_Silahkan Chat Bot terlebih dahulu sebelum memainkan game ini untuk menghindari spam!_"
-    await conn.adReply(m.chat, text.trim(), "W E R E - W O L F", "", thumb, false, m)
+    await conn.adReply(m.chat, text.trim(), "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), false, m)
 
     // [ Game Play ]
   } else if (value === "start") {
@@ -98,7 +96,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
       list2 += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
-    await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", thumb, false, m)
+    await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), false, m)
     for (let i = 0; i < ww[chat].player.length; i++) {
       // [ Werewolf ]
       if (ww[chat].player[i].role === "werewolf") {
@@ -191,7 +189,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
       text += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
       player.push(ww[chat].player[i].id)
     }
-    conn.adReply(m.chat, text, "W E R E - W O L F", "", thumb, false, m)
+    conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), false, m)
   } else {
     let text = `\n*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini\n\n*⌂ C O M M A N D*\n`
     text += ` • ww create\n`
@@ -201,7 +199,7 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     text += ` • ww delete\n`
     text += ` • ww player\n`
     text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`
-    await conn.adReply(m.chat, text, "W E R E - W O L F", "", thumb, false, m)
+    await conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), false, m)
   }
 }
 handler.help = ["werewolf"]
