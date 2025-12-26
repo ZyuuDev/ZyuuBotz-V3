@@ -8,6 +8,7 @@ import fs from "fs"
 import Helper from "./lib/helper.js"
 import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
+import { getAdReply } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
 const printMessage = (await import("./lib/print.js")).default
 
@@ -1153,7 +1154,7 @@ Untuk mematikan fitur ini, ketik
   }
 }
 
-global.dfail = (type, m, conn) => {
+global.dfail = async (type, m, conn) => {
   let msg = {
     owner: "Command ini hanya dapat digunakan oleh *Owner*!",
     mods: "Command ini hanya dapat digunakan oleh *Developer*!",
@@ -1173,29 +1174,10 @@ global.dfail = (type, m, conn) => {
   }[type]
 
   if (msg && /unreg/i.test(type)) {
-    conn.textOptions(
-      m.chat,
-      msg,
-      false,
-      [[".daftar", "Daftar"]],
-      m,
-      {
-        contextInfo: {
-          externalAdReply: {
-            showAdAttribution: false,
-            mediaType: 1,
-            title: "ＡＫＳＥＳ ＤＩＴＯＬＡＫ",
-            body: global.config.watermark,
-            thumbnail: fs.readFileSync("./media/denied.jpg"),
-            renderLargerThumbnail: false,
-            sourceUrl: global.config.website,
-          },
-        },
-      },
-      m
-    )
+    const contextInfo = await getAdReply(conn, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), null, null, true)
+    await conn.textOptions(m.chat, msg, false, [[".daftar", "Daftar"]], m, { ...contextInfo })
   } else if (msg) {
-    conn.adReply(m.chat, msg, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+    await conn.adReply(m.chat, msg, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
   }
 }
 

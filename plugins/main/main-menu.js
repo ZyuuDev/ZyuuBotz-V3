@@ -4,6 +4,7 @@ import { join } from "path"
 import { xpRange } from "../../lib/levelling.js"
 import moment from "moment-timezone"
 import fs from "fs"
+import { getAdReply } from "../../lib/func.js"
 
 const defaultMenu = {
   before: `
@@ -28,7 +29,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
     await conn.loading(m, conn)
     let tags
     let teks = `${args[0]}`.toLowerCase()
-    let arrayMenu = ["all", "main", "topup", "ai", "game", "rpg", "xp", "sticker", "kerang", "quotes", "fun", "anime", "group", "premium", "jadibot", "nsfw", "internet", "genshin", "news", "downloader", "search", "tools", "primbon", "nulis", "audio", "maker", "database", "quran", "owner", "mods", "info", "sound"]
+    let arrayMenu = ["all", "main", "topup", "ai", "game", "film", "rpg", "xp", "sticker", "kerang", "quotes", "fun", "anime", "group", "premium", "jadibot", "nsfw", "internet", "genshin", "news", "downloader", "search", "tools", "primbon", "nulis", "audio", "maker", "database", "quran", "owner", "mods", "info", "sound"]
     if (!arrayMenu.includes(teks)) teks = "404"
     if (teks == "all")
       tags = {
@@ -36,6 +37,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
         topup: "Top Up",
         ai: "AI",
         game: "Game",
+        film: "Film",
         rpg: "RPG Games",
         xp: "Exp & Limit",
         sticker: "Sticker",
@@ -80,6 +82,10 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
     if (teks == "game")
       tags = {
         game: "Game",
+      }
+    if (teks == "film")
+      tags = {
+        film: "Film",
       }
     if (teks == "rpg")
       tags = {
@@ -269,21 +275,9 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
     })
     let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
     if (teks == "404") {
+      const contextInfo = await getAdReply(conn, wish() + " " + name, global.config.watermark, fs.readFileSync("./media/thumbnail.jpg"), null, null)
       await conn.textList(m.chat, listCmd, false, lists, m, {
-        mentions: [senderKey],
-        contextInfo: {
-          externalAdReply: {
-            showAdAttribution: false,
-            containsAutoReply: true,
-            renderLargerThumbnail: true,
-            title: wish() + " " + name,
-            body: "",
-            mediaType: 1,
-            thumbnail: fs.readFileSync("./media/thumbnail.jpg"),
-            mediaUrl: hwaifu.getRandom(),
-            sourceUrl: global.config.website,
-          },
-        },
+        ...contextInfo,
       })
       return
     }

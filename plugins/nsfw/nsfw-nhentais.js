@@ -1,6 +1,6 @@
 import axios from "axios"
 import fs from "fs"
-import { wish } from "../../lib/autoScedule.js"
+import { getAdReply } from "../../lib/func.js"
 
 const handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   try {
@@ -15,19 +15,9 @@ const handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     const list = result.map((v, i) => {
       return [`${usedPrefix}nhentai ${v.code}`, (i + 1).toString(), `${v.title}`]
     })
+    const contextInfo = await getAdReply(conn, result[0].title, global.config.watermark, fs.readFileSync("./media/nsfw.jpg"), null, null)
     await conn.textList(m.chat, `Terdapat *${result.length} Result* \nSilahkan pilih Judul dibawah untuk langsung Mendownload PDF`, false, list, m, {
-      contextInfo: {
-        externalAdReply: {
-          showAdAttribution: false,
-          mediaType: 1,
-          title: `Halo ${name}, ${wish()}`,
-          body: global.config.watermark,
-          thumbnail: fs.readFileSync("./media/nsfw.jpg"),
-          renderLargerThumbnail: true,
-          mediaUrl: hwaifu.getRandom(),
-          sourceUrl: global.config.website,
-        },
-      },
+      ...contextInfo,
     })
   } catch {
     m.reply(`Tidak dapat menemukan query *${text}*`)

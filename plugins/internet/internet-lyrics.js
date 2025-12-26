@@ -1,4 +1,5 @@
 import axios from "axios"
+import { getAdReply } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan judul lagu! \n\nContoh: \n${usedPrefix + command} The Weeknd - Blinding Lights`)
@@ -12,19 +13,9 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
           const list = result.map((v, i) => {
             return [`${usedPrefix}lyrics-details ${v.link}`, (i + 1).toString(), `*${v.title}* \nArtis: ${v.artist}`]
           })
+          const contextInfo = await getAdReply(conn, result[0].title, result[0].artist, result[0].image.replace("40x40bb", "500x500bb"), null, null)
           await conn.textList(m.chat, `Terdapat *${result.length} Result!*`, false, list, m, {
-            contextInfo: {
-              externalAdReply: {
-                showAdAttribution: false,
-                mediaType: 1,
-                title: result[0].title,
-                body: result[0].artist,
-                thumbnail: (await conn.getFile(result[0].image.replace("40x40bb", "500x500bb"))).data,
-                renderLargerThumbnail: true,
-                mediaUrl: result[0].link,
-                sourceUrl: result[0].link,
-              },
-            },
+            ...contextInfo,
           })
         }
         break
@@ -39,7 +30,18 @@ ${result.lyrics.map((v) => {
   return `*${/[Lyrics]/.test(v.section) ? "" : `${v.section}\n\n`}* ${v.lines.map((vv) => vv.trim()).join("\n")}`
 })}
                 `.trim()
-        await conn.adReply(m.chat, caption, result.album.title, result.album.artist, result.album.cover.replace("400x400bb", "500x500bb"), text, m)
+        await conn.adReply(
+          m.chat,
+          caption,
+          result.album.title,
+          result.album.artist,
+          result.album.cover,
+          text
+            .replace(/^\s*\*\*\s*/gm, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim(),
+          m
+        )
         break
       }
     }

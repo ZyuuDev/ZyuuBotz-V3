@@ -1,57 +1,48 @@
 import { xnxx } from "../../lib/scrape.js"
 import fs from "fs"
-import moment from 'moment-timezone'
-let handler = async(m, { senderKey, conn, usedPrefix, command, text }) => {
-    try {
-        if (!text) return m.reply(`Masukan nama! \n\nContoh: \n${usedPrefix + command} Korean`)
-        await conn.loading(m, conn)
-        let user = global.db.data.users[senderKey]
-        let name = user.registered ? user.name : await conn.getName(senderKey)
-        let hwaifu = JSON.parse(fs.readFileSync('./json/hwaifu.json', 'utf-8'))
+import moment from "moment-timezone"
+import { getAdReply } from "../../lib/func.js"
 
-        let setting = global.db.data.settings[conn.user.jid]
-        let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
-        if (/xnxx-download/i.test(command)) {
-            let { result } = await xnxx.detail(text)
-            let caption = ""
-            caption += `${result.title}\n\n`
-            caption += `Duration: ${result.duration}\n`
-            caption += `Info: ${result.info}`
-            let { data } = await conn.getFile(result.files.low, true)
-            let sizeMB = data.byteLength / (1024 * 1024)
-            if (sizeMB <= 80) {
-                await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: 'video/mp4', caption: setting.smlcap ? conn.smlcap(caption): caption }, { quoted: m, ephemeralExpiration: ephemeral })
-            } else {
-                await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: 'video/mp4', caption: setting.smlcap ? conn.smlcap(caption): caption }, { quoted: m, ephemeralExpiration: ephemeral })
-            }
+let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
+  try {
+    if (!text) return m.reply(`Masukan nama! \n\nContoh: \n${usedPrefix + command} Korean`)
+    await conn.loading(m, conn)
+    let user = global.db.data.users[senderKey]
+    let name = user.registered ? user.name : await conn.getName(senderKey)
+    let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
 
-        } else {
-            let { status, result } = await xnxx.search(text)
-            if (!status || result.length == 0) return m.reply("Maaf tidak dapat menemukan apa yang anda cari")
-            let list = result.map((v, i) => {
-                return [`${usedPrefix}xnxx-download ${v.link}`, (i + 1).toString(), `${v.title} \n${v.info}`]
-            })
-            await conn.textList(m.chat, `Terdapat *${result.length} Result* \nSilahkan pilih mana Video yang anda Mau!`, false, list, m, {
-                contextInfo: {
-                    externalAdReply: {
-                        showAdAttribution: false,
-                        mediaType: 1,
-                        title: `Halo ${name}, ${wish()}`,
-                        body: global.config.watermark,
-                        thumbnail: fs.readFileSync("./media/nsfw.jpg"),
-                        renderLargerThumbnail: true,
-                        mediaUrl: hwaifu.getRandom(),
-                        sourceUrl: global.config.website
-                    }
-                }
-            })
-        }
-    } finally {
-        await conn.loading(m, conn, true)
+    let setting = global.db.data.settings[conn.user.jid]
+    let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
+    if (/xnxx-download/i.test(command)) {
+      let { result } = await xnxx.detail(text)
+      let caption = ""
+      caption += `${result.title}\n\n`
+      caption += `Duration: ${result.duration}\n`
+      caption += `Info: ${result.info}`
+      let { data } = await conn.getFile(result.files.low, true)
+      let sizeMB = data.byteLength / (1024 * 1024)
+      if (sizeMB <= 80) {
+        await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral })
+      } else {
+        await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral })
+      }
+    } else {
+      let { status, result } = await xnxx.search(text)
+      if (!status || result.length == 0) return m.reply("Maaf tidak dapat menemukan apa yang anda cari")
+      let list = result.map((v, i) => {
+        return [`${usedPrefix}xnxx-download ${v.link}`, (i + 1).toString(), `${v.title} \n${v.info}`]
+      })
+      const contextInfo = await getAdReply(conn, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/nsfw.jpg"), null, null)
+      await conn.textList(m.chat, `Terdapat *${result.length} Result* \nSilahkan pilih mana Video yang anda Mau!`, false, list, m, {
+        ...contextInfo,
+      })
     }
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['xnxx']
-handler.tags = ['nsfw']
+handler.help = ["xnxx"]
+handler.tags = ["nsfw"]
 handler.command = /^(xnxx(-download)?)$/i
 handler.premium = true
 handler.nsfw = true
@@ -59,26 +50,26 @@ handler.age = 18
 export default handler
 
 function wish() {
-    let wishloc = ''
-    const time = moment.tz('Asia/Jakarta').format('HH')
-    wishloc = ('Hi')
-    if (time >= 0) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 4) {
-        wishloc = ('Selamat Pagi')
-    }
-    if (time >= 11) {
-        wishloc = ('Selamat Siang')
-    }
-    if (time >= 15) {
-        wishloc = ('️Selamat Sore')
-    }
-    if (time >= 18) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 23) {
-        wishloc = ('Selamat Malam')
-    }
-    return wishloc
+  let wishloc = ""
+  const time = moment.tz("Asia/Jakarta").format("HH")
+  wishloc = "Hi"
+  if (time >= 0) {
+    wishloc = "Selamat Malam"
+  }
+  if (time >= 4) {
+    wishloc = "Selamat Pagi"
+  }
+  if (time >= 11) {
+    wishloc = "Selamat Siang"
+  }
+  if (time >= 15) {
+    wishloc = "️Selamat Sore"
+  }
+  if (time >= 18) {
+    wishloc = "Selamat Malam"
+  }
+  if (time >= 23) {
+    wishloc = "Selamat Malam"
+  }
+  return wishloc
 }

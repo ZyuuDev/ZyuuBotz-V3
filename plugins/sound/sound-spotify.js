@@ -1,4 +1,5 @@
 import axios from "axios"
+import { getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
   try {
@@ -28,19 +29,9 @@ Album Info :
       let list = result.tracks.items.map((v, i) => {
         return [`${usedPrefix + command} ${v.external_urls.spotify}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
       })
+      const contextInfo = await getAdReply(conn, result.tracks.items[0].name, `Artist By ${result.tracks.items[0].artists[0].name}`, "https://external-content.duckduckgo.com/iu/?u=" + result.tracks.items[0].album.images[0].url, null, null)
       await conn.textList(m.chat, `Terdapat *${result.tracks.items.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, {
-        contextInfo: {
-          externalAdReply: {
-            showAdAttribution: false,
-            mediaType: 1,
-            title: result.tracks.items[0].name,
-            body: `Artist By ${result.tracks.items[0].artists[0].name}`,
-            thumbnail: (await conn.getFile("https://external-content.duckduckgo.com/iu/?u=" + result.tracks.items[0].album.images[0].url)).data,
-            renderLargerThumbnail: true,
-            mediaUrl: result.tracks.items[0].external_urls.spotify,
-            sourceUrl: result.tracks.items[0].external_urls.spotify,
-          },
-        },
+        ...contextInfo,
       })
     }
   } finally {
