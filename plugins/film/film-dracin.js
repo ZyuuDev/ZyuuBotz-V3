@@ -79,7 +79,7 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
 
         const thumbnail = episode.chapterImg
         const contextInfo = await getAdReply(conn, episode.chapterName, episode.senseRightsLoadInfo.desc, thumbnail, null, null)
-        await conn.textList(m.chat, `Terdapat *${result.length} Episode* \nSilahkan pilih Episode mana yang kamu cari!`, false, list, m, {
+        await conn.textList(m.chat, `*${episode.chapterName}* \n${episode.senseRightsLoadInfo.desc} \nTerdapat *${episode.cdnList[0].videoPathList.length} Resolusi* \nSilahkan pilih Resolusi mana yang kamu cari!`, false, list, m, {
           ...contextInfo,
         })
       } finally {
@@ -109,8 +109,6 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         const episode = result.find((v) => v.chapterId == chapterId)
         if (!episode) return m.reply("Tidak dapat menemukan data!, cek kembali chapter id kamu!")
         if (parseInt(episode.chapterIndex + 1) > 10 && !isPrems) return global.dfail("premium", m, conn)
-
-        await m.reply("Sedang mengunduh video...")
 
         for (let i = 0; i < episode.cdnList.length; i++) {
           if (episode.cdnList[i].videoPathList.find((v) => v.quality == quality)) {
