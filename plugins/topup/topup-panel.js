@@ -47,7 +47,7 @@ const dependencies = ["Node.js v20+", "FFmpeg", "ImageMagick", "Git", "PM2", "NP
 const infoServer = {
   region: "US",
   ram: "24 GB",
-  vcpu: "8 Core",
+  vcpu: "4 Core",
   disk: "100 GB",
   bandwidth: "4 TB",
 }
