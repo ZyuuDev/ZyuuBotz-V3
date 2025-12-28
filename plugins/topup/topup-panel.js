@@ -1,13 +1,17 @@
 import fs from "fs"
+import { getAdReply } from "../../lib/func.js"
 const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8"))
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
-    let caption = `*Daftar Panel*\n\n*Fitur yang didapatkan:*\n${included.map((v) => `${v.icon} _${v.name}_`).join("\n")} \n\nTunggu apa lagi? Segera pilih paket yang sesuai dengan kebutuhan kamu!`
+    let caption = `*RyHar Panel*\nSolusi terbaik untuk kebutuhan server kamu!\n\n*Fitur yang didapatkan:*\n${included.map((v) => `_${v}_`).join("\n")} \n\nTunggu apa lagi? Segera pilih paket yang sesuai dengan kebutuhan kamu!`
     let list = panelPrice.map((v, i) => {
       return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `*${v.title}*\n> CPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\n> RAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\n> DISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \n> Harga : Rp ${toRupiah(v.price)}`]
     })
-    await conn.textList(m.chat, caption, false, list, m)
+    const contextInfo = await getAdReply(conn, "RyHar Panel", "Solusi terbaik untuk kebutuhan server kamu!", fs.readFileSync("./img/panel.png"), null, null)
+    await conn.textList(m.chat, caption, false, list, m, {
+      ...contextInfo,
+    })
   } else {
     let inputIndex = parseInt(text)
     if (isNaN(inputIndex)) return m.reply(`Format tidak valid! Gunakan ${usedPrefix}panel untuk melihat daftar.`)
@@ -35,11 +39,4 @@ export default handler
 
 const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
 
-const included = [
-  { name: "Garansi Uang Kembali", icon: "💰" },
-  { name: "Support 24/7", icon: "🕒" },
-  { name: "Terdapat Pm2, Puppeteer & Chromium", icon: "🤖" },
-  { name: "Running Minecraft Server", icon: "🪓" },
-  { name: "Running Telegram/WhatsApp/Discord Bot", icon: "📱" },
-  { name: "Running Web Server ( Html, PHP, NodeJS )", icon: "🌐" },
-]
+const included = ["Garansi Uang Kembali", "Support 24/7", "Terdapat Pm2, Puppeteer & Chromium", "Running Minecraft Server", "Running Telegram/WhatsApp/Discord Bot", "Running Web Server ( Html, PHP, NodeJS )"]
