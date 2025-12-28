@@ -4,7 +4,7 @@ const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8")
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
-    const caption = `*INFO PANEL*\n\nSilahkan Pilih Produk Dibawah Ini, Tersedia Berbagai Macam Kebutuhan Dan Yang Pasti Murah!\nKirim ${usedPrefix}panel server untuk melihat info server kami.`
+    const caption = `*INFO PANEL*\n\nSilahkan Pilih Produk Dibawah Ini, Tersedia Berbagai Macam Kebutuhan Dan Yang Pasti Murah!\n\n_Kirim *${usedPrefix}panel server* untuk melihat info server kami._`
     const list = panelPrice.map((v, i) => {
       return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `*${v.title}*\nCPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\nRAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\nDISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \nHarga : Rp ${toRupiah(v.price)}`]
     })
