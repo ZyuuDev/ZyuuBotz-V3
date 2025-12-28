@@ -3,7 +3,7 @@ const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8")
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
-    let caption = `*Daftar Panel*\n\nSilahkan Pilih Paket Yang Ingin Kamu Beli!\n\n*Fitur yang didapatkan:*\n${included.map((v) => `${v.icon} _${v.name}_`).join("\n")}`
+    let caption = `*Daftar Panel*\n\n*Fitur yang didapatkan:*\n${included.map((v) => `${v.icon} _${v.name}_`).join("\n")} \n\nTunggu apa lagi? Segera pilih paket yang sesuai dengan kebutuhan kamu!`
     let list = panelPrice.map((v, i) => {
       return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `*${v.title}*\n> CPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\n> RAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\n> DISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \n> Harga : Rp ${toRupiah(v.price)}`]
     })
@@ -38,7 +38,7 @@ const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, "."
 const included = [
   { name: "Garansi Uang Kembali", icon: "💰" },
   { name: "Support 24/7", icon: "🕒" },
-  { name: "Terdapat Database SQL, Pm2, Puppeteer & Chromium", icon: "🤖" },
+  { name: "Terdapat Pm2, Puppeteer & Chromium", icon: "🤖" },
   { name: "Running Minecraft Server", icon: "🪓" },
   { name: "Running Telegram/WhatsApp/Discord Bot", icon: "📱" },
   { name: "Running Web Server ( Html, PHP, NodeJS )", icon: "🌐" },
