@@ -14,7 +14,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
     })
   } else if (text.includes("server")) {
     const caption = `*INFO SERVER*\n\nBerikut Spesifikasi Server Kami Yang Digunakan Untuk Menyediakan Layanan Panel VPS Ke Kamu!\n\nRegion : ${infoServer.region}\nRAM : ${infoServer.ram}\nvCPU : ${infoServer.vcpu}\nDisk : ${infoServer.disk}\nBandwidth : ${infoServer.bandwidth}\n\nDependencies Yang Terinstall :\n${dependencies.map((dep, i) => `${i + 1}. ${dep}`).join("\n")}`
-    await m.reply(caption)
+    await conn.sendFile(m.chat, fs.readFileSync("./media/server.jpg"), "", caption, m)
   } else {
     const inputIndex = parseInt(text)
     if (isNaN(inputIndex)) return m.reply(`Format tidak valid! Gunakan ${usedPrefix}panel untuk melihat daftar.`)
