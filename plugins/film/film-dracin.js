@@ -9,7 +9,7 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         const { result } = await fetchData(global.API("ryhar", "/api/internet/dramabox/search", { q: text }, "apikey"))
         if (!result.length) return m.reply("Tidak ada hasil!")
         const list = result.map((v, i) => {
-          return [`${usedPrefix}dracin-detail ${v.bookId}`, (i + 1).toString(), `*${v.bookName}* \nProtagonist : ${v.protagonist.join(", ")}\nTag Name : ${v.tagNames.join(", ")}\nIntroduction :_${v.introduction}_`]
+          return [`${usedPrefix}dracin-detail ${v.bookId}`, (i + 1).toString(), `*${v.bookName}* \nProtagonist : ${v.protagonist}\nTag Name : ${v.tagNames.join(", ")}\nIntroduction :_${v.introduction}_`]
         })
         const thumbnail = result[0].cover
         const contextInfo = await getAdReply(conn, result[0].bookName, result[0].introduction, thumbnail, null, null)
