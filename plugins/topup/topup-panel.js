@@ -3,9 +3,9 @@ const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8")
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
   if (!text) {
-    let caption = `*Daftar Panel*\n\nSilahkan Pilih Paket Yang Ingin Kamu Beli!\n\n*Fitur yang didapatkan:*\n${included.map((v) => `${v.icon} ${v.name}`).join("\n")}\n\n`
+    let caption = `*Daftar Panel*\n\nSilahkan Pilih Paket Yang Ingin Kamu Beli!\n\n*Fitur yang didapatkan:*\n${included.map((v) => `${v.icon} _${v.name}_`).join("\n")}`
     let list = panelPrice.map((v, i) => {
-      return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `${v.title}\nCPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\nRAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\nDISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \nHarga : Rp ${toRupiah(v.price)}`]
+      return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `*${v.title}*\n> CPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\n> RAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\n> DISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \n> Harga : Rp ${toRupiah(v.price)}`]
     })
     await conn.textList(m.chat, caption, false, list, m)
   } else {
@@ -14,7 +14,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
 
     let panel = panelPrice.find((v) => v.index == parseInt(inputIndex))
     if (!panel) return m.reply(`Paket Tidak Tersedia!`)
-    let caption = `${panel.title}\n\nCPU : ${panel.cpu ? `${panel.cpu} %` : "Unlimited"}\nRAM : ${panel.ram ? `${panel.ram} GB` : "Unlimited"}\nDISK : ${panel.disk ? `${panel.disk} GB` : "Unlimited"}\nHarga : Rp ${toRupiah(panel.price)}`
+    let caption = `*${panel.title}*\n\n> CPU : ${panel.cpu ? `${panel.cpu} %` : "Unlimited"}\n> RAM : ${panel.ram ? `${panel.ram} GB` : "Unlimited"}\n> DISK : ${panel.disk ? `${panel.disk} GB` : "Unlimited"}\n> Harga : Rp ${toRupiah(panel.price)}`
     await conn.textList(
       m.chat,
       `${caption} \n\nSilahkan Pilih Metode Pembayaran Kamu!`,
