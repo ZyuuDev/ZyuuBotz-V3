@@ -39,4 +39,4 @@ export default handler
 
 const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
 
-const included = ["Garansi Uang Kembali", "Support 24/7", "Terdapat Pm2, Puppeteer & Chromium", "Running Minecraft Server", "Running Bot", "Running Web Server ( Html, PHP, NodeJS )"]
+const included = ["Garansi Uang Kembali", "Support 24/7", "Terdapat Pm2, Puppeteer dan Banyak Fitur Lain", "Run Minecraft Server", "Run Bot", "Run Web Server", "Bisa Request Dependency Baru"]
