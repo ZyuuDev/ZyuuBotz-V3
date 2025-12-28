@@ -8,7 +8,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
     let list = panelPrice.map((v, i) => {
       return [`${usedPrefix}panel ${v.index}`, (i + 1).toString(), `*${v.title}*\n> CPU : ${v.cpu ? `${v.cpu} %` : "Unlimited"}\n> RAM : ${v.ram ? `${v.ram} GB` : "Unlimited"}\n> DISK : ${v.disk ? `${v.disk} GB` : "Unlimited"} \n> Harga : Rp ${toRupiah(v.price)}`]
     })
-    const contextInfo = await getAdReply(conn, "RyHar Panel", "Solusi terbaik untuk kebutuhan server kamu!", fs.readFileSync("./img/panel.png"), null, null)
+    const contextInfo = await getAdReply(conn, "RyHar Panel", "Solusi terbaik untuk kebutuhan server kamu!", fs.readFileSync("./media/panel.png"), null, null)
     await conn.textList(m.chat, caption, false, list, m, {
       ...contextInfo,
     })
