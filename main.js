@@ -214,7 +214,12 @@ if (!opts["test"]) {
     async () => {
       setTimeout(async () => {
         clearTmp()
-        clearMemory()
+        clearMemory(global.conn)
+        if (global.conns.length > 0) {
+          for (let c of global.conns) {
+            clearMemory(c)
+          }
+        }
         await connectJadibot(false)
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
       }, global.config.botKe * 2500 + 10000)
