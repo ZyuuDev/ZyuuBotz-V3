@@ -24,7 +24,8 @@ export default function before(m, { conn }) {
       const ts = msg?.messageTimestamp ? Number(msg.messageTimestamp) * 1000 : 0
 
       if (!ts || ts < limit) {
-        delete messages[msgId]
+        console.log("Deleting message", msgId, "from chat", jid)
+        delete conn.chats[jid].messages[msgId]
       }
     }
   }
