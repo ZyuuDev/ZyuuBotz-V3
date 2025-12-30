@@ -3,7 +3,7 @@ import moment from "moment-timezone"
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
   let name = user.registered ? user.name : await conn.getName(senderKey)
-  const history = user.historyTrx.sort((a, b) => b.time - a.time)
+  const history = user.historyTrx.sort((a, b) => a.time - b.time)
   let caption = `
 Nama : ${name}
 Saldo : Rp.${toRupiah(user.deposit)}

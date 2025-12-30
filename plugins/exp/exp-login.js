@@ -1,54 +1,54 @@
-import nodemailer from 'nodemailer'
+import nodemailer from "nodemailer"
 
 let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
-    if (!conn.verif) conn.verif = {}
-    if (!text) {
-        return m.reply(`Masukkan Gmail! \n\nContoh: \n${usedPrefix + command} contoh@gmail.com`)
+  if (!conn.verif) conn.verif = {}
+  if (!text) {
+    return m.reply(`Masukkan Gmail! \n\nContoh: \n${usedPrefix + command} contoh@gmail.com`)
+  }
+
+  let user = global.db.data.users
+  let bot = global.db.data.bots.users
+  let dataUser = Object.keys(user).find((v) => user[v].email == text && user[v].verif)
+  let dataBot = Object.keys(bot).find((v) => bot[v].email == text && bot[v].verif)
+
+  if (!dataUser && !dataBot) {
+    return m.reply(`Tidak dapat menemukan email di database!`)
+  }
+
+  if ((dataUser && dataUser == senderKey) || (dataBot && dataBot == senderKey)) {
+    return m.reply("Tidak dapat login ke akun sendiri!")
+  }
+
+  if (user[senderKey].email !== "") {
+    return m.reply(`Kamu belum logout, silahkan logout dulu menggunakan command *${usedPrefix}logout*`)
+  }
+
+  if (senderKey in conn.verif && Date.now() - conn.verif[senderKey].lastCode < 60000) {
+    return m.reply(`Silahkan tunggu 1 menit untuk meminta kode lagi`)
+  }
+
+  let transport = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.GOOGLE_EMAIL,
+      pass: process.env.GOOGLE_PASSWORD,
+    },
+  })
+
+  let code = generateVerificationCode()
+  let mailOptions = createMailOptions(text, conn.user.name, code, conn.user.jid.split("@")[0])
+
+  try {
+    await transport.sendMail(mailOptions)
+    await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
+    conn.verif[senderKey] = {
+      codeEmail: code,
+      login: text,
+      lastCode: Date.now(),
     }
-
-    let user = global.db.data.users
-    let bot = global.db.data.bots.users
-    let dataUser = Object.keys(user).find(v => user[v].email == text && user[v].verif)
-    let dataBot = Object.keys(bot).find(v => bot[v].email == text && bot[v].verif)
-
-    if (!dataUser && !dataBot) {
-        return m.reply(`Tidak dapat menemukan email di database!`)
-    }
-
-    if (dataUser && dataUser == senderKey || dataBot && dataBot == senderKey) {
-        return m.reply("Tidak dapat login ke akun sendiri!")
-    }
-
-    if (user[senderKey].email !== "") {
-        return m.reply(`Kamu belum logout, silahkan logout dulu menggunakan command *${usedPrefix}logout*`)
-    }
-
-    if (senderKey in conn.verif && Date.now() - conn.verif[senderKey].lastCode < 60000) {
-        return m.reply(`Silahkan tunggu 1 menit untuk meminta kode lagi`)
-    }
-
-    let transport = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: process.env.GOOGLE_EMAIL,
-            pass: process.env.GOOGLE_PASSWORD
-        }
-    })
-
-    let code = generateVerificationCode()
-    let mailOptions = createMailOptions(text, conn.user.name, code, conn.user.jid.split("@")[0])
-
-    try {
-        await transport.sendMail(mailOptions)
-        await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
-        conn.verif[senderKey] = {
-            codeEmail: code,
-            login: text,
-            lastCode: Date.now()
-        }
-    } catch (err) {
-        m.reply("Error! \n_Cek kembali email yang kamu masukkan_")
-    }
+  } catch (err) {
+    m.reply("Error! \n_Cek kembali email yang kamu masukkan_")
+  }
 }
 
 handler.help = ["login"]
@@ -57,22 +57,22 @@ handler.command = /^(login)$/i
 export default handler
 
 function generateVerificationCode(length = 6) {
-    let characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-    let verificationCode = ''
-    for (let i = 0; i < length; i++) {
-        let randomIndex = Math.floor(Math.random() * characters.length)
-        verificationCode += characters[randomIndex]
-    }
-    return verificationCode
+  let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  let verificationCode = ""
+  for (let i = 0; i < length; i++) {
+    let randomIndex = Math.floor(Math.random() * characters.length)
+    verificationCode += characters[randomIndex]
+  }
+  return verificationCode
 }
 
 function createMailOptions(email, botName, code, waLink) {
-    return {
-        from: 'botryhar@gmail.com',
-        to: email,
-        subject: `${botName} Email Verification Code!`,
-        text: '',
-        html: `<!DOCTYPE html>
+  return {
+    from: "botryhar@gmail.com",
+    to: email,
+    subject: `${botName} Email Verification Code!`,
+    text: "",
+    html: `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -142,6 +142,6 @@ function createMailOptions(email, botName, code, waLink) {
         </div>
     </div>
 </body>
-</html>`
-    }
+</html>`,
+  }
 }
