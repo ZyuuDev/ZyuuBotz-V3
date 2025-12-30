@@ -1,4 +1,4 @@
-export default function before(m, { conn }) {
+export async function before(m, { conn }) {
   const MILLISECONDS_PER_DAY = process.env.MILLISECONDS_PER_DAY
 
   const bot = global.db?.data?.bots
