@@ -18,7 +18,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Judul :* ${result.title}
 *Duration :* ${result.duration}
 *Upload Date :* ${result.uploadDate}
-*Views :* ${toRupiah(pareseInt(result.views))}
+*Views :* ${toRupiah(parseInt(result.views))}
 *Size :* ${result.size}
 `.trim()
     const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)
