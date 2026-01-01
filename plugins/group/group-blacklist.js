@@ -1,4 +1,5 @@
 import { checkUser } from "../../lib/checkUser.js"
+import { storeData } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   text = m.mentionedJid[0] || m?.quoted?.sender || text.replace(/[^0-9]/g, "") + "@s.whatsapp.net"
@@ -7,7 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   if (!quotedKey) return conn.reply(m.chat, `Masukan nomor yang ingin kamu blacklist! \n\nContoh: \n${usedPrefix + command} 628xxxx`, m)
   let chat = global.db.data.chats[m.chat]
-  const group = await conn.chats[m.chat]
+  const group = (await conn.groupMetadata(m.chat)) || storeData.chats[m.chat]
   if (chat.blacklist.includes(quotedKey)) return conn.reply(m.chat, "Orang ini sudah ada di blacklist!", m)
   if (conn.user.jid == quotedKey) return conn.reply(m.chat, "Tidak bisa blacklist chat!", m)
   const participants = group.participants || group.metadata.participants

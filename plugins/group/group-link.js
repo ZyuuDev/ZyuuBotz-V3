@@ -1,8 +1,9 @@
+import { storeData } from "../../lib/func.js"
 let handler = async (m, { conn, args, isBotAdmin }) => {
   let group = m.chat
   if (/^[0-9]{5,16}-?[0-9]+@g\.us$/.test(args[0])) group = args[0]
   if (!/^[0-9]{5,16}-?[0-9]+@g\.us$/.test(group)) return m.reply("Hanya bisa dibuka di grup")
-  let groupMetadata = await conn.groupMetadata(group)
+  let groupMetadata = await storeData.fetchGroupMetadata(group, conn.groupMetadata).catch(() => null)
   if (!groupMetadata) return m.reply("groupMetadata is undefined :\\")
   if (!("participants" in groupMetadata)) return m.reply("participants is not defined :(")
   let bot = groupMetadata.participants.find((user) => {

@@ -8,12 +8,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     let caption = `
 *Youtube Player*
 
-Title : ${title.trim()}
-Published : ${uploaded}
-Duration : ${duration}
-Views : ${views}
+*Title :* ${title.trim()}
+*Published :* ${uploaded}
+*Duration :* ${duration}
+*Views :* ${views}
 
-Url : ${url}
+*Url :* ${url}
 `.trim()
     const contextInfo = await getAdReply(conn, title.trim(), global.config.watermark, thumbnail, null, null)
     await conn.textOptions(

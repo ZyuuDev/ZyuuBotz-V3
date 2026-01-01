@@ -1,4 +1,5 @@
 import axios from "axios"
+import { ephemeral } from "../../lib/func.js"
 
 export async function before(m, { senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
@@ -11,7 +12,6 @@ export async function before(m, { senderKey, conn }) {
   if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
 
   let text = m.text.replace(/\n+/g, " ")
-  const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
   if ((chat.autodownload || user.autodownload) && text.match(regex)) {
     conn.autodownload = conn.autodownload || {}
     let link = text.match(regex)[0]
@@ -29,7 +29,7 @@ export async function before(m, { senderKey, conn }) {
           await conn.loading(m, this)
 
           if (fileSize / 1024 / 1024 > 50) {
-            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral })
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral(m) })
           } else {
             await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
           }

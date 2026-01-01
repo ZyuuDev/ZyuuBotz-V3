@@ -1,5 +1,6 @@
 import axios from "axios"
 import uploadFile from "../../lib/uploadFile.js"
+import { ephemeral } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command }) => {
   try {
@@ -17,8 +18,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     const resultBuffer = await conn.getFile(res.data.result.url)
     const sizeInBytes = resultBuffer.data.byteLength
     const sizeInMB = (sizeInBytes / (1024 * 1024)).toFixed(2)
-    const ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
-    if (sizeInMB > 30) await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "hdvideo.mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral })
+    if (sizeInMB > 30) await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "hdvideo.mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
     else await conn.sendFile(m.chat, resultBuffer.data, "hdvideo.mp4", "Ini Dia Kak", m)
   } finally {
     await conn.loading(m, conn, true)

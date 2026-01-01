@@ -2,6 +2,7 @@ import { xnxx } from "../../lib/scrape.js"
 import fs from "fs"
 import moment from "moment-timezone"
 import { getAdReply } from "../../lib/func.js"
+import { ephemeral } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   try {
@@ -12,7 +13,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
 
     let setting = global.db.data.settings[conn.user.jid]
-    let ephemeral = conn.chats[m.chat]?.metadata?.ephemeralDuration || conn.chats[m.chat]?.ephemeralDuration || false
     if (/xnxx-download/i.test(command)) {
       let { result } = await xnxx.detail(text)
       let caption = ""
@@ -22,9 +22,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
       let { data } = await conn.getFile(result.files.low, true)
       let sizeMB = data.byteLength / (1024 * 1024)
       if (sizeMB <= 80) {
-        await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral })
+        await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) })
       } else {
-        await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral })
+        await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) })
       }
     } else {
       let { status, result } = await xnxx.search(text)

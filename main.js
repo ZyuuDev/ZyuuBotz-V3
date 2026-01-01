@@ -13,8 +13,9 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler, makeChild, stopChild } from "./lib/jadibot.js"
+import { ensureScheduler } from "./lib/jadibot.js"
 import { connectJadibot } from "./lib/connectJadibot.js"
+import store from "./lib/store.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
@@ -126,6 +127,10 @@ const connectionOptions = {
 global.conn = makeWASocket(connectionOptions)
 conn.isInit = false
 
+const storeSystem = store.makeInMemoryStore()
+export const storeFile = `${opts._[0] || "data"}.store.json`
+storeSystem.readFromFile(storeFile)
+
 if (global.config.pairingAuth && !conn.authState.creds.registered) {
   let phoneNumber
   const PHONE_CC = await (await fetch("https://raw.githubusercontent.com/clicknetcafe/json-db/refs/heads/main/data/countryphonecode.json")).json()
@@ -164,6 +169,7 @@ loadPluginFiles(pluginFolder, pluginFilter, {
 if (!opts["test"]) {
   setInterval(async () => {
     if (global.db.data) await global.db.write().catch(console.error)
+    // await storeSystem.writeToFile(storeFile)
   }, 30 * 1000)
 
   let checkBayar = false
@@ -214,12 +220,7 @@ if (!opts["test"]) {
     async () => {
       setTimeout(async () => {
         clearTmp()
-        clearMemory(global.conn)
-        if (global.conns.length > 0) {
-          for (let c of global.conns) {
-            clearMemory(c)
-          }
-        }
+        clearMemory()
         await connectJadibot(false)
         if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
       }, global.config.botKe * 2500 + 10000)
@@ -313,7 +314,7 @@ global.reloadHandler = async function (restatConn) {
     console.error(e)
   }
   if (restatConn) {
-    const oldChats = global.conn.chats
+    const oldChats = storeSystem.chats
     try {
       global.conn.ws.close()
     } catch {}

@@ -10,6 +10,7 @@ import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
 import { getAdReply } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
+import { storeData } from "./lib/func.js"
 const printMessage = (await import("./lib/print.js")).default
 
 if (!global.conns) global.conns = []
@@ -697,7 +698,7 @@ export async function handler(chatUpdate) {
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
 
-    const groupMetadata = m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
+    const groupMetadata = m.isGroup ? (storeData.chats[m.chat] || {}).metadata || (await storeData.fetchGroupMetadata(m.chat, this.groupMetadata).catch(() => null)) || {} : {}
     const participants = groupMetadata.participants || []
 
     const user = (m.isGroup ? participants.find((u) => u.id === m.sender) : null) || { admin: null }
@@ -835,23 +836,46 @@ export async function handler(chatUpdate) {
         await this.readAndComposing(m)
 
         if (!this.spam) this.spam = {}
-        if (!isPrems && !/topup|main-premium|main-sewa/i.test(name)) {
-          if (senderKey in this.spam && Date.now() - this.spam[senderKey].lastSpam < 10000) {
-            this.spam[senderKey].count++
-            if (this.spam[senderKey].count >= 2) {
-              m.reply("*Spam Detect!* \n_Kamu Di Mute Selama 1 Menit!_ \n\n_*Note:* Gunakan Command Dengan Delay 10 Detik per Command_")
-              user.banned = true
-              if (Date.now() < (user.bannedTime || 0)) {
-                user.bannedTime += 60000
-              } else {
-                user.bannedTime = Date.now() + 60000
+        const isExemptCommand = /topup|main-premium|main-sewa/i.test(name)
+
+        if (!isPrems && !isExemptCommand) {
+          const currentTime = Date.now()
+          const spamDelay = 10000
+          const banDuration = 60000
+          const cleanupTime = 60 * 60 * 1000
+
+          if (senderKey in this.spam) {
+            const timeSinceLastSpam = currentTime - this.spam[senderKey].lastSpam
+
+            if (timeSinceLastSpam < spamDelay) {
+              this.spam[senderKey].count++
+
+              if (this.spam[senderKey].count >= 2) {
+                m.reply("*Spam Detected!* \n" + "_Kamu Di Mute Selama 1 Menit!_ \n\n" + "_*Note:* Gunakan Command Dengan Delay 10 Detik per Command_")
+
+                user.banned = true
+
+                if (currentTime < (user.bannedTime || 0)) {
+                  user.bannedTime += banDuration
+                } else {
+                  user.bannedTime = currentTime + banDuration
+                }
+
+                return
               }
-              return
+            } else {
+              this.spam[senderKey].count = 1
+              this.spam[senderKey].lastSpam = currentTime
             }
           } else {
             this.spam[senderKey] = {
               count: 1,
-              lastSpam: Date.now(),
+              lastSpam: currentTime,
+              timeOut: setTimeout(() => {
+                if (senderKey in this.spam) {
+                  delete this.spam[senderKey]
+                }
+              }, cleanupTime),
             }
           }
         }
@@ -1066,7 +1090,7 @@ export async function participantsUpdate({ id, participants, action }) {
   switch (action) {
     case "add": {
       if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
+      let groupMetadata = (await storeData.fetchGroupMetadata(id, this.groupMetadata)) || (storeData.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
@@ -1091,7 +1115,7 @@ export async function participantsUpdate({ id, participants, action }) {
     }
     case "remove": {
       if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
+      let groupMetadata = (await storeData.fetchGroupMetadata(id, this.groupMetadata)) || (storeData.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
@@ -1131,7 +1155,7 @@ export async function deleteUpdate(message) {
 
     if (fromMe) return
 
-    let msg = this.serializeM(this.loadMessage(id))
+    let msg = this.serializeM(storeData.loadMessage(id))
     if (!msg) return
 
     let chat = global.db.data.chats[msg.chat] || {}

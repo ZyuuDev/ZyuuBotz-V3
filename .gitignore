@@ -6,3 +6,4 @@ sessions-jadibot
 node_modules
 database.json
 package-lock.json
+data.store.json
