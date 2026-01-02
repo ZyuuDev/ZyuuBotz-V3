@@ -12,7 +12,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     let img = await q.download()
     let files = await uploadFile(img)
     let imageUrl = global.API("botcahx", "/api/maker/jadighibili", { url: files }, "apikey")
-    await conn.sendMessage(m.chat, { image: { url: imageUrl }, fileName: "ghibli.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+    await conn.sendMessage(m.chat, { image: { url: imageUrl }, fileName: "ghibli.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap("Ini Dia Kak") : "Ini Dia Kak" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } finally {
     await conn.loading(m, conn, true)
   }

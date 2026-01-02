@@ -18,7 +18,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     const resultBuffer = await conn.getFile(res.data.result.url)
     const sizeInBytes = resultBuffer.data.byteLength
     const sizeInMB = (sizeInBytes / (1024 * 1024)).toFixed(2)
-    if (sizeInMB > 30) await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "hdvideo.mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+    if (sizeInMB > 30) await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "hdvideo.mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
     else await conn.sendFile(m.chat, resultBuffer.data, "hdvideo.mp4", "Ini Dia Kak", m)
   } finally {
     await conn.loading(m, conn, true)

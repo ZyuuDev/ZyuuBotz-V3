@@ -17,7 +17,7 @@ let handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     file = await file.loadAttributes()
     let data = await file.downloadBuffer()
     let mimetype = await fileTypeFromBuffer(data)
-    await conn.sendMessage(m.chat, { document: data, fileName: file.name, mimetype }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+    await conn.sendMessage(m.chat, { document: data, fileName: file.name, mimetype }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } finally {
     await conn.loading(m, conn, true)
     delete conn.mega[senderKey]

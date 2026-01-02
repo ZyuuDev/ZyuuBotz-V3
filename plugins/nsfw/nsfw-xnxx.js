@@ -22,9 +22,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
       let { data } = await conn.getFile(result.files.low, true)
       let sizeMB = data.byteLength / (1024 * 1024)
       if (sizeMB <= 80) {
-        await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+        await conn.sendMessage(m.chat, { video: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
       } else {
-        await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+        await conn.sendMessage(m.chat, { document: data, fileName: `${result.title}.mp4`, mimetype: "video/mp4", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
       }
     } else {
       let { status, result } = await xnxx.search(text)

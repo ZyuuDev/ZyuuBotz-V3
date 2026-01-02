@@ -2,7 +2,8 @@ import { cpus as _cpus, totalmem, freemem } from "os"
 import os from "os"
 import fs from "fs"
 import { performance } from "perf_hooks"
-import { storeData } from "../../lib/func.js"
+import { groups } from "../../lib/func.js"
+
 import { sizeFormatter } from "human-readable"
 let format = sizeFormatter({
   std: "JEDEC",
@@ -22,8 +23,8 @@ let handler = async (m, { conn, isRowner }) => {
   }
   let setting = global.db.data.settings[conn.user.jid]
   let muptime = clockString(_muptime)
-  let chats = Object.entries(storeData.chats).filter(([id, data]) => id && data.isChats)
-  let groupsIn = chats.filter(([id]) => id.endsWith("@g.us")) //groups.filter(v => !v.read_only)
+  let chats = groups(conn)
+  let groupsIn = chats.filter((id) => id.endsWith("@g.us"))
   let used = process.memoryUsage()
   let cpus = _cpus().map((cpu) => {
     cpu.total = Object.keys(cpu.times).reduce((last, type) => last + cpu.times[type], 0)

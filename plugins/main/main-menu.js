@@ -201,8 +201,8 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
       }
     let wib = moment.tz(process.env.TIMEZONE).format("HH:mm:ss")
     let _package = JSON.parse(await promises.readFile(join(__dirname, "../package.json")).catch((_) => ({}))) || {}
-    let { exp, level, role } = global.db.data.users[senderKey]
-    let { min, xp, max } = xpRange(level, global.multiplier)
+
+    let { min, xp, max } = xpRange(user.level, global.multiplier)
     let tag = `@${senderKey.split("@")[0]}`
     let user = global.db.data.users[senderKey]
     let limit = isPrems ? "Unlimited" : toRupiah(user.limit)
@@ -340,12 +340,12 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
       npmname: _package.name,
       npmdesc: _package.description,
       version: _package.version,
-      exp: toRupiah(exp - min),
+      exp: toRupiah(user.exp - min),
       maxexp: toRupiah(xp),
-      totalexp: toRupiah(exp),
-      xp4levelup: toRupiah(max - exp),
+      totalexp: toRupiah(user.exp),
+      xp4levelup: toRupiah(max - user.exp),
       github: _package.homepage ? _package.homepage.url || _package.homepage : "[unknown github url]",
-      level: toRupiah(level),
+      level: toRupiah(user.level),
       limit,
       name,
       weton,
@@ -355,7 +355,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
       time,
       totalreg: toRupiah(totalreg),
       rtotalreg: toRupiah(rtotalreg),
-      role,
+      role: user.role,
       tag,
       status,
       wib,

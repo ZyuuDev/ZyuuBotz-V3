@@ -1,15 +1,12 @@
 import { jadwalSholat } from "../../lib/scrape.js"
-import { storeData } from "../../lib/func.js"
+import { groups } from "../../lib/func.js"
 
 export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  const groups = Object.entries(storeData.chats)
-    .filter(([jid, chat]) => jid.endsWith("@g.us") && chat.isChats && !chat.metadata?.read_only && !chat.metadata?.announce && !chat.isCommunity && !chat.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce)
-    .map((v) => v[0])
 
   const d = new Date().toLocaleDateString("id", { timeZone: process.env.TIMEZONE }).split("/").join("-")
 
-  for (let id of groups) {
+  for (let id of groups(conn)) {
     let chat = global.db.data.chats[id]
     chat = chat || {}
     let chats = chat.notifSholat

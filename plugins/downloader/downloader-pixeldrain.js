@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
     await conn.loading(m, conn)
     let kode = args[0].replace(/http:\/\/|https:\/\//gi, "").split("/")[2]
     let file = await conn.getFile("https://pixeldrain.com/api/file/" + kode)
-    await conn.sendMessage(m.chat, { document: file.data, fileName: (args[1] ? args[1] : "Pixeldrain Downloader") + file.ext, mimetype: file.mime }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+    await conn.sendMessage(m.chat, { document: file.data, fileName: (args[1] ? args[1] : "Pixeldrain Downloader") + file.ext, mimetype: file.mime }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } finally {
     await conn.loading(m, conn, true)
   }

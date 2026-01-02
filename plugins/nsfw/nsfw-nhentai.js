@@ -16,7 +16,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     const jpegThumbnail = await extractImageThumb((await conn.getFile(result.thumbnail)).data)
     const images = result.images.map((url) => "https://external-content.duckduckgo.com/iu/?u=" + url)
     const pdf = await toPDFv2(images, conn, { margin: 10, orientation: "portrait", format: "a4" })
-    await conn.sendMessage(m.chat, { document: pdf, jpegThumbnail, fileName: result.title + ".pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+    await conn.sendMessage(m.chat, { document: pdf, jpegThumbnail, fileName: result.title + ".pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } catch {
     m.reply(`Tidak dapat menemukan kode *${text}*`)
   } finally {

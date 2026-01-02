@@ -29,7 +29,7 @@ export async function before(m, { senderKey, conn }) {
           await conn.loading(m, this)
 
           if (fileSize / 1024 / 1024 > 50) {
-            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
           } else {
             await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
           }

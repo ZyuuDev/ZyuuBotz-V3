@@ -15,7 +15,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       case "removebg": {
         try {
           let out = API("lol", "/api/removebg", { img: files }, "apikey")
-          await conn.sendMessage(m.chat, { image: { url: out }, fileName: "removebg.jpg", mimetype: "image/jpeg", caption: "*DONE (≧ω≦)ゞ*" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+          await conn.sendMessage(m.chat, { image: { url: out }, fileName: "removebg.jpg", mimetype: "image/jpeg", caption: "*DONE (≧ω≦)ゞ*" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
         } catch {
           let out = await removebg(files, apiKey.getRandom())
           await conn.sendFile(m.chat, out, "out.png", "*DONE (≧ω≦)ゞ*", m)

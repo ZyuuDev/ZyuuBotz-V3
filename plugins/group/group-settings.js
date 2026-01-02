@@ -1,6 +1,4 @@
-import { storeData } from "../../lib/func.js"
-let handler = async (m, { conn, command }) => {
-  let groupMetadata = m.isGroup ? await storeData.fetchGroupMetadata(m.chat, conn.groupMetadata) : {}
+let handler = async (m, { conn, command, groupMetadata }) => {
   let groupName = groupMetadata.subject || "this group"
 
   if (/groupopen|gcopen/i.test(command)) {

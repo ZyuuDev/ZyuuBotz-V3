@@ -17,7 +17,7 @@ Ketik ${usedPrefix}hgamb untuk bantuan
 Bonus: ${poin} XP
 `.trim()
   conn.tebakgambar[id] = [
-    await conn.sendMessage(m.chat, { image: { url: json.img }, fileName: "tebakgambar.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) }),
+    await conn.sendMessage(m.chat, { image: { url: json.img }, fileName: "tebakgambar.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }),
     json,
     poin,
     4,

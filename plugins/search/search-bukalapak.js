@@ -31,7 +31,7 @@ Store Info :
 
 Link : ${data[text[1]].link}
 `.trim()
-        await conn.sendMessage(m.chat, { image: { url: data[text[1]].image }, fileName: "bukalapak.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+        await conn.sendMessage(m.chat, { image: { url: data[text[1]].image }, fileName: "bukalapak.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
         break
       }
       default:

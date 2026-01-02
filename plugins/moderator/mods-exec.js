@@ -3,7 +3,6 @@ import { format } from "util"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
 import { createRequire } from "module"
-import { storeData } from "../../lib/func.js"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(__dirname)
@@ -19,7 +18,7 @@ let handler = async (m, _2) => {
     let f = {
       exports: {},
     }
-    let exec = new (async () => {}).constructor("print", "m", "handler", "require", "conn", "Array", "process", "args", "groupMetadata", "module", "exports", "argument", "storeData", _text)
+    let exec = new (async () => {}).constructor("print", "m", "handler", "require", "conn", "Array", "process", "args", "groupMetadata", "module", "exports", "argument", _text)
     _return = await exec.call(
       conn,
       (...args) => {
@@ -37,8 +36,7 @@ let handler = async (m, _2) => {
       groupMetadata,
       f,
       f.exports,
-      [conn, _2],
-      storeData
+      [conn, _2]
     )
   } catch (e) {
     let err = syntaxerror(_text, "Execution Function", {
@@ -58,7 +56,7 @@ handler.help = [">", "=>"]
 handler.tags = ["mods"]
 handler.customPrefix = /^=?>> /
 handler.command = /(?:)/i
-handler.mods = false
+handler.mods = true
 export default handler
 
 class CustomArray extends Array {

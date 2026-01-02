@@ -10,7 +10,7 @@ import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
 import { getAdReply } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
-import { storeData } from "./lib/func.js"
+
 const printMessage = (await import("./lib/print.js")).default
 
 if (!global.conns) global.conns = []
@@ -31,6 +31,7 @@ export async function handler(chatUpdate) {
   if (!chatUpdate) return
   this.pushMessage(chatUpdate.messages).catch(console.error)
   let m = chatUpdate.messages[chatUpdate.messages.length - 1]
+  if (this.chats[m.key.remoteJid].messages?.[m.key.id]) return
   if (!m) return
   if (global.db.data == null) await global.loadDatabase()
   try {
@@ -698,7 +699,7 @@ export async function handler(chatUpdate) {
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
 
-    const groupMetadata = m.isGroup ? (storeData.chats[m.chat] || {}).metadata || (await storeData.fetchGroupMetadata(m.chat, this.groupMetadata).catch(() => null)) || {} : {}
+    const groupMetadata = m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
     const participants = groupMetadata.participants || []
 
     const user = (m.isGroup ? participants.find((u) => u.id === m.sender) : null) || { admin: null }
@@ -812,13 +813,13 @@ export async function handler(chatUpdate) {
           if (!/group-modebot|owner-unbanchat|owner-exec|owner-exec2|tool-delete/i.test(name) && (chat?.isBanned || chat?.mute)) return
           if (!/group-unbanuser|info-cekbanned/i.test(name) && (user?.banned || userGroup?.banned)) return
 
-          if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
-          if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
-            this.readAndComposing(m)
-            return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
-              user.cmdLimitMsg = Date.now()
-            })
-          }
+          // if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
+          // if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
+          //   this.readAndComposing(m)
+          //   return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
+          //     user.cmdLimitMsg = Date.now()
+          //   })
+          // }
 
           if (m.isGroup) {
             chat.member[senderKey].command++
@@ -1090,7 +1091,7 @@ export async function participantsUpdate({ id, participants, action }) {
   switch (action) {
     case "add": {
       if (!chat.welcome) return
-      let groupMetadata = (await storeData.fetchGroupMetadata(id, this.groupMetadata)) || (storeData.chats[id] || {}).metadata
+      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
@@ -1115,7 +1116,7 @@ export async function participantsUpdate({ id, participants, action }) {
     }
     case "remove": {
       if (!chat.welcome) return
-      let groupMetadata = (await storeData.fetchGroupMetadata(id, this.groupMetadata)) || (storeData.chats[id] || {}).metadata
+      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
       for (let user of participants) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
@@ -1155,23 +1156,21 @@ export async function deleteUpdate(message) {
 
     if (fromMe) return
 
-    let msg = this.serializeM(storeData.loadMessage(id))
+    let msg = this.loadMessage(id)
     if (!msg) return
 
     let chat = global.db.data.chats[msg.chat] || {}
     if (!chat.antidelete) return
 
-    await this.reply(
+    const send = await this.reply(
       msg.chat,
       `
-⧻Terdeteksi @${await this.tagUser(senderKey)} telah menghapus pesan
+⧻Terdeteksi ${await this.tagUser(senderKey)} telah menghapus pesan
 Untuk mematikan fitur ini, ketik
 *.enable delete*
-`.trim(),
-      msg,
-      { mentions: [senderKey] }
+`.trim()
     )
-    this.copyNForward(msg.chat, msg).catch((e) => console.log(e, msg))
+    this.reply(msg.chat, msg.text, send)
   } catch (e) {
     console.error(e)
   }

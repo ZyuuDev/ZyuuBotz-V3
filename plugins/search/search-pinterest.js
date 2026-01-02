@@ -16,7 +16,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
       let result = await pinterest(text)
       if (result.toString().endsWith("mp4")) {
         let { data } = await conn.getFile(result)
-        await conn.sendMessage(m.chat, { video: data, fileName: Date.now() + ".mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral(m) })
+        await conn.sendMessage(m.chat, { video: data, fileName: Date.now() + ".mp4", mimetype: "video/mp4" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
       } else {
         let list = result.map((v, i) => {
           return [`${usedPrefix + command} ${v.imageURL}`, (i + 1).toString(), `${v.title} By ${v.pinner.fullName}\n${v.description}`.trim()]

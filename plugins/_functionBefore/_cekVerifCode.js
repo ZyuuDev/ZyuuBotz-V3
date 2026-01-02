@@ -27,10 +27,10 @@ export async function before(m, { senderKey, conn }) {
       m.reply("Login berhasil! Email terverifikasi dan akun berhasil dipindahkan.")
       delete conn.verif[senderKey]
     } else {
-      m.reply(`Email telah terverifikasi!\nLimit chat kamu telah menjadi 1000`)
+      m.reply(`Email telah terverifikasi!\n\nEmail: ${conn.verif[senderKey].email}`)
       user[senderKey].verif = true
       user[senderKey].email = conn.verif[senderKey].email
-      user[senderKey].commandLimit = 1000
+      // user[senderKey].commandLimit = 1000
     }
     delete conn.verif[senderKey]
   }

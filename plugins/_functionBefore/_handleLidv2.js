@@ -1,7 +1,5 @@
-import { storeData } from "../../lib/func.js"
-export async function before(m, { conn }) {
+export async function before(m, { conn, groupMetadata }) {
   if (m.isGroup) {
-    const groupMetadata = (storeData.chats[m.chat] || {}).metadata || (await storeData.fetchGroupMetadata(m.chat, conn.groupMetadata).catch(() => null))
     if (!groupMetadata || groupMetadata.addressingMode !== "lid") return
 
     const user = global.db.data.users

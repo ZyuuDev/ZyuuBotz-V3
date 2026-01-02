@@ -25,7 +25,6 @@ let handler = async (m, { conn, senderKey }) => {
 ▧ Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 ▧ Limit : ${isPrems ? "Unlimited" : user.limit} / 1000
 
-▧ Command : ${isPrems ? "Unlimited" : user.commandLimit - user.command} / ${user.commandLimit}
 ▧ Total Command : ${user.command + user.commandTotal}
 `.trim()
   )

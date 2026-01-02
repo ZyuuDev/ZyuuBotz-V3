@@ -17,7 +17,7 @@ Ketik ${usedPrefix}hwan untuk bantuan
 Bonus: ${poin} XP
 `.trim()
   conn.tebakhewan[id] = [
-    await conn.sendMessage(m.chat, { image: { url: json.img }, fileName: "tebakhewan.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(m) }),
+    await conn.sendMessage(m.chat, { image: { url: json.img }, fileName: "tebakhewan.jpg", mimetype: "image/jpeg", caption: setting.smlcap ? conn.smlcap(caption) : caption }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }),
     json,
     poin,
     4,

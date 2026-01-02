@@ -38,7 +38,7 @@ let handler = async function (m, { conn, text, usedPrefix, command, senderKey })
     user.name = name.trim()
     user.age = age
     user.regTime = +new Date()
-    user.commandLimit = user.commandLimit === 1000 ? user.commandLimit : 100
+    // user.commandLimit = user.commandLimit === 1000 ? user.commandLimit : 100
     user.registered = true
 
     let sn = createHash("md5").update(senderKey).digest("hex").slice(0, 12)

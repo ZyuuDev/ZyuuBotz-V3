@@ -1,11 +1,10 @@
-import { storeData } from "../../lib/func.js"
+import { groups } from "../../lib/func.js"
 
 let handler = async (m, { conn }) => {
   let now = Date.now()
-  let groups = Object.entries(storeData.chats).filter(([jid, chat]) => jid.endsWith("@g.us") && chat?.isChats && !chat?.metadata?.read_only && !chat?.metadata?.announce && !chat?.isCommunity && !chat?.isCommunityAnnounce && !chat?.metadata?.isCommunity && !chat?.metadata?.isCommunityAnnounce)
 
   let txt = await Promise.all(
-    groups.map(async ([jid]) => {
+    groups(conn).map(async (jid) => {
       let user = global.db.data.chats[jid]?.member || {}
       let members = Object.entries(user)
         .filter(([, data]) => data?.jid !== conn.user.jid)
@@ -15,7 +14,7 @@ let handler = async (m, { conn }) => {
       let chatTotal = members.reduce((sum, [, { chatTotal }]) => sum + (chatTotal || 0), 0)
 
       let groupName = await conn.getName(jid)
-      let groupStatus = storeData.chats[jid]?.metadata?.read_only ? "Left" : "Joined"
+      let groupStatus = conn.chats[jid]?.metadata?.read_only ? "Left" : "Joined"
       let expiration = global.db.data.chats[jid]?.expired
       let expiredText = typeof expiration === "number" && expiration > now ? msToDate(expiration - now) : "*Tidak Diatur Expired Group*"
 

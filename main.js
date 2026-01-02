@@ -2,7 +2,7 @@ process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
 import "./config.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, OtakuNews, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
+import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, clearMemory, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
 import yargs from "yargs"
 import { spawn } from "child_process"
 import lodash from "lodash"
@@ -127,10 +127,6 @@ const connectionOptions = {
 global.conn = makeWASocket(connectionOptions)
 conn.isInit = false
 
-const storeSystem = store.makeInMemoryStore()
-export const storeFile = `${opts._[0] || "data"}.store.json`
-storeSystem.readFromFile(storeFile)
-
 if (global.config.pairingAuth && !conn.authState.creds.registered) {
   let phoneNumber
   const PHONE_CC = await (await fetch("https://raw.githubusercontent.com/clicknetcafe/json-db/refs/heads/main/data/countryphonecode.json")).json()
@@ -169,7 +165,6 @@ loadPluginFiles(pluginFolder, pluginFilter, {
 if (!opts["test"]) {
   setInterval(async () => {
     if (global.db.data) await global.db.write().catch(console.error)
-    // await storeSystem.writeToFile(storeFile)
   }, 30 * 1000)
 
   let checkBayar = false
@@ -314,7 +309,7 @@ global.reloadHandler = async function (restatConn) {
     console.error(e)
   }
   if (restatConn) {
-    const oldChats = storeSystem.chats
+    const oldChats = conn.chats
     try {
       global.conn.ws.close()
     } catch {}
