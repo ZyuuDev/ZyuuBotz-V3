@@ -1,5 +1,3 @@
-import { canon } from "../../lib/jadibot.js"
-
 let handler = async (m, { conn, isMods, senderKey }) => {
   const bot = global.db.data.bots
   const store = bot.jadibot || {}

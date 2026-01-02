@@ -223,7 +223,7 @@ ${usedPrefix + command} adminonly
           global.dfail("admin", m, conn)
           return
         }
-        chat.antidelete = !isEnable
+        chat.antidelete = isEnable
       } else return global.dfail("group", m, conn)
       break
     case "text":
