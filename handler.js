@@ -31,7 +31,9 @@ export async function handler(chatUpdate) {
   if (!chatUpdate) return
   this.pushMessage(chatUpdate.messages).catch(console.error)
   let m = chatUpdate.messages[chatUpdate.messages.length - 1]
-  if (this.chats[m.key.remoteJid].messages?.[m.key.id]) return
+
+  if (this.chats?.[m.key.remoteJid]?.messages?.[m.key.id]) return
+
   if (!m) return
   if (global.db.data == null) await global.loadDatabase()
   try {
