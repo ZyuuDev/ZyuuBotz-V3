@@ -24,7 +24,7 @@ const defaultMenu = {
   footer: "│\n┗━═┅═━━┅┄๑\n",
   after: "",
 }
-let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
+let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
   try {
     await conn.loading(m, conn)
     let tags
@@ -204,7 +204,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, __dirname, isOwn
 
     let { min, xp, max } = xpRange(user.level, global.multiplier)
     let tag = `@${senderKey.split("@")[0]}`
-    let user = global.db.data.users[senderKey]
     let limit = isPrems ? "Unlimited" : toRupiah(user.limit)
     let name = user.registered ? user.name : conn.getName(senderKey)
     let status = isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 1000 ? "Elite User" : "Free User"

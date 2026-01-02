@@ -10,7 +10,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     const quotedKey = await checkUser(conn, who)
 
     const user = global.db.data.users[quotedKey]
-    const userGroup = global.db.data.chats[m.chat].member[quotedKey]
+    const userGroup = global.db.data.chats?.[m.chat]?.member[quotedKey] || {}
 
     const normalizeJid = (num) => num.replace(/\D/g, "") + "@s.whatsapp.net"
     const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
