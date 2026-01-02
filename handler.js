@@ -30,8 +30,6 @@ export async function handler(chatUpdate) {
   this.msgqueque = this.msgqueque || []
   if (!chatUpdate) return
 
-  console.log(chatUpdate)
-
   this.pushMessage(chatUpdate.messages).catch(console.error)
 
   let m = chatUpdate.messages[chatUpdate.messages.length - 1]
