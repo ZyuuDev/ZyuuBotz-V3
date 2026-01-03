@@ -1,5 +1,7 @@
+import { toRupiah } from "../../lib/autoScedule.js"
 import { ytSearch } from "../../lib/scrape.js"
 import axios from "axios"
+import { toRupiah } from "../../lib/autoScedule.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
@@ -12,7 +14,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Title :* ${title.trim()}
 *Published :* ${uploaded}
 *Duration :* ${duration}
-*Views :* ${views}
+*Views :* ${toRupiah(parseInt(views))}
 
 *Url :* ${url}
 `.trim()

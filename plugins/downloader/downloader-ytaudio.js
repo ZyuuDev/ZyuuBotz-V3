@@ -1,5 +1,4 @@
 import axios from "axios"
-import { toRupiah } from "../../lib/autoScedule.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)
@@ -18,7 +17,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Judul :* ${result.title}
 *Duration :* ${result.duration}
 *Upload Date :* ${result.uploadDate}
-*Views :* ${toRupiah(parseInt(result.views))}
+*Views :* ${result.views}
 *Size :* ${result.size}
 `.trim()
     const chat = await conn.adReply(m.chat, caption, result.title, result.description, result.thumbnail, text, m)

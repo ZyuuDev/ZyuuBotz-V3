@@ -1,5 +1,7 @@
 import { ytSearch } from "../../lib/scrape.js"
 import { getAdReply } from "../../lib/func.js"
+import { toRupiah } from "../../lib/autoScedule.js"
+
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
   try {
@@ -11,7 +13,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 *Title :* ${title.trim()}
 *Published :* ${uploaded}
 *Duration :* ${duration}
-*Views :* ${views}
+*Views :* ${toRupiah(parseInt(views))}
 
 *Url :* ${url}
 `.trim()
