@@ -23,9 +23,9 @@ let handler = async (m, { text, usedPrefix, command }) => {
     await conn.loading(m, conn, true)
   }
 }
-handler.help = ["gcwa"]
-handler.tags = ["tools"]
-handler.command = /^((group(wa)?|gcwa)(-link)?)$/i
+handler.help = ["groupsor"]
+handler.tags = ["internet"]
+handler.command = /^(groupsor)$/i
 handler.limit = true
 export default handler
 
