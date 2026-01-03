@@ -10,7 +10,7 @@ let handler = async (m, { conn, text, usedPrefix, command, groupMetadata }) => {
 
   if (chat.blacklist.includes(quotedKey)) return conn.reply(m.chat, "Orang ini sudah ada di blacklist!", m)
   if (conn.user.jid == quotedKey) return conn.reply(m.chat, "Tidak bisa blacklist chat!", m)
-  const participants = group.participants || group.metadata.participants
+  const participants = groupMetadata.participants || groupMetadata.metadata.participants
   if (participants.map((v) => v.id).includes(quotedKey)) {
     chat.blacklist.push(quotedKey)
     await conn.groupParticipantsUpdate(m.chat, [quotedKey], "remove")
