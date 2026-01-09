@@ -96,20 +96,6 @@ Pull requests welcome. Please:
 - Keep commits atomic and focused
 - Follow existing code style and test locally
 
-## License
-
-This project is licensed under GPL-3.0-or-later (see `package.json`).
-
 ## Credits
 
 Originally maintained by RyHar — this repository contains many community-contributed integrations and plugins.
-
----
-
-If you'd like, I can also:
-
-- add a `CONTRIBUTING.md` and CODE_OF_CONDUCT
-- generate a short `config.example.md` documenting `config.js` fields
-- update `package.json` scripts (for lint/test)
-
-Tell me which extras you'd like and I'll add them.
