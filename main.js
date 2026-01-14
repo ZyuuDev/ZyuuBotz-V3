@@ -120,7 +120,6 @@ const connectionOptions = {
       })
     ),
   },
-  retryRequestDelayMs: 3000,
   generateHighQualityLinkPreview: true,
 }
 
