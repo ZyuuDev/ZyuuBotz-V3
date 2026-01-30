@@ -2,15 +2,16 @@ import axios from "axios"
 import { toPDFv2 } from "../../lib/converter.js"
 import { isNumber } from "../../lib/autoScedule.js"
 import { extractImageThumb } from "@whiskeysockets/baileys"
-import { ephemeral } from "../../lib/func.js"
+import { ephemeral, fetchData } from "../../lib/func.js"
+
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
     if (!text) return m.reply(`Masukan kode nuclear! \n\nContoh: \n${usedPrefix + command} 405397`)
     if (isNumber(text)) return m.reply(`Hanya nomor!`)
     await conn.loading(m, conn)
-    const url = "https://nhentai.net/g/" + text
-    const { data } = await axios.get(global.API("ryhar", "/api/nsfw/nhentai/detail", { url }, "apikey"))
-    const { result } = data
+
+    const { data } = await fetchData(global.API("ryhar", "/nsfw/nhentai-detail", { kode: text }, "apikey"))
+    const result = data
     if (!result) return m.reply("Kode tidak valid!")
 
     const jpegThumbnail = await extractImageThumb((await conn.getFile(result.thumbnail)).data)

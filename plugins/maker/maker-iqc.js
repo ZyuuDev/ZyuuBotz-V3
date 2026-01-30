@@ -13,7 +13,7 @@ let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
 
     await conn.loading(m, conn)
 
-    const result = global.API("ryhar", "/api/maker/fakechatiphone", { text: caption, chatTime: _chatTime, statusBarTime: _statusBarTime }, "apikey")
+    const result = global.API("ryhar", "/maker/fakechat-iphone", { text: caption, chatTime: _chatTime, statusBarTime: _statusBarTime }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {

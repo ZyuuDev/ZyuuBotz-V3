@@ -1,10 +1,10 @@
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 
 let handler = async (m) => {
   try {
-    const { data } = await axios.get(global.API("ryhar", "/api/internet/jadwalbola", {}, "apikey"))
-
-    const result = data?.result || []
+    const { data } = await fetchData(global.API("ryhar", "/internet/jadwal-bola", {}, "apikey"))
+    const result = data
 
     if (!result.length) {
       return m.reply("❌ Jadwal bola tidak ditemukan.")
@@ -12,7 +12,7 @@ let handler = async (m) => {
 
     const caption = result
       .map((v) => {
-        const matchList = v.matches.map((vv) => `KickOff: ${vv.kickOff}\nMatch: ${vv.match}\nCompetition: ${vv.competition}\nTv: ${vv.tv}`).join("\n\n")
+        const matchList = v.matches.map((vv) => `*KickOff :* ${vv.kickOff}\n*Match :* ${vv.match}\n*Competition :* ${vv.competition}\n*Tv :* ${vv.tv}`).join("\n\n")
         return `*${v.title}*\n${matchList}`
       })
       .join("\n\n")

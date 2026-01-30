@@ -1,4 +1,5 @@
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 const regex = /^https?:\/\/(?:www\.)?facebook\.com/i
 
 const handler = async (m, { conn, usedPrefix, command, args }) => {
@@ -10,8 +11,8 @@ const handler = async (m, { conn, usedPrefix, command, args }) => {
     if (/facebook-download/i.test(command)) {
       return await conn.sendFile(m.chat, args[0], "", "", m)
     }
-    const response = await axios.get(global.API("ryhar", "/api/downloader/facebook", { url: args[0] }, "apikey"))
-    const { result } = response.data
+    const response = await fetchData(global.API("ryhar", "/downloader/facebook", { url: args[0] }, "apikey"))
+    const result = response.data
     if (result.length > 1) {
       const list = result.map((v, i) => {
         return [`${usedPrefix}facebook-download ${v.link}`, (i + 1).toString(), v.quality]

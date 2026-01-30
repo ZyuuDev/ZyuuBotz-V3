@@ -1,11 +1,12 @@
 import fetch from "node-fetch"
+import { fetchData } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     if (!text) return m.reply(`Masukan Url!\n\nContoh:\n${usedPrefix + command} https://www.smule.com/recording/lewis-capaldi-someone-you-loved/2027750707_2937753991`)
     await conn.loading(m, conn)
-    let response = await fetch(global.API("ryhar", "/api/downloader/smule", { url: text }, "apikey"))
-    let { result } = await response.json()
+    let response = await fetchData(global.API("ryhar", "/api/downloader/smule", { url: text }, "apikey"))
+    const result = response.data
     const caption = `
 Title : ${result.title}
 

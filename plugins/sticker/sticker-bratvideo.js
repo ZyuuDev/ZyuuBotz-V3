@@ -10,7 +10,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     const [message, backgroundColor, textColor] = text.split("|").map((str) => str.trim())
     await conn.loading(m, conn)
 
-    let image = global.API("ryhar", "/api/maker/brat-video", { text: message, backgroundColor: backgroundColor ? backgroundColor : "white", textColor: textColor ? textColor : "black" }, "apikey")
+    let image = global.API("ryhar", "/maker/brat-video", { text: message, backgroundColor: backgroundColor ? backgroundColor : "white", textColor: textColor ? textColor : "black" }, "apikey")
 
     let stiker = await sticker(image, false, global.config.stickpack, global.config.stickauth)
     await conn.sendFile(m.chat, stiker, "", "", m)
@@ -21,7 +21,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
 
 handler.help = ["bratvideo"]
 handler.tags = ["sticker"]
-handler.command = /^(brat(gif|video))$/i
+handler.command = /^(brat(2|gif|video))$/i
 handler.limit = true
 
 export default handler

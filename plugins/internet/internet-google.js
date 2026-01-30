@@ -8,7 +8,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
     await conn.loading(m, conn)
     const url = "https://google.com/search?q=" + encodeURIComponent(text)
-    const imageUrl = await global.API("ryhar", "/api/tools/ssweb", { url }, "apikey")
+    const imageUrl = await global.API("ryhar", "/internet/ssweb", { url }, "apikey")
 
     const data = await googleSearch(text)
 

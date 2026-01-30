@@ -36,7 +36,7 @@ let handler = async (m, _2) => {
       groupMetadata,
       f,
       f.exports,
-      [conn, _2]
+      [conn, _2],
     )
   } catch (e) {
     let err = syntaxerror(_text, "Execution Function", {
@@ -56,7 +56,7 @@ handler.help = [">", "=>"]
 handler.tags = ["mods"]
 handler.customPrefix = /^=?>> /
 handler.command = /(?:)/i
-handler.mods = true
+handler.mods = false
 export default handler
 
 class CustomArray extends Array {

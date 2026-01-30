@@ -11,7 +11,8 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
       try {
         await conn.loading(m, conn)
         if (!text) return m.reply(`Masukan nama film yang kamu cari! \n\nContoh: \n${usedPrefix + command} nenek kramat`)
-        const { result } = await fetchData(global.API("ryhar", "/api/internet/dramabox/search", { q: text }, "apikey"))
+        const response = await fetchData(global.API("ryhar", "/film/dramabox", { query: text }, "apikey"))
+        const result = response.data
         if (!result.length) return m.reply("Tidak ada hasil!")
         const list = result.map((v, i) => {
           return [`${usedPrefix}dracin-detail ${v.bookId}`, (i + 1).toString(), `*${v.bookName.trim()}* \n*Protagonist :* ${v.protagonist}\n*Tag Name :* ${v.tagNames.join(", ")}\n*Introduction :* _${v.introduction}_`]
@@ -37,8 +38,8 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         if (conn.dracin[text]) {
           result = conn.dracin[text]
         } else {
-          const req = await fetchData(global.API("ryhar", "/api/internet/dramabox/allepisode", { bookId: text }, "apikey"))
-          result = req.result
+          const req = await fetchData(global.API("ryhar", "/film/dramabox-episode", { id: text }, "apikey"))
+          result = req.data
           if (!result.length) return m.reply("Tidak dapat menemukan data!, cek kembali book id kamu!")
           conn.dracin[text] = result
         }
@@ -85,8 +86,8 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         if (conn.dracin[bookId]) {
           result = conn.dracin[bookId]
         } else {
-          const req = await fetchData(global.API("ryhar", "/api/internet/dramabox/allepisode", { bookId: bookId }, "apikey"))
-          result = req.result
+          const req = await fetchData(global.API("ryhar", "/film/dramabox-episode", { id: bookId }, "apikey"))
+          result = req.data
           if (!result.length) return m.reply("Tidak dapat menemukan data!, cek kembali book id kamu!")
           conn.dracin[bookId] = result
         }
@@ -140,8 +141,8 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         if (conn.dracin[bookId]) {
           result = conn.dracin[bookId]
         } else {
-          const req = await fetchData(global.API("ryhar", "/api/internet/dramabox/allepisode", { bookId: bookId }, "apikey"))
-          result = req.result
+          const req = await fetchData(global.API("ryhar", "/film/dramabox/allepisode", { bookId: bookId }, "apikey"))
+          result = req.data
           if (!result.length) return m.reply("Tidak dapat menemukan data!, cek kembali book id kamu!")
           conn.dracin[bookId] = result
         }
@@ -210,7 +211,7 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
         try {
           await concatenateVideoBuffers(
             videoBuffers.map((v) => v.buffer),
-            outputPath
+            outputPath,
           )
 
           const videoBufferFull = fs.readFileSync(outputPath)
@@ -222,7 +223,7 @@ const handler = async (m, { conn, usedPrefix, command, text, isPrems }) => {
               fileName: filename,
               mimetype: "video/mp4",
             },
-            { quoted: m }
+            { quoted: m },
           )
 
           if (fs.existsSync(outputPath)) {

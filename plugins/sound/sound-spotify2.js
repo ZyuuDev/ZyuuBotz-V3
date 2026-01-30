@@ -1,12 +1,13 @@
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
   try {
     if (!text) return m.reply(`Masukan judul lagu atau link spotify! \n\nContoh : \n${usedPrefix + command} rewrite the star \n${usedPrefix + command} https://open.spotify.com/track/65fpYBrI8o2cfrwf2US4gq`)
     await conn.loading(m, conn)
-    const response = await axios.get(global.API("ryhar", "/api/internet/spotify", { q: text }, "apikey"))
-    const { result } = response.data
-    const { external_urls, name, artists, album, duration_ms, popularity, id } = result.tracks.items[0]
+    const response = await fetchData(global.API("ryhar", "/internet/spotify", { query: text }, "apikey"))
+    const result = response.data
+    const { external_urls, name, artists, album, duration_ms, popularity, id } = result.items[0]
     const caption = `
 _*${name}*_
 
@@ -20,10 +21,11 @@ Album Info :
 • Release : ${album.release_date}
 • Id : ${album.id}
 `.trim()
-    const chat = await conn.sendFile(m.chat, "https://external-content.duckduckgo.com/iu/?u=" + album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [id, album.id] })
-    const response2 = await axios.get(global.API("ryhar", "/api/downloader/spotify", { url: external_urls.spotify }, "apikey"))
-    const { result: result2 } = response2.data
-    await conn.sendFile(m.chat, result2.audio, null, null, chat, false, { mimetype: "audio/mpeg" })
+    const intlUrl = external_urls.spotify.replace("open.spotify.com/", "open.spotify.com/intl-id/")
+    const chat = await conn.sendFile(m.chat, album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [id, album.id] })
+    const response2 = await fetchData(global.API("ryhar", "/downloader/spotify-audio", { url: intlUrl }, "apikey"))
+    const result2 = response2.data
+    await conn.sendFile(m.chat, result2.audio_url, null, null, chat, false, { mimetype: "audio/mpeg" })
   } finally {
     await conn.loading(m, conn, true)
   }

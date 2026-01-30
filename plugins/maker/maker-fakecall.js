@@ -4,7 +4,7 @@ import fs from "fs"
 let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
   try {
     const [name, duration] = textInput.split("|").map((v) => v.trim())
-    if (!name || !duration) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Ryhar|20 Minutes`)
+    if (!name || !duration) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Ryhar|20.00`)
 
     await conn.loading(m, conn)
 
@@ -27,7 +27,7 @@ let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
     const img = pp ? await (await conn.getFile(pp)).data : await q.download()
     const files = await uploadFile(img)
 
-    const result = global.API("ryhar", "/api/maker/fakecall", { url: files, name, duration }, "apikey")
+    const result = global.API("ryhar", "/maker/fakecall", { image: files, name, duration }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {

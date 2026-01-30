@@ -1,5 +1,6 @@
 import axios from "axios"
 import { ephemeral } from "../../lib/func.js"
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)
@@ -9,9 +10,9 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   conn.youtube[text] = true
   try {
     await conn.loading(m, conn)
-    const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: text }, "apikey"))
-    const { result } = res.data
-    if (result.success) throw result.message
+    const res = await fetchData(global.API("ryhar", "/downloader/youtube-video", { url: text }, "apikey"))
+    const result = res.data
+
     const buffer = await conn.getFile(result.link)
     const fileSize = buffer.data.length
     const caption = `

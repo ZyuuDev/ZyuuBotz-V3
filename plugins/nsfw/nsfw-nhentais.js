@@ -1,6 +1,6 @@
 import axios from "axios"
 import fs from "fs"
-import { getAdReply } from "../../lib/func.js"
+import { getAdReply, fetchData } from "../../lib/func.js"
 
 const handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   try {
@@ -10,8 +10,8 @@ const handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     const name = user.registered ? user.name : await conn.getName(senderKey)
     const hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
 
-    const { data } = await axios.get(global.API("ryhar", "/api/nsfw/nhentai/search", { q: text }, "apikey"))
-    const { result } = data
+    const { data } = await fetchData(global.API("ryhar", "/nsfw/nhentai", { query: text }, "apikey"))
+    const result = data
     const list = result.map((v, i) => {
       return [`${usedPrefix}nhentai ${v.code}`, (i + 1).toString(), `${v.title}`]
     })

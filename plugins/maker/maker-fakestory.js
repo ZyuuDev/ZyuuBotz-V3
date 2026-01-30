@@ -28,7 +28,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const img = pp ? await (await conn.getFile(pp)).data : await q.download()
     const files = await uploadFile(img)
 
-    const result = global.API("ryhar", "/api/maker/fakestory", { url: files, caption, name: _name }, "apikey")
+    const result = global.API("ryhar", "/maker/fakestory", { url: files, caption, name: _name }, "apikey")
 
     await conn.sendFile(m.chat, result, null, "Ini Dia Kak", m)
   } finally {

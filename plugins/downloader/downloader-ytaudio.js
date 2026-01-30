@@ -1,4 +1,5 @@
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)
@@ -8,9 +9,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   conn.youtube[text] = true
   try {
     await conn.loading(m, conn)
-    const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-audio", { url: text }, "apikey"))
-    if (!res.status) throw res.message
-    const { result } = res.data
+    const res = await fetchData(global.API("ryhar", "/downloader/youtube-audio", { url: text }, "apikey"))
+    const result = res.data
     const caption = `
 *Berhasil Mendownload Audio dari Youtube!*
 

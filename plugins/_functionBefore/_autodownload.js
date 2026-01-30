@@ -1,5 +1,5 @@
 import axios from "axios"
-import { ephemeral } from "../../lib/func.js"
+import { ephemeral, fetchData } from "../../lib/func.js"
 
 export async function before(m, { senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
@@ -17,10 +17,10 @@ export async function before(m, { senderKey, conn }) {
     let link = text.match(regex)[0]
 
     if (/(?:https?:\/{2})?(?:w{3}\.)?youtu(?:be)?/i.test(link)) {
-      const response = await axios.get(global.API("ryhar", "/api/downloader/youtube-video", { url: link }, "apikey"))
-      const { result } = response.data
-      if (result.success) return
-      const buffer = await conn.getFile(result.link)
+      const response = await axios.get(global.API("ryhar", "/downloader/youtube-video", { url: link }, "apikey"))
+      const { data } = response.data
+      if (data.success) return
+      const buffer = await conn.getFile(data.link)
       const fileSize = buffer.data.length
       if (!(senderKey in conn.autodownload)) {
         try {
@@ -29,9 +29,9 @@ export async function before(m, { senderKey, conn }) {
           await conn.loading(m, this)
 
           if (fileSize / 1024 / 1024 > 50) {
-            await conn.sendMessage(m.chat, { document: buffer.data, fileName: result.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
+            await conn.sendMessage(m.chat, { document: buffer.data, fileName: data.title, mimetype: buffer.mime }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
           } else {
-            await conn.sendFile(m.chat, buffer.data, result.title, "", m, false, { mimetype: buffer.mime })
+            await conn.sendFile(m.chat, buffer.data, data.title, "", m, false, { mimetype: buffer.mime })
           }
         } catch (e) {
           return !0
@@ -69,9 +69,10 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let media = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: link }, "apikey"))
-          await conn.sendFile(m.chat, media.data.result.link[0], false, link, m)
-        } catch {
+          let media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
+          await conn.sendFile(m.chat, media.data.data.link[0], false, link, m)
+        } catch (e) {
+          console.log(e)
           return !0
         } finally {
           await conn.loading(m, this, true)
@@ -86,9 +87,10 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let media = await axios.get(global.API("ryhar", "/api/downloader/facebook", { url: args[0] }, "apikey"))
-          await conn.sendFile(m.chat, media.data.result[0].link, false, link, m)
-        } catch {
+          let media = await fetchData(global.API("ryhar", "/downloader/facebook", { url: link }, "apikey"))
+          await conn.sendFile(m.chat, media.data.data[0].link, false, link, m)
+        } catch (e) {
+          console.log(e)
           return !0
         } finally {
           await conn.loading(m, this, true)
@@ -109,7 +111,7 @@ async function tiktok(url) {
         url,
         hd: 1,
       },
-    }
+    },
   )
   return res.data
 }

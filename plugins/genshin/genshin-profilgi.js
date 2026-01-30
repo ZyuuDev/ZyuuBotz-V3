@@ -18,7 +18,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 
 ❃ Open In Enkanetwork : https://enka.network/u/${text}
 `.trim()
-    const screenshot = global.API("ryhar", "/api/tools/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
+    const screenshot = global.API("ryhar", "/internet/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
     const { filename } = await conn.getFile(screenshot, true)
     const image = await Jimp.read(filename)
     const crop = await image.crop(310, 350, 1300, 535).getBufferAsync("image/png")

@@ -1,6 +1,7 @@
 import { toRupiah } from "../../lib/autoScedule.js"
 import { ytSearch } from "../../lib/scrape.js"
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
@@ -18,9 +19,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 *Url :* ${url}
 `.trim()
     const chat = await conn.adReply(m.chat, caption, title, "Youtube Player", thumbnail, text, m)
-    const res = await axios.get(global.API("ryhar", "/api/downloader/youtube-audio", { url: url }, "apikey"))
-    if (!res.status) throw res.message
-    const { result } = res.data
+    const res = await fetchData(global.API("ryhar", "/downloader/youtube-audio", { url: url }, "apikey"))
+    const result = res.data
     await conn.sendFile(m.chat, result.link, "", "", chat, false, { mimetype: "audio/mpeg" })
   } catch (e) {
     m.reply(`Tidak dapat menemukan query "${text}"`)

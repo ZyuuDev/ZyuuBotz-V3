@@ -9,10 +9,10 @@ let handler = async (m, { conn, usedPrefix, command, args }) => {
             .map((v) => {
               return `*•* ${v}`
             })
-            .join("\n")
+            .join("\n"),
       )
     await conn.loading(m, conn)
-    const screenshot = await global.API("ryhar", "/api/tools/ssweb", { url: args[0], device: screen }, "apikey")
+    const screenshot = await global.API("ryhar", "/internet/ssweb", { url: args[0], device: screen }, "apikey")
     await conn.sendFile(m.chat, screenshot, false, `Link : ${args[0]}`, m)
   } finally {
     await conn.loading(m, conn, true)

@@ -1,14 +1,17 @@
 import axios from "axios"
 import { getAdReply } from "../../lib/func.js"
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan judul lagu! \n\nContoh: \n${usedPrefix + command} The Weeknd - Blinding Lights`)
   try {
     await conn.loading(m, conn)
     switch (command) {
+      case "lyric":
+      case "lirik":
       case "lyrics": {
-        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics/search", { q: text }, "apikey"))
-        const result = response.data.result
+        const response = await fetchData(global.API("ryhar", "/internet/lyrics", { query: text }, "apikey"))
+        const result = response.data
         if (result.length > 0) {
           const list = result.map((v, i) => {
             return [`${usedPrefix}lyrics-details ${v.link}`, (i + 1).toString(), `*${v.title}* \nArtis: ${v.artist}`]
@@ -21,8 +24,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         break
       }
       case "lyrics-details": {
-        const response = await axios.get(global.API("ryhar", "/api/internet/lyrics/detail", { url: text }, "apikey"))
-        const result = response.data.result
+        const response = await fetchData(global.API("ryhar", "/internet/lyrics-detail", { url: text }, "apikey"))
+        const result = response.data
         const caption = `
 *Lyrics* :
 
@@ -40,7 +43,7 @@ ${result.lyrics.map((v) => {
             .replace(/^\s*\*\*\s*/gm, "")
             .replace(/\n{3,}/g, "\n\n")
             .trim(),
-          m
+          m,
         )
         break
       }
@@ -51,6 +54,6 @@ ${result.lyrics.map((v) => {
 }
 handler.help = ["lyrics"]
 handler.tags = ["internet"]
-handler.command = /^(lyrics(-details)?)$/i
+handler.command = /^(lyrics(-details)?|lirik)$/i
 handler.limit = true
 export default handler

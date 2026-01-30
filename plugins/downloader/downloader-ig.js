@@ -1,4 +1,5 @@
 import axios from "axios"
+import { fetchData } from "../../lib/func.js"
 const regex = /^https:\/\/www\.instagram\.com\/[a-zA-Z0-9-_\/?&=]+$/i
 
 const handler = async (m, { conn, args, usedPrefix, command }) => {
@@ -10,8 +11,8 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     if (/instagram-download/i.test(command)) {
       return await conn.sendFile(m.chat, args[0], "", "", m)
     }
-    const response = await axios.get(global.API("ryhar", "/api/downloader/instagram", { url: args[0] }, "apikey"))
-    const { result } = response.data
+    const response = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
+    const result = response.data
 
     const caption = `
 *Instagram Downloader*
