@@ -56,7 +56,7 @@ handler.help = [">", "=>"]
 handler.tags = ["mods"]
 handler.customPrefix = /^=?>> /
 handler.command = /(?:)/i
-handler.mods = false
+handler.mods = true
 export default handler
 
 class CustomArray extends Array {
