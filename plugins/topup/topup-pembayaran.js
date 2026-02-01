@@ -474,7 +474,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
   }
 }
 
-async function processDepositPayment(m, conn, usedPrefix, senderKey, code, number, harga, produk, text) {
+async function processDepositPayment(m, conn, usedPrefix, senderKey, code, number, harga, produk) {
   const release = await transactionMutex.acquire()
 
   try {
@@ -521,11 +521,10 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
       await processSewaPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
     } else if (PRODUCT_TYPES.PREMIUM.test(code)) {
       await processPremiumPurchase(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
-    } else if (PRODUCT_TYPES.DONATION.test(text) || PRODUCT_TYPES.DEPOSIT.test(text)) {
-      const type = PRODUCT_TYPES.DONATION.test(text) ? "donasi" : "deposit"
+    } else if (PRODUCT_TYPES.DONATION.test(code) || PRODUCT_TYPES.DEPOSIT.test(code)) {
+      const type = PRODUCT_TYPES.DONATION.test(code) ? "donasi" : "deposit"
       await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga, senderKey)
     } else if (item) {
-      console.log("Processing digital order for item:", item)
       await processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey)
     } else {
       return m.reply("Jenis transaksi tidak dikenali!")
@@ -555,7 +554,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
       break
 
     case "deposit":
-      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number.split("@")[0], harga, produk, text)
+      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number.split("@")[0], harga, produk)
       break
 
     default:
