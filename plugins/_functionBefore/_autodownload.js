@@ -4,17 +4,18 @@ import { ephemeral, fetchData } from "../../lib/func.js"
 export async function before(m, { senderKey, conn }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.ai) conn.ai = {}
-  let user = global.db.data.users[senderKey]
-  let chat = global.db.data.chats[m.chat]
+
+  const user = global.db.data.users[senderKey]
+  const chat = global.db.data.chats[m.chat]
 
   if (!m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
   if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
   if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
 
-  let text = m.text.replace(/\n+/g, " ")
+  const text = m.text.replace(/\n+/g, " ")
   if ((chat.autodownload || user.autodownload) && text.match(regex)) {
     conn.autodownload = conn.autodownload || {}
-    let link = text.match(regex)[0]
+    const link = text.match(regex)[0]
 
     if (/(?:https?:\/{2})?(?:w{3}\.)?youtu(?:be)?/i.test(link)) {
       const response = await axios.get(global.API("ryhar", "/downloader/youtube-video", { url: link }, "apikey"))
@@ -48,7 +49,7 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let { data } = await tiktok(link)
+          const { data } = await fetchData(global.API("ryhar", "/downloader/tiktok", { url: link }, "apikey"))
           if (data.images) {
             await conn.sendFile(m.chat, data.images[0], false, link, m)
           } else {
@@ -69,7 +70,7 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
+          const media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
           await conn.sendFile(m.chat, media.data.data.link[0], false, link, m)
         } catch (e) {
           console.log(e)
@@ -87,7 +88,7 @@ export async function before(m, { senderKey, conn }) {
           conn.autodownload[senderKey] = true
           conn.readAndComposing(m)
           await conn.loading(m, this)
-          let media = await fetchData(global.API("ryhar", "/downloader/facebook", { url: link }, "apikey"))
+          const media = await fetchData(global.API("ryhar", "/downloader/facebook", { url: link }, "apikey"))
           await conn.sendFile(m.chat, media.data.data[0].link, false, link, m)
         } catch (e) {
           console.log(e)
@@ -102,19 +103,4 @@ export async function before(m, { senderKey, conn }) {
   return !0
 }
 
-async function tiktok(url) {
-  let res = await axios.post(
-    "https://www.tikwm.com/api",
-    {},
-    {
-      params: {
-        url,
-        hd: 1,
-      },
-    },
-  )
-  return res.data
-}
-
 const regex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
-const delay = (time) => new Promise((res) => setTimeout(res, time))
