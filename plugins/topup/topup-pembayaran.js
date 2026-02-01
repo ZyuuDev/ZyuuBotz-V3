@@ -508,6 +508,7 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
     }
 
     const name = user.registered ? user.name : m.name
+    console.log(`Processing deposit payment for ${name} (${senderKey}): ${produk} - Rp ${finalHarga}` + (item ? ` (${item.product_name})` : "") + ` (RefID: ${refID})` + ` (Number: ${number})` + ` (Text: ${text})` + ` (Code: ${code})`)
 
     if (PRODUCT_TYPES.PANELPPJ.test(code)) {
       await processPanelPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
@@ -566,7 +567,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
           [`${usedPrefix + command} ${code}|${number || ""}|${harga || ""}|${produk}|qris`, "1", "QRIS"],
           [`${usedPrefix + command} ${code}|${number || ""}|${harga || ""}|${produk}|deposit`, "2", "Deposit"],
         ],
-        m
+        m,
       )
   }
 }
