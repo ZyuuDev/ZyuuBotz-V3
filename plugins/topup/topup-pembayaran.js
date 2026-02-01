@@ -508,7 +508,6 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
     }
 
     const name = user.registered ? user.name : m.name
-    console.log(`Processing deposit payment for ${name} (${senderKey}): ${produk} - Rp ${finalHarga}` + (item ? ` (${item.product_name})` : "") + ` (RefID: ${refID})` + ` (Number: ${number})` + ` (Text: ${text})` + ` (Code: ${code})`)
 
     if (PRODUCT_TYPES.PANELPPJ.test(code)) {
       await processPanelPPJ(m, conn, user, name, code, refID, produk, finalHarga, senderKey)
@@ -526,6 +525,7 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
       const type = PRODUCT_TYPES.DONATION.test(text) ? "donasi" : "deposit"
       await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga, senderKey)
     } else if (item) {
+      console.log("Processing digital order for item:", item)
       await processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey)
     } else {
       return m.reply("Jenis transaksi tidak dikenali!")
