@@ -75,7 +75,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
             [`${usedPrefix}pembayaran sewappj${sewa.durasi}|${m.chat}|${sewa.price}|Perpanjang Sewa ${sewa.durasi} hari|qris`, "1", "QRIS"],
             [`${usedPrefix}pembayaran sewappj${sewa.durasi}|${m.chat}|${sewa.price}|Perpanjang Sewa ${sewa.durasi} hari|deposit`, "2", "Deposit"],
           ],
-          m
+          m,
         )
       }
       break
@@ -115,7 +115,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
             [`${usedPrefix}pembayaran premiumppj${premium.durasi}|${senderKey}|${premium.price}|Perpanjang Premium ${premium.durasi} hari|qris`, "1", "QRIS"],
             [`${usedPrefix}pembayaran premiumppj${premium.durasi}|${senderKey}|${premium.price}|Perpanjang Premium ${premium.durasi} hari|deposit`, "2", "Deposit"],
           ],
-          m
+          m,
         )
       }
       break
@@ -148,7 +148,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
               const expiredTag = isExpired ? " (Expired)" : ""
 
               return [`${usedPrefix}${command} jadibot|${v}`, (i + 1).toString(), `${name}\nNomor: ${v}\nStatus: ${status}\nExpired: ${expired}${expiredTag}`]
-            })
+            }),
           )
           return await conn.textList(m.chat, "Pilih jadibot yang ingin diperpanjang:", false, list, m)
         }
@@ -240,7 +240,7 @@ ${isExpired ? `Bot sebelumnya sudah expired.\nGunakan:\n${usedPrefix}reconnect $
             [`${usedPrefix}pembayaran panelppj${panelku.id}|${senderKey}|${panel.price}|Perpanjang ${panel.title}|qris`, "1", "QRIS"],
             [`${usedPrefix}pembayaran panelppj${panelku.id}|${senderKey}|${panel.price}|Perpanjang ${panel.title}|deposit`, "2", "Deposit"],
           ],
-          m
+          m,
         )
       } else {
         const panelku = panelData.filter((v) => v.owner === senderKey)

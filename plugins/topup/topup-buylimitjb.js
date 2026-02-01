@@ -30,7 +30,7 @@ let handler = async (m, { senderKey, conn, user, args, usedPrefix, command }) =>
       [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|deposit`, "Deposit"],
       [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|qris`, "Qris"],
     ],
-    m
+    m,
   )
 }
 handler.help = ["buylimitjb"]

@@ -30,7 +30,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
         [`${usedPrefix}pembayaran panel${panel.index}|${senderKey}|${panel.price}|${panel.title}|qris`, "1", "QRIS"],
         [`${usedPrefix}pembayaran panel${panel.index}|${senderKey}|${panel.price}|${panel.title}|deposit`, "2", "Deposit"],
       ],
-      m
+      m,
     )
   }
 }

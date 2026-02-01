@@ -54,11 +54,14 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
     harga,
     number: senderKey.split("@")[0],
     time: Date.now(),
-    expired: setTimeout(async () => {
-      await m.reply("Transaksi telah Expired!")
-      await conn.sendMessage(m.chat, { delete: sent.key })
-      delete conn.pembayaran[senderKey]
-    }, 15 * 60 * 1000),
+    expired: setTimeout(
+      async () => {
+        await m.reply("Transaksi telah Expired!")
+        await conn.sendMessage(m.chat, { delete: sent.key })
+        delete conn.pembayaran[senderKey]
+      },
+      15 * 60 * 1000,
+    ),
   }
 
   global.db.data.bots.transaksi[refID] = {
