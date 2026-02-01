@@ -373,7 +373,7 @@ async function processDonationOrDeposit(m, conn, user, name, type, refID, harga,
   await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, type, harga)
 }
 
-async function processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey) {
+async function processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey, harga) {
   let attempts = 0
 
   try {
@@ -383,42 +383,42 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
     if (!Object.values(TRANSACTION_STATUS).some((s) => new RegExp(s, "i").test(status))) {
       const image = imageTransaksi(status)
-      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+      const caption = getCaption(status, refID, item.product_name, harga, user.deposit, sn)
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-      addTransactionHistory(senderKey, false, refID, item.price, "refund")
+      addTransactionHistory(senderKey, false, refID, harga, "refund")
       return
     }
 
     if (status === TRANSACTION_STATUS.SUCCESS) {
       const image = imageTransaksi(status)
-      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+      const caption = getCaption(status, refID, item.product_name, harga, user.deposit, sn)
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-      user.deposit -= item.price
-      addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
+      user.deposit -= harga
+      addTransactionHistory(senderKey, true, refID, harga, item.product_name)
 
       await delay(1000)
 
-      await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, item.price)
+      await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, harga)
       return
     }
 
     if (status === TRANSACTION_STATUS.FAILED) {
       const image = imageTransaksi(status)
-      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+      const caption = getCaption(status, refID, item.product_name, harga, user.deposit, sn)
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-      addTransactionHistory(senderKey, false, refID, item.price, "refund")
+      addTransactionHistory(senderKey, false, refID, harga, "refund")
       return
     }
 
     if (status === TRANSACTION_STATUS.PENDING) {
       const image = imageTransaksi(status)
-      const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, sn)
+      const caption = getCaption(status, refID, item.product_name, harga, user.deposit, sn)
 
       await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
     }
@@ -433,26 +433,26 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
       if (status === TRANSACTION_STATUS.SUCCESS) {
         const image = imageTransaksi(status)
-        const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, newSn)
+        const caption = getCaption(status, refID, item.product_name, harga, user.deposit, newSn)
 
         await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-        user.deposit -= item.price
-        addTransactionHistory(senderKey, true, refID, item.price, item.product_name)
+        user.deposit -= harga
+        addTransactionHistory(senderKey, true, refID, harga, item.product_name)
 
         await delay(1000)
 
-        await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, item.price)
+        await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, item.product_name, harga)
         break
       }
 
       if (status === TRANSACTION_STATUS.FAILED) {
         const image = imageTransaksi(status)
-        const caption = getCaption(status, refID, item.product_name, item.price, user.deposit, newSn)
+        const caption = getCaption(status, refID, item.product_name, harga, user.deposit, newSn)
 
         await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
 
-        addTransactionHistory(senderKey, false, refID, item.price, "refund")
+        addTransactionHistory(senderKey, false, refID, harga, "refund")
         break
       }
     }
@@ -462,7 +462,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
       await delay(1000)
 
-      await notifyOwner(conn, "Timeout", item.product_name, item.price)
+      await notifyOwner(conn, "Timeout", item.product_name, harga)
     }
   } catch (error) {
     console.error("Error in processDigitalOrder:", error)
@@ -470,7 +470,7 @@ async function processDigitalOrder(m, conn, user, name, code, refID, number, ite
 
     await delay(1000)
 
-    await notifyOwner(conn, "Error", item.product_name, item.price)
+    await notifyOwner(conn, "Error", item.product_name, harga)
   }
 }
 
@@ -525,7 +525,7 @@ async function processDepositPayment(m, conn, usedPrefix, senderKey, code, numbe
       const type = PRODUCT_TYPES.DONATION.test(code) ? "donasi" : "deposit"
       await processDonationOrDeposit(m, conn, user, name, type, refID, finalHarga, senderKey)
     } else if (item) {
-      await processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey)
+      await processDigitalOrder(m, conn, user, name, code, refID, number, item, senderKey, finalHarga)
     } else {
       return m.reply("Jenis transaksi tidak dikenali!")
     }
