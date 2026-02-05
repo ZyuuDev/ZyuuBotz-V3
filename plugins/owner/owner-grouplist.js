@@ -8,16 +8,15 @@ let handler = async (m, { conn }) => {
 
     for (let jid of groupList) {
       try {
-        // Safe access to user data with fallback
+        
         let user = global.db?.data?.chats?.[jid]?.member || {}
         let members = Object.entries(user)
-          .filter(([, data]) => data?.jid && data.jid !== conn.user?.jid)
+          .filter(([jid, data]) => data && jid !== conn.user?.jid)
           .sort(([, a], [, b]) => (b.chat || 0) - (a.chat || 0))
 
         let chatToday = members.reduce((sum, [, { chat }]) => sum + (chat || 0), 0)
         let chatTotal = members.reduce((sum, [, { chatTotal }]) => sum + (chatTotal || 0), 0)
 
-        // Safe access to group name and metadata
         let groupName = await conn.getName(jid).catch(() => "Unknown Group")
         let isReadOnly = conn.chats?.[jid]?.metadata?.read_only || false
         let groupStatus = isReadOnly ? "Left" : "Joined"
