@@ -1,7 +1,7 @@
 import axios from "axios"
-import { ephemeral, fetchData } from "../../lib/func.js"
+import { ephemeral, fetchData, delay } from "../../lib/func.js"
 
-export async function before(m, { senderKey, conn }) {
+export async function before(m, { senderKey, conn, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.ai) conn.ai = {}
 
@@ -26,7 +26,8 @@ export async function before(m, { senderKey, conn }) {
       if (!(senderKey in conn.autodownload)) {
         try {
           conn.autodownload[senderKey] = true
-          conn.readAndComposing(m)
+          await conn.readAndComposing(m)
+          if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
 
           if (fileSize / 1024 / 1024 > 50) {
@@ -47,7 +48,8 @@ export async function before(m, { senderKey, conn }) {
       if (!(senderKey in conn.autodownload)) {
         try {
           conn.autodownload[senderKey] = true
-          conn.readAndComposing(m)
+          await conn.readAndComposing(m)
+          if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
           const { data } = await fetchData(global.API("ryhar", "/downloader/tiktok", { url: link }, "apikey"))
           if (data.images) {
@@ -68,7 +70,8 @@ export async function before(m, { senderKey, conn }) {
       if (!(senderKey in conn.autodownload)) {
         try {
           conn.autodownload[senderKey] = true
-          conn.readAndComposing(m)
+          await conn.readAndComposing(m)
+          if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
           const media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
           await conn.sendFile(m.chat, media.data.data.link[0], false, link, m)
@@ -86,7 +89,8 @@ export async function before(m, { senderKey, conn }) {
       if (!(senderKey in conn.autodownload)) {
         try {
           conn.autodownload[senderKey] = true
-          conn.readAndComposing(m)
+          await conn.readAndComposing(m)
+          if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
           const media = await fetchData(global.API("ryhar", "/downloader/facebook", { url: link }, "apikey"))
           await conn.sendFile(m.chat, media.data.data[0].link, false, link, m)

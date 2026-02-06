@@ -1,4 +1,5 @@
-export async function before(m, { conn, isAdmin, isBotAdmin, senderKey }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { conn, isAdmin, isBotAdmin, senderKey, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!m.isGroup || isAdmin || m.fromMe) return
   if (!conn.customText) conn.customText = {}
@@ -10,7 +11,8 @@ export async function before(m, { conn, isAdmin, isBotAdmin, senderKey }) {
       if (!chat.antiCustomText || conn.customText[senderKey]) continue
       conn.customText[senderKey] = true
       if (chat.teks) {
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
+        if (setting.delay > 0) await delay(setting.delay)
         await m.reply(`_*乂 Pesan ${chat.customText[i]} Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }
       if (isBotAdmin && !chat.pembatasan) {

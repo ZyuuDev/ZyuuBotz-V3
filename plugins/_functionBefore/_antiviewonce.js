@@ -1,4 +1,5 @@
-export async function before(m, { conn, senderKey }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { conn, senderKey, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!m.isGroup || m.fromMe) return
   let chat = global.db.data.chats[m.chat]
@@ -10,7 +11,8 @@ export async function before(m, { conn, senderKey }) {
       return m.reply("Not allowed by user")
     }
 
-    conn.readAndComposing(m)
+    await conn.readAndComposing(m)
+    if (setting.delay > 0) await delay(setting.delay)
 
     await conn.sendFile(m.chat, buffer, null, caption, m)
   }

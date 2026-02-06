@@ -1,4 +1,5 @@
-export async function before(m, { senderKey, conn }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { senderKey, conn, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!conn.verif) conn.verif = {}
   if (!(senderKey in conn.verif) || m.fromMe) return
@@ -7,7 +8,8 @@ export async function before(m, { senderKey, conn }) {
   const bot = global.db.data.bots.users
 
   if (conn.verif[senderKey].codeEmail && m.text === conn.verif[senderKey].codeEmail) {
-    conn.readAndComposing(m)
+    await conn.readAndComposing(m)
+    if (setting.delay > 0) await delay(setting.delay)
 
     if (Date.now() - conn.verif[senderKey].lastCode > 180000) {
       return m.reply("Kode verifikasi telah Expired!")

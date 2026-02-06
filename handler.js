@@ -23,7 +23,7 @@ const delay = (ms) =>
     setTimeout(function () {
       clearTimeout(this)
       resolve()
-    }, ms)
+    }, ms),
   )
 
 export async function handler(chatUpdate) {
@@ -79,7 +79,7 @@ export async function handler(chatUpdate) {
           if (!("afkReason" in user)) user.afkReason = ""
           if (!("banned" in user)) user.banned = false
           if (!isNumber(user.bannedTime)) user.bannedTime = 0
-          if (!"WarnReason" in user) user.WarnReason = ""
+          if ((!"WarnReason") in user) user.WarnReason = ""
           if (!isNumber(user.warning)) user.warning = 0
           if (!isNumber(user.level)) user.level = 0
           if (!("role" in user)) user.role = "Beginner"
@@ -87,8 +87,8 @@ export async function handler(chatUpdate) {
           if (!("rank" in user)) user.rank = "Bronze"
           if (!isNumber(user.created)) user.created = Date.now()
 
-          if (!"email" in user) user.email = ""
-          if (!"verif" in user) user.verif = false
+          if ((!"email") in user) user.email = ""
+          if ((!"verif") in user) user.verif = false
           if (!isNumber(user.command)) user.command = 0
           if (!isNumber(user.commandTotal)) user.commandTotal = 0
           if (!isNumber(user.commandLimit)) user.commandLimit = 50
@@ -746,13 +746,13 @@ export async function handler(chatUpdate) {
         _prefix instanceof RegExp
           ? [[_prefix.exec(m.text), _prefix]]
           : Array.isArray(_prefix)
-          ? _prefix.map((p) => {
-              let re = p instanceof RegExp ? p : new RegExp(str2Regex(p))
-              return [re.exec(m.text), re]
-            })
-          : typeof _prefix === "string"
-          ? [[new RegExp(str2Regex(_prefix)).exec(m.text), new RegExp(str2Regex(_prefix))]]
-          : [[[], new RegExp()]]
+            ? _prefix.map((p) => {
+                let re = p instanceof RegExp ? p : new RegExp(str2Regex(p))
+                return [re.exec(m.text), re]
+              })
+            : typeof _prefix === "string"
+              ? [[new RegExp(str2Regex(_prefix)).exec(m.text), new RegExp(str2Regex(_prefix))]]
+              : [[[], new RegExp()]]
       ).find((p) => p[1])
       if (typeof plugin.before === "function") {
         if (
@@ -774,6 +774,7 @@ export async function handler(chatUpdate) {
             chatUpdate,
             __dirname: ___dirname,
             __filename,
+            setting,
           })
         )
           continue
@@ -1170,7 +1171,7 @@ export async function deleteUpdate(message) {
 ⧻Terdeteksi ${await this.tagUser(senderKey)} telah menghapus pesan
 Untuk mematikan fitur ini, ketik
 *.enable delete*
-`.trim()
+`.trim(),
     )
     this.reply(msg.chat, msg.text, send)
   } catch (e) {

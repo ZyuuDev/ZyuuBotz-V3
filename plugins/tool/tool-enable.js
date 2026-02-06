@@ -503,7 +503,7 @@ ${usedPrefix + command} adminonly
 }
 handler.help = ["enable", "disable"]
 handler.tags = ["tools"]
-handler.command = /^((en|dis)able|setting|settings|(tru|fals)e|(turn)?o(n|ff)|[01])$/i
+handler.command = /^((en|dis)able|(turn)?o(n|ff))$/i
 
 export default handler
 

@@ -1,20 +1,22 @@
 import { checkUser } from "../../lib/checkUser.js"
+import { delay } from "../../lib/func.js"
 
-export async function before(m, { senderKey, conn }) {
+export async function before(m, { senderKey, conn, setting }) {
   if (m.fromMe || !m.isGroup) return
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (!m.text && !/sticker|image/i.test(m.mediaType)) return
   let user = global.db.data.users[senderKey]
 
   if (user.afk > -1) {
-    conn.readAndComposing(m)
+    await conn.readAndComposing(m)
+    if (setting.delay > 0) await delay(setting.delay)
     await m.reply(
       `
 ${await conn.tagUser(senderKey)} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
 Selama ${(new Date() - user.afk).toTimeString()}
 `.trim(),
       false,
-      { mentions: [senderKey] }
+      { mentions: [senderKey] },
     )
     user.afk = -1
     user.afkReason = ""
@@ -28,13 +30,14 @@ Selama ${(new Date() - user.afk).toTimeString()}
     let users = global.db.data.users[jid]
     if (!users) continue
     if (!users.afk || users.afk < 0) continue
-    conn.readAndComposing(m)
+    await conn.readAndComposing(m)
+    if (setting.delay > 0) await delay(setting.delay)
     await m.reply(
       `
 Jangan tag dia!
 Dia sedang AFK ${users.afkReason ? "dengan alasan " + users.afkReason : "tanpa alasan"}
 Selama ${(new Date() - users.afk).toTimeString()}
-`.trim()
+`.trim(),
     )
   }
   return !0

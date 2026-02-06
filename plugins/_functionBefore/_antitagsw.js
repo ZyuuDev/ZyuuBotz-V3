@@ -1,4 +1,5 @@
-export async function before(m, { isBotAdmin, senderKey, conn }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { isBotAdmin, senderKey, conn, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe || !m.isGroup) return
   const chat = global.db.data.chats[m.chat]
@@ -6,7 +7,8 @@ export async function before(m, { isBotAdmin, senderKey, conn }) {
   if (isForwarded) {
     if (chat.antiTagSW && m.isGroup) {
       if (chat.teks) {
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
+        if (setting.delay > 0) await delay(setting.delay)
         await m.reply(`_*乂 Pesan Tag Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }
       if (isBotAdmin && !chat.pembatasan) {

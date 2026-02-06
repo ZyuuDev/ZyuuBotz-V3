@@ -1,7 +1,8 @@
 import { canLevelUp, xpRange } from "../../lib/levelling.js"
 import canvafy from "canvafy"
 import fs from "fs"
-export async function before(m, { conn, senderKey }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { conn, senderKey, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   let user = global.db.data.users
   let chat = global.db.data.chats[m.chat]
@@ -10,6 +11,7 @@ export async function before(m, { conn, senderKey }) {
   if (chat.autolevelup || user[senderKey]?.autolevelup) {
     if (canLevelUp(user[senderKey]?.level || 0, user[senderKey]?.exp || 0, 38)) {
       await conn.readAndComposing(m)
+      if (setting.delay > 0) await delay(setting.delay)
 
       let before = user[senderKey].level * 1
       while (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) user[senderKey].level++

@@ -2,7 +2,8 @@ const gclinkRegex = /chat.whatsapp.com\/(?:invite\/)?([0-9A-Za-z]{20,24})/gi
 const walinkRegex = /wa.me\/([0-9])/gi
 const linkRegex = /(https?:\/\/(?:www\.|(?!www))[^\s\.]+\.[^\s]{2,}|www\.[^\s]+\.[^\s]{2,})/gi
 
-export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
+import { delay } from "../../lib/func.js"
+export async function before(m, { isAdmin, isBotAdmin, senderKey, conn, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   if (m.fromMe || !m.isGroup) return
   let chat = global.db.data.chats[m.chat]
@@ -18,7 +19,8 @@ export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
         if (m.text.includes(linkThisGroup)) return !0
       }
       if (chat.teks) {
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
+        if (setting.delay > 0) await delay(setting.delay)
 
         await m.reply(`_*乂 Link Group Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }
@@ -34,7 +36,8 @@ export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
   if (chat.antiLinkWa) {
     if (isLinkWa && !isAdmin) {
       if (chat.teks) {
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
+        if (setting.delay > 0) await delay(setting.delay)
 
         await m.reply(`_*乂 Link Whatsapp Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }
@@ -50,7 +53,8 @@ export async function before(m, { isAdmin, isBotAdmin, senderKey, conn }) {
   if (chat.antiLinks) {
     if (isLink && !isAdmin) {
       if (chat.teks) {
-        conn.readAndComposing(m)
+        await conn.readAndComposing(m)
+        if (setting.delay > 0) await delay(setting.delay)
 
         await m.reply(`_*乂 Link Terdeteksi!*_ ${chat.pembatasan ? "\n_pesan kamu akan di hapus!_" : "\n_pesan kamu akan dihapus dan kamu akan dikick!_"} ${isBotAdmin ? "" : "\n\n_❬Bot Bukan Admin❭_"}`)
       }

@@ -1,6 +1,7 @@
 import OpenAI from "openai"
 import fs from "fs"
 import { checkUser } from "../../lib/checkUser.js"
+import { delay } from "../../lib/func.js"
 
 const openai = new OpenAI({
   apiKey: process.env.NVIDIA_APIKEY,
@@ -9,7 +10,7 @@ const openai = new OpenAI({
 
 const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 
-export async function before(m, { conn, senderKey }) {
+export async function before(m, { conn, senderKey, setting }) {
   if (!conn.ai) conn.ai = {}
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
 
@@ -22,6 +23,7 @@ export async function before(m, { conn, senderKey }) {
 
   if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) {
     await conn.readAndComposing(m)
+    if (setting.delay > 0) await delay(setting.delay)
     const user = global.db.data.users[senderKey]
     const name = user.registered ? user.name : await conn.getName(senderKey)
     const quoted = m.quoted ? await checkUser(m.quoted.sender) : ""
