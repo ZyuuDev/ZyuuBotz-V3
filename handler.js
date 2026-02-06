@@ -774,7 +774,7 @@ export async function handler(chatUpdate) {
             chatUpdate,
             __dirname: ___dirname,
             __filename,
-            setting,
+            setting: global.db.data.settings[this.user.jid],
           })
         )
           continue
