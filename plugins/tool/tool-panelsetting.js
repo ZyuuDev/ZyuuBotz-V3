@@ -40,7 +40,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
     return conn.textList(m.chat, "Silakan pilih panel yang ingin di edit.", false, list, m)
   }
 
-  const panelItem = userID ? panelku.find((v) => v.id === userID) : panelku[0]
+  const panelItem = userID ? panelku.find((v) => v.id == userID) : panelku[0]
 
   if (!panelItem) {
     return m.reply("Panel tidak ditemukan.")
