@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/autoScedule.js"
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey }) => {
   const bot = global.db.data.bots
@@ -16,9 +16,9 @@ ${panelku
     return `
 *${i + 1}.* ${v.serverName}
 
-*Username:* ${v.username}
-*Password:* ${v.password}
-*Expired:* ${msToTime(v.expired - Date.now())}
+*Username :* ${v.username}
+*Password :* ${v.password}
+*Expired :* ${msToTime(v.expired - Date.now())}
 `.trim()
   })
   .join("\n\n")}

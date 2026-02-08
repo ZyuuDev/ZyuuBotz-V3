@@ -73,7 +73,7 @@ export async function before(m, { senderKey, conn, setting }) {
           await conn.readAndComposing(m)
           if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
-          const media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: args[0] }, "apikey"))
+          const media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: link }, "apikey"))
           await conn.sendFile(m.chat, media.data.data.link[0], false, link, m)
         } catch (e) {
           console.log(e)

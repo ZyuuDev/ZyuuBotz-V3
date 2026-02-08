@@ -2,9 +2,10 @@ import { createQris } from "../../lib/midtrans.js"
 import { getProduk, orderProduk } from "../../lib/digiflazz.js"
 import { Mutex } from "async-mutex"
 import fs from "fs"
-import { notifyOwner, addTransactionHistory, getCaption, imageTransaksi, parseValidInteger, sanitizePath, generateRandom, isNumber, delay, toRupiah, generateRefID, formattedDate, wish, capitalize, msToTime } from "../../lib/autoScedule.js"
-
+import { notifyOwner, addTransactionHistory, getCaption, imageTransaksi, parseValidInteger, sanitizePath, generateRefID, formattedDate } from "../../lib/autoScedule.js"
 import Panel from "../../lib/panel.js"
+import { delay, isNumber, generateRandom, toRupiah, wish, capitalize } from "../../lib/func.js"
+
 const panel = new Panel()
 
 let panelPrice = []
@@ -315,6 +316,7 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
       id: panelUser.attributes.id,
       username: panelUser.attributes.username,
       password: randomPassword,
+      email: panelUser.attributes.email,
       owner: senderKey,
       serverId: serverData.attributes.id,
       serverName: panelData.title,
@@ -331,14 +333,17 @@ async function processPanelPurchase(m, conn, user, name, code, refID, produk, ha
       conn.sendMessage(m.chat, { delete: chatKey })
     }
 
-    user.deposit -= harga
-    addTransactionHistory(senderKey, true, refID, harga, produk)
+    if (m.isGroup) {
+      await delay(1000)
+      await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
+    }
 
-    await conn.reply(m.chat, `Panel berhasil dibuat, cek private chat.`)
-    await conn.reply(number + "@s.whatsapp.net", ["*Panel Account*", "", `Username: ${panelUser.attributes.username}`, `Password: ${randomPassword}`, "", `Link Panel:`, process.env.PANEL_API_URL].join("\n"))
+    await conn.reply(number + "@s.whatsapp.net", ["*Panel Account Berhasil Dibuat*", "", `*Username :* ${panelUser.attributes.username}`, `*Password :* ${randomPassword}`, "", `*Link Panel :*`, process.env.PANEL_API_URL, "", "_kalau mengalami kendala dalam menggunakan panel, hubungi owner, ketik *#owner*_", "*C O M A N D*", "_Cek list panel kamu: *#panelku*_", "_Ganti username panel: *#panel-username*_", "_Ganti password panel: *#panel-password*_", "_Ganti nama server panel: *#panel-server*_", "_Ganti email panel: *#panel-email*_"].join("\n"))
 
     await delay(1000)
 
+    user.deposit -= harga
+    addTransactionHistory(senderKey, true, refID, harga, produk)
     await notifyOwner(conn, TRANSACTION_STATUS.SUCCESS, produk, harga)
 
     if (expired) {

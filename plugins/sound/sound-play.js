@@ -1,6 +1,5 @@
 import { ytSearch } from "../../lib/scrape.js"
-import { getAdReply } from "../../lib/func.js"
-import { toRupiah } from "../../lib/autoScedule.js"
+import { toRupiah, getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
@@ -29,7 +28,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       m,
       {
         ...contextInfo,
-      }
+      },
     )
   } catch (e) {
     m.reply(`Tidak dapat menemukan query "${text}"`)

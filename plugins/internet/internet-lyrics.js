@@ -1,6 +1,4 @@
-import axios from "axios"
-import { getAdReply } from "../../lib/func.js"
-import { fetchData } from "../../lib/func.js"
+import { fetchData, getAdReply } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan judul lagu! \n\nContoh: \n${usedPrefix + command} The Weeknd - Blinding Lights`)

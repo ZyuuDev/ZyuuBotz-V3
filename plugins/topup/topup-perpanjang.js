@@ -1,4 +1,4 @@
-import { toRupiah, msToTime, capitalize } from "../../lib/autoScedule.js"
+import { toRupiah, msToTime, capitalize } from "../../lib/func.js"
 import fs from "fs"
 
 let panelPrice = []

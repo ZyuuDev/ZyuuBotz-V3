@@ -1,7 +1,5 @@
-import { toRupiah } from "../../lib/autoScedule.js"
 import { ytSearch } from "../../lib/scrape.js"
-import axios from "axios"
-import { fetchData } from "../../lib/func.js"
+import { fetchData, toRupiah } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)

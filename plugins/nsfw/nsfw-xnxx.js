@@ -1,8 +1,7 @@
 import { xnxx } from "../../lib/scrape.js"
 import fs from "fs"
 import moment from "moment-timezone"
-import { getAdReply } from "../../lib/func.js"
-import { ephemeral } from "../../lib/func.js"
+import { ephemeral, getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   try {

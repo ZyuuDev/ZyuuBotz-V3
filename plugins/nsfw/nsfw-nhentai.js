@@ -1,8 +1,6 @@
-import axios from "axios"
 import { toPDFv2 } from "../../lib/converter.js"
-import { isNumber } from "../../lib/autoScedule.js"
 import { extractImageThumb } from "@whiskeysockets/baileys"
-import { ephemeral, fetchData } from "../../lib/func.js"
+import { ephemeral, fetchData, isNumber } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {

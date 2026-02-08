@@ -1,6 +1,4 @@
-import axios from "axios"
-import { ephemeral } from "../../lib/func.js"
-import { fetchData } from "../../lib/func.js"
+import { fetchData, ephemeral } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan Link Youtube!\n\nContoh:\n${usedPrefix + command} https://www.youtube.com/watch?v=6hQVWfl9N8w`)

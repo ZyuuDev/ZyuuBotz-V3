@@ -1,4 +1,4 @@
-import { groups } from "../../lib/func.js"
+import { groups, msToTime, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn }) => {
   try {
@@ -8,7 +8,6 @@ let handler = async (m, { conn }) => {
 
     for (let jid of groupList) {
       try {
-        
         let user = global.db?.data?.chats?.[jid]?.member || {}
         let members = Object.entries(user)
           .filter(([jid, data]) => data && jid !== conn.user?.jid)
@@ -22,7 +21,7 @@ let handler = async (m, { conn }) => {
         let groupStatus = isReadOnly ? "Left" : "Joined"
 
         let expiration = global.db?.data?.chats?.[jid]?.expired
-        let expiredText = typeof expiration === "number" && expiration > now ? msToDate(expiration - now) : "*Tidak Diatur Expired Group*"
+        let expiredText = typeof expiration === "number" && expiration > now ? msToTime(expiration - now) : "*Tidak Diatur Expired Group*"
 
         txt.push(`${groupName}\n${jid} [${groupStatus}]\n${expiredText}\nTotal chat group hari ini: ${toRupiah(chatToday)}\nTotal semua chat: ${toRupiah(chatTotal)}\n\n`)
       } catch (err) {
@@ -47,14 +46,3 @@ handler.command = /^(group(s|list)|(s|list)group)$/i
 handler.owner = true
 
 export default handler
-
-function msToDate(ms) {
-  let days = Math.floor(ms / (24 * 60 * 60 * 1000))
-  let hours = Math.floor((ms % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000))
-  let minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000))
-  return `${days} Days\n${hours} Hours\n${minutes} Minutes`
-}
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
