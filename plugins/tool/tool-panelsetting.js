@@ -47,7 +47,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
   }
 
   if (!panelItem.email) {
-    panelItem.email = panelItem.username + "@ryhar.my.id"
+    panelItem.email = panelItem.username.toLowerCase() + "@ryhar.my.id"
   }
 
   const getFirstName = (username) => {
@@ -68,7 +68,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
       if (changed?.attributes?.username) {
         panelItem.username = changed.attributes.username
-        return m.reply(`Username panel berhasil diubah dari ${oldUsername} menjadi ${changed.attributes.username}`)
+        return m.reply(`Username panel berhasil diubah dari *${oldUsername}* menjadi *${changed.attributes.username}*`)
       } else {
         return m.reply("Gagal mengubah username panel.")
       }
@@ -85,7 +85,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
       if (changed?.attributes?.email) {
         panelItem.email = changed.attributes.email
-        return m.reply(`Email panel berhasil diubah dari ${oldEmail} menjadi ${changed.attributes.email}`)
+        return m.reply(`Email panel berhasil diubah dari *${oldEmail}* menjadi *${changed.attributes.email}*`)
       } else {
         return m.reply("Gagal mengubah email panel.")
       }
@@ -102,7 +102,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
       if (changed?.attributes?.username) {
         panelItem.password = data
-        return m.reply(`Password panel berhasil diubah menjadi ${data}`)
+        return m.reply(`Password panel berhasil diubah menjadi *${data}*`)
       } else {
         return m.reply("Gagal mengubah password panel.")
       }
@@ -117,7 +117,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
       if (changed?.attributes?.name) {
         panelItem.serverName = changed.attributes.name
-        return m.reply(`Nama server panel berhasil diubah dari ${oldServerName} menjadi ${changed.attributes.name}`)
+        return m.reply(`Nama server panel berhasil diubah dari *${oldServerName}* menjadi *${changed.attributes.name}*`)
       } else {
         return m.reply("Gagal mengubah nama server panel.")
       }
