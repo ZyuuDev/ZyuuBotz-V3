@@ -1,4 +1,5 @@
 import moment from "moment-timezone"
+import { toRupiah, capitalize } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
@@ -27,12 +28,6 @@ handler.tags = ["topup"]
 handler.command = /^(history)$/i
 handler.botUtama = true
 export default handler
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.substr(1)
-}
-
-let toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
 
 function formattedDate(ms) {
   return moment(ms).tz(process.env.TIMEZONE).format("YYYY-MM-DD HH:mm")

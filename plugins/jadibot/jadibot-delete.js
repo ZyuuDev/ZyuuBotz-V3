@@ -25,19 +25,19 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
           const expired = jadibot[v].expiredAt ? new Date(jadibot[v].expiredAt).toLocaleString("id-ID") : "∞"
 
           const child = getChildByNumber(v)
-          const connStatus = child?.user?.id ? " (🔗 Connected)" : ""
+          const connStatus = child?.user?.id ? " (Connected)" : ""
 
-          return [`${usedPrefix}${command} ${v}`, (i + 1).toString(), `${name}\n📞 ${v}\n${status}${connStatus}\n📅 Expired: ${expired}`]
+          return [`${usedPrefix}${command} ${v}`, (i + 1).toString(), `*Nama :* ${name}\n*Nomor :* ${v}\n*Status :* ${status}${connStatus}\n*Expired :* ${expired}`]
         })
       )
-      return await conn.textList(m.chat, `*Pilih jadibot yang ingin DIHAPUS PERMANEN:*\n\n_Session dan semua data akan dihapus!_`, false, list, m)
+      return await conn.textList(m.chat, `*Pilih jadibot yang ingin DIHAPUS PERMANEN :*\n\n_Session dan semua data akan dihapus!_`, false, list, m)
     } else if (keys.length === 1) {
       num = keys[0]
     }
   }
 
   if (!num) {
-    return conn.reply(m.chat, `Nomor tidak valid.\n\nContoh:\n*${usedPrefix}${command} 62xxxxxxxxxx*`, m)
+    return conn.reply(m.chat, `Nomor tidak valid.\n\nContoh :\n*${usedPrefix}${command} 62xxxxxxxxxx*`, m)
   }
 
   if (!jadibot[num]) {
@@ -48,7 +48,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
     return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${num}`, m)
   }
 
-  await conn.reply(m.chat, `Menghapus sessions jadibot ${num}...\n\n_Mohon tunggu, proses ini akan:_\n• Memutus koneksi bot\n• Menghapus file session\n• Menghapus data dari database`, m)
+  await conn.reply(m.chat, `Menghapus sessions jadibot ${num}...\n\n_Mohon tunggu, proses ini akan :_\n- Memutus koneksi bot\n- Menghapus file session\n- Menghapus data dari database`, m)
 
   try {
     if (isMods && jadibot[num].owner !== senderKey) {
@@ -58,7 +58,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
     await stopChild(num, "deleted")
   } catch (e) {
     console.error("Error deleting bot:", e)
-    await conn.reply(m.chat, `Terjadi error saat menghapus jadibot ${num}:\n\n${e?.message || e}\n\n_Namun data sudah dihapus dari database. Jika session file masih ada, akan otomatis terhapus saat restart._`, m)
+    await conn.reply(m.chat, `Terjadi error saat menghapus jadibot ${num} :\n\n${e?.message || e}\n\n_Namun data sudah dihapus dari database. Jika session file masih ada, akan otomatis terhapus saat restart._`, m)
   }
 }
 

@@ -34,26 +34,24 @@ let handler = async (m, { conn, isMods, senderKey }) => {
 
   if (!rows.length) return m.reply("Tidak ada bot tercatat di database.")
 
-  let txt = `╭─━━━━━━━━━━━━─╮
-│ *📋 DAFTAR JADIBOT* │
-╰─━━━━━━━━━━━━─╯
+  let txt = `*DAFTAR JADIBOT*
 
-Total Bot: *${rows.length}*\n\n`
+*Total Bot :* ${rows.length}\n\n`
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i]
-    txt += `┌─ 🤖 *Bot #${i + 1}*
-│ 👤 Nama: *${r.name}*
-│ 📱 Nomor: ${r.num}
-│ ${r.aktif ? "✅" : "❌"} Status: ${r.aktif ? "*Aktif*" : "*Nonaktif*"}
-│ 👑 Owner: ${r.owner}
-│ ⏰ Uptime: ${r.up}
-│ ⏳ Sisa Waktu: ${r.left}
-│ 📅 Expired: ${r.until}
-└─────────────────\n\n`
+    txt += `*Bot ${i + 1}*
+*Nama :* ${r.name}
+*Nomor :* ${r.num}
+*Status :* ${r.aktif ? "Aktif" : "Nonaktif"}
+*Owner :* ${r.owner}
+*Uptime :* ${r.up}
+*Sisa Waktu :* ${r.left}
+*Expired :* ${r.until}
+\n`
   }
 
-  txt += `_Total: ${rows.length} bot terdaftar_`
+  txt += `_Total : ${rows.length} bot terdaftar_`
 
   m.reply(txt)
 }

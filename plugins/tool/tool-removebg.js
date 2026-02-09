@@ -1,6 +1,5 @@
 import uploadFile from "../../lib/uploadFile.js"
 import { removeBackgroundFromImageUrl } from "remove.bg"
-import { ephemeral } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
@@ -13,13 +12,9 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     let files = await uploadFile(img)
     switch (command) {
       case "removebg": {
-        try {
-          let out = API("lol", "/api/removebg", { img: files }, "apikey")
-          await conn.sendMessage(m.chat, { image: { url: out }, fileName: "removebg.jpg", mimetype: "image/jpeg", caption: "*DONE (≧ω≦)ゞ*" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
-        } catch {
-          let out = await removebg(files, apiKey.getRandom())
-          await conn.sendFile(m.chat, out, "out.png", "*DONE (≧ω≦)ゞ*", m)
-        }
+        let out = await removebg(files, apiKey.getRandom())
+        await conn.sendFile(m.chat, out, "out.png", "*DONE (≧ω≦)ゞ*", m)
+
         break
       }
       case "changebg": {
@@ -27,10 +22,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         await conn.sendFile(m.chat, out, "out.png", "*DONE (≧ω≦)ゞ*", m)
         break
       }
-      default:
     }
-  } catch (e) {
-    throw e
   } finally {
     await conn.loading(m, conn, true)
   }

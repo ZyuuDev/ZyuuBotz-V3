@@ -1,5 +1,6 @@
 import { checkUser } from "../../lib/checkUser.js"
 import fs from "fs"
+import { msToTime, toRupiah } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, senderKey }) => {
   try {
@@ -19,7 +20,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     const jadibotOwner = new Set(
       Object.values(global.db.data.bots?.jadibot || {})
         .filter((v) => v?.owner)
-        .map((v) => normalizeJid(v.owner))
+        .map((v) => normalizeJid(v.owner)),
     )
 
     const isMods = devs.has(quotedKey)
@@ -41,8 +42,8 @@ const handler = async (m, { conn, text, senderKey }) => {
 │ • Umur : ${user.registered ? user.age : ""}
 │ • Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 │ • Verified : ${user?.verif ? "✅" : "❌"}
-│ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"} ${m.isGroup ? `\n│ • Masuk Group : ${userGroup?.joined ? `Pada ${dateTime(userGroup?.joined)}` : "Tidak ada"}` : ""}
-└ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan ${await conn.tagUser(user.pacar)} sejak ${dateTime(user.pacaranTime)}` : "Tidak ada"}
+│ • Bio : ${bio.status?.status ? bio.status?.status : "Tidak Ada Bio"} ${m.isGroup ? `\n│ • Masuk Group : ${userGroup?.joined ? `Pada ${msToTime(userGroup?.joined)}` : "Tidak ada"}` : ""}
+└ • Hubungan : ${user.pacar != "" ? `Berpacaran dengan ${await conn.tagUser(user.pacar)} sejak ${msToTime(user.pacaranTime)}` : "Tidak ada"}
 
 – RPG Info
 
@@ -52,7 +53,7 @@ const handler = async (m, { conn, text, senderKey }) => {
 └ • Bank : ${toRupiah(user.bank)}
 
 🌟 Premium : ${isPrems ? "✅" : "❌"}
-📑 Registered : ${user.registered ? "✅ ( " + dateTime(user.regTime) + " )" : "❌"}
+📑 Registered : ${user.registered ? "✅ ( " + msToTime(user.regTime) + " )" : "❌"}
 `.trim()
 
     await conn.sendFile(m.chat, pp, "profile.jpeg", caption, m)
@@ -64,12 +65,3 @@ handler.help = ["profile"]
 handler.tags = ["xp"]
 handler.command = /^(profile|profil)$/i
 export default handler
-
-function dateTime(timestamp) {
-  const dateReg = new Date(timestamp)
-  const options = { year: "numeric", month: "long", day: "numeric" }
-  const formattedDate = dateReg.toLocaleDateString("id-ID", options)
-  return formattedDate
-}
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

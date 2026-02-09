@@ -1,6 +1,7 @@
 import moment from "moment-timezone"
 import chartImage from "../../lib/chart.js"
 import fs from "fs"
+import { toRupiah, wish, capitalize } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
   let bot = global.db.data.bots
@@ -162,23 +163,6 @@ async function calculateAverage(hargaOld, stockOld, hargaBaru, stockBaru) {
   let totalBiaya = hargaOld * stockOld + hargaBaru * stockBaru
   let totalStock = stockOld + stockBaru
   return totalStock === 0 ? 0 : totalBiaya / totalStock
-}
-
-function toRupiah(number) {
-  return parseInt(number).toLocaleString("id-ID")
-}
-
-function wish() {
-  let time = moment.tz(process.env.TIMEZONE).format("HH")
-  if (time >= 0 && time < 4) return "Selamat Malam"
-  if (time >= 4 && time < 11) return "Selamat Pagi"
-  if (time >= 11 && time < 15) return "Selamat Siang"
-  if (time >= 15 && time < 18) return "Selamat Sore"
-  return "Selamat Malam"
-}
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
 function filterTimestampData(data, range = "all") {

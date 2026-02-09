@@ -1,4 +1,4 @@
-import moment from "moment-timezone"
+import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let user = global.db.data.users
@@ -39,5 +39,3 @@ handler.tags = ["topup"]
 handler.command = /^(topspend(er)?)$/i
 handler.botUtama = true
 export default handler
-
-let toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

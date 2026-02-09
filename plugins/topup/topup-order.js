@@ -1,6 +1,7 @@
 import { getProduk, cekSaldo } from "../../lib/digiflazz.js"
 import crypto from "crypto"
 import fetch from "node-fetch"
+import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let [code, number] = text.split("|")
@@ -16,9 +17,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       try {
         let numbers = number.match(/\d+/g)
         if (numbers.length < 2) return m.reply(`ID Mobile Legends tidak valid!`).then(() => (replyText.input = false))
-        let req = await fetch(global.API("lol", `/api/mobilelegend/${numbers[0]}/${numbers[1]}`, null, "apikey"))
-        let json = await req.json()
-        head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
+        head = `ID : ${number}`
         number = numbers.join("")
       } catch (error) {
         console.error(error)
@@ -26,9 +25,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       }
     } else if (/FREE FIRE/i.test(item.brand)) {
       try {
-        let req = await fetch(global.API("lol", `/api/freefire/${number}`, null, "apikey"))
-        let json = await req.json()
-        head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
+        head = `ID : ${number}`
       } catch (error) {
         console.error(error)
         return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => (replyText.input = false))
@@ -45,9 +42,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       }
     } else if (/Call of Duty MOBILE/i.test(item.brand)) {
       try {
-        let req = await fetch(global.API("lol", `/api/codm/${number}`, null, "apikey"))
-        let json = await req.json()
-        head = json.result == "error" ? `ID : ${number}` : `Nickname : ${json.result}`
+        head = `ID : ${number}`
       } catch (error) {
         console.error(error)
         return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => (replyText.input = false))
@@ -82,10 +77,6 @@ _*Note :* Pastikan ID/Nomor sesuai sebelum melakukan transaksi._
 handler.command = /(order)/i
 handler.botUtama = true
 export default handler
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
 
 function toSHA256(str) {
   return crypto.createHash("sha256").update(str).digest("hex")

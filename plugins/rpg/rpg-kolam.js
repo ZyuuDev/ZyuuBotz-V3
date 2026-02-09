@@ -1,6 +1,8 @@
+import { toRupiah } from "../../lib/func.js"
+
 let handler = async (m, { senderKey, conn }) => {
-let user = global.db.data.users[senderKey]
-let past = `
+  let user = global.db.data.users[senderKey]
+  let past = `
 ╭━━━━「 *BIO* 」   
 ┊ *💌 Name :* ${user.registered ? user.name : conn.getName(senderKey)}
 ┊ *📊 Level :* ${toRupiah(user.level)}
@@ -22,13 +24,11 @@ let past = `
 ╰═┅═━––––––─ׄ✧
 🎏 Total Isi: *${toRupiah(user.kepiting + user.lobster + user.udang + user.cumi + user.gurita + user.buntal + user.dory + user.orca + user.lumba + user.paus + user.hiu)}* Jenis`
   m.reply(past)
-  }
-handler.help = ['kolam']
-handler.tags = ['rpg']
+}
+handler.help = ["kolam"]
+handler.tags = ["rpg"]
 handler.command = /^(kotak(ikan)?|kolam(ikan)?)$/i
 handler.register = true
 handler.group = true
 handler.rpg = true
-export default handler 
-
-const toRupiah = number => parseInt(number).toLocaleString().replace(/,/gi, ".")
+export default handler

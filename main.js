@@ -3,7 +3,6 @@ import "./config.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
 import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran } from "./lib/autoScedule.js"
-import yargs from "yargs"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -15,10 +14,8 @@ import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
 import { ensureScheduler } from "./lib/jadibot.js"
 import { connectJadibot } from "./lib/connectJadibot.js"
-import store from "./lib/store.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
-const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
 
 protoType()
 serialize()
@@ -36,15 +33,13 @@ global.API = (name, path = "/", query = {}, apikeyqueryname) =>
                 [apikeyqueryname]: global.config.APIKeys[name in global.config.APIs ? global.config.APIs[name] : name],
               }
             : {}),
-        })
+        }),
       )
     : "")
 
 global.timestamp = {
   start: new Date(),
 }
-
-global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
 
 let adapter
 const dbUri = global.config?.database ?? ""
@@ -78,7 +73,7 @@ global.loadDatabase = async function loadDatabase() {
           clearInterval(this)
           resolve(global.db.data == null ? global.loadDatabase() : global.db.data)
         }
-      }, 1 * 1000)
+      }, 1 * 1000),
     )
   if (global.db.data !== null) return
   global.db.READ = true
@@ -117,7 +112,7 @@ const connectionOptions = {
       pino().child({
         level: "silent",
         stream: "store",
-      })
+      }),
     ),
   },
   generateHighQualityLinkPreview: true,
@@ -187,57 +182,69 @@ if (!opts["test"]) {
   cron.schedule(
     "0 0 * * *",
     async () => {
-      setTimeout(async () => {
-        await resetAll()
-        await resetCryptoPrice()
-        await resetSahamPrice()
-        await resetVolumeSaham()
-        await resetVolumeCrypto()
-      }, global.config.botKe * 2500 + 20000)
+      setTimeout(
+        async () => {
+          await resetAll()
+          await resetCryptoPrice()
+          await resetSahamPrice()
+          await resetVolumeSaham()
+          await resetVolumeCrypto()
+        },
+        global.config.botKe * 2500 + 20000,
+      )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE }
+    { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
   cron.schedule(
     "0 */5 * * *",
     async () => {
-      setTimeout(async () => {
-        await Backup()
-        if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
-      }, global.config.botKe * 2500 + 15000)
+      setTimeout(
+        async () => {
+          await Backup()
+          if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
+        },
+        global.config.botKe * 2500 + 15000,
+      )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE }
+    { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
   cron.schedule(
     "0 * * * *",
     async () => {
-      setTimeout(async () => {
-        clearTmp()
-        await connectJadibot(false)
-        if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
-      }, global.config.botKe * 2500 + 10000)
+      setTimeout(
+        async () => {
+          clearTmp()
+          await connectJadibot(false)
+          if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
+        },
+        global.config.botKe * 2500 + 10000,
+      )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE }
+    { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
   cron.schedule(
     "*/5 * * * *",
     async () => {
-      setTimeout(async () => {
-        await updateSaham()
-        await newChartCrypto()
-        await newChartSaham()
+      setTimeout(
+        async () => {
+          await updateSaham()
+          await newChartCrypto()
+          await newChartSaham()
 
-        await checkGempa(global.conn)
-        if (global.conns.length > 0) {
-          for (let c of global.conns) {
-            await checkGempa(c)
+          await checkGempa(global.conn)
+          if (global.conns.length > 0) {
+            for (let c of global.conns) {
+              await checkGempa(c)
+            }
           }
-        }
-      }, global.config.botKe * 2500 + 5000)
+        },
+        global.config.botKe * 2500 + 5000,
+      )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE }
+    { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
   cron.schedule(
@@ -271,7 +278,7 @@ if (!opts["test"]) {
 
       await ensureScheduler()
     },
-    { scheduled: true, timezone: process.env.TIMEZONE }
+    { scheduled: true, timezone: process.env.TIMEZONE },
   )
 }
 
@@ -362,7 +369,7 @@ async function _quickTest() {
           p.on("error", (_) => resolve(false))
         }),
       ])
-    })
+    }),
   )
   let [ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find] = test
   let s = (global.support = { ffmpeg, ffprobe, ffmpegWebp, convert, magick, gm, find })

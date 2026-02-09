@@ -1,4 +1,5 @@
 import { listHarga } from "../../lib/digiflazz.js"
+import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let [category, brand, type] = text.split("|")
@@ -41,7 +42,3 @@ handler.tags = ["topup"]
 handler.command = /^(listharga)/i
 handler.botUtama = true
 export default handler
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}

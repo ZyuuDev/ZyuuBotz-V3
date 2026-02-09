@@ -1,5 +1,7 @@
 import fetch from "node-fetch"
-import Jimp from "jimp"
+import { createRequire } from "module"
+const require = createRequire(import.meta.url)
+const Jimp = require("jimp")
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {

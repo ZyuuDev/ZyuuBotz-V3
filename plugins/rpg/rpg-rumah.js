@@ -1,110 +1,120 @@
 import fs from "fs"
-import moment from "moment-timezone"
+import { toRupiah, wish } from "../../lib/func.js"
 import { checkUser } from "../../lib/checkUser.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
-    let user = global.db.data.users
-    let bot = global.db.data.bots
-    let who = m.mentionedJid[0] ? m.mentionedJid[0] : senderKey
+  let user = global.db.data.users
+  let bot = global.db.data.bots
+  let who = m.mentionedJid[0] ? m.mentionedJid[0] : senderKey
 
-    const quotedKey = await checkUser(conn, who)
+  const quotedKey = await checkUser(conn, who)
 
-    let name = user[senderKey].registered ? user[senderKey].name : await conn.getName(senderKey)
-    let hwaifu = JSON.parse(await fs.promises.readFile('./json/hwaifu.json', 'utf-8'))
-    
-    switch (command) {
-        case 'rumah-buy': {
-            let [ kondisi, id ] = text.split("|")
-            if (kondisi && id) {
-                if (kondisi == "bekas") {
-                    let sellRumah = Object.values(bot.sellRumah)
-                    let item = sellRumah.find(v => v.id == id)
-                    if (!item) return m.reply("Rumah tidak ditemukan!")
-                    if (item.seller == senderKey) return m.reply("Tidak bisa membeli rumah sendiri")
-                    if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
-                    if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
-                    m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")} dari user @${item.seller.split("@")[0]}`, false, { mentions: [item.seller] })
-                    user[senderKey].rumah[item.id] = {
-                        id: item.id,
-                        harga: item.harga,
-                    }
-                    user[senderKey].bank -= item.harga
-                    user[item.seller].bank += item.harga
-                    delete user[item.seller].rumah[item.id]
-                    delete bot.sellRumah[item.seller]
-                } else {
-                    let item = bot.rumah.find(v => v.id == id)
-                    if (item.stock == 0) return m.reply("Stock rumah ini telah habis!")
-                    if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
-                    if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
-                    m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")}`)
-                    user[senderKey].rumah[item.id] = {
-                        id: item.id,
-                        harga: item.harga,
-                    }
-                    item.stock -= 1
-                    user[senderKey].bank -= item.harga
-                }
-            } else if (kondisi && !id) {
-                if (kondisi == "bekas") {
-                    let sellRumah = Object.values(bot.sellRumah)
-                    if (sellRumah.length == 0) return m.reply("Tidak ada orang yang menjual rumah Bekas")
-                    let list = sellRumah.map((v, i) => {
-                        let name = user[v.seller].registered ? user[v.seller].name : conn.getName(v.seller)
-                        return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} ( Seller: ${name} ) \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nHarga : ${toRupiah(v.harga)}`]
-                    })
-                    await conn.textList(m.chat, `Terdapat *${sellRumah.length} Rumah* bekas yang sedang dijual`, false, list, m)
-                } else {
-                    let rumah = bot.rumah.filter(v => v.stock > 0)
-                    if (rumah.length == 0) return m.reply("Tidak ada rumah baru yang dijual")
-                    let list = rumah.map((v, i) => {
-                        return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nStock: ${v.stock} \nHarga : ${toRupiah(v.harga)}`]
-                    })
-                    await conn.textList(m.chat, `Terdapat *${rumah.length} Rumah* baru yang sedang dijual`, false, list, m)
-                }
-            } else {
-                await conn.textOptions(m.chat, "Kamu ingin membeli rumah Baru / Bekas", false, [[`${usedPrefix + command} baru|`, "Baru"], [`${usedPrefix + command} bekas|`, "Bekas"]], m)
-            }
-            break
+  let name = user[senderKey].registered ? user[senderKey].name : await conn.getName(senderKey)
+  let hwaifu = JSON.parse(await fs.promises.readFile("./json/hwaifu.json", "utf-8"))
+
+  switch (command) {
+    case "rumah-buy": {
+      let [kondisi, id] = text.split("|")
+      if (kondisi && id) {
+        if (kondisi == "bekas") {
+          let sellRumah = Object.values(bot.sellRumah)
+          let item = sellRumah.find((v) => v.id == id)
+          if (!item) return m.reply("Rumah tidak ditemukan!")
+          if (item.seller == senderKey) return m.reply("Tidak bisa membeli rumah sendiri")
+          if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
+          if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
+          m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")} dari user @${item.seller.split("@")[0]}`, false, { mentions: [item.seller] })
+          user[senderKey].rumah[item.id] = {
+            id: item.id,
+            harga: item.harga,
+          }
+          user[senderKey].bank -= item.harga
+          user[item.seller].bank += item.harga
+          delete user[item.seller].rumah[item.id]
+          delete bot.sellRumah[item.seller]
+        } else {
+          let item = bot.rumah.find((v) => v.id == id)
+          if (item.stock == 0) return m.reply("Stock rumah ini telah habis!")
+          if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
+          if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
+          m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")}`)
+          user[senderKey].rumah[item.id] = {
+            id: item.id,
+            harga: item.harga,
+          }
+          item.stock -= 1
+          user[senderKey].bank -= item.harga
         }
-        case "rumah-sell": {
-            let userRumah = Object.values(user[senderKey].rumah)
-            if (!userRumah.length > 0) return m.reply(`Kamu tidak mempunyai rumah!`)
-            let [id, harga] = text.split("|")
-            if (id && harga) {
-                let item = bot.rumah.find(x => x.id == id)
-                m.reply(`Berhasil menambahkan rumah *${item.nama}* ke daftar tunggu, sekarang tinggal menunggu orang untuk membeli rumah kamu!`)
-                bot.sellRumah[senderKey] = {
-                    seller: senderKey,
-                    harga: parseInt(harga),
-                    id: item.id,
-                    nama: item.nama,
-                    lokasi: item.lokasi,
-                    luasTanah: item.luasTanah,
-                    luasBangunan: item.luasBangunan,
-                    tahunDibangun: item.tahunDibangun,
-                    fasilitasTambahan: item.fasilitasTambahan,
-                }
-            } else if (id && !harga) {
-                let item = bot.rumah.find(x => x.id == id)
-                await conn.textInput(m.chat, `Kamu ingin menjual rumah *${item.nama}* seharga berapa? \n\nSilahkan Reply/Balas pesan ini dengan Harga Rumah yang kamu mau!`, false, `${usedPrefix + command} ${id}|INPUT`, m)
-            } else {
-                let list = userRumah.map((v, i) => {
-                    let item = bot.rumah.find(x => x.id == v.id)
-                    return [`${usedPrefix + command} ${v.id}|`, (i + 1).toString(), `${item.nama} \nLokasi : ${item.lokasi} \nLuas Tanah : ${item.luasTanah} \nLuas Bangunan : ${item.luasBangunan} \nFasilitas : ${item.fasilitasTambahan.join(", ")}`]
-                })
-                await conn.textList(m.chat, `Kamu mempunyai *${userRumah.length} Rumah* pilih mana rumah yang mau kamu jual`, false, list, m)
-            }
-            break
+      } else if (kondisi && !id) {
+        if (kondisi == "bekas") {
+          let sellRumah = Object.values(bot.sellRumah)
+          if (sellRumah.length == 0) return m.reply("Tidak ada orang yang menjual rumah Bekas")
+          let list = sellRumah.map((v, i) => {
+            let name = user[v.seller].registered ? user[v.seller].name : conn.getName(v.seller)
+            return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} ( Seller: ${name} ) \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nHarga : ${toRupiah(v.harga)}`]
+          })
+          await conn.textList(m.chat, `Terdapat *${sellRumah.length} Rumah* bekas yang sedang dijual`, false, list, m)
+        } else {
+          let rumah = bot.rumah.filter((v) => v.stock > 0)
+          if (rumah.length == 0) return m.reply("Tidak ada rumah baru yang dijual")
+          let list = rumah.map((v, i) => {
+            return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nStock: ${v.stock} \nHarga : ${toRupiah(v.harga)}`]
+          })
+          await conn.textList(m.chat, `Terdapat *${rumah.length} Rumah* baru yang sedang dijual`, false, list, m)
         }
-        default: {
-            let userRumah = Object.values(user[quotedKey].rumah)
-            if (!userRumah.length > 0) return m.reply(`${quotedKey == senderKey ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
-            let caption = `
+      } else {
+        await conn.textOptions(
+          m.chat,
+          "Kamu ingin membeli rumah Baru / Bekas",
+          false,
+          [
+            [`${usedPrefix + command} baru|`, "Baru"],
+            [`${usedPrefix + command} bekas|`, "Bekas"],
+          ],
+          m,
+        )
+      }
+      break
+    }
+    case "rumah-sell": {
+      let userRumah = Object.values(user[senderKey].rumah)
+      if (!userRumah.length > 0) return m.reply(`Kamu tidak mempunyai rumah!`)
+      let [id, harga] = text.split("|")
+      if (id && harga) {
+        let item = bot.rumah.find((x) => x.id == id)
+        m.reply(`Berhasil menambahkan rumah *${item.nama}* ke daftar tunggu, sekarang tinggal menunggu orang untuk membeli rumah kamu!`)
+        bot.sellRumah[senderKey] = {
+          seller: senderKey,
+          harga: parseInt(harga),
+          id: item.id,
+          nama: item.nama,
+          lokasi: item.lokasi,
+          luasTanah: item.luasTanah,
+          luasBangunan: item.luasBangunan,
+          tahunDibangun: item.tahunDibangun,
+          fasilitasTambahan: item.fasilitasTambahan,
+        }
+      } else if (id && !harga) {
+        let item = bot.rumah.find((x) => x.id == id)
+        await conn.textInput(m.chat, `Kamu ingin menjual rumah *${item.nama}* seharga berapa? \n\nSilahkan Reply/Balas pesan ini dengan Harga Rumah yang kamu mau!`, false, `${usedPrefix + command} ${id}|INPUT`, m)
+      } else {
+        let list = userRumah.map((v, i) => {
+          let item = bot.rumah.find((x) => x.id == v.id)
+          return [`${usedPrefix + command} ${v.id}|`, (i + 1).toString(), `${item.nama} \nLokasi : ${item.lokasi} \nLuas Tanah : ${item.luasTanah} \nLuas Bangunan : ${item.luasBangunan} \nFasilitas : ${item.fasilitasTambahan.join(", ")}`]
+        })
+        await conn.textList(m.chat, `Kamu mempunyai *${userRumah.length} Rumah* pilih mana rumah yang mau kamu jual`, false, list, m)
+      }
+      break
+    }
+    default: {
+      let userRumah = Object.values(user[quotedKey].rumah)
+      if (!userRumah.length > 0) return m.reply(`${quotedKey == senderKey ? "Kamu" : "Dia"} tidak mempunyai rumah! \n_Gunakan command *${usedPrefix}rumah-buy* untuk membeli rumah_`)
+      let caption = `
 *RUMAH ${quotedKey == senderKey ? "KAMU" : "DIA"}*
 
-${userRumah.map((v, i) => {
-    let item = bot.rumah.find(x => x.id == v.id)
+${userRumah
+  .map((v, i) => {
+    let item = bot.rumah.find((x) => x.id == v.id)
     return `
 *${i + 1}.* ${item.nama}
 Lokasi : ${item.lokasi}
@@ -115,11 +125,12 @@ Fasilitas : ${item.fasilitasTambahan.join(", ")}
 Jenis Sertifikat : ${item.jenisSertifikat}
 Harga Beli : ${toRupiah(v.harga)}
 `.trim()
-}).join("\n\n")}
+  })
+  .join("\n\n")}
 `.trim()
-            await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/rumah.jpg"), global.config.website, m)
-        }
+      await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/rumah.jpg"), global.config.website, m)
     }
+  }
 }
 handler.help = ["rumah", "rumah-buy", "rumah-sell"]
 handler.tags = ["rpg"]
@@ -127,30 +138,3 @@ handler.command = /^(rumah(-buy|-sell)?)$/i
 handler.rpg = true
 handler.group = true
 export default handler
-
-const toRupiah = number => parseInt(number).toLocaleString().replace(/,/g, ".")
-
-function wish() {
-    let wishloc = ''
-    const time = moment.tz('Asia/Jakarta').format('HH')
-    wishloc = ('Hi')
-    if (time >= 0) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 4) {
-        wishloc = ('Selamat Pagi')
-    }
-    if (time >= 11) {
-        wishloc = ('Selamat Siang')
-    }
-    if (time >= 15) {
-        wishloc = ('️Selamat Sore')
-    }
-    if (time >= 18) {
-        wishloc = ('Selamat Malam')
-    }
-    if (time >= 23) {
-        wishloc = ('Selamat Malam')
-    }
-    return wishloc
-}

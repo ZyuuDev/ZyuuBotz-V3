@@ -2,7 +2,7 @@ import { cpus as _cpus, totalmem, freemem } from "os"
 import os from "os"
 import fs from "fs"
 import { performance } from "perf_hooks"
-import { groups, msToDuration } from "../../lib/func.js"
+import { groups, msToDurationv2 } from "../../lib/func.js"
 
 import { sizeFormatter } from "human-readable"
 let format = sizeFormatter({
@@ -22,7 +22,7 @@ let handler = async (m, { conn, isRowner }) => {
       })) * 1000
   }
   let setting = global.db.data.settings[conn.user.jid]
-  let muptime = msToDuration(_muptime)
+  let muptime = msToDurationv2(_muptime)
   let chats = groups(conn)
   let groupsIn = chats.filter((id) => id.endsWith("@g.us"))
   let used = process.memoryUsage()

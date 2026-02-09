@@ -1,4 +1,4 @@
-import moment from "moment-timezone"
+import { timeAgo, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let user = global.db.data.users
@@ -29,7 +29,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 *${i + 1}.* ${v.jid.slice(0, 6)}..
 Type : ${v.type}
 Nominal : Rp ${toRupiah(v.nominal)}
-Transaksi Time : ${getTime(v.time)}
+Transaksi Time : ${timeAgo(v.time)}
 `.trim() + "\n\n"
   }
 
@@ -40,26 +40,3 @@ handler.tags = ["topup"]
 handler.command = /^(historyall)$/i
 handler.botUtama = true
 export default handler
-
-let toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
-
-export function getTime(ms) {
-  let now = parseMs(+new Date() - ms)
-  if (now.days) return `${now.days} days ago`
-  else if (now.hours) return `${now.hours} hours ago`
-  else if (now.minutes) return `${now.minutes} minutes ago`
-  else return `a few seconds ago`
-}
-
-export function parseMs(ms) {
-  if (typeof ms !== "number") throw "Parameter must be filled with number"
-  return {
-    days: Math.trunc(ms / 86400000),
-    hours: Math.trunc(ms / 3600000) % 24,
-    minutes: Math.trunc(ms / 60000) % 60,
-    seconds: Math.trunc(ms / 1000) % 60,
-    milliseconds: Math.trunc(ms) % 1000,
-    microseconds: Math.trunc(ms * 1000) % 1000,
-    nanoseconds: Math.trunc(ms * 1e6) % 1000,
-  }
-}

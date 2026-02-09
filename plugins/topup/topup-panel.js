@@ -1,5 +1,6 @@
 import fs from "fs"
-import { getAdReply } from "../../lib/func.js"
+import { getAdReply, toRupiah } from "../../lib/func.js"
+
 const panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8"))
 
 const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
@@ -39,8 +40,6 @@ handler.tags = ["topup", "main"]
 handler.command = /^(panel)$/i
 handler.botUtama = true
 export default handler
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
 
 const dependencies = ["Node.js v20+", "FFmpeg", "ImageMagick", "Git", "PM2", "NPM", "Yarn", "Puppeteer", "Pyhon3", "PHP7+", "Pm2"]
 

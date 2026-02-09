@@ -1,5 +1,6 @@
 import { createQris } from "../../lib/midtrans.js"
 import moment from "moment-timezone"
+import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   conn.pembayaran = conn.pembayaran || {}
@@ -74,10 +75,6 @@ handler.tags = ["topup"]
 handler.command = /^(deposit)$/i
 handler.botUtama = true
 export default handler
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
 
 function generateRefID() {
   return "ry-" + Math.random().toString(36).substr(2, 9)

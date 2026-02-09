@@ -1,4 +1,5 @@
 import moment from "moment-timezone"
+import { toRupiah, capitalize } from "../../lib/func.js"
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let result = []
@@ -73,14 +74,6 @@ Nominal : Rp.${toRupiah(v.nominal)}
     .join("\n\n")
 
   return caption
-}
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.substr(1)
 }
 
 function countProfit(jumlahAwal) {

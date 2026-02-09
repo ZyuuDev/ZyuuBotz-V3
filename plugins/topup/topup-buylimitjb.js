@@ -1,3 +1,5 @@
+import { toRupiah } from "../../lib/func.js"
+
 const listharga = `
 Harga Topup:
 1JB = Rp 500
@@ -38,19 +40,3 @@ handler.tags = ["topup"]
 handler.command = /^(buylimit(jb|jadibot))$/i
 handler.botUtama = true
 export default handler
-
-const toRupiah = (number) => parseInt(number).toLocaleString("id-ID")
-
-function formatTimestampToWIB(timestamp) {
-  const date = new Date(timestamp)
-  const options = {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: process.env.TIMEZONE,
-    timeZoneName: "short",
-  }
-  return date.toLocaleString("id-ID", options)
-}

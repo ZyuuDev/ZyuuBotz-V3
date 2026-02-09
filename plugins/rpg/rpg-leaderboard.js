@@ -1,6 +1,6 @@
 import fs from "fs"
 import canvafy from "canvafy"
-
+import { toRupiah, capitalize, isNumber } from "../../lib/func.js"
 const leaderboards = ["atm", "level", "exp", "money", "iron", "gold", "diamond", "emerald", "trash", "potion", "wood", "rock", "string", "umpan", "petfood", "common", "uncommon", "mythic", "legendary", "pet", "bank", "chip", "skata", "donasi", "deposit", "garam", "minyak", "gandum", "steak", "ayam_goreng", "ribs", "roti", "udang_goreng", "bacon"]
 
 leaderboards.sort((a, b) => a.localeCompare(b))
@@ -20,7 +20,7 @@ ${leaderboard
   .map((v) =>
     `
 ⮕ ${global.rpg.emoticon(v)} - ${v}
-`.trim()
+`.trim(),
   )
   .join("\n")}
 ––––––––––––––––––––––––
@@ -42,7 +42,7 @@ ${usedPrefix}${command} legendary`.trim()
         tag: user.registered ? user.name : conn.getName(user.jid),
         score: parseInt(user[type]),
       }
-    })
+    }),
   )
   let imageLb = await topRank(type, "https://pomf2.lain.la/f/ff3tkfm.jpg", dataUser)
   let text = `
@@ -79,16 +79,6 @@ function enumGetKey(a) {
   return a.jid
 }
 
-/**
- * Detect Number
- * @param {Number} x
- */
-function isNumber(number) {
-  if (!number) return number
-  number = parseInt(number)
-  return typeof number == "number" && !isNaN(number)
-}
-
 const flaImg = [
   "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=water-logo&script=water-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextColor=%23000&shadowGlowColor=%23000&backgroundColor=%23000&text=",
   "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=crafts-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&text=",
@@ -96,12 +86,6 @@ const flaImg = [
   "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&text=",
   "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&fillColor1Color=%23f2aa4c&fillColor2Color=%23f2aa4c&fillColor3Color=%23f2aa4c&fillColor4Color=%23f2aa4c&fillColor5Color=%23f2aa4c&fillColor6Color=%23f2aa4c&fillColor7Color=%23f2aa4c&fillColor8Color=%23f2aa4c&fillColor9Color=%23f2aa4c&fillColor10Color=%23f2aa4c&fillOutlineColor=%23f2aa4c&fillOutline2Color=%23f2aa4c&backgroundColor=%23101820&text=",
 ]
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.substr(1)
-}
 
 async function topRank(message, image, data) {
   const top = await new canvafy.Top()

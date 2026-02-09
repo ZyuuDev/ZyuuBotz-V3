@@ -1,4 +1,5 @@
 import { listHarga } from "../../lib/digiflazz.js"
+import { toRupiah } from "../../lib/func.js"
 
 let digiUser = process.env.DIGIFLAZZ_USERNAME
 let digiApi = process.env.DIGIFLAZZ_APIKEY
@@ -27,10 +28,6 @@ handler.tags = ["topup"]
 handler.command = /(topup(menu)?)/i
 handler.botUtama = true
 export default handler
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
 
 const filterType = (data, idKey) => {
   const seen = new Set()

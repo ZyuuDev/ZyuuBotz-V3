@@ -1,4 +1,4 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDurationv2 } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, args }) => {
   let user = Object.entries(global.db.data.users)
@@ -9,8 +9,6 @@ let handler = async (m, { senderKey, conn, args }) => {
   let users = global.db.data.users[senderKey]
   let name = "🌟 Premium"
   let premTime = global.db.data.users[senderKey].premiumTime
-  let prem = global.db.data.users[senderKey].premium
-  let waktu = msToDuration(`${premTime - new Date() * 1} `)
   let sortedP = user.map(toNumber("premiumTime")).sort(sort("premiumTime"))
   let len = args[0] && args[0].length > 0 ? Math.min(100, Math.max(parseInt(args[0]), 10)) : Math.min(10, sortedP.length)
   let fkon = { key: { fromMe: false, participant: `${senderKey.split`@`[0]}@s.whatsapp.net`, ...(m.chat ? { remoteJid: "16504228206@s.whatsapp.net" } : {}) }, message: { contactMessage: { displayName: `${name}`, vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;a,;;;\nFN:${name}\nitem1.TEL;waid=${senderKey.split("@")[0]}:${senderKey.split("@")[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD` } } }
@@ -20,7 +18,7 @@ let handler = async (m, { senderKey, conn, args }) => {
 
 ┌✦ *My Premium Time:*
 ┊• *Name:* ${users.registered ? users.name : conn.getName(senderKey)}
-${new Date() - users.premiumTime < 0 ? `${msToDuration(users.premiumTime - new Date() * 1)}` : "┊• *PremiumTime:* Expired 🚫"}
+${new Date() - users.premiumTime < 0 ? `${msToDurationv2(users.premiumTime - Date.now())}` : "┊• *PremiumTime:* Expired 🚫"}
 ┗━═┅═━––––––๑
 
 •·–––––––––––––––––––––·•
@@ -29,7 +27,7 @@ ${sortedP.slice(0, len).map(
 
 ┌✦ ${registered ? name : conn.getName(jid)}
 ┊• wa.me/${jid.split`@`[0]}
-${premiumTime > 0 ? `${msToDuration(premiumTime - new Date() * 1)}` : "┊ *EXPIRED 🚫*"}`,
+${premiumTime > 0 ? `${msToDurationv2(premiumTime - Date.now())}` : "┊ *EXPIRED 🚫*"}`,
 ).join`\n┗━═┅═━––––––๑`}
 ┗━═┅═━––––––๑
 `.trim(),

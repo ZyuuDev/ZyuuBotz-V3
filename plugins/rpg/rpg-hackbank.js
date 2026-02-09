@@ -37,5 +37,3 @@ function getTime(cooldown, date) {
   let timers = msToDuration(_timers)
   return timers
 }
-
-import { msToDuration } from "../../lib/func.js"

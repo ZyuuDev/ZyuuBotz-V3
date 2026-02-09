@@ -1,4 +1,6 @@
-import Jimp from "jimp"
+import { createRequire } from "module"
+const require = createRequire(import.meta.url)
+const Jimp = require("jimp")
 import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { conn }) => {

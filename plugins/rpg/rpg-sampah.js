@@ -1,25 +1,26 @@
+import { toRupiah } from "../../lib/func.js"
+
 const rewards = {
-    exp: 500,
-    money: 20999,
+  exp: 500,
+  money: 20999,
 }
 const cooldown = 2592000000
 let handler = async (m, { senderKey, conn }) => {
-    let user = global.db.data.users[senderKey]
-    if (new Date - user.lastmonthly < cooldown) return m.reply(`You have already claimed this monthly claim, wait for *${((user.lastmonthly + cooldown) - new Date()).toTimeString()}*`)
-    let text = ''
-    for (let reward of Object.keys(rewards)) if (reward in user) {
-        user[reward] += rewards[reward]
-        text += `*+${toRupiah(rewards[reward])}* ${global.rpg.emoticon(reward)}${reward}\n`
+  let user = global.db.data.users[senderKey]
+  if (new Date() - user.lastmonthly < cooldown) return m.reply(`You have already claimed this monthly claim, wait for *${(user.lastmonthly + cooldown - new Date()).toTimeString()}*`)
+  let text = ""
+  for (let reward of Object.keys(rewards))
+    if (reward in user) {
+      user[reward] += rewards[reward]
+      text += `*+${toRupiah(rewards[reward])}* ${global.rpg.emoticon(reward)}${reward}\n`
     }
-    conn.reply(m.chat,'*––––––『 NYAMPAH 』––––––*\n' + text.trim(), null, m)
-    user.lastmonthly = new Date * 1
+  conn.reply(m.chat, "*––––––『 NYAMPAH 』––––––*\n" + text.trim(), null, m)
+  user.lastmonthly = new Date() * 1
 }
-handler.help = ['nyampah']
-handler.tags = ['rpg']
+handler.help = ["nyampah"]
+handler.tags = ["rpg"]
 handler.command = /^(nyampah)$/i
 handler.register = true
 handler.group = true
 handler.rpg = true
 export default handler
-
-const toRupiah = number => parseInt(number).toLocaleString().replace(/,/gi, ".")

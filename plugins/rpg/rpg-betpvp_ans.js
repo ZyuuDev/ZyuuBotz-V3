@@ -1,3 +1,5 @@
+import { toRupiah, capitalize } from "../../lib/func.js"
+
 export async function before(m, { conn, senderKey }) {
   conn.judipvp = conn.judipvp ? conn.judipvp : {}
   let room = Object.values(conn.judipvp).find((room) => room.id.startsWith("judipvp") && room.status && [room.p, room.p2].includes(senderKey))
@@ -61,7 +63,7 @@ export async function before(m, { conn, senderKey }) {
 ${room.win !== "draw" ? `Pemenangnya adalah @${room.win.split("@")[0]} Dan mendapatkan *${toRupiah(room.taruhan * 1)} ${capitalize(room.type)}* ${global.rpg.emoticon(room.type)}` : `Draw Masing Masing Mendapatkan *${toRupiah(room.taruhan)} ${capitalize(room.type)}* ${global.rpg.emoticon(room.type)}`}
 `.trim(),
         m,
-        { contextInfo: { mentionedJid: [room.p, room.p2] } }
+        { contextInfo: { mentionedJid: [room.p, room.p2] } },
       )
       delete conn.judipvp[room.id]
     }
@@ -69,15 +71,3 @@ ${room.win !== "draw" ? `Pemenangnya adalah @${room.win.split("@")[0]} Dan menda
   }
   return !0
 }
-
-const delay = (time) => new Promise((res) => setTimeout(res, time))
-
-function random(arr) {
-  return arr[Math.floor(Math.random() * arr.length)]
-}
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.substr(1)
-}
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

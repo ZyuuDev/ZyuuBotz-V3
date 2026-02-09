@@ -1,4 +1,5 @@
 import { getProduk } from "../../lib/digiflazz.js"
+import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   if (!text) return m.reply(`Masukan Kode Produk \n\nContoh: \n${usedPrefix + command} ML5`)
@@ -20,7 +21,3 @@ Deskripsi : ${item.desc}
 handler.command = /(cekproduk)/i
 handler.botUtama = true
 export default handler
-
-function toRupiah(number) {
-  return new Intl.NumberFormat("id-ID").format(number)
-}
