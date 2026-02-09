@@ -1,158 +1,151 @@
-import { watchFile, unwatchFile } from 'fs'
-import chalk from 'chalk'
-import { fileURLToPath } from 'url'
+import { watchFile, unwatchFile } from "fs"
+import chalk from "chalk"
+import { fileURLToPath } from "url"
+import yargs from "yargs"
+
+global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
 
 global.config = {
-    /*============== INFO LINK ==============*/
-    instagram: '',
-    github: '',
-    group: '',
-    website: '',
-    idch: '',
+  /*============== INFO LINK ==============*/
+  instagram: "",
+  github: "",
+  group: "",
+  website: "",
+  idch: "",
 
-    /*============== PAYMENT ==============*/
-    dana: '',
-    ovo: '',
-    gopay: '',
-    pulsa: '',
-    qris: '',
+  /*============== PAYMENT ==============*/
+  dana: "",
+  ovo: "",
+  gopay: "",
+  pulsa: "",
+  qris: "",
 
-    /*============== STAFF ==============*/
-    owner: [
-        ['62xxx', 'Name', true]
-    ],
+  /*============== STAFF ==============*/
+  owner: [["62xxxxxx", "RyHar", false]],
 
-    /*============= PAIRING =============*/
-    pairingNumber: "62xxx",
-    pairingAuth: true,
+  /*============= PAIRING =============*/
+  pairingNumber: "62xxxxx",
+  pairingAuth: true,
 
-    /*============== API ==============*/
-    APIs: {
-        ryhar: 'https://api.ryhar.my.id'
-    },
+  /*============== API ==============*/
+  APIs: {
+    ryhar: "https://api.ryhar.my.id",
+  },
 
-    APIKeys: {
-        'https://api.ryhar.my.id': ''
-    },
+  APIKeys: {
+    "https://api.ryhar.my.id": "",
+  },
 
-    /*============== TEXT ==============*/
-    watermark: '',
-    author: '',
-    loading: 'Please Wait...',
-    errorMsg: 'Error :)',
+  /*============== TEXT ==============*/
+  watermark: "",
+  author: "",
+  loading: "Please Wait...",
+  errorMsg: "Error :)",
 
-    stickpack: 'Made With',
-    stickauth: '',
+  stickpack: "Made With",
+  stickauth: "",
 
-    /*============== DATABASE ==============*/
-    database: '',
-    mongoDBV2: false,
-    nameDB: '',
+  /*============== DATABASE ==============*/
+  database: "",
+  mongoDBV2: false,
+  nameDB: "",
 
-    /*============== DIGIFLAZZ ==============*/
-    digi: {
-        username: "",
-        apikey: ""
-    },
+  /*============== TAX ==============*/
+  taxRate: 0.05,
+  taxMax: 2000,
 
-    /*============== ORDERKUOTA ==============*/
-    OK: {
-        ID: "",
-        Apikey: ""
-    },
-    
-    /*============== TAX ==============*/
-    taxRate: 0.05,
-    taxMax: 2000,
+  /*============== OTHERS ==============*/
+  botUtama: true,
+  botKe: 0,
 
-    /*============== OTHERS ==============*/
-    botUtama: true,
-    botKe: 0
+  maxjadibot: 5,
 }
+
+global.prefix = /^[°•π÷×¶∆£¢€¥®™+✓_=|~!?@#$%^&.©^]/i
 
 /*============== EMOJI ==============*/
 global.rpg = {
-    emoticon(string) {
-        string = string.toLowerCase()
-        let emot = {
-            level: '📊',
-            limit: '🎫',
-            health: '❤️',
-            exp: '✨',
-            atm: '💳',
-            money: '💰',
-            bank: '🏦',
-            potion: '🥤',
-            diamond: '💎',
-            common: '📦',
-            uncommon: '🛍️',
-            mythic: '🎁',
-            legendary: '🗃️',
-            superior: '💼',
-            pet: '🔖',
-            trash: '🗑',
-            armor: '🥼',
-            sword: '⚔️',
-            pickaxe: '⛏️',
-            fishingrod: '🎣',
-            wood: '🪵',
-            rock: '🪨',
-            string: '🕸️',
-            horse: '🐴',
-            cat: '🐱',
-            dog: '🐶',
-            fox: '🦊',
-            robo: '🤖',
-            petfood: '🍖',
-            iron: '⛓️',
-            gold: '🪙',
-            emerald: '❇️',
-            upgrader: '🧰',
-            bibitanggur: '🌱',
-            bibitjeruk: '🌿',
-            bibitapel: '☘️',
-            bibitmangga: '🍀',
-            bibitpisang: '🌴',
-            anggur: '🍇',
-            jeruk: '🍊',
-            apel: '🍎',
-            mangga: '🥭',
-            pisang: '🍌',
-            botol: '🍾',
-            kardus: '📦',
-            kaleng: '🏮',
-            plastik: '📜',
-            gelas: '🧋',
-            chip: '♋',
-            umpan: '🪱',
-            skata: '🧩',
-            donasi: '💸',
-            steak: '🥩',
-            ayam_goreng: '🍗',
-            ribs: '🍖',
-            roti: '🍞',
-            udang_goreng: '🍤',
-            bacon: '🥓',
-            gandum: '🌾',
-            minyak: '🥃',
-            garam: '🧂',
-            babi: '🐖',
-            ayam: '🐓',
-            sapi: '🐮',
-            udang: '🦐'
-        }
-        if (typeof emot[string] !== 'undefined') {
-            return emot[string]
-        } else {
-            return ''
-        }
+  emoticon(string) {
+    string = string.toLowerCase()
+    let emot = {
+      level: "📊",
+      limit: "🎫",
+      health: "❤️",
+      exp: "✨",
+      atm: "💳",
+      money: "💰",
+      bank: "🏦",
+      potion: "🥤",
+      diamond: "💎",
+      common: "📦",
+      uncommon: "🛍️",
+      mythic: "🎁",
+      legendary: "🗃️",
+      superior: "💼",
+      pet: "🔖",
+      trash: "🗑",
+      armor: "🥼",
+      sword: "⚔️",
+      pickaxe: "⛏️",
+      fishingrod: "🎣",
+      wood: "🪵",
+      rock: "🪨",
+      string: "🕸️",
+      horse: "🐴",
+      cat: "🐱",
+      dog: "🐶",
+      fox: "🦊",
+      robo: "🤖",
+      petfood: "🍖",
+      iron: "⛓️",
+      gold: "🪙",
+      emerald: "❇️",
+      upgrader: "🧰",
+      bibitanggur: "🌱",
+      bibitjeruk: "🌿",
+      bibitapel: "☘️",
+      bibitmangga: "🍀",
+      bibitpisang: "🌴",
+      anggur: "🍇",
+      jeruk: "🍊",
+      apel: "🍎",
+      mangga: "🥭",
+      pisang: "🍌",
+      botol: "🍾",
+      kardus: "📦",
+      kaleng: "🏮",
+      plastik: "📜",
+      gelas: "🧋",
+      chip: "♋",
+      umpan: "🪱",
+      skata: "🧩",
+      donasi: "💸",
+      steak: "🥩",
+      ayam_goreng: "🍗",
+      ribs: "🍖",
+      roti: "🍞",
+      udang_goreng: "🍤",
+      bacon: "🥓",
+      gandum: "🌾",
+      minyak: "🥃",
+      garam: "🧂",
+      babi: "🐖",
+      ayam: "🐓",
+      sapi: "🐮",
+      udang: "🦐",
     }
+    if (typeof emot[string] !== "undefined") {
+      return emot[string]
+    } else {
+      return ""
+    }
+  },
 }
 
 //------ JANGAN DIUBAH -----
 let file = fileURLToPath(import.meta.url)
 watchFile(file, () => {
-    unwatchFile(file)
-    console.log(chalk.redBright("Update 'config.js'"))
-    import(`${file}?update=${Date.now()}`)
+  unwatchFile(file)
+  console.log(chalk.redBright("Update 'config.js'"))
+  import(`${file}?update=${Date.now()}`)
 })
