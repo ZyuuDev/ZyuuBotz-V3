@@ -127,5 +127,5 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 handler.help = ["panel-username", "panel-password", "panel-server", "panel-email"]
 handler.tags = ["tools"]
 handler.command = /^panel(-)?(username|password|server|email)$/i
-
+handler.botUtama = true
 export default handler
