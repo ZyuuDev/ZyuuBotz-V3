@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/func.js"
+import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey }) => {
   const bot = global.db.data.bots
@@ -18,7 +18,7 @@ ${panelku
 
 *Username :* ${v.username}
 *Password :* ${v.password}
-*Expired :* ${msToTime(v.expired - Date.now())}
+*Expired :* ${msToDuration(v.expired - Date.now())}
 `.trim()
   })
   .join("\n\n")}

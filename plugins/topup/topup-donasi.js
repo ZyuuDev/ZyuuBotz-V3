@@ -72,6 +72,7 @@ _*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transak
 handler.help = ["donasi"]
 handler.tags = ["topup"]
 handler.command = /^(donasi)$/i
+handler.botUtama = true
 export default handler
 
 function toRupiah(number) {

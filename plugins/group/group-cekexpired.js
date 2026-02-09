@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/func.js"
+import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   let who
@@ -11,7 +11,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   conn.reply(
     m.chat,
     `*––––––『 EXPIRED 』––––––*
-${msToTime(global.db.data.chats[who].expired - now)}`,
+${msToDuration(global.db.data.chats[who].expired - now)}`,
     m,
   )
 }

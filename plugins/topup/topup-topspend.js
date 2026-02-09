@@ -37,10 +37,7 @@ Total Spend : Rp ${toRupiah(v.total)}
 handler.help = ["topspend"]
 handler.tags = ["topup"]
 handler.command = /^(topspend(er)?)$/i
+handler.botUtama = true
 export default handler
-
-function formattedDate(ms) {
-  return moment(ms).tz("Asia/Jakarta").format("YYYY-MM-DD HH:mm")
-}
 
 let toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

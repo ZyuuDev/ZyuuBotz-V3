@@ -1,4 +1,4 @@
-import { toRupiah, msToTime, capitalize } from "../../lib/func.js"
+import { toRupiah, msToDuration, capitalize } from "../../lib/func.js"
 import fs from "fs"
 
 let panelPrice = []
@@ -51,7 +51,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
 
       if (!data) {
         const timeLeft = chat.expired - Date.now()
-        const expiredText = timeLeft > 0 ? msToTime(timeLeft) : "-"
+        const expiredText = timeLeft > 0 ? msToDuration(timeLeft) : "-"
 
         const list = sewaPrice.map((v, i) => {
           return [`${usedPrefix}${command} sewa|${v.index}`, (i + 1).toString(), `Perpanjang Sewa ${v.durasi} Hari\nRp ${toRupiah(v.price)}`]
@@ -91,7 +91,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
 
       if (!data) {
         const timeLeft = user.premiumTime - Date.now()
-        const expiredText = timeLeft > 0 ? msToTime(timeLeft) : "EXPIRED"
+        const expiredText = timeLeft > 0 ? msToDuration(timeLeft) : "EXPIRED"
 
         const list = premiumPrice.map((v, i) => {
           return [`${usedPrefix}${command} premium|${v.index}`, (i + 1).toString(), `Perpanjang Premium ${v.durasi} Hari\nRp ${toRupiah(v.price)}`]
@@ -248,7 +248,7 @@ ${isExpired ? `Bot sebelumnya sudah expired.\nGunakan:\n${usedPrefix}reconnect $
 
         const list = panelku.map((v, i) => {
           const panel = panelPrice.find((p) => p.title === v.serverName)
-          return [`${usedPrefix}${command} panel|${v.id}`, (i + 1).toString(), `Perpanjang ${v.username} - ${v.serverName} \nHarga: Rp ${toRupiah(panel.price)}\nExpired: ${msToTime(v.expired - Date.now())}`]
+          return [`${usedPrefix}${command} panel|${v.id}`, (i + 1).toString(), `Perpanjang ${v.username} - ${v.serverName} \nHarga: Rp ${toRupiah(panel.price)}\nExpired: ${msToDuration(v.expired - Date.now())}`]
         })
         return conn.textList(m.chat, "Silakan pilih perpanjangan.", false, list, m)
       }
@@ -267,7 +267,7 @@ ${isExpired ? `Bot sebelumnya sudah expired.\nGunakan:\n${usedPrefix}reconnect $
 handler.help = ["perpanjang"]
 handler.tags = ["topup", "main"]
 handler.command = /^(perpanjang|renew|extend)$/i
-
+handler.botUtama = true
 export default handler
 
 const perpanjangan = ["sewa", "premium", "jadibot", "panel"]

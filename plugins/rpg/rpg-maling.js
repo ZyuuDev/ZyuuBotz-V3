@@ -1,11 +1,11 @@
-import { msToTime, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah } from "../../lib/func.js"
 
 const timeout = 604800000
 
 let handler = async (m, { senderKey, conn, usedPrefix, text }) => {
   let user = db.data.users[senderKey]
   let time = user.lastmaling + 604800000
-  if (new Date() - user.lastmaling < 604800000) return m.reply(`📮Anda sudah merampok bank\nTunggu selama ⏲️ ${msToTime(time - new Date())} lagi`)
+  if (new Date() - user.lastmaling < 604800000) return m.reply(`📮Anda sudah merampok bank\nTunggu selama ⏲️ ${msToDuration(time - new Date())} lagi`)
   let money = `${Math.floor(Math.random() * 30000)}`.trim()
   let exp = `${Math.floor(Math.random() * 999)}`.trim()
   let kardus = `${Math.floor(Math.random() * 1000)}`.trim()

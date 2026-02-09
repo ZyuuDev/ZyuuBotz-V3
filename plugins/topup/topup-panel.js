@@ -37,7 +37,7 @@ const handler = async (m, { conn, text, usedPrefix, senderKey }) => {
 handler.help = ["panel"]
 handler.tags = ["topup", "main"]
 handler.command = /^(panel)$/i
-
+handler.botUtama = true
 export default handler
 
 const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

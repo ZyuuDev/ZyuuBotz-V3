@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/func.js"
+import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   if (!args[0] || isNaN(args[0])) return m.reply(`Masukkan angka mewakili jumlah hari !\n*Misal : ${usedPrefix + command} 30*`)
@@ -11,7 +11,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   var now = new Date() * 1
   if (now < global.db.data.chats[who].expired) global.db.data.chats[who].expired += jumlahHari
   else global.db.data.chats[who].expired += now + jumlahHari
-  conn.reply(m.chat, `Berhasil menetapkan hari kadaluarsa untuk Grup ini selama ${args[0]} hari.\n\nHitung Mundur : ${msToTime(global.db.data.chats[who].expired - now)}`, m)
+  conn.reply(m.chat, `Berhasil menetapkan hari kadaluarsa untuk Grup ini selama ${args[0]} hari.\n\nHitung Mundur : ${msToDuration(global.db.data.chats[who].expired - now)}`, m)
 }
 handler.help = ["addexpired"]
 handler.tags = ["mods"]

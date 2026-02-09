@@ -36,6 +36,7 @@ let handler = async (m, { senderKey, conn, user, args, usedPrefix, command }) =>
 handler.help = ["buylimitjb"]
 handler.tags = ["topup"]
 handler.command = /^(buylimit(jb|jadibot))$/i
+handler.botUtama = true
 export default handler
 
 const toRupiah = (number) => parseInt(number).toLocaleString("id-ID")

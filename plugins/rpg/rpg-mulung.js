@@ -1,10 +1,10 @@
-import { msToTime, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
   let time = user.lastmulung + 1800000
 
-  if (new Date() - user.lastmulung < 1800000) return m.reply(`Anda sudah lelah untuk mulung\nTunggu selama ${msToTime(time - new Date())} lagi`)
+  if (new Date() - user.lastmulung < 1800000) return m.reply(`Anda sudah lelah untuk mulung\nTunggu selama ${msToDuration(time - new Date())} lagi`)
 
   let botol = Math.floor(Math.random() * 1000)
   let kaleng = Math.floor(Math.random() * 1000)

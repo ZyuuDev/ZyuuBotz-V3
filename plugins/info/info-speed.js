@@ -2,7 +2,7 @@ import { cpus as _cpus, totalmem, freemem } from "os"
 import os from "os"
 import fs from "fs"
 import { performance } from "perf_hooks"
-import { groups } from "../../lib/func.js"
+import { groups, msToDuration } from "../../lib/func.js"
 
 import { sizeFormatter } from "human-readable"
 let format = sizeFormatter({
@@ -22,7 +22,7 @@ let handler = async (m, { conn, isRowner }) => {
       })) * 1000
   }
   let setting = global.db.data.settings[conn.user.jid]
-  let muptime = clockString(_muptime)
+  let muptime = msToDuration(_muptime)
   let chats = groups(conn)
   let groupsIn = chats.filter((id) => id.endsWith("@g.us"))
   let used = process.memoryUsage()
@@ -51,7 +51,7 @@ let handler = async (m, { conn, isRowner }) => {
         idle: 0,
         irq: 0,
       },
-    }
+    },
   )
 
   let old = performance.now()
@@ -104,7 +104,7 @@ ${cpus
     (cpu, i) =>
       `${i + 1}. ${cpu.model.trim()} (${cpu.speed} MHZ)\n${Object.keys(cpu.times)
         .map((type) => `- *${(type + "*").padEnd(6)}: ${((100 * cpu.times[type]) / cpu.total).toFixed(2)}%`)
-        .join("\n")}`
+        .join("\n")}`,
   )
   .join("\n\n")}`
     : ""
@@ -124,22 +124,13 @@ ${cpus
         },
       },
     },
-    {}
+    {},
   )
 }
 handler.help = ["ping", "speed"]
 handler.tags = ["info", "tools"]
-
 handler.command = /^(ping|speed|info)$/i
 export default handler
 
 const more = String.fromCharCode(8206)
 const readMore = more.repeat(4001)
-
-function clockString(ms) {
-  let d = isNaN(ms) ? "--" : Math.floor(ms / 86400000)
-  let h = isNaN(ms) ? "--" : Math.floor(ms / 3600000) % 24
-  let m = isNaN(ms) ? "--" : Math.floor(ms / 60000) % 60
-  let s = isNaN(ms) ? "--" : Math.floor(ms / 1000) % 60
-  return [d, " *Days ☀️*\n ", h, " *Hours 🕐*\n ", m, " *Minute ⏰*\n ", s, " *Second ⏱️* "].map((v) => v.toString().padStart(2, 0)).join("")
-}

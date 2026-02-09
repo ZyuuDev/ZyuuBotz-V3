@@ -1,6 +1,6 @@
 import Panel from "../../lib/panel.js"
 import fs from "fs"
-import { toRupiah, msToTime, capitalize } from "../../lib/func.js"
+import { toRupiah, msToDuration, capitalize } from "../../lib/func.js"
 
 let panelPrice = []
 try {
@@ -35,7 +35,7 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
     const list = panelku.map((v, i) => {
       const panel = panelPrice.find((p) => p.title === v.serverName)
       const price = panel ? toRupiah(panel.price) : "-"
-      return [`${usedPrefix + command} ${data}|${v.id}`, (i + 1).toString(), `Username: ${v.username} - ${v.serverName} \nHarga: Rp ${price}\nExpired: ${msToTime(v.expired - Date.now())}`]
+      return [`${usedPrefix + command} ${data}|${v.id}`, (i + 1).toString(), `Username: ${v.username} - ${v.serverName} \nHarga: Rp ${price}\nExpired: ${msToDuration(v.expired - Date.now())}`]
     })
     return conn.textList(m.chat, "Silakan pilih panel yang ingin di edit.", false, list, m)
   }

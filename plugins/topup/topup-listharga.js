@@ -39,6 +39,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 handler.help = ["listharga"]
 handler.tags = ["topup"]
 handler.command = /^(listharga)/i
+handler.botUtama = true
 export default handler
 
 function toRupiah(number) {

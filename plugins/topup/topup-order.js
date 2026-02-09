@@ -80,6 +80,7 @@ _*Note :* Pastikan ID/Nomor sesuai sebelum melakukan transaksi._
 }
 
 handler.command = /(order)/i
+handler.botUtama = true
 export default handler
 
 function toRupiah(number) {

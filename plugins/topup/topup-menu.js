@@ -25,6 +25,7 @@ _Silahkan Pilih Produk Dibawah Ini, Tersedia Berbagai Macam Kebutuhan Dan Yang P
 handler.help = ["topup"]
 handler.tags = ["topup"]
 handler.command = /(topup(menu)?)/i
+handler.botUtama = true
 export default handler
 
 function toRupiah(number) {

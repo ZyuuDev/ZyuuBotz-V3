@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/func.js"
+import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, groupMetadata }) => {
   var lama = 86400000 * 7
@@ -32,7 +32,7 @@ let handler = async (m, { conn, text, groupMetadata }) => {
     }
   }
   if (total == 0) return conn.reply(m.chat, `*Tidak Ada Sider Di Grup Ini*`, m)
-  conn.reply(m.chat, `*${total}/${sum}* Anggota Grup *${await conn.getName(m.chat)}* Adalah Sider Dengan Alasan :\n*1.* Tidak Aktif Selama Lebih Dari 7 Hari\n*2.* Bergabung Tetapi Tidak Pernah Nimbrung\n\n“${pesan}”\n\n*LIST SIDER :*\n${sider.map((v) => "  ○ @" + v.replace(/@.+/, "" + typeof global.db.data.users[v] == "undefined" ? " Sider " : " Off " + msToTime(milliseconds * 1 - global.db.data.users[v].lastseen))).join("\n")}`, m, {
+  conn.reply(m.chat, `*${total}/${sum}* Anggota Grup *${await conn.getName(m.chat)}* Adalah Sider Dengan Alasan :\n*1.* Tidak Aktif Selama Lebih Dari 7 Hari\n*2.* Bergabung Tetapi Tidak Pernah Nimbrung\n\n“${pesan}”\n\n*LIST SIDER :*\n${sider.map((v) => "  ○ @" + v.replace(/@.+/, "" + typeof global.db.data.users[v] == "undefined" ? " Sider " : " Off " + msToDuration(milliseconds * 1 - global.db.data.users[v].lastseen))).join("\n")}`, m, {
     contextInfo: {
       mentionedJid: sider,
     },

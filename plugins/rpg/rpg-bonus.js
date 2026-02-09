@@ -1,10 +1,10 @@
-import { msToTime, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
   let time = user.lastbonus + 86400000
 
-  if (new Date() - user.lastbonus < 86400000) return m.reply(`Kamu Sudah Ambil Bonus Hari Ini\nTunggu selama ${msToTime(time - new Date())} lagi`)
+  if (new Date() - user.lastbonus < 86400000) return m.reply(`Kamu Sudah Ambil Bonus Hari Ini\nTunggu selama ${msToDuration(time - new Date())} lagi`)
 
   let money = Math.floor(Math.random() * 50000000)
   user.money += money * 1

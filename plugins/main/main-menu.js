@@ -4,7 +4,7 @@ import { join } from "path"
 import { xpRange } from "../../lib/levelling.js"
 import moment from "moment-timezone"
 import fs from "fs"
-import { getAdReply } from "../../lib/func.js"
+import { getAdReply, msToDuration, capitalize, toRupiah, wish } from "../../lib/func.js"
 
 const defaultMenu = {
   before: `
@@ -250,8 +250,8 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
       commandToday += global.db.data.users[number].command
     }
     let totalf = Object.values(plugins).filter((v) => v.help && v.tags).length
-    let muptime = clockString(_muptime)
-    let uptime = clockString(_uptime)
+    let muptime = msToDuration(_muptime)
+    let uptime = msToDuration(_uptime)
     let totalreg = Object.keys(global.db.data.users).length
     let rtotalreg = Object.values(global.db.data.users).filter((user) => user.registered == true).length
     let listRate = Object.values(global.db.data.bots.rating).map((v) => v.rate)
@@ -375,44 +375,6 @@ export default handler
 
 const more = String.fromCharCode(8206)
 const readMore = more.repeat(4001)
-
-function wish() {
-  let wishloc = ""
-  const time = moment.tz(process.env.TIMEZONE).format("HH")
-  wishloc = "Hi"
-  if (time >= 0) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 4) {
-    wishloc = "Selamat Pagi"
-  }
-  if (time >= 11) {
-    wishloc = "Selamat Siang"
-  }
-  if (time >= 15) {
-    wishloc = "️Selamat Sore"
-  }
-  if (time >= 18) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 23) {
-    wishloc = "Selamat Malam"
-  }
-  return wishloc
-}
-
-function clockString(ms) {
-  let h = isNaN(ms) ? "--" : Math.floor(ms / 3600000)
-  let m = isNaN(ms) ? "--" : Math.floor(ms / 60000) % 60
-  let s = isNaN(ms) ? "--" : Math.floor(ms / 1000) % 60
-  return [h, m, s].map((v) => v.toString().padStart(2, 0)).join(":")
-}
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.substr(1)
-}
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")
 
 function bytesToMB(bytes) {
   return (bytes / 1048576).toFixed(2)

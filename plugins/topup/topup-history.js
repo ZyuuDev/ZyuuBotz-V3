@@ -25,6 +25,7 @@ Nominal : Rp.${toRupiah(v.nominal)}
 handler.help = ["history"]
 handler.tags = ["topup"]
 handler.command = /^(history)$/i
+handler.botUtama = true
 export default handler
 
 function capitalize(word) {

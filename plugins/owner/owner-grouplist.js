@@ -1,4 +1,4 @@
-import { groups, msToTime, toRupiah } from "../../lib/func.js"
+import { groups, msToDuration, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { conn }) => {
   try {
@@ -21,7 +21,7 @@ let handler = async (m, { conn }) => {
         let groupStatus = isReadOnly ? "Left" : "Joined"
 
         let expiration = global.db?.data?.chats?.[jid]?.expired
-        let expiredText = typeof expiration === "number" && expiration > now ? msToTime(expiration - now) : "*Tidak Diatur Expired Group*"
+        let expiredText = typeof expiration === "number" && expiration > now ? msToDuration(expiration - now) : "*Tidak Diatur Expired Group*"
 
         txt.push(`${groupName}\n${jid} [${groupStatus}]\n${expiredText}\nTotal chat group hari ini: ${toRupiah(chatToday)}\nTotal semua chat: ${toRupiah(chatTotal)}\n\n`)
       } catch (err) {

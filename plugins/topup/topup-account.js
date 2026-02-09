@@ -26,6 +26,7 @@ _Kami berkomitmen untuk menjaga kerahasiaan akun Anda dengan sangat baik dan mem
 handler.help = ["account"]
 handler.tags = ["topup"]
 handler.command = /^(acc(ount)?)$/i
+handler.botUtama = true
 export default handler
 
 const toRupiah = (number) => parseInt(number).toLocaleString("id-ID")

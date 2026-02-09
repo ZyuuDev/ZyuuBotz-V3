@@ -38,6 +38,7 @@ Transaksi Time : ${getTime(v.time)}
 handler.help = ["historyall"]
 handler.tags = ["topup"]
 handler.command = /^(historyall)$/i
+handler.botUtama = true
 export default handler
 
 let toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

@@ -1,6 +1,6 @@
 import moment from "moment-timezone"
 import fs from "fs"
-import { msToTime, wish, toRupiah } from "../../lib/func.js"
+import { msToDuration, wish, toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   let [hari, deposit] = text.split("|")
@@ -26,7 +26,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 ✔️ Success
 📛 *Name:* ${name}
 📆 *Days:* ${hari} days
-📉 *Countdown:* ${msToTime(timers)}
+📉 *Countdown:* ${msToDuration(timers)}
 `.trim(),
     )
     user.deposit -= harga

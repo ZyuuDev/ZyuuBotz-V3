@@ -18,6 +18,7 @@ Deskripsi : ${item.desc}
   await conn.textOptions(m.chat, caption, false, button, m)
 }
 handler.command = /(cekproduk)/i
+handler.botUtama = true
 export default handler
 
 function toRupiah(number) {

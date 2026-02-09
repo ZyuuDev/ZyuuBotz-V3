@@ -2,6 +2,8 @@ import daily from "../rpg/rpg-daily.js"
 import weekly from "../rpg/rpg-weekly.js"
 import monthly from "../rpg/rpg-monthly.js"
 import adventure from "../rpg/rpg-adventure.js"
+import { msToTime, msToDuration, toRupiah } from "../../lib/func.js"
+
 const inventory = {
   others: {
     health: true,
@@ -116,28 +118,20 @@ let handler = async (m, { conn, senderKey, isPrems }) => {
     new Date() - user.premiumTime < 0
       ? `
 ▸ *Expired:*
-${clockString(user.premiumTime - new Date() * 1)}`
+${msToTime(user.premiumTime)}
+▸ *Time Left:*
+${msToDuration(user.premiumTime - Date.now())}
+`
       : ""
   }
 `.trim()
-  conn.adReply(m.chat, caption, "M Y  I N F O", "", flaImg.getRandom() + "MY INFO", global.config.website, m)
+  await conn.adReply(m.chat, caption, "M Y  I N F O", "", flaImg.getRandom() + "MY INFO", global.config.website, m)
 }
 handler.help = ["my"]
 handler.tags = ["xp"]
 handler.command = /^(my)$/i
-
 handler.register = false
 export default handler
-
-function clockString(ms) {
-  let ye = isNaN(ms) ? "--" : Math.floor(ms / 31104000000) % 10
-  let mo = isNaN(ms) ? "--" : Math.floor(ms / 2592000000) % 12
-  let d = isNaN(ms) ? "--" : Math.floor(ms / 86400000) % 30
-  let h = isNaN(ms) ? "--" : Math.floor(ms / 3600000) % 24
-  let m = isNaN(ms) ? "--" : Math.floor(ms / 60000) % 60
-  let s = isNaN(ms) ? "--" : Math.floor(ms / 1000) % 60
-  return [ye, " *years 🗓️*\n", mo, " *month 🌙*\n", d, " *days ☀️*\n", h, " *hours 🕐*\n", m, " *minute ⏰*\n", s, " *second ⏱️*"].map((v) => v.toString().padStart(2, 0)).join("")
-}
 
 const flaImg = [
   "https://flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=water-logo&script=water-logo&fontsize=90&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextColor=%23000&shadowGlowColor=%23000&backgroundColor=%23000&text=",
@@ -146,5 +140,3 @@ const flaImg = [
   "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&text=",
   "https://www6.flamingtext.com/net-fu/proxy_form.cgi?&imageoutput=true&script=sketch-name&doScale=true&scaleWidth=800&scaleHeight=500&fontsize=100&fillTextType=1&fillTextPattern=Warning!&fillColor1Color=%23f2aa4c&fillColor2Color=%23f2aa4c&fillColor3Color=%23f2aa4c&fillColor4Color=%23f2aa4c&fillColor5Color=%23f2aa4c&fillColor6Color=%23f2aa4c&fillColor7Color=%23f2aa4c&fillColor8Color=%23f2aa4c&fillColor9Color=%23f2aa4c&fillColor10Color=%23f2aa4c&fillOutlineColor=%23f2aa4c&fillOutline2Color=%23f2aa4c&backgroundColor=%23101820&text=",
 ]
-
-const toRupiah = (number) => parseInt(number).toLocaleString().replace(/,/g, ".")

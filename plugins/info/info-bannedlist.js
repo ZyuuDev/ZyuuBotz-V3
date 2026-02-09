@@ -1,4 +1,4 @@
-import { msToTime } from "../../lib/func.js"
+import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { jid, conn }) => {
   let chats = Object.entries(global.db.data.chats).filter((chat) => chat[1].isBanned)
@@ -16,7 +16,7 @@ let handler = async (m, { jid, conn }) => {
       let name = conn.getName(jid) || "Unknown"
       let bannedTime = global.db.data.chats[jid].isBannedTime
       let timeRemaining = bannedTime - now
-      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToTime(timeRemaining)
+      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
 
       return `
 │ ${i + 1}. ${name}
@@ -31,7 +31,7 @@ let handler = async (m, { jid, conn }) => {
       let name = conn.getName(jid) || "Unknown"
       let bannedTime = global.db.data.users[jid].bannedTime
       let timeRemaining = bannedTime - now
-      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToTime(timeRemaining)
+      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
 
       return `
 │ ${i + 1}. ${name}
@@ -46,7 +46,7 @@ let handler = async (m, { jid, conn }) => {
       let name = conn.getName(jid) || "Unknown"
       let bannedTime = global.db.data.chats[m.chat].member[jid].bannedTime
       let timeRemaining = bannedTime - now
-      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToTime(timeRemaining)
+      let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
 
       return `
 │ ${i + 1}. ${name}
