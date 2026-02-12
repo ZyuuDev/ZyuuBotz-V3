@@ -210,13 +210,14 @@ if (!opts["test"]) {
     { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
+
+
   cron.schedule(
     "0 * * * *",
     async () => {
       setTimeout(
         async () => {
           clearTmp()
-          await connectJadibot(false)
           if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
         },
         global.config.botKe * 2500 + 10000,
