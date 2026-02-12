@@ -1,6 +1,7 @@
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
 
 const cooldown = 300000
+
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
   let timers = cooldown - (new Date() - user.lastmining)
@@ -9,7 +10,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
   if (new Date() - user.lastmining <= cooldown)
     return m.reply(
       `
-You're already mining!!, please wait *🕐${timers.toTimeString()}*
+You're already mining!!, please wait *🕐${msToDuration(timers)}*
 `.trim(),
     )
   const rewards = reward(user)

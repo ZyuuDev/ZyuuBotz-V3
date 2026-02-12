@@ -1,4 +1,4 @@
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
 
 const rewards = {
   exp: 9999,
@@ -6,14 +6,17 @@ const rewards = {
   potion: 5,
   limit: 5,
 }
+
 const cooldown = 79200000
-let handler = async (m, { senderKey, conn, usedPrefix }) => {
+
+let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
-  if (new Date() - user.lastclaim < cooldown)
+  const timers = cooldown - (Date.now() - user.lastclaim)
+  if (Date.now() - user.lastclaim < cooldown)
     return m.reply(
       `You've already claimed *today rewards*, please wait till cooldown finish.
 
-⏱️ ${(user.lastclaim + cooldown - new Date()).toTimeString()}`.trim(),
+⏱️ ${msToDuration(timers)}`.trim(),
     )
   let text = ""
   for (let reward of Object.keys(rewards)) {
@@ -26,7 +29,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
 
 ${text}`.trim(),
   )
-  user.lastclaim = new Date() * 1
+  user.lastclaim = Date.now()
 }
 handler.help = ["claim"]
 handler.tags = ["xp"]

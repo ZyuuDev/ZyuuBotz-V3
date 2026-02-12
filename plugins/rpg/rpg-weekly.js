@@ -1,4 +1,4 @@
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
 
 const rewards = {
   exp: 15000,
@@ -6,10 +6,13 @@ const rewards = {
   potion: 9,
   limit: 10,
 }
+
 const cooldown = 604800000
+
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
-  if (new Date() - user.lastweekly < cooldown) return m.reply(`You've already claimed *weekly rewards*, please wait till cooldown finish.\n\n${(user.lastweekly + cooldown - new Date()).toTimeString()}`)
+  const timers = cooldown - (new Date() - user.lastweekly)
+  if (Date.now() - user.lastweekly < cooldown) return m.reply(`You've already claimed *weekly rewards*, please wait till cooldown finish.\n\n${msToDuration(timers)}`.trim())
   let text = ""
   for (let reward of Object.keys(rewards)) {
     if (!(reward in user)) continue
@@ -17,7 +20,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
     text += `*+${toRupiah(rewards[reward])}* ${global.rpg.emoticon(reward)}${reward}\n`
   }
   m.reply(text.trim())
-  user.lastweekly = new Date() * 1
+  user.lastweekly = Date.now()
 }
 handler.help = ["weekly"]
 handler.tags = ["rpg"]

@@ -1,5 +1,5 @@
 import { checkUser } from "../../lib/checkUser.js"
-import { delay } from "../../lib/func.js"
+import { delay, msToDuration } from "../../lib/func.js"
 
 export async function before(m, { senderKey, conn, setting }) {
   if (m.fromMe || !m.isGroup) return
@@ -13,7 +13,7 @@ export async function before(m, { senderKey, conn, setting }) {
     await m.reply(
       `
 ${await conn.tagUser(senderKey)} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
-Selama ${(new Date() - user.afk).toTimeString()}
+Selama ${msToDuration(user.afk - Date.now())}
 `.trim(),
       false,
       { mentions: [senderKey] },
@@ -36,7 +36,7 @@ Selama ${(new Date() - user.afk).toTimeString()}
       `
 Jangan tag dia!
 Dia sedang AFK ${users.afkReason ? "dengan alasan " + users.afkReason : "tanpa alasan"}
-Selama ${(new Date() - users.afk).toTimeString()}
+Selama ${msToDuration(users.afk - Date.now())}
 `.trim(),
     )
   }

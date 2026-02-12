@@ -1,6 +1,8 @@
 import fetch from "node-fetch"
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
+
 const cooldown = 300000
+
 let ct = [
   "AF",
   "AX",
@@ -256,6 +258,7 @@ let ct = [
   "ZM",
   "ZW",
 ]
+
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
   try {
     let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
@@ -266,9 +269,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
       return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
     }
     if (new Date() - user.lastadventure <= cooldown) {
-      return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+      return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
     }
-    let rewards = await reward(user)
+    let rewards = reward(user)
     let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
     for (const lost in rewards.lost)
       if (user[lost]) {
@@ -295,9 +298,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
         return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
       }
       if (new Date() - user.lastadventure <= cooldown) {
-        return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+        return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
       }
-      let rewards = await reward(user)
+      let rewards = reward(user)
       let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
       for (const lost in rewards.lost)
         if (user[lost]) {
@@ -324,9 +327,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
           return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
         }
         if (new Date() - user.lastadventure <= cooldown) {
-          return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+          return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
         }
-        let rewards = await reward(user)
+        let rewards = reward(user)
         let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
         for (const lost in rewards.lost)
           if (user[lost]) {
@@ -353,9 +356,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
             return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
           }
           if (new Date() - user.lastadventure <= cooldown) {
-            return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+            return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
           }
-          let rewards = await reward(user)
+          let rewards = reward(user)
           let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
           for (const lost in rewards.lost)
             if (user[lost]) {
@@ -382,9 +385,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
               return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
             }
             if (new Date() - user.lastadventure <= cooldown) {
-              return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+              return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
             }
-            let rewards = await reward(user)
+            let rewards = reward(user)
             let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
             for (const lost in rewards.lost)
               if (user[lost]) {
@@ -411,9 +414,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
                 return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
               }
               if (new Date() - user.lastadventure <= cooldown) {
-                return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+                return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
               }
-              let rewards = await reward(user)
+              let rewards = reward(user)
               let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
               for (const lost in rewards.lost)
                 if (user[lost]) {
@@ -440,9 +443,9 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
                   return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
                 }
                 if (new Date() - user.lastadventure <= cooldown) {
-                  return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${timers.toTimeString()}`)
+                  return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
                 }
-                let rewards = await reward(user)
+                let rewards = reward(user)
                 let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
                 for (const lost in rewards.lost)
                   if (user[lost]) {

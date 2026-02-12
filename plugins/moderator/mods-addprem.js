@@ -1,4 +1,5 @@
 import { checkUser } from "../../lib/checkUser.js"
+import { delay, msToDuration, msToTime } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
   let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : args[0] ? args[0].replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
@@ -19,21 +20,21 @@ let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
   await conn.reply(
     quotedKey,
     `✔️ Success! Kamu Sekarang User Premium!
-📛 *Name:* ${user.name}
-📆 *Days:* ${txt} days
-📉 *Countdown:* ️ ${timers.toTimeString()}`,
-    false
+📛 *Name :* ${user.name}
+📆 *Days :* ${txt} days
+📉 *Countdown :* ️ ${msToDuration(timers)}
+🗓️ *Expired :* ${msToTime(user.premiumTime)}`,
+    false,
   )
   await delay(2000)
   await m.reply(`✔️ Success
-📛 *Name:* ${user.name}
-📆 *Days:* ${txt} days
-📉 *Countdown:* ️ ${timers.toTimeString()}`)
+📛 *Name :* ${user.name}
+📆 *Days :* ${txt} days
+📉 *Countdown :* ️ ${msToDuration(timers)}
+🗓️ *Expired :* ${msToTime(user.premiumTime)}`)
 }
 handler.help = ["addprem"]
 handler.tags = ["mods"]
 handler.command = /^(add(prem|premium))$/i
 handler.mods = true
 export default handler
-
-const delay = (time) => new Promise((res) => setTimeout(res, time))

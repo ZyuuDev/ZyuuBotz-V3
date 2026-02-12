@@ -65,7 +65,7 @@ let handler = async (m, { conn, isRowner }) => {
  ${speed} ms
 
 *ʀ ᴜ ɴ ᴛ ɪ ᴍ ᴇ*
- ${muptime}
+${muptime}
 ${readMore}
 *ᴄ ʜ ᴀ ᴛ s*
 • *${groupsIn.length}* Group Chats

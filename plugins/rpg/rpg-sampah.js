@@ -1,13 +1,16 @@
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
 
 const rewards = {
   exp: 500,
   money: 20999,
 }
+
 const cooldown = 2592000000
+
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
-  if (new Date() - user.lastmonthly < cooldown) return m.reply(`You have already claimed this monthly claim, wait for *${(user.lastmonthly + cooldown - new Date()).toTimeString()}*`)
+  const timers = cooldown - (Date.now() - user.lastmonthly)
+  if (Date.now() - user.lastmonthly < cooldown) return m.reply(`You have already claimed this monthly claim, wait for *${msToDuration(timers)}*`)
   let text = ""
   for (let reward of Object.keys(rewards))
     if (reward in user) {
@@ -15,7 +18,7 @@ let handler = async (m, { senderKey, conn }) => {
       text += `*+${toRupiah(rewards[reward])}* ${global.rpg.emoticon(reward)}${reward}\n`
     }
   conn.reply(m.chat, "*––––––『 NYAMPAH 』––––––*\n" + text.trim(), null, m)
-  user.lastmonthly = new Date() * 1
+  user.lastmonthly = Date.now()
 }
 handler.help = ["nyampah"]
 handler.tags = ["rpg"]

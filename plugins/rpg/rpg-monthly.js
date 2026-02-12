@@ -10,13 +10,15 @@ const rewards = {
 }
 
 const cooldown = 2592000000
+
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
-  if (new Date() - user.lastmonthly < cooldown)
+  const timers = cooldown - (Date.now() - user.lastmonthly)
+  if (Date.now() - user.lastmonthly < cooldown)
     return m.reply(
       `You've already claimed *monthly rewards*, please wait till cooldown finish.
 
-⏱️ ${(user.lastmonthly + cooldown - new Date()).toTimeString()}`.trim(),
+⏱️ ${msToDuration(timers)}`.trim(),
     )
   let text = ""
   for (let reward of Object.keys(rewards))
@@ -28,7 +30,7 @@ let handler = async (m, { senderKey }) => {
     `🔖 Monthly Reward Received :
 ${text}`.trim(),
   )
-  user.lastmonthly = new Date() * 1
+  user.lastmonthly = Date.now()
 }
 handler.help = ["monthly"]
 handler.tags = ["rpg"]
