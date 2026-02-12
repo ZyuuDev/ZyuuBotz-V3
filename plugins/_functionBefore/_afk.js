@@ -13,7 +13,7 @@ export async function before(m, { senderKey, conn, setting }) {
     await m.reply(
       `
 ${await conn.tagUser(senderKey)} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
-Selama ${msToDuration(user.afk - Date.now())}
+Selama ${msToDuration(Date.now() - user.afk)}
 `.trim(),
       false,
       { mentions: [senderKey] },
@@ -36,7 +36,7 @@ Selama ${msToDuration(user.afk - Date.now())}
       `
 Jangan tag dia!
 Dia sedang AFK ${users.afkReason ? "dengan alasan " + users.afkReason : "tanpa alasan"}
-Selama ${msToDuration(users.afk - Date.now())}
+Selama ${msToDuration(Date.now() - users.afk)}
 `.trim(),
     )
   }
