@@ -50,11 +50,11 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
     return conn.reply(m.chat, `Masa aktif jadibot ${num} telah habis.\n\n_Silakan perpanjang terlebih dahulu dengan :_\n*${usedPrefix}perpanjang*`, m)
   }
 
-  // const existingChild = getChildByNumber(num)
+  const existingChild = getChildByNumber(num)
 
-  // if (existingChild?.user?.id) {
-  //   return conn.reply(m.chat, `Bot ${num} sudah terhubung sebagai ${existingChild.user.id}\n\n_Tidak perlu reconnect_`, m)
-  // }
+  if (existingChild?.user?.id) {
+    return conn.reply(m.chat, `Bot ${num} sudah terhubung sebagai ${existingChild.user.id}\n\n_Tidak perlu reconnect_`, m)
+  }
 
   await conn.reply(m.chat, `Menghubungkan ulang sesi ${num}...\nMohon tunggu...`, m)
 
