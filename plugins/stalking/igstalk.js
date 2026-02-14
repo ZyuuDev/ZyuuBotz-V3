@@ -1,0 +1,37 @@
+import { fetchData } from "../../lib/func.js"
+
+let handler = async (m, { conn, command, usedPrefix, text }) => {
+  if (!text) return m.reply(`Masukan username ig!\n\nContoh:\n${usedPrefix + command} ryhar_hr4`)
+
+  try {
+    await conn.loading(m, conn)
+    const { data } = await fetchData(global.API("ryhar", "/stalk/igstory", { username: text }, "apikey"))
+    if (!data) return m.reply("User tidak ditemukan")
+
+    let caption = `*IGSTALK*\n\n`
+
+    caption += `*Username :* ${data.username}\n`
+    caption += `*Fullname :* ${data.fullName}\n`
+    caption += `*Followers :* ${data.followers}\n`
+    caption += `*Following :* ${data.following}\n`
+    caption += `*Post :* ${data.posts}\n\n`
+    caption += `*Bio :* ${data.biography}\n\n`
+
+    caption += `_Berikut adalah *${data.recentPosts.length}* postingan terakhir_`
+
+    const list = data.recentPosts.map((v, i) => {
+      return [`${usedPrefix}ig ${v.link}`, (i + 1).toString(), `Postingan ke ${i + 1}`]
+    })
+
+    await conn.textList(m.chat, caption, data.profilePic, list, m)
+  } finally {
+    await conn.loading(m, conn, true)
+  }
+}
+
+handler.help = ["igstalk"]
+handler.tags = ["stalking"]
+handler.command = /^(ig|instagram)stalk$/i
+handler.limit = true
+
+export default handler
