@@ -22,7 +22,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
           })
 
           const imageBuffer = await conn.getFile(data[0].image)
-          await sharp(imageBuffer).toFormat("jpeg").toFile(filename)
+          await sharp(imageBuffer.data).toFormat("jpeg").toFile(filename)
           await conn.textList(m.chat, `Terdapat *${data.length} Smartphone*`, fs.readFileSync(filename), list, m)
         } finally {
           await conn.loading(m, conn, true)
@@ -53,7 +53,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
           })
 
           const imageBuffer = await conn.getFile(data.image)
-          await sharp(imageBuffer).toFormat("jpeg").toFile(filename)
+          await sharp(imageBuffer.data).toFormat("jpeg").toFile(filename)
           await conn.sendFile(m.chat, fs.readFileSync(filename), null, caption, m)
         } finally {
           await conn.loading(m, conn, true)
