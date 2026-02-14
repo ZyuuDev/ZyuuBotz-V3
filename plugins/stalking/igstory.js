@@ -17,7 +17,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     let caption = `*S T O R Y - I N S T A G R A M*\n\n`
 
     caption += `*Username :* ${data.username}\n`
-    caption += `_${data.username} memiliki ${data.stories} story_`
+    caption += `_${data.username} memiliki ${data.stories.length} story_`
 
     const list = data.stories.map((v, i) => {
       return [`${usedPrefix}igstory-download ${v.url}`, (i + 1).toString(), `Story ke ${i + 1}`]
