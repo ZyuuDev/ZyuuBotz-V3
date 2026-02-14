@@ -1,6 +1,10 @@
 import { fetchData } from "../../lib/func.js"
+import sharp from "sharp"
+import fs from "fs"
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
+  const filename = "./tmp/" + Date.now() + ".jpg"
+
   switch (command) {
     case "spesifikasi":
       {
@@ -17,7 +21,9 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
             return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), `*${v.title}* \nHarga : ${v.price}`]
           })
 
-          await conn.textList(m.chat, `Terdapat *${data.length} Smartphone*`, data[0].image, list, m)
+          const imageBuffer = await conn.getFile(data[0].image)
+          await sharp(imageBuffer).toFormat("jpeg").toFile(filename)
+          await conn.textList(m.chat, `Terdapat *${data.length} Smartphone*`, fs.readFileSync(filename), list, m)
         } finally {
           await conn.loading(m, conn, true)
         }
@@ -46,7 +52,9 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
             caption += `${i + 1}. ${v.name} : ${v.fitur}\n`
           })
 
-          await conn.sendFile(m.chat, data.image, null, caption, m)
+          const imageBuffer = await conn.getFile(data.image)
+          await sharp(imageBuffer).toFormat("jpeg").toFile(filename)
+          await conn.sendFile(m.chat, fs.readFileSync(filename), null, caption, m)
         } finally {
           await conn.loading(m, conn, true)
         }
