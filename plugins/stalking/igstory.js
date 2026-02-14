@@ -19,11 +19,11 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     caption += `*Username :* ${data.username}\n`
     caption += `_${data.username} memiliki ${data.stories} story_`
 
-    const list = data.recentPosts.map((v, i) => {
+    const list = data.stories.map((v, i) => {
       return [`${usedPrefix}igstory-download ${v.url}`, (i + 1).toString(), `Story ke ${i + 1}`]
     })
 
-    if (data.recentPosts.length) {
+    if (data.stories.length) {
       await conn.textList(m.chat, caption, data.profilePic, list, m)
     } else {
       await conn.sendFile(m.chat, data.profilePic, "", caption, m)
