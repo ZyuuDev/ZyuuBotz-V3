@@ -41,7 +41,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
 
           if (!data) return m.reply(`Tidak dapat menemukan Smartphone *${text}* silahkan coba lagi dengan Smartphone yang berbeda`)
 
-          let caption = "S P E S I F I K A S I\n\n"
+          let caption = "*S P E S I F I K A S I*\n\n"
           caption += `*Unggulan :*\n`
           data.unggulan.forEach((v, i) => {
             caption += `${i + 1}. ${v}\n`
