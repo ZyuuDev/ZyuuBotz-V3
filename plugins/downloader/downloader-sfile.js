@@ -1,21 +1,54 @@
-import { sfile } from '../../lib/scrape.js'
+import { fetchData } from "../../lib/func.js"
 
-let handler = async (m, { conn, args, usedPrefix: _p, command: cmd }) => {
-	if (args[0] && args[0].match(/(https:\/\/sfile.mobi\/)/gi)) {
-		let res = await sfile.download(args[0])
-		await m.reply(Object.keys(res).map(v => `*• ${v.capitalize()}:* ${res[v]}`).join('\n') + '\n\n_Sending file..._')
-		await conn.sendFile(m.chat, res.download, res.filename, '', m, false, { mimetype: res.mimetype, asDocument: true })
-	} else if (args[0]) {
-		let query = args.join` `.split`|`[0], page = parseInt(args.join` `.split`|`[1]) || 1,
-			res = await sfile.search(query, page)
-		if (!res.length) return m.reply(`Query "${query}" not found`)
-		res = res.map(v => `*Title:* ${v.title}\n*Size:* ${v.size}\n*Link:* ${v.link}`).join`\n\n`
-		await conn.reply(m.chat, res + `\nPage: ${page}`, m)
-	} else return m.reply(`Masukan Query Atau Link!\n\nContoh:\n${_p + cmd} growtopia\n${_p + cmd} https://sfile.mobi/1BnLYfsHEcO7`)
+let handler = async (m, { conn, command, usedPrefix, text }) => {
+  switch (command) {
+    case "sfile": {
+      if (!text) return m.reply(`Masukan nama aplikasi! \n\nContoh : \n${usedPrefix + command} minecraft`)
+      try {
+        await conn.loading(m, conn)
+
+        const { data } = await fetchData(global.API("ryhar", "/downloader/sfile-search", { query: text }, "apikey"))
+
+        if (!data || data.length == 0) return m.reply("Tidak dapat menemukan aplikasi!")
+
+        const list = data.map((v, i) => {
+          return [`${usedPrefix}sfile-download ${v.link}`, (i + 1).toString(), `${v.title.split("\n")[0].trim()}\nSize: ${v.size}`]
+        })
+
+        await conn.textList(m.chat, `Terdapat *${data.length} Hasil* \nSilahkan pilih salah satu!`, false, list, m)
+      } finally {
+        await conn.loading(m, conn, true)
+      }
+      break
+    }
+    case "sfile-download": {
+      if (!text) return m.reply(`Masukan link aplikasi! \n\nContoh : \n${usedPrefix + command} https://sfile.co/iwZc2u0vXlM`)
+
+      try {
+        await conn.loading(m, conn)
+
+        const { data } = await fetchData(global.API("ryhar", "/downloader/sfile-download", { query: text }, "apikey"))
+
+        if (!data) return m.reply("Tidak dapat menemukan aplikasi!")
+
+        await m.reply(`
+*Filename :* ${data.filename}
+*Mimetype :* ${data.mimetype}
+*Size :* ${data.filesize}
+
+_File sedang di download..._
+				`)
+
+        await conn.sendFile(m.chat, data.download, data.filename, "", m)
+      } finally {
+        await conn.loading(m, conn, true)
+      }
+      break
+    }
+  }
 }
-handler.help = ['sfile']
-handler.tags = ['downloader']
-handler.command = /^(sfile)$/i
+handler.help = ["sfile"]
+handler.tags = ["downloader"]
+handler.command = /^(sfile(-download)?)$/i
 handler.limit = true
 export default handler
-
