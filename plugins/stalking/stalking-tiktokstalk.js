@@ -11,7 +11,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     let caption = `*S T A L K - T I K T O K*\n\n`
 
     caption += `*Username :* ${data.username}\n`
-    caption += `*Verified : * ${data.verified ? "✅" : "❎"}`
+    caption += `*Verified : * ${data.verified ? "✅" : "❎"}\n`
     caption += `*Followers :* ${data.followers}\n`
     caption += `*Following :* ${data.following}\n`
     caption += `*Video :* ${data.videos}\n\n`
