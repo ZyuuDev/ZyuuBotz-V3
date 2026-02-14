@@ -8,7 +8,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     const { data } = await fetchData(global.API("ryhar", "/stalk/instagram", { username: text }, "apikey"))
     if (!data) return m.reply("User tidak ditemukan")
 
-    let caption = `*IGSTALK*\n\n`
+    let caption = `*S T A L K - I N S T A G R A M*\n\n`
 
     caption += `*Username :* ${data.username}\n`
     caption += `*Fullname :* ${data.fullName}\n`
@@ -17,7 +17,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     caption += `*Post :* ${data.posts}\n\n`
     caption += `*Bio :* ${data.biography}\n\n`
 
-    caption += `_Berikut adalah *${data.recentPosts.length}* postingan terakhir_`
+    caption += `_Berikut adalah *${data.recentPosts.length}* postingan terakhir dari ${data.username}_`
 
     const list = data.recentPosts.map((v, i) => {
       return [`${usedPrefix}ig ${v.link}`, (i + 1).toString(), `Postingan ke ${i + 1}`]
