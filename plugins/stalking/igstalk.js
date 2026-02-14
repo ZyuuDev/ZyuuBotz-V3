@@ -5,7 +5,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
 
   try {
     await conn.loading(m, conn)
-    const { data } = await fetchData(global.API("ryhar", "/stalk/igstory", { username: text }, "apikey"))
+    const { data } = await fetchData(global.API("ryhar", "/stalk/instagram", { username: text }, "apikey"))
     if (!data) return m.reply("User tidak ditemukan")
 
     let caption = `*IGSTALK*\n\n`
