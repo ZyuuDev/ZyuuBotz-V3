@@ -18,7 +18,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
           if (!data || data.length == 0) return m.reply(`Tidak dapat menemukan Smartphone *${text}* silahkan coba lagi dengan Smartphone yang berbeda`)
 
           const list = data.map((v, i) => {
-            return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), `*${v.title}* \nHarga : ${v.price}`]
+            return [`${usedPrefix}-detail ${v.link}`, (i + 1).toString(), `*${v.title}* \nHarga : ${v.price}`]
           })
 
           const imageBuffer = await conn.getFile(data[0].image)
