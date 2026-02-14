@@ -27,7 +27,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
       try {
         await conn.loading(m, conn)
 
-        const { data } = await fetchData(global.API("ryhar", "/downloader/sfile-download", { query: text }, "apikey"))
+        const { data } = await fetchData(global.API("ryhar", "/downloader/sfile-download", { url: text }, "apikey"))
 
         if (!data) return m.reply("Tidak dapat menemukan aplikasi!")
 
