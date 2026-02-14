@@ -1,34 +1,61 @@
-import { spesifikasi } from '../../lib/scrape.js'
+import { fetchData } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
-    try {
-        if (!text) return m.reply(`Masukan nama handphone! \n\nContoh : \n${usedPrefix + command} Poco x3 pro`)
-        await conn.loading(m, conn)
-        let name = await spesifikasi.search(text)
-        let setting = global.db.data.settings[conn.user.jid]
-        let { image, unggulan, fitur } = await spesifikasi.detail(name[0].link)
-        let caption = `
-*乂 ${name[0].title} ( ${name[0].harga} )*
+  switch (command) {
+    case "spesifikasi":
+      {
+        if (!text) return m.reply(`Masukan Nama Smartphone!\n\nContoh:\n${usedPrefix + command} Redmi Note 9 Pro`)
 
-_*FITUR UNGGULAN*_
-${unggulan.map(v => {
-    return `• ${v}`
-}).join('\n')}
+        try {
+          await conn.loading(m, conn)
 
-_*SPESIFIKASI LENGKAP*_
-${fitur.map(v => {
-    return `• *${v.name}* : ${v.fitur}`
-    }).join('\n')}
-`.trim()
-    conn.sendMessage(m.chat, { image: { url: image }, fileName: text + '.jpg', mimetype: 'image/jpeg', caption: setting.smlcap ? conn.smlcap(caption): caption }, { quoted: m })
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+          const { data } = await fetchData(global.API("ryhar", "/internet/carisinyal-search", { query: text }, "apikey"))
+
+          if (!data || data.length == 0) return m.reply(`Tidak dapat menemukan Smartphone *${text}* silahkan coba lagi dengan Smartphone yang berbeda`)
+
+          const list = data.map((v, i) => {
+            return [`${usedPrefix + command} ${v.link}`, (i + 1).toString(), `*${v.title}* \nHarga : ${v.price}`]
+          })
+
+          await conn.textList(m.chat, `Terdapat *${data.length} Smartphone*`, data[0].image, list, m)
+        } finally {
+          await conn.loading(m, conn, true)
+        }
+      }
+      break
+
+    case "spesifikasi-detail":
+      {
+        if (!text) return m.reply(`Masukan Link Smartphone!\n\nContoh:\n${usedPrefix + command} https://carisinyal.com/hp/samsung-galaxy-s25/`)
+
+        try {
+          await conn.loading(m, conn)
+
+          const { data } = await fetchData(global.API("ryhar", "/internet/carisinyal-search", { query: text }, "apikey"))
+
+          if (!data) return m.reply(`Tidak dapat menemukan Smartphone *${text}* silahkan coba lagi dengan Smartphone yang berbeda`)
+
+          let caption = "S P E S I F I K A S I\n\n"
+          caption += `*Unggulan :*\n`
+          data.unggulan.forEach((v, i) => {
+            caption += `${i + 1}. ${v}\n`
+          })
+
+          caption += `\n*Fitur :*\n`
+          data.fitur.forEach((v, i) => {
+            caption += `${i + 1}. ${v.name} : ${v.fitur}\n`
+          })
+
+          await conn.sendFile(m.chat, data.image, null, caption, m)
+        } finally {
+          await conn.loading(m, conn, true)
+        }
+      }
+      break
+  }
 }
-handler.help = ['spesifikasi']
-handler.tags = ['internet']
-handler.command = /^spesifikasi$/i
+handler.help = ["spesifikasi"]
+handler.tags = ["internet"]
+handler.command = /^spesifikasi(-detail)?$/i
 
 export default handler
