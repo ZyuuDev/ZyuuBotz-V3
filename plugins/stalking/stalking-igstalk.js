@@ -24,9 +24,9 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     })
 
     if (data.recentPosts.length) {
-      await conn.textList(m.chat, caption, data.profilePic, list, m)
+      await conn.textList(m.chat, caption.trim(), data.profilePic, list, m)
     } else {
-      await conn.sendFile(m.chat, data.profilePic, "", caption, m)
+      await conn.sendFile(m.chat, data.profilePic, "", caption.trim(), m)
     }
   } finally {
     await conn.loading(m, conn, true)

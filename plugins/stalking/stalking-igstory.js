@@ -24,9 +24,9 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     })
 
     if (data.stories.length) {
-      await conn.textList(m.chat, caption, false, list, m)
+      await conn.textList(m.chat, caption.trim(), false, list, m)
     } else {
-      await m.reply(caption)
+      await m.reply(caption.trim())
     }
   } finally {
     await conn.loading(m, conn, true)

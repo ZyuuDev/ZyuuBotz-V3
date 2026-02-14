@@ -15,9 +15,9 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     caption += `*Followers :* ${data.followers}\n`
     caption += `*Following :* ${data.following}\n`
     caption += `*Video :* ${data.videos}\n\n`
-    caption += `*Bio :* ${data.bio}\n\n`
+    caption += `*Bio :* ${data.bio}`
 
-    m.reply(caption)
+    m.reply(caption.trim())
   } finally {
     await conn.loading(m, conn, true)
   }
