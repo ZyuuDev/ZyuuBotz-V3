@@ -23,7 +23,11 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
       return [`${usedPrefix}ig ${v.link}`, (i + 1).toString(), `Postingan ke ${i + 1}`]
     })
 
-    await conn.textList(m.chat, caption, data.profilePic, list, m)
+    if (data.recentPosts.length) {
+      await conn.textList(m.chat, caption, data.profilePic, list, m)
+    } else {
+      await conn.sendFile(m.chat, data.profilePic, "", caption, m)
+    }
   } finally {
     await conn.loading(m, conn, true)
   }
