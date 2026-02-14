@@ -37,7 +37,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
         try {
           await conn.loading(m, conn)
 
-          const { data } = await fetchData(global.API("ryhar", "/internet/carisinyal-search", { query: text }, "apikey"))
+          const { data } = await fetchData(global.API("ryhar", "/internet/carisinyal-detail", { query: text }, "apikey"))
 
           if (!data) return m.reply(`Tidak dapat menemukan Smartphone *${text}* silahkan coba lagi dengan Smartphone yang berbeda`)
 
