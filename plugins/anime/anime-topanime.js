@@ -1,9 +1,11 @@
 import { fetchData } from "../../lib/func.js"
 
 let handler = async (m, { text }) => {
-  if (!text.includes(types)) return m.reply(`Type tidak valid, mohon salah satu dari: ${types.join(", ")}`)
+  if (!types.includes(text)) return m.reply(`Type tidak valid, mohon salah satu dari: ${types.join(", ")}`)
 
   const { data } = await fetchData(global.API("ryhar", "/anime/anime-top", { type: text }, "apikey"))
+
+  if (!data || data.length === 0) return m.reply("Data tidak ditemukan")
 
   let caption = data
     .map((v) => {
