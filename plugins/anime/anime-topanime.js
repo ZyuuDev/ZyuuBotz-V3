@@ -1,17 +1,25 @@
-import { topAnime } from '../../lib/scrape.js'
-let handler = async(m, { conn }) => {
-  let anime = await topAnime()
-  let caption = anime.map(v => {
-    return `
+import { fetchData } from "../../lib/func.js"
+
+let handler = async (m, { text }) => {
+  if (!text.includes(types)) return m.reply(`Type tidak valid, mohon salah satu dari: ${types.join(", ")}`)
+
+  const { data } = await fetchData(global.API("ryhar", "/anime/anime-top", { type: text }, "apikey"))
+
+  let caption = data
+    .map((v) => {
+      return `
 _*${v.rank}. ${v.title}*_
 • Rating : ${v.rating}
 • ${v.info}
 `.trim()
-  }).join('\n\n')
-  m.reply('_*Top Anime Menurut MyAnimeList*_\n\n' + caption)
+    })
+    .join("\n\n")
+  m.reply("_*Top Anime Menurut MyAnimeList*_\n\n" + caption)
 }
-handler.help = ['topanime']
-handler.tags = ['anime']
+handler.help = ["topanime"]
+handler.tags = ["anime"]
 handler.command = /^(topanime)$/i
 
 export default handler
+
+const types = ["upcoming", "tv", "movie", "ova", "ona", "special", "bypopularity", "favorite"]

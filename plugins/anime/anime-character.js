@@ -1,34 +1,34 @@
-import { character } from '../../lib/scrape.js'
+import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     if (!text) return m.reply(`Masukan Nama Character! \n\nContoh : \n${usedPrefix + command} Elaina`)
     await conn.loading(m, conn)
-    const { name, image, detail, voice_actor, animeography, mangaography } = await character(text)
-    const caption = `
-Name : ${name}
 
-${detail.replace('>', '').trim()}
+    const { data } = await fetchData(global.API("ryhar", "/anime/character", { query: text }, "apikey"))
+
+    const caption = `
+Name : ${data.name}
+
+${data.detail.replace(">", "").trim()}
 
 Anime :
-${animeography.map(v => `• ${v.name} ( ${v.status} )`).join('\n')}
+${data.animeography.map((v) => `• ${v.name} ( ${v.status} )`).join("\n")}
 
 Manga :
-${mangaography.map(v => `• ${v.name} ( ${v.status} )`).join('\n')}
+${data.mangaography.map((v) => `• ${v.name} ( ${v.status} )`).join("\n")}
 
 Voice Actor : 
-${voice_actor.map(v => `• ${v.name} ( ${v.origin} )`).join('\n')}
+${data.voice_actor.map((v) => `• ${v.name} ( ${v.origin} )`).join("\n")}
 `.trim()
 
-    await conn.sendFile(m.chat, image, false, caption, m)
-  } catch (e) {
-    throw e
+    await conn.sendFile(m.chat, data.image, false, caption, m)
   } finally {
     await conn.loading(m, conn, true)
   }
 }
-handler.help = ['character']
-handler.tags = ['anime']
+handler.help = ["character"]
+handler.tags = ["anime"]
 handler.command = /^(chara(cter)?)$/i
 handler.limit = true
 
