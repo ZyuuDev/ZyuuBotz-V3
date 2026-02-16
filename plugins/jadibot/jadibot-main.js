@@ -4,7 +4,7 @@ import { DisconnectReason } from "@whiskeysockets/baileys"
 let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMods }) => {
   if (/help/i.test(text)) {
     const caption = `
-*COMMAND*
+*C O M M A N D*
 
 _Menghubungkan Sesi :_ *#jadibot*
 _Menghubungkan Ulang Sesi :_ *#reconnect*
@@ -123,6 +123,15 @@ _Memperpanjang Sesi :_ *#perpanjang*
     const code = await requestCodeWithRetry(child, msisdn, 5)
     const expired = Date.now() + 86400000
     waitingPairAck = true
+
+    // Auto-cleanup listener setelah 3 menit jika tidak ada response
+    const listenerTimeout = setTimeout(() => {
+      if (child?.ev && connectionListener) {
+        try {
+          child.ev.off("connection.update", connectionListener)
+        } catch {}
+      }
+    }, 180_000)
 
     const msg = `*Pairing Code untuk ${canon(msisdn)}*
 
