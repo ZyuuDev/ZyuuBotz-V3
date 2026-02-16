@@ -1,4 +1,4 @@
-import { makeChild, stopChild, restartAfterPair, canon, getChildByNumber } from "../../lib/jadibot.js"
+import { makeChild, stopChild, canon, getChildByNumber } from "../../lib/jadibot.js"
 import { DisconnectReason } from "@whiskeysockets/baileys"
 
 let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) => {
@@ -74,8 +74,6 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
       return
     }
 
-    let waitingPairAck = false
-
     connectionListener = async ({ connection, lastDisconnect }) => {
       if (connection === "close") {
         const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
@@ -88,20 +86,6 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
           if (child?.ev && connectionListener) {
             child.ev.off("connection.update", connectionListener)
           }
-        } else if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
-          waitingPairAck = false
-
-          if (child?.ev && connectionListener) {
-            child.ev.off("connection.update", connectionListener)
-          }
-
-          await restartAfterPair({
-            msisdn: num,
-            m,
-            conn,
-            why: `code ${code || "stream closed"}`,
-            code: code || "stream closed",
-          })
         }
       }
 
@@ -146,3 +130,4 @@ handler.command = /^(reconnect|reconnectbot|reconnectjadibot)$/i
 handler.botUtama = true
 
 export default handler
+

@@ -1,5 +1,4 @@
-import { requestCodeWithRetry, makeChild, restartAfterPair, normalizeMsisdn, canon, getChildByNumber } from "../../lib/jadibot.js"
-import { DisconnectReason } from "@whiskeysockets/baileys"
+import { requestCodeWithRetry, makeChild, normalizeMsisdn, canon, getChildByNumber } from "../../lib/jadibot.js"
 
 let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMods }) => {
   if (/help/i.test(text)) {
@@ -65,7 +64,6 @@ _Memperpanjang Sesi :_ *#perpanjang*
   await conn.reply(m.chat, `Menyiapkan sesi untuk ${msisdn}...\nMohon tunggu...`, m)
 
   let child
-  let connectionListener
 
   try {
     child = await makeChild(msisdn, true, senderKey)
@@ -93,45 +91,9 @@ _Memperpanjang Sesi :_ *#perpanjang*
       }
     }
 
-    let waitingPairAck = false
-
-    connectionListener = async ({ connection, lastDisconnect }) => {
-      if (connection === "close") {
-        const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
-        const isLoggedOut = code === DisconnectReason.loggedOut
-
-        if (!isLoggedOut && (code === 515 || code === 410 || waitingPairAck)) {
-          waitingPairAck = false
-
-          if (child?.ev && connectionListener) {
-            child.ev.off("connection.update", connectionListener)
-          }
-
-          await restartAfterPair({
-            msisdn,
-            m,
-            conn,
-            why: `code ${code || "stream closed"}`,
-            code: code || "stream closed",
-          })
-        }
-      }
-    }
-
-    child.ev.on("connection.update", connectionListener)
-
-    const code = await requestCodeWithRetry(child, msisdn, 5)
+    // requestCodeWithRetry sudah otomatis tunggu koneksi + delay 3 detik
+    const code = await requestCodeWithRetry(child, msisdn, 3)
     const expired = Date.now() + 86400000
-    waitingPairAck = true
-
-    // Auto-cleanup listener setelah 3 menit jika tidak ada response
-    const listenerTimeout = setTimeout(() => {
-      if (child?.ev && connectionListener) {
-        try {
-          child.ev.off("connection.update", connectionListener)
-        } catch {}
-      }
-    }, 180_000)
 
     const msg = `*Pairing Code untuk ${canon(msisdn)}*
 
@@ -147,7 +109,7 @@ Masukkan kode ini di WhatsApp yang ingin dijadikan bot :
 
 *Masa aktif hingga :* ${new Date(expired).toLocaleString("id-ID")}
 
-_Setelah berhasil, bot akan restart otomatis dan mengirim notifikasi_`
+_Setelah berhasil, bot akan otomatis tersambung dan mengirim notifikasi_`
 
     await conn.reply(m.chat, msg, m, false, { smlcap: true, except: [code] })
 
@@ -166,12 +128,6 @@ _Setelah berhasil, bot akan restart otomatis dan mengirim notifikasi_`
       await conn.reply(m.chat, `Berhasil menggunakan 1 limit jadibot\n*Sisa limit :* ${user.limitjb} JB`, m)
     }
   } catch (e) {
-    if (child?.ev && connectionListener) {
-      try {
-        child.ev.off("connection.update", connectionListener)
-      } catch {}
-    }
-
     if (!isExistingBot && bot.jadibot?.[msisdn]) {
       delete bot.jadibot[msisdn]
     }
@@ -189,3 +145,4 @@ handler.command = /^jadibot$/i
 handler.botUtama = true
 
 export default handler
+
