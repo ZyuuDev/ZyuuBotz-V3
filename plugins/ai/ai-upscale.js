@@ -11,7 +11,7 @@ const handler = async (m, { conn }) => {
     const imageBuffer = await q.download()
     const imageUrl = await uploadFile(imageBuffer)
     const result = await fetchData(global.API("ryhar", "/ai/upscale", { url: imageUrl }, "apikey"))
-    await conn.sendFile(m.chat, result.data.upscaled, "", "Ini Dia Kak", m)
+    await conn.sendFile(m.chat, result.data.result_url, "", "Ini Dia Kak", m)
   } finally {
     await conn.loading(m, conn, true)
   }
