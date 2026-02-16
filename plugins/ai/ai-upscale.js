@@ -1,4 +1,3 @@
-import axios from "axios"
 import uploadFile from "../../lib/uploadFile.js"
 import { fetchData } from "../../lib/func.js"
 
@@ -11,8 +10,8 @@ const handler = async (m, { conn }) => {
     await conn.loading(m, conn)
     const imageBuffer = await q.download()
     const imageUrl = await uploadFile(imageBuffer)
-    const result = await fetchData(global.API("ryhar", "/ai/enhance", { url: imageUrl }, "apikey"))
-    await conn.sendFile(m.chat, result.data.result_url, "", "Ini Dia Kak", m)
+    const result = await fetchData(global.API("ryhar", "/ai/upscale", { url: imageUrl }, "apikey"))
+    await conn.sendFile(m.chat, result.data, "", "Ini Dia Kak", m)
   } finally {
     await conn.loading(m, conn, true)
   }
