@@ -461,7 +461,7 @@ export async function handler(chatUpdate) {
           if (!("opentime" in chat)) chat.opentime = ""
           if (!("closetime" in chat)) chat.closetime = ""
           if (!("antiImage" in chat)) chat.antiImage = false
-          if (!("transaksi" in chat)) chat.transaksi = {}
+          if (!("prosesTransaksi" in chat)) chat.prosesTransaksi = {}
 
           if (!("store" in chat)) chat.store = {}
           if (!("member" in chat)) chat.member = {}
@@ -513,7 +513,7 @@ export async function handler(chatUpdate) {
             notifExpired: false,
             antiCustomText: false,
             customText: [],
-            transaksi: {},
+            prosesTransaksi: {},
 
             opentime: "",
             closetime: "",
