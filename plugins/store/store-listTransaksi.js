@@ -8,18 +8,18 @@ let handler = async (m, { conn, text }) => {
   if (transaksiList.length === 0) return m.reply("Tidak ada transaksi di grup ini")
   transaksiList.sort((a, b) => a.waktu - b.waktu).slice((page - 1) * 10, page * 10)
 
-  let caption = `*「 LIST TRANSAKSI 」*\n`
-  caption += `*${page} / ${Math.ceil(transaksiList.length / 10)}*\n\n`
+  let caption = `*「 LIST TRANSAKSI 」*\n\n`
+  caption += `Page *${page} / ${Math.ceil(transaksiList.length / 10)}*\n\n`
   for (let i = 0; i < transaksiList.length; i++) {
     let v = transaksiList[i]
     caption += `*${i + 1}.* ${msToTime(v.waktu)}\n`
     caption += `User : ${await conn.tagUser(v.to)}\n`
     caption += `Status : ${v.status}\n`
-    caption += `Durasi : ${msToDuration(v.waktuSelesai - v.waktu)}\n`
+    caption += `Waktu Selesai : ${v.waktuSelesai ? msToDuration(v.waktuSelesai - v.waktu) : "Belum Selesai"}\n`
     caption += `Catatan : ${v.catatan}\n\n`
   }
 
-  m.reply(caption)
+  m.reply(caption.trim())
 }
 handler.help = ["listtransaksi"]
 handler.tags = ["store"]
