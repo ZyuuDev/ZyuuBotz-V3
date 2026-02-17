@@ -27,7 +27,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
           const connStatus = child?.user?.id ? " (Connected)" : ""
 
           return [`${usedPrefix}${command} ${v}`, (i + 1).toString(), `*Nama :* ${name}\n*Nomor :* ${v}\n*Status :* ${status}${connStatus}\n*Expired :* ${expired}`]
-        })
+        }),
       )
       return await conn.textList(m.chat, `Pilih jadibot yang ingin dimatikan :`, false, list, m)
     } else if (keys.length === 1) {
@@ -83,7 +83,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
 
 _Bot telah dimatikan. Untuk mengaktifkan kembali gunakan :_
 *${usedPrefix}reconnect ${num}*`,
-      m
+      m,
     )
   } catch (e) {
     console.error("Error stopping bot:", e)
@@ -97,7 +97,7 @@ _Bot telah dimatikan. Untuk mengaktifkan kembali gunakan :_
   }
 }
 
-handler.help = ["stopbot [nomor]"]
+handler.help = ["stopbot"]
 handler.tags = ["jadibot"]
 handler.command = /^(stopbot|stopjadibot|matikanbot)$/i
 handler.botUtama = true

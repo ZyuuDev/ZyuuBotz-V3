@@ -5,14 +5,17 @@ let handler = async (m, { conn, text, senderKey }) => {
 
   const number = normalizePhoneID(text)
 
-  const data = await conn.onWhatsApp(number)
+  if (!number) return m.reply("Nomor kamu tidak valid!")
+
+  const jid = number + "@s.whatsapp.net"
+  const lid = m.sender
+
+  const user = global.db.data.users
+
+  const data = await conn.onWhatsApp(jid)
   if (!data?.length || !data[0]?.jid) {
     return conn.reply(m.chat, `Nomor ${number} tidak terdaftar di WhatsApp`, m)
   }
-
-  const user = global.db.data.users
-  const jid = number + "@s.whatsapp.net"
-  const lid = m.sender
 
   if (!user[jid] && user[lid]) {
     user[jid] = { ...user[lid], lid: lid }
@@ -41,13 +44,18 @@ function normalizePhoneID(input) {
 
   let phone = String(input).replace(/\D/g, "")
 
+  if (phone.startsWith("00")) {
+    phone = phone.slice(2)
+  }
+
   if (phone.startsWith("0")) {
     phone = "62" + phone.slice(1)
   } else if (phone.startsWith("8")) {
     phone = "62" + phone
-  } else if (phone.startsWith("620")) {
-    phone = "62" + phone.slice(3)
   }
+
+  if (!phone.startsWith("62")) return null
+  if (phone.length < 11 || phone.length > 14) return null
 
   return phone
 }
