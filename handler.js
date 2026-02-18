@@ -805,7 +805,7 @@ export async function handler(chatUpdate) {
         if (setting.self && !isOwner) return
         if (opts["pconly"] && m.isGroup) return
 
-        if (senderKey.endsWith("@lid")) {
+        if (!/main-setnumber/i.test(name) && senderKey.endsWith("@lid")) {
           this.readAndComposing(m)
           return conn.textInput(m.chat, `Nomor kamu belum ada didatabase, silahkan masukan terlebih dahulu! \n\nSilahkan Reply/Balas pesan ini dengan Nomor WhatsApp kamu!`, false, `!setnumber INPUT`, m)
         }
