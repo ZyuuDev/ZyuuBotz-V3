@@ -10,8 +10,10 @@ export async function before(m, { isAdmin, senderKey, conn, setting }) {
   if (chat.antiBadword && isBadword && m.isGroup) {
     if (!isAdmin) {
       user.warning += 1
+
       await conn.sendMessage(m.chat, { delete: m.key })
       await conn.readAndComposing(m)
+
       if (setting.delay > 0) await delay(setting.delay)
 
       await m.reply(`${user.warning >= 5 ? "*📮 Warning Kamu Sudah Mencapai 5 Maka Kamu Akan Dikick!*" : "*📮 Kata Kata Toxic Terdeteksi*"}
@@ -21,6 +23,7 @@ export async function before(m, { isAdmin, senderKey, conn, setting }) {
 [❗] Jika warning mencapai 5 Kamu akan dikeluarkan dari group
 
 “Barang siapa yang beriman kepada Allah dan Hari Akhir maka hendaklah dia berkata baik atau diam” (HR. al-Bukhari dan Muslim).`)
+
       if (user.warning >= 5) {
         user.warning = 0
         conn.groupParticipantsUpdate(m.chat, [senderKey], "remove")
