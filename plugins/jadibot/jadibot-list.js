@@ -17,7 +17,7 @@ let handler = async (m, { conn, isMods, senderKey }) => {
     const aktif = data.aktif ?? false
 
     const expMs = Number(data.expiredAt || 0)
-    const left = expMs ? msToDuration(expMs) : "∞"
+    const left = expMs ? msToDuration(Date.now() - expMs) : "∞"
     const until = expMs ? msToTime(expMs) : "∞"
 
     const up = data.since ? msToDurationv2(Date.now() - data.since) : "-"
