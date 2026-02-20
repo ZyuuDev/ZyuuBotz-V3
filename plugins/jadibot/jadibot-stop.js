@@ -1,5 +1,5 @@
 import { stopChild, canon, getChildByNumber } from "../../lib/jadibot.js"
-import { msToTime } from "../../lib/time.js"
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) => {
   let num = canon(text || "")
