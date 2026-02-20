@@ -4,34 +4,36 @@ let handler = async (m, { conn, isMods, senderKey }) => {
   const bot = global.db.data.bots
   const store = bot.jadibot || {}
 
-  const rows = []
+  const rows = (
+    await Promise.all(
+      Object.keys(store).map(async (num) => {
+        const data = store[num]
+        if (!data) return null
 
-  for (const num of Object.keys(store)) {
-    const data = store[num]
-    if (!data) continue
+        if (!isMods && data.owner !== senderKey) return null
 
-    if (!isMods && data.owner !== senderKey) continue
+        const name = await conn.getName(num + "@s.whatsapp.net")
+        const owner = await conn.getName(data.owner)
+        const aktif = data.aktif ?? false
 
-    const name = await conn.getName(num + "@s.whatsapp.net")
-    const owner = await conn.getName(data.owner)
-    const aktif = data.aktif ?? false
+        const expMs = Number(data.expiredAt || 0)
+        const left = expMs ? msToDuration(Date.now() - expMs) : "∞"
+        const until = expMs ? msToTime(expMs) : "∞"
 
-    const expMs = Number(data.expiredAt || 0)
-    const left = expMs ? msToDuration(Date.now() - expMs) : "∞"
-    const until = expMs ? msToTime(expMs) : "∞"
+        const up = data.since ? msToDurationv2(Date.now() - data.since) : "-"
 
-    const up = data.since ? msToDurationv2(Date.now() - data.since) : "-"
-
-    rows.push({
-      name,
-      num: "wa.me/" + num,
-      aktif,
-      left,
-      until,
-      up,
-      owner,
-    })
-  }
+        return {
+          name,
+          num: "wa.me/" + num,
+          aktif,
+          left,
+          until,
+          up,
+          owner,
+        }
+      }),
+    )
+  ).filter(Boolean)
 
   if (!rows.length) return m.reply("Tidak ada bot tercatat di database.")
 
