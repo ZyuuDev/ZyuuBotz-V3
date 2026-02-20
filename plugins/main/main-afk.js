@@ -7,7 +7,7 @@ const handler = async (m, { senderKey, text: txt }) => {
   const isGroupLink = linkRegex.test(txt)
   const text = chat?.antiLinkGc && isGroupLink ? "KAMU TERDETEKSI MENGIRIM LINK" : txt
   user.afkReason = text
-  m.reply(`${user.registered ? user.name : await conn.getName(senderKey)} is now AFK
+  m.reply(`${await conn.getName(senderKey)} is now AFK
 
 Reason: ${text ? text : "Tanpa Alasan"}`)
 }

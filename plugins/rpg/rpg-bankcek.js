@@ -20,7 +20,7 @@ let handler = async (m, { senderKey, conn }) => {
 
   const caption = `
 ▧「 *BANK INFO* 」
-│ Name: ${user.registered ? user.name : conn.getName(quotedKey)}
+│ Name: ${await conn.getName(quotedKey)}
 │ Status: ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 │ Registered: ${user.registered ? "Yes" : "No"}
 │ 

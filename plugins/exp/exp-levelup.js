@@ -13,7 +13,7 @@ let handler = async (m, { conn, senderKey }) => {
 Level ${user[senderKey].level} 📊
 *${user[senderKey].exp - min} / ${xp}*
 Kurang *${max - user[senderKey].exp}* lagi! ✨
-`.trim()
+`.trim(),
       )
     }
     await conn.loading(m, conn)
@@ -35,7 +35,7 @@ Kurang *${max - user[senderKey].exp}* lagi! ✨
         })
       let { min, xp, max } = xpRange(user[senderKey].level, 38)
       const pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
-      const name = user[senderKey].registered ? user[senderKey].name : conn.getName(senderKey)
+      const name = await conn.getName(senderKey)
       try {
         let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)
         await conn.sendFile(m.chat, img, "levelup.jpg", str, m)

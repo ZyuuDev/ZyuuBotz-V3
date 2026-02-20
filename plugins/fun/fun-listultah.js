@@ -1,19 +1,16 @@
 let handler = async (m, { conn }) => {
   const ultah = global.db.data.bots.ultah[m.chat] || {}
   const entries = Object.entries(ultah)
+  const chatName = await conn.getName(m.chat)
 
   if (!entries.length) {
-    const chatName = await conn.getName(m.chat)
     return m.reply(`Tidak ada ultah yang ada di ${chatName}`)
   }
 
-  // Fetch all names first to avoid multiple awaits in loop
-  const chatName = await conn.getName(m.chat)
   const userNames = await Promise.all(
     entries.map(async ([v]) => {
-      const user = global.db.data.users[v]
-      return user?.registered ? user.name : await conn.getName(v)
-    })
+      return await conn.getName(v)
+    }),
   )
 
   const data = entries.map(([v, { tanggal, bulan, tahun }], index) => {

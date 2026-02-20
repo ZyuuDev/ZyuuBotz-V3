@@ -7,7 +7,6 @@ const handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} asuna`)
     await conn.loading(m, conn)
     const user = global.db.data.users[senderKey]
-    const name = user.registered ? user.name : await conn.getName(senderKey)
     const hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
 
     const { data } = await fetchData(global.API("ryhar", "/nsfw/nhentai", { query: text }, "apikey"))

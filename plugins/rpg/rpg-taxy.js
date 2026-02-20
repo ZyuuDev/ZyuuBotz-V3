@@ -6,7 +6,7 @@ let handler = async (m, { senderKey, conn }) => {
   let _timers = 3600000 - __timers
   let order = isNaN(user.taxy) ? (user.taxy = 0) : user.taxy
   let timers = msToDuration(_timers)
-  let name = conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let id = senderKey
   let kerja = "taxy"
   conn.misi = conn.misi ? conn.misi : {}

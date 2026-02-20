@@ -16,7 +16,7 @@ let handler = async (m, { conn }) => {
         let chatToday = members.reduce((sum, [, { chat }]) => sum + (chat || 0), 0)
         let chatTotal = members.reduce((sum, [, { chatTotal }]) => sum + (chatTotal || 0), 0)
 
-        let groupName = await conn.getName(jid).catch(() => "Unknown Group")
+        let groupName = await conn.getName(jid)
         let isReadOnly = conn.chats?.[jid]?.metadata?.read_only || false
         let groupStatus = isReadOnly ? "Left" : "Joined"
 

@@ -7,8 +7,7 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
     if (!text) return m.reply(`Masukan Judul Video!\n\nContoh : \n${usedPrefix + command} Hu Tao Amv`)
     await conn.loading(m, conn)
     let user = global.db.data.users[senderKey]
-    let name = user.registered ? user.name : await conn.getName(senderKey)
-    let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
+    let name = await conn.getName(senderKey)
     if (/ttsearch-detail/i.test(command)) {
       text = text.split("|")
       await conn.sendFile(m.chat, text[0], "", text[1], m)

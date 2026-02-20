@@ -4,7 +4,7 @@ let handler = async (m, { senderKey, conn }) => {
   let __timers = new Date() - global.db.data.users[senderKey].lastmisi
   let _timers = 3600000 - __timers
   let timers = msToDuration(_timers)
-  let name = conn.getName(senderKey)
+
   let user = global.db.data.users[senderKey]
   let id = senderKey
   let kerja = "berburu"
@@ -24,7 +24,7 @@ let handler = async (m, { senderKey, conn }) => {
     let hewan11 = Math.floor(Math.random() * 10)
     let hewan12 = Math.floor(Math.random() * 10)
 
-    let hsl = `🕸 *Hasil buruan ${user.registered ? user.name : conn.getName(senderKey)}*
+    let hsl = `🕸 *Hasil buruan ${await conn.getName(senderKey)}*
         ${
           hewan1
             ? `

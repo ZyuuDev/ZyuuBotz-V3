@@ -1,7 +1,7 @@
 import OpenAI from "openai"
 import fs from "fs"
 import { checkUser } from "../../lib/checkUser.js"
-import { delay } from "../../lib/func.js"
+import { delay, msToTime } from "../../lib/func.js"
 
 const openai = new OpenAI({
   apiKey: process.env.NVIDIA_APIKEY,
@@ -30,7 +30,7 @@ export async function before(m, { conn, senderKey, setting }) {
 
     const infoChat = `
 Info :
-Time : ${new Date().toLocaleString("id-ID", { timeZone: process.env.TIMEZONE, hour12: false })}
+Time : ${msToTime(Date.now())}}
 Quoted User : ${quoted ? quoted : "No"}
 Quoted Text : ${m.quoted ? m.quoted.text : "No"}
 Is Group : ${m.isGroup ? "Yes" : "No"}

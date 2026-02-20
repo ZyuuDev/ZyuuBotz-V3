@@ -4,7 +4,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let __timers = new Date() - global.db.data.users[senderKey].lastmisi
   let _timers = 3600000 - __timers
   let timers = msToDuration(_timers)
-  let name = conn.getName(senderKey)
+
   let user = global.db.data.users[senderKey]
   let id = senderKey
   let kerja = "memancing"

@@ -1,4 +1,4 @@
-import { toRupiah, msToDuration, capitalize } from "../../lib/func.js"
+import { toRupiah, msToDuration, capitalize, msToTime } from "../../lib/func.js"
 import fs from "fs"
 
 let panelPrice = []
@@ -143,7 +143,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
             keys.map(async (v, i) => {
               const name = await conn.getName(v + "@s.whatsapp.net")
               const status = jadibot[v].aktif ? "Aktif" : "Tidak Aktif"
-              const expired = jadibot[v].expiredAt ? new Date(jadibot[v].expiredAt).toLocaleString("id-ID") : "Tidak terbatas"
+              const expired = jadibot[v].expiredAt ? msToTime(jadibot[v].expiredAt) : "Tidak terbatas"
               const isExpired = jadibot[v].expiredAt && Date.now() >= jadibot[v].expiredAt
               const expiredTag = isExpired ? " (Expired)" : ""
 
@@ -184,8 +184,8 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
 
         const newExpiry = !currentExpiry || isExpired ? now + days * 86400000 : currentExpiry + days * 86400000
 
-        const oldExpDate = currentExpiry ? new Date(currentExpiry).toLocaleString("id-ID") : "Belum diset"
-        const newExpDate = new Date(newExpiry).toLocaleString("id-ID")
+        const oldExpDate = currentExpiry ? msToTime(currentExpiry) : "Belum diset"
+        const newExpDate = msToTime(newExpiry)
 
         user.limitjb -= days
         jadibot[number].expiredAt = newExpiry

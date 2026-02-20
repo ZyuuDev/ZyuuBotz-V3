@@ -5,15 +5,15 @@ import { msToDuration, wish, toRupiah } from "../../lib/func.js"
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   let [hari, deposit] = text.split("|")
   let user = global.db.data.users[senderKey]
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   if (hari && deposit) {
     hari = Number(hari)
     let harga = Number(deposit)
     let refID = generateRefID()
 
     if (user.deposit < harga) return m.reply(`Saldo Deposit kamu tidak mencukupi untuk membeli ini! \nSilahkan deposit dahulu menggunakan command *${usedPrefix}deposit*`)
-    let caption = await getCaption("Sukses", refID, `Premium ${hari} Hari`, harga, "")
-    let image = await imageTransaksi("Sukses")
+    let caption = getCaption("Sukses", refID, `Premium ${hari} Hari`, harga, "")
+    let image = imageTransaksi("Sukses")
     await conn.adReply(m.chat, caption, `Halo ${name}, ${wish()}`, global.config.watermark, image, global.config.website, m)
     let jumlahHari = 86400000 * hari
     let now = Date.now()

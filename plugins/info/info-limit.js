@@ -21,12 +21,12 @@ let handler = async (m, { conn, senderKey }) => {
 
   m.reply(
     `
-❏ Username : ${user.registered ? user.name : await conn.getName(quotedKey)}
+❏ Username : ${await conn.getName(quotedKey)}
 ▧ Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 999 ? "Elite User" : "Free User"}
 ▧ Limit : ${isPrems ? "Unlimited" : user.limit} / 1000
 
 ▧ Total Command : ${user.command + user.commandTotal}
-`.trim()
+`.trim(),
   )
 }
 handler.help = ["limit"]

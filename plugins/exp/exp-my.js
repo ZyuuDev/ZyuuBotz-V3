@@ -98,7 +98,7 @@ const inventory = {
 let handler = async (m, { conn, senderKey, isPrems }) => {
   let user = global.db.data.users[senderKey]
 
-  const caption = `*🧑🏻‍🏫 name:* ${user.registered ? user.name : await conn.getName()}
+  const caption = `*🧑🏻‍🏫 name:* ${await conn.getName(senderKey)}
 *▸ Exp:* ${toRupiah(user.exp)}
 *▸ Level:* ${toRupiah(user.level)}
 *▸ Role:* ${user.role}

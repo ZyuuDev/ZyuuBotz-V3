@@ -94,7 +94,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
     .join("\n")
     .trim()
   let listCrate = Object.fromEntries(Object.entries(rewards).filter(([v]) => v && v in user))
-  let info = `🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(senderKey)}*
+  let info = `🧑🏻‍🏫 user: *${await conn.getName(senderKey)}*
 
 🔖 Crate List :
 ${Object.keys(tfinventory.tfcrates)

@@ -218,7 +218,7 @@ let handler = async (m, { senderKey, conn }) => {
     .join("\n")
     .trim()
   let caption = `
-🧑🏻‍🏫 user: *${user.registered ? user.name : conn.getName(quotedKey)}* ${
+🧑🏻‍🏫 user: *${await conn.getName(quotedKey)}* ${
     user.level
       ? `
 ➠ ${global.rpg.emoticon("level")} level: ${toRupiah(user.level)}`

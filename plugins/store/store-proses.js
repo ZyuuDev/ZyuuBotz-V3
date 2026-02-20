@@ -10,7 +10,7 @@ let handler = async (m, { conn, senderKey, text }) => {
 
   const chat = global.db.data.chats[m.chat]
 
-  if (chat.prosesTransaksi[id]) return m.reply(`User ${conn.tagUser(id)} Sedang Dalam Proses Transaksi`)
+  if (chat.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(id)} Sedang Dalam Proses Transaksi`)
 
   chat.prosesTransaksi[id] = {
     status: "proses",

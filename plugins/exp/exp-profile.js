@@ -34,7 +34,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     const pp = await conn.profilePictureUrl(quotedKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
     const bio = await conn.fetchStatus(quotedKey).catch((_) => "Tidak Ada Bio")
 
-    const name = user.registered ? user.name : await conn.getName(quotedKey)
+    const name = await conn.getName(quotedKey)
     const caption = `
 – User Info
 

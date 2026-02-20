@@ -3,7 +3,7 @@ import { toRupiah, capitalize } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
-  let name = user.registered ? user.name : await conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   const history = user.historyTrx.sort((a, b) => a.time - b.time)
   let caption = `
 Nama : ${name}

@@ -29,16 +29,16 @@ let handler = async (m, { conn, senderKey }) => {
         } catch {}
         const uptime = val.lastConnected ? fmtUptime(Date.now() - val.lastConnected) : val.connectedAt ? fmtUptime(Date.now() - val.connectedAt) : "-"
         return `*${tag}*\nUptime : ${uptime}\nLink : wa.me/${keyBy.split("@")[0]}`
-      })
+      }),
   )
 
   m.reply(
-    `👤 *${user.registered ? user.name : await conn.getName(quotedKey)}*
+    `👤 *${await conn.getName(quotedKey)}*
 ▧ Status : ${isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium" : user.level > 999 ? "Elite User" : "Free User"}
 ▧ Limit JB : ${user.limitjb} JB
 
 🤖 *Bot aktif:*
-${activeBots.join("\n\n") || "Tidak ada bot aktif"}`
+${activeBots.join("\n\n") || "Tidak ada bot aktif"}`,
   )
 }
 

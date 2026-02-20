@@ -6,7 +6,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
   let order = isNaN(user.roket) ? (user.roket = 1) : user.roket
   let timers = msToDuration(_timers)
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let id = senderKey
   let kerja = "roket"
   conn.misi = conn.misi ? conn.misi : {}

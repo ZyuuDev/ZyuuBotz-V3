@@ -8,8 +8,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     if (!text) return m.reply(`Masukan nama! \n\nContoh: \n${usedPrefix + command} Korean`)
     await conn.loading(m, conn)
     let user = global.db.data.users[senderKey]
-    let name = user.registered ? user.name : await conn.getName(senderKey)
-    let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
+    let name = await conn.getName(senderKey)
 
     let setting = global.db.data.settings[conn.user.jid]
     if (/xnxx-download/i.test(command)) {

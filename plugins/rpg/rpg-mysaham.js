@@ -4,7 +4,7 @@ import { toRupiah, capitalize, wish } from "../../lib/func.js"
 let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
   let bot = global.db.data.bots
   let user = global.db.data.users[senderKey]
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let sahamBot = bot.saham.item
 
   let activeItems = Object.entries(sahamBot)

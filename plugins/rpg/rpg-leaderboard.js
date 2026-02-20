@@ -14,7 +14,7 @@ let handler = async (m, { senderKey, conn, data, args, participants, usedPrefix,
   })
   let leaderboard = leaderboards.filter((v) => v && users.filter((user) => user && user[v]).length)
   let type = (args[0] || "").toLowerCase()
-  const getPage = (item) => Math.ceil(users.filter((user) => user && user[item]).length / 0)
+  const getPage = (item) => Math.ceil(users.filter((user) => user && user[item]).length / 5)
   let wrong = `🔖 type list :
 ${leaderboard
   .map((v) =>
@@ -35,22 +35,31 @@ ${usedPrefix}${command} legendary`.trim()
   let userItem = sortedItem.map(enumGetKey)
   const pp = (who) => conn.profilePictureUrl(who, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
   let dataUser = await Promise.all(
-    sortedItem.slice(page * 0, 1 * 5 + 5).map(async (user, i) => {
+    sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
       return {
         top: i + 1,
         avatar: await pp(user.jid),
-        tag: user.registered ? user.name : conn.getName(user.jid),
+        tag: await conn.getName(user.jid),
         score: parseInt(user[type]),
       }
     }),
   )
   let imageLb = await topRank(type, "https://pomf2.lain.la/f/ff3tkfm.jpg", dataUser)
+
+  let leaderboardLines = await Promise.all(
+    sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
+      let name = await conn.getName(user.jid)
+      let isInGroup = participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid))
+      return `${i + 1 + page * 5}.*﹙${toRupiah(user[type])}﹚*- ${isInGroup ? `${name} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`
+    }),
+  )
+
   let text = `
 🏆 rank: ${toRupiah(userItem.indexOf(senderKey) + 1)} out of ${toRupiah(userItem.length)}
 
                 *• ${global.rpg.emoticon(type)} ${type} •*
 
-${sortedItem.slice(page * 0, page * 5 + 5).map((user, i) => `${i + 1}.*﹙${toRupiah(user[type])}﹚*- ${participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid)) ? `${user.registered ? user.name : conn.getName(user.jid)} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`).join`\n\n`}
+${leaderboardLines.join(`\n\n`)}
 `.trim()
   await conn.sendFile(m.chat, imageLb, "", text, m, false, { contextInfo: { mentionedJid: conn.parseMention(text) } })
 }

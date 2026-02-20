@@ -14,7 +14,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   if (new Date() - user[senderKey].lasthackbank < 10800000) return conn.reply(m.chat, `Anda sudah menjebol bank hari ini, sistem membutuhkan cooldown ${getTime(10800000, user[senderKey].lasthackbank)}`, m)
   if (user[senderKey].level < user[quotedKey].level) return m.reply("Level kamu kurang untuk hack bank dia")
   let dapat = Math.floor(Math.random() * 1000000)
-  let caption = ["Please enter the password and user", "Login *****", "Password ******", `Berhasil masuk ke sistem ${conn.getName(quotedKey)}`, `Mengambil *${toRupiah(dapat)} Money* ${global.rpg.emoticon("money")}`, "Logout ******", `Berhasil mendapatkan *${toRupiah(dapat)} Money* ${global.rpg.emoticon("money")} dari bank user`]
+  let caption = ["Please enter the password and user", "Login *****", "Password ******", `Berhasil masuk ke sistem ${await conn.getName(quotedKey)}`, `Mengambil *${toRupiah(dapat)} Money* ${global.rpg.emoticon("money")}`, "Logout ******", `Berhasil mendapatkan *${toRupiah(dapat)} Money* ${global.rpg.emoticon("money")} dari bank user`]
   user[quotedKey].bank -= dapat
   user[senderKey].money += dapat
   user[senderKey].lasthackbank = new Date() * 1

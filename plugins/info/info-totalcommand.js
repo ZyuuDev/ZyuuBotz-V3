@@ -20,7 +20,7 @@ let handler = async (m, { conn, groupMetadata }) => {
   let caption = ""
   for (let i = 0; i < member.length; i++) {
     if (typeof user[member[i]] != "undefined" && nomor != 21) {
-      caption += `*${nomor++}.* ${conn.getName(member[i])}\n`
+      caption += `*${nomor++}.* ${await conn.getName(member[i])}\n`
       caption += `Chat Today : ${toRupiah(user[member[i]].command)}\n`
       caption += `Total Chat : ${toRupiah(user[member[i]].commandTotal)}\n`
       caption += `Last Chat : ${getTime(user[member[i]].lastseen)}\n\n`

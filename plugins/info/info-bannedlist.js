@@ -11,9 +11,9 @@ let handler = async (m, { jid, conn }) => {
 
   let now = Date.now()
 
-  let bannedChats = chats
-    .map(([jid], i) => {
-      let name = conn.getName(jid) || "Unknown"
+  let bannedChats = await Promise.all(
+    chats.map(async ([jid], i) => {
+      let name = (await conn.getName(jid)) || "Unknown"
       let bannedTime = global.db.data.chats[jid].isBannedTime
       let timeRemaining = bannedTime - now
       let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
@@ -23,12 +23,12 @@ let handler = async (m, { jid, conn }) => {
 │ ${jid}
 │ ${banDuration}
 `.trim()
-    })
-    .join("\n│\n")
+    }),
+  ).then((arr) => arr.join("\n│\n"))
 
-  let bannedUsers = users
-    .map(([jid], i) => {
-      let name = conn.getName(jid) || "Unknown"
+  let bannedUsers = await Promise.all(
+    users.map(async ([jid], i) => {
+      let name = (await conn.getName(jid)) || "Unknown"
       let bannedTime = global.db.data.users[jid].bannedTime
       let timeRemaining = bannedTime - now
       let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
@@ -38,12 +38,12 @@ let handler = async (m, { jid, conn }) => {
 │ ${jid}
 │ ${banDuration}
 `.trim()
-    })
-    .join("\n│\n")
+    }),
+  ).then((arr) => arr.join("\n│\n"))
 
-  let bannedUsersGroup = usersGroup
-    .map(([jid], i) => {
-      let name = conn.getName(jid) || "Unknown"
+  let bannedUsersGroup = await Promise.all(
+    usersGroup.map(async ([jid], i) => {
+      let name = (await conn.getName(jid)) || "Unknown"
       let bannedTime = global.db.data.chats[m.chat].member[jid].bannedTime
       let timeRemaining = bannedTime - now
       let banDuration = timeRemaining < 0 ? "Banned Permanently" : msToDuration(timeRemaining)
@@ -53,8 +53,8 @@ let handler = async (m, { jid, conn }) => {
 │ ${jid}
 │ ${banDuration}
 `.trim()
-    })
-    .join("\n│\n")
+    }),
+  ).then((arr) => arr.join("\n│\n"))
 
   m.reply(
     `

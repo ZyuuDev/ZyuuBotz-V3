@@ -3,6 +3,7 @@ import { toRupiah, delay } from "../../lib/func.js"
 let handler = async (m, { senderKey, conn, usedPrefix, participants }) => {
   conn.fight = conn.fight ? conn.fight : {}
   let user = global.db.data.users[senderKey]
+  const name = await conn.getName(senderKey)
 
   if (typeof conn.fight[senderKey] != "undefined" && conn.fight[senderKey] == true) return m.reply(`Kamu masih bertarung.`)
   let users = participants.map((u) => u.id)
@@ -13,7 +14,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, participants }) => {
     lawan = users[Math.floor(users.length * Math.random())]
   }
 
-  m.reply(`*Kamu* (level ${user.level}) menantang *${conn.getName(lawan)}* (level ${global.db.data.users[lawan].level}) dan sedang dalam pertarungan.\n\nTunggu 5 menit lagi dan lihat siapa yg menang.`)
+  const nameLawan = await conn.getName(lawan)
+
+  m.reply(`*Kamu* (level ${user.level}) menantang *${nameLawan}* (level ${global.db.data.users[lawan].level}) dan sedang dalam pertarungan.\n\nTunggu 5 menit lagi dan lihat siapa yg menang.`)
   conn.fight[senderKey] = true
 
   await delay(300000)
@@ -34,14 +37,14 @@ let handler = async (m, { senderKey, conn, usedPrefix, participants }) => {
     let hadiah = (pointPemain - pointLawan) * 10000
     user.money += hadiah
     user.limit += 1
-    m.reply(`*${conn.getName(senderKey)}* [${pointPemain * 10}] - [${pointLawan * 10}] *${conn.getName(lawan)}*\n\n*Kamu* (level ${toRupiah(user.level)}) menang melawan *${conn.getName(lawan)}* (level ${toRupiah(global.db.data.users[lawan].level)}) karena kamu ${alasanMenang[getRandom(0, alasanMenang.length - 1)]}\n\nHadiah . ${toRupiah(hadiah)}\n+1 Limit`)
+    m.reply(`*${name}* [${pointPemain * 10}] - [${pointLawan * 10}] *${nameLawan}*\n\n*Kamu* (level ${toRupiah(user.level)}) menang melawan *${nameLawan}* (level ${toRupiah(global.db.data.users[lawan].level)}) karena kamu ${alasanMenang[getRandom(0, alasanMenang.length - 1)]}\n\nHadiah . ${toRupiah(hadiah)}\n+1 Limit`)
   } else if (pointPemain < pointLawan) {
     let denda = (pointLawan - pointPemain) * 100000
     user.money -= denda
     user.limit += 1
-    m.reply(`*${conn.getName(senderKey)}* [${pointPemain * 10}] - [${pointLawan * 10}] *${conn.getName(lawan)}*\n\n*Kamu* (level ${toRupiah(user.level)}) kalah melawan *${conn.getName(lawan)}* (level ${toRupiah(global.db.data.users[lawan].level)}) karena kamu ${alasanKalah[getRandom(0, alasanKalah.length - 1)]}\n\nMoney kamu berkurang ${toRupiah(denda)}\n+1 Limit`)
+    m.reply(`*${name}* [${pointPemain * 10}] - [${pointLawan * 10}] *${nameLawan}*\n\n*Kamu* (level ${toRupiah(user.level)}) kalah melawan *${nameLawan}* (level ${toRupiah(global.db.data.users[lawan].level)}) karena kamu ${alasanKalah[getRandom(0, alasanKalah.length - 1)]}\n\nMoney kamu berkurang ${toRupiah(denda)}\n+1 Limit`)
   } else {
-    m.reply(`*${conn.getName(senderKey)}* [${pointPemain * 10}] - [${pointLawan * 10}] *${conn.getName(lawan)}*\n\nHasil imbang kak, ga dapet apa apa`)
+    m.reply(`*${name}* [${pointPemain * 10}] - [${pointLawan * 10}] *${nameLawan}*\n\nHasil imbang kak, ga dapet apa apa`)
   }
 
   delete conn.fight[senderKey]

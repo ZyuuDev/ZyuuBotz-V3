@@ -1,5 +1,6 @@
 import { makeChild, stopChild, canon, getChildByNumber } from "../../lib/jadibot.js"
 import { DisconnectReason } from "@whiskeysockets/baileys"
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) => {
   let num = canon(text || "")
@@ -22,7 +23,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
         keys.map(async (v, i) => {
           const name = await conn.getName(v + "@s.whatsapp.net")
           const status = jadibot[v].aktif ? "Aktif" : "Tidak Aktif"
-          const expired = jadibot[v].expiredAt ? new Date(jadibot[v].expiredAt).toLocaleString("id-ID") : "∞"
+          const expired = jadibot[v].expiredAt ? msToTime(jadibot[v].expiredAt) : "∞"
           return [`${usedPrefix}${command} ${v}`, (i + 1).toString(), `*Nama :* ${name}\n*Nomor :* ${v}\n*Status :* ${status}\n*Expired :* ${expired}`]
         }),
       )
@@ -68,7 +69,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
       jadibot[num].aktif = true
       jadibot[num].lastReconnectedAt = Date.now()
 
-      const expText = jadibot[num].expiredAt ? new Date(jadibot[num].expiredAt).toLocaleString("id-ID") : "∞"
+      const expText = jadibot[num].expiredAt ? msToTime(jadibot[num].expiredAt) : "∞"
 
       await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${num}!\n\n*Bot ID :* ${child.user?.id}\n*Masa aktif hingga :* ${expText}\n\n_Bot sudah aktif dan siap digunakan_`, m)
       return
@@ -93,7 +94,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
         jadibot[num].aktif = true
         jadibot[num].lastReconnectedAt = Date.now()
 
-        const expText = jadibot[num].expiredAt ? new Date(jadibot[num].expiredAt).toLocaleString("id-ID") : "∞"
+        const expText = jadibot[num].expiredAt ? msToTime(jadibot[num].expiredAt) : "∞"
 
         await conn.reply(m.chat, `Berhasil menyambungkan ulang sesi ${num}!\n\n*Bot ID :* ${child.user?.id}\n*Masa aktif hingga :* ${expText}\n\n_Bot sudah aktif dan siap digunakan_`, m)
 
@@ -130,4 +131,3 @@ handler.command = /^(reconnect|reconnectbot|reconnectjadibot)$/i
 handler.botUtama = true
 
 export default handler
-

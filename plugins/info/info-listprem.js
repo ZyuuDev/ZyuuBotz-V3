@@ -12,23 +12,31 @@ let handler = async (m, { senderKey, conn, args }) => {
   let sortedP = user.map(toNumber("premiumTime")).sort(sort("premiumTime"))
   let len = args[0] && args[0].length > 0 ? Math.min(100, Math.max(parseInt(args[0]), 10)) : Math.min(10, sortedP.length)
   let fkon = { key: { fromMe: false, participant: `${senderKey.split`@`[0]}@s.whatsapp.net`, ...(m.chat ? { remoteJid: "16504228206@s.whatsapp.net" } : {}) }, message: { contactMessage: { displayName: `${name}`, vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;a,;;;\nFN:${name}\nitem1.TEL;waid=${senderKey.split("@")[0]}:${senderKey.split("@")[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD` } } }
+  // Prepare formatted premium list entries with proper awaiting
+  let listEntries = []
+  if (sortedP.length > 0) {
+    listEntries = await Promise.all(
+      sortedP.slice(0, len).map(async ({ jid, name, premiumTime, registered }, i) => {
+        return `
+
+┌✦ ${await conn.getName(jid)}
+┊• wa.me/${jid.split`@`[0]}
+${premiumTime > 0 ? `${msToDurationv2(premiumTime - Date.now())}` : "┊ *EXPIRED 🚫*"}`
+      }),
+    )
+  }
+
   conn.reply(
     m.chat,
     `––––––『 *PREMIUM* 』––––––
 
 ┌✦ *My Premium Time:*
-┊• *Name:* ${users.registered ? users.name : conn.getName(senderKey)}
-${new Date() - users.premiumTime < 0 ? `${msToDurationv2(users.premiumTime - Date.now())}` : "┊• *PremiumTime:* Expired 🚫"}
+┊• *Name:* ${await conn.getName(senderKey)}
+${users && new Date() - users.premiumTime < 0 ? `${msToDurationv2(users.premiumTime - Date.now())}` : "┊• *PremiumTime:* Expired 🚫"}
 ┗━═┅═━––––––๑
 
 •·–––––––––––––––––––––·•
-${sortedP.slice(0, len).map(
-  ({ jid, name, premiumTime, registered }, i) => `
-
-┌✦ ${registered ? name : conn.getName(jid)}
-┊• wa.me/${jid.split`@`[0]}
-${premiumTime > 0 ? `${msToDurationv2(premiumTime - Date.now())}` : "┊ *EXPIRED 🚫*"}`,
-).join`\n┗━═┅═━––––––๑`}
+${listEntries.join(`\n┗━═┅═━––––––๑`)}
 ┗━═┅═━––––––๑
 `.trim(),
     fkon,

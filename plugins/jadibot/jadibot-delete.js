@@ -1,4 +1,5 @@
 import { stopChild, canon, getChildByNumber } from "../../lib/jadibot.js"
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) => {
   let num = canon(text || "")
@@ -22,13 +23,13 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
         keys.map(async (v, i) => {
           const name = await conn.getName(v + "@s.whatsapp.net")
           const status = jadibot[v].aktif ? "Aktif" : "Tidak Aktif"
-          const expired = jadibot[v].expiredAt ? new Date(jadibot[v].expiredAt).toLocaleString("id-ID") : "∞"
+          const expired = jadibot[v].expiredAt ? msToTime(jadibot[v].expiredAt) : "∞"
 
           const child = getChildByNumber(v)
           const connStatus = child?.user?.id ? " (Connected)" : ""
 
           return [`${usedPrefix}${command} ${v}`, (i + 1).toString(), `*Nama :* ${name}\n*Nomor :* ${v}\n*Status :* ${status}${connStatus}\n*Expired :* ${expired}`]
-        })
+        }),
       )
       return await conn.textList(m.chat, `*Pilih jadibot yang ingin DIHAPUS PERMANEN :*\n\n_Session dan semua data akan dihapus!_`, false, list, m)
     } else if (keys.length === 1) {

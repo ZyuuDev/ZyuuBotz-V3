@@ -813,7 +813,7 @@ export async function handler(chatUpdate) {
         if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
         if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
           this.readAndComposing(m)
-          return this.adReply(m.chat, `Hallo Kak, ${this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
+          return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
             user.pc = Date.now()
           })
         }
@@ -1111,7 +1111,8 @@ export async function participantsUpdate({ id, participants, action }) {
           await this.groupParticipantsUpdate(id, [senderKey], "remove")
           continue
         }
-        let name = global.db.data.users?.[senderKey]?.name || (await this.getName(senderKey))
+
+        let name = await this.getName(senderKey)
         let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
         text = chat.sWelcome || this.welcome || "Welcome, @user"
@@ -1131,7 +1132,7 @@ export async function participantsUpdate({ id, participants, action }) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
 
-        let name = global.db.data.users?.[senderKey]?.name || (await this.getName(senderKey))
+        let name = await this.getName(senderKey)
         let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
         let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
         text = chat.sBye || this.bye || this.bye || "Bye @user"

@@ -1,4 +1,5 @@
 import { requestCodeWithRetry, makeChild, normalizeMsisdn, canon, getChildByNumber } from "../../lib/jadibot.js"
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, user, senderKey, command, isMods }) => {
   if (/help/i.test(text)) {
@@ -50,7 +51,7 @@ _Memperpanjang Sesi :_ *#perpanjang*
     }
 
     if (existingChild?.user?.id) {
-      const expText = expiredAt ? new Date(expiredAt).toLocaleString("id-ID") : "∞"
+      const expText = expiredAt ? msToTime(expiredAt) : "∞"
       return conn.reply(m.chat, `Bot ${msisdn} sudah aktif dan terhubung sebagai ${existingChild.user.id}\n\n*Masa aktif hingga :* ${expText}\n\n_Gunakan .reconnect untuk menghubungkan ulang jika ada masalah_`, m)
     }
 
@@ -73,7 +74,7 @@ _Memperpanjang Sesi :_ *#perpanjang*
         bot.jadibot[msisdn].aktif = true
         bot.jadibot[msisdn].lastConnectedAt = Date.now()
 
-        const expText = bot.jadibot[msisdn].expiredAt ? new Date(bot.jadibot[msisdn].expiredAt).toLocaleString("id-ID") : "∞"
+        const expText = bot.jadibot[msisdn].expiredAt ? msToTime(bot.jadibot[msisdn].expiredAt) : "∞"
 
         return conn.reply(m.chat, `Sesi ${canon(msisdn)} berhasil tersambung kembali!\n\n*Bot ID :* ${child.user?.id}\n*Masa aktif hingga :* ${expText}\n\n_Bot sudah aktif dan siap digunakan_`, m)
       } else {
@@ -87,7 +88,7 @@ _Memperpanjang Sesi :_ *#perpanjang*
 
         user.limitjb -= 1
 
-        return conn.reply(m.chat, `Sesi ${canon(msisdn)} berhasil terdaftar dan tersambung!\n\n*Bot ID :* ${child.user?.id}\n*Masa aktif hingga :* ${new Date(expired).toLocaleString("id-ID")}\n*Sisa limit :* ${user.limitjb} JB\n\n_Bot sudah aktif dan siap digunakan_`, m)
+        return conn.reply(m.chat, `Sesi ${canon(msisdn)} berhasil terdaftar dan tersambung!\n\n*Bot ID :* ${child.user?.id}\n*Masa aktif hingga :* ${msToTime(expired)}\n*Sisa limit :* ${user.limitjb} JB\n\n_Bot sudah aktif dan siap digunakan_`, m)
       }
     }
 
@@ -107,7 +108,7 @@ Masukkan kode ini di WhatsApp yang ingin dijadikan bot :
 3. Ketuk *Tautkan dengan Nomor Telepon*
 4. Masukkan kode di atas
 
-*Masa aktif hingga :* ${new Date(expired).toLocaleString("id-ID")}
+*Masa aktif hingga :* ${msToTime(expired)}
 
 _Setelah berhasil, bot akan otomatis tersambung dan mengirim notifikasi_`
 
@@ -145,4 +146,3 @@ handler.command = /^jadibot$/i
 handler.botUtama = true
 
 export default handler
-

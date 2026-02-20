@@ -6,7 +6,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
   let user = global.db.data.users[senderKey]
   let bot = global.db.data.settings[conn.user.jid] || {}
   if (!isOwner && m.chat.endsWith("@s.whatsapp.net")) return global.dfail("group", m, conn)
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let type = (args[0] || "").toLowerCase()
   let isAll = false,
     isUser = false

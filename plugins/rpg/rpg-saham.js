@@ -6,7 +6,7 @@ import { toRupiah, wish, capitalize } from "../../lib/func.js"
 let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
   let bot = global.db.data.bots
   let user = global.db.data.users[senderKey]
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let emot = (v) => global.rpg.emoticon(v)
 
   let saham = Object.entries(bot.saham.item)
@@ -108,13 +108,14 @@ Contoh Penggunaan:
     case "history": {
       let tradeData = [...coinData.trade].reverse().slice(0, 19)
       let footer = `${coinData.name} Trade History\n\n`
-      let cap = tradeData
-        .map((v) => {
-          let username = conn.getName(v.user).slice(0, 5)
+      let historyLines = await Promise.all(
+        tradeData.map(async (v) => {
+          let username = (await conn.getName(v.user)).slice(0, 5)
           let action = v.type === "buy" ? "_Membeli_" : "_Menjual_"
           return `> (${username}..) ${action} *${v.total}* ${coinData.symbol} ${coinData.name}`
-        })
-        .join("\n")
+        }),
+      )
+      let cap = historyLines.join("\n")
       m.reply(footer + cap)
       break
     }
@@ -132,7 +133,7 @@ Contoh Penggunaan:
 
       if (Object.keys(cleanedData).length === 0) return m.reply(`Tidak ada data untuk rentang waktu "${range}".`)
 
-      const chartPoints = Object.values(cleanedData)
+      const chartPoints = Object.values(cleanedData).flat()
 
       const caption = `
 Harga ${capitalize(range)} :
@@ -142,8 +143,12 @@ Lowest : ${toRupiah(coinData.low)}
 Close  : ${toRupiah(coinData.harga)}
 `.trim()
 
-      const chart = await chartImage(chartPoints)
-      await conn.sendFile(m.chat, chart, null, caption, m)
+      try {
+        const chart = await chartImage(chartPoints)
+        await conn.sendFile(m.chat, chart, null, caption, m)
+      } catch (e) {
+        m.reply(`Terjadi kesalahan saat membuat grafik: ${e.message}`)
+      }
       break
     }
 

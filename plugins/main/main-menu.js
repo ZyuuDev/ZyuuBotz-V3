@@ -210,7 +210,7 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
     let { min, xp, max } = xpRange(user.level, global.multiplier)
     let tag = `@${senderKey.split("@")[0]}`
     let limit = isPrems ? "Unlimited" : toRupiah(user.limit)
-    let name = user.registered ? user.name : conn.getName(senderKey)
+    let name = await conn.getName(senderKey)
     let status = isMods ? "Developer" : isOwner ? "Owner" : isPrems ? "Premium User" : user.level > 1000 ? "Elite User" : "Free User"
     let d = new Date(new Date() + 3600000)
     let locale = "id"
@@ -340,7 +340,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
       p: usedPrefix,
       uptime,
       muptime,
-      me: conn.getName(conn.user.jid),
+      me: await conn.getName(conn.user.jid),
       npmname: _package.name,
       npmdesc: _package.description,
       version: _package.version,

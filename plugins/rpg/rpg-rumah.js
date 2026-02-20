@@ -9,8 +9,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 
   const quotedKey = await checkUser(conn, who)
 
-  let name = user[senderKey].registered ? user[senderKey].name : await conn.getName(senderKey)
-  let hwaifu = JSON.parse(await fs.promises.readFile("./json/hwaifu.json", "utf-8"))
+  let name = await conn.getName(senderKey)
 
   switch (command) {
     case "rumah-buy": {
@@ -49,17 +48,21 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
         if (kondisi == "bekas") {
           let sellRumah = Object.values(bot.sellRumah)
           if (sellRumah.length == 0) return m.reply("Tidak ada orang yang menjual rumah Bekas")
-          let list = sellRumah.map((v, i) => {
-            let name = user[v.seller].registered ? user[v.seller].name : conn.getName(v.seller)
-            return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} ( Seller: ${name} ) \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nHarga : ${toRupiah(v.harga)}`]
-          })
+          let list = await Promise.all(
+            sellRumah.map(async (v, i) => {
+              let name = await conn.getName(v.seller)
+              return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} ( Seller: ${name} ) \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nHarga : ${toRupiah(v.harga)}`]
+            }),
+          )
           await conn.textList(m.chat, `Terdapat *${sellRumah.length} Rumah* bekas yang sedang dijual`, false, list, m)
         } else {
           let rumah = bot.rumah.filter((v) => v.stock > 0)
           if (rumah.length == 0) return m.reply("Tidak ada rumah baru yang dijual")
-          let list = rumah.map((v, i) => {
-            return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nStock: ${v.stock} \nHarga : ${toRupiah(v.harga)}`]
-          })
+          let list = await Promise.all(
+            rumah.map(async (v, i) => {
+              return [`${usedPrefix + command} ${kondisi}|${v.id}`, (i + 1).toString(), `${v.nama} \nLokasi : ${v.lokasi} \nLuas Tanah : ${v.luasTanah} \nLuas Bangunan : ${v.luasBangunan} \nFasilitas : ${v.fasilitasTambahan.join(", ")} \nStock: ${v.stock} \nHarga : ${toRupiah(v.harga)}`]
+            }),
+          )
           await conn.textList(m.chat, `Terdapat *${rumah.length} Rumah* baru yang sedang dijual`, false, list, m)
         }
       } else {

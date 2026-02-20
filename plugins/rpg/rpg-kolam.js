@@ -4,7 +4,7 @@ let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
   let past = `
 ╭━━━━「 *BIO* 」   
-┊ *💌 Name :* ${user.registered ? user.name : conn.getName(senderKey)}
+┊ *💌 Name :* ${await conn.getName(senderKey)}
 ┊ *📊 Level :* ${toRupiah(user.level)}
 ┊ *✨ Exp :* ${toRupiah(user.exp)}
 ╰═┅═━––––––─ׄ✧

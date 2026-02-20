@@ -5,7 +5,7 @@ let handler = async (m, { conn, senderKey }) => {
   let bot = global.db.data.bots
   console.log(senderKey)
   let user = global.db.data.users[senderKey]
-  let name = user.registered ? user.name : conn.getName(senderKey)
+  let name = await conn.getName(senderKey)
   let cryptoBot = bot.invest.item
 
   let activeItems = Object.entries(cryptoBot)
