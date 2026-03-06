@@ -1,6 +1,6 @@
 import { checkUser } from "../../lib/checkUser.js"
 
-let handler = async (m, { conn, usedPrefix, command, args: [event], text }) => {
+let handler = async (m, { conn, usedPrefix, command, args: [event], text, senderKey }) => {
   if (!event)
     return await conn.reply(
       m.chat,
@@ -9,11 +9,11 @@ ${usedPrefix + command} welcome @user
 ${usedPrefix + command} bye @user
 ${usedPrefix + command} promote @user
 ${usedPrefix + command} demote @user`.trim(),
-      m
+      m,
     )
   let mentions = text.replace(event, "").trimStart()
   let who = mentions ? conn.parseMention(mentions) : []
-  let part = who.length ? who : m.sender
+  let part = who.length ? who : senderKey
   part = await checkUser(conn, part)
   let act = false
   m.reply(`*❃ Simulating ${event}...*`)
@@ -43,7 +43,7 @@ ${usedPrefix + command} welcome @user
 ${usedPrefix + command} bye @user
 ${usedPrefix + command} promote @user
 ${usedPrefix + command} demote @user`.trim(),
-        m
+        m,
       )
   }
   if (act)

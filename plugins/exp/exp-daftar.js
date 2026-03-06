@@ -5,8 +5,7 @@ let Reg = /\|?(.*)([.|] *?)([0-9]*)$/i
 
 let handler = async function (m, { conn, text, usedPrefix, command, senderKey }) {
   try {
-    let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
-    let pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    let pp = await conn.getProfileImage(senderKey)
     let users = global.db.data.users
     let user = users[senderKey]
     const nameUser = await conn.getName(senderKey)

@@ -88,7 +88,7 @@ Sender Number : ${senderKey.replace(/@.+/, "")}
 
     if (result.command && result.command.name) {
       const command = `${result.command.name} ${result.command.args || ""}`.trim()
-      conn.preSudo(command, m.sender, m).then(async (_) => {
+      conn.preSudo(command, senderKey, m).then(async (_) => {
         conn.ev.emit("messages.upsert", _)
       })
     }

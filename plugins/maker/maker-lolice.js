@@ -1,4 +1,5 @@
 import { checkUser } from "../../lib/checkUser.js"
+import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { senderKey, conn, usedprefix }) => {
   try {
@@ -6,9 +7,11 @@ let handler = async (m, { senderKey, conn, usedprefix }) => {
     let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : senderKey
 
     const quotedKey = await checkUser(m, who)
+    const pp = await conn.getProfileImage(quotedKey)
+    const imageUrl = await uploadFile(pp)
 
     let image = API("https://some-random-api.com", "/canvas/lolice", {
-      avatar: await conn.profilePictureUrl(quotedKey).catch((_) => "https://telegra.ph/file/24fa902ead26340f3df2c.png"),
+      avatar: imageUrl,
     })
     await conn.sendFile(m.chat, image, false, "Nih Bang Dah jadi", m, false)
   } catch (e) {

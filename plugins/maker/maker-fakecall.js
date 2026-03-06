@@ -1,7 +1,7 @@
 import uploadFile from "../../lib/uploadFile.js"
 import fs from "fs"
 
-let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
+let handler = async (m, { conn, text: textInput, usedPrefix, command, senderKey }) => {
   try {
     const [name, duration] = textInput.split("|").map((v) => v.trim())
     if (!name || !duration) return m.reply(`Masukan text! \n\nContoh: \n${usedPrefix + command} Ryhar|20.00`)
@@ -10,15 +10,7 @@ let handler = async (m, { conn, text: textInput, usedPrefix, command }) => {
 
     const q = m.quoted ? m.quoted : m
     const mime = (q.msg || q).mimetype || ""
-    let pp = false
-
-    if (!mime) {
-      try {
-        pp = await conn.profilePictureUrl(m.sender, "image")
-      } catch {
-        pp = fs.readFileSync("./src/avatar_contact.png")
-      }
-    }
+    let pp = await conn.getProfileImage(senderKey)
 
     if (!/image\/(jpe?g|png)/.test(mime) && !pp) return m.reply(`*Format ${mime} tidak didukung!*`)
 

@@ -706,7 +706,12 @@ export async function handler(chatUpdate) {
     const groupMetadata = m.isGroup ? (this.chats[m.chat] || {}).metadata || (await this.groupMetadata(m.chat).catch(() => null)) || {} : {}
     const participants = groupMetadata.participants || []
 
-    const user = (m.isGroup ? participants.find((u) => u.id === m.sender) : null) || { admin: null }
+    const user = (m.isGroup
+      ? participants.find(async (u) => {
+          const idJid = await checkUser(this, u.id)
+          return idJid === senderKey
+        })
+      : null) || { admin: null }
     const bot = (m.isGroup ? participants.find((u) => (u.phoneNumber || u.id) === this.decodeJid((u.phoneNumber || u.id).endsWith("@s.whatsapp.net") ? this.user.jid : this.user.lid)) : null) || { admin: null }
 
     const isRAdmin = user.admin === "superadmin"
@@ -1113,7 +1118,7 @@ export async function participantsUpdate({ id, participants, action }) {
         }
 
         let name = await this.getName(senderKey)
-        let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+        let pp = await this.getProfileImage(senderKey)
         let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
         text = chat.sWelcome || this.welcome || "Welcome, @user"
         text = text
@@ -1133,7 +1138,7 @@ export async function participantsUpdate({ id, participants, action }) {
         if (!senderKey) continue
 
         let name = await this.getName(senderKey)
-        let pp = await this.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+        let pp = await this.getProfileImage(senderKey)
         let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
         text = chat.sBye || this.bye || this.bye || "Bye @user"
         text = text

@@ -31,7 +31,7 @@ const handler = async (m, { conn, text, senderKey }) => {
     const isPrems = isOwner || Date.now() < premiumTime
 
     if (typeof user == "undefined") return m.reply("Pengguna tidak ada didalam data base")
-    const pp = await conn.profilePictureUrl(quotedKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+    const pp = await conn.getProfileImage(quotedKey)
     const bio = await conn.fetchStatus(quotedKey).catch((_) => "Tidak Ada Bio")
 
     const name = await conn.getName(quotedKey)

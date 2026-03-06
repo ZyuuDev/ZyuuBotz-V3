@@ -33,7 +33,7 @@ ${usedPrefix}${command} legendary`.trim()
   let page = isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 0), getPage(type)) : 0
   let sortedItem = users.map(toNumber(type)).sort(sort(type))
   let userItem = sortedItem.map(enumGetKey)
-  const pp = (who) => conn.profilePictureUrl(who, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+  const pp = async (who) => await conn.getProfileImage(who)
   let dataUser = await Promise.all(
     sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
       return {

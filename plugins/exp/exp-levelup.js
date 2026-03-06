@@ -34,7 +34,7 @@ Kurang *${max - user[senderKey].exp}* lagi! ✨
           return totalB - totalA
         })
       let { min, xp, max } = xpRange(user[senderKey].level, 38)
-      const pp = await conn.profilePictureUrl(senderKey, "image").catch((_) => fs.readFileSync("./src/avatar_contact.png"))
+      const pp = await conn.getProfileImage(senderKey)
       const name = await conn.getName(senderKey)
       try {
         let img = await canvafyRank(pp, name, "online", user[senderKey].level, member.indexOf(senderKey), user[senderKey].exp - min, xp)

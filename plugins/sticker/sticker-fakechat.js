@@ -9,7 +9,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isOwner }) => {
     let txt = text ? text : typeof q.text == "string" ? q.text : ""
     if (!txt) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
-    let avatar = await conn.profilePictureUrl(q.sender, "image").catch((_) => "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCX5TOKkOk3MBt8V-f8PbmGrdLHCi4BoUOs_yuZ1pekOp8U_yWcf40t66JZ4_e_JYpRTOVCl0m8ozEpLrs9Ip2Cm7kQz4fUnUFh8Jcv8fMFfPbfbyWEEKne0S9e_U6fWEmcz0oihuJM6sP1cGFqdJZbLjaEQnGdgJvcxctqhMbNw632OKuAMBMwL86/w640-h596/pp%20kosong%20wa%20default.jpg")
+    let avatar = await conn.getProfileImage(q.sender)
     if (!/image\/(jpe?g|png)|opus|webp/i.test(mime)) {
       let req = await fakechat(txt, q.name, avatar)
       let stiker = await sticker(false, req, global.config.stickpack, global.config.stickauth)
