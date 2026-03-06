@@ -708,7 +708,7 @@ export async function handler(chatUpdate) {
 
     const user = (m.isGroup
       ? participants.find(async (u) => {
-          const idJid = await checkUser(this, u.id)
+          const idJid = u.phoneNumber || (await checkUser(this, u.id))
           return idJid === senderKey
         })
       : null) || { admin: null }
