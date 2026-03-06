@@ -10,6 +10,7 @@ import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
 import { getAdReply, findAsync } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
+import uploadFile from "./lib/uploadFile.js"
 
 const printMessage = (await import("./lib/print.js")).default
 
@@ -1230,10 +1231,11 @@ watchFile(file, async () => {
 async function welcomeBanner(avatar, name, subject, type) {
   const title = (type == "welcome" ? "Halo, " : "Sayonara, ") + name
   const desc = (type == "welcome" ? "Selamat datang ke " : "Keluar dari ") + subject
-  const background = ["https://pomf2.lain.la/f/kw2o7unm.jpg", "https://pomf2.lain.la/f/2kjrz5ho.jpg"]
+  const background = fs.readFileSync("./media/welcome-bg.jpg")
+  const backgroundUrl = await uploadFile(background)
   const welcome = await new canvafy.WelcomeLeave()
     .setAvatar(avatar)
-    .setBackground("image", background.getRandom())
+    .setBackground("image", backgroundUrl)
     .setTitle(title.length > 20 ? title.substring(0, 16) + ".." : title)
     .setDescription(desc.length > 70 ? desc.substring(0, 65) + ".." : desc)
     .setBorder("#2a2e35")
