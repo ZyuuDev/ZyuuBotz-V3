@@ -8,7 +8,7 @@ import fs from "fs"
 import Helper from "./lib/helper.js"
 import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
-import { getAdReply } from "./lib/func.js"
+import { getAdReply, findAsync } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
 
 const printMessage = (await import("./lib/print.js")).default
@@ -707,12 +707,12 @@ export async function handler(chatUpdate) {
     const participants = groupMetadata.participants || []
 
     const user = (m.isGroup
-      ? participants.find(async (u) => {
+      ? await findAsync(participants, async (u) => {
           const idJid = u.phoneNumber || (await checkUser(this, u.id))
-          console.log(idJid, senderKey)
           return idJid === senderKey
         })
       : null) || { admin: null }
+
     const bot = (m.isGroup ? participants.find((u) => (u.phoneNumber || u.id) === this.decodeJid((u.phoneNumber || u.id).endsWith("@s.whatsapp.net") ? this.user.jid : this.user.lid)) : null) || { admin: null }
 
     const isRAdmin = user.admin === "superadmin"
