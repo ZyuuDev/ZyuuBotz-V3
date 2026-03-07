@@ -21,7 +21,7 @@ export async function before(m, { conn, senderKey, setting }) {
     if (chat.adminOnly) return
   }
 
-  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) {
+  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey]?.chat?.text)) {
     await conn.readAndComposing(m)
     if (setting.delay > 0) await delay(setting.delay)
     const user = global.db.data.users[senderKey]
