@@ -2,6 +2,8 @@ import { canLevelUp, xpRange } from "../../lib/levelling.js"
 import canvafy from "canvafy"
 import fs from "fs"
 import { delay } from "../../lib/func.js"
+import uploadFile from "../../lib/uploadFile.js"
+
 export async function before(m, { conn, senderKey, setting }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
   let user = global.db.data.users
@@ -47,7 +49,8 @@ export async function before(m, { conn, senderKey, setting }) {
 }
 
 async function canvafyRank(avatar, username, status, level, rank, cxp, rxp) {
-  const background = ["https://pomf2.lain.la/f/tjkwx2ro.jpg", "https://pomf2.lain.la/f/unw8fo6l.jpg", "https://pomf2.lain.la/f/kw2o7unm.jpg", "https://pomf2.lain.la/f/2kjrz5ho.jpg", "https://pomf2.lain.la/f/g3d4id5i.jpg"]
-  const rankBuffer = await new canvafy.Rank().setAvatar(avatar).setBackground("image", background.getRandom()).setUsername(username).setBorder("#FF00F1").setBarColor("#FF00F1").setStatus("online").setLevel(level).setRank(rank).setCurrentXp(cxp).setRequiredXp(rxp).build()
+  const background = fs.readFileSync("./media/levelup_bg.png")
+  const backgroundUrl = await uploadFile(background)
+  const rankBuffer = await new canvafy.Rank().setAvatar(avatar).setBackground("image", backgroundUrl).setUsername(username).setBorder("#FF00F1").setBarColor("#FF00F1").setStatus(status).setLevel(level).setRank(rank).setCurrentXp(cxp).setRequiredXp(rxp).build()
   return rankBuffer
 }
