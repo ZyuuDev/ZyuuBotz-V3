@@ -9,17 +9,18 @@ let handler = async (m, { conn, senderKey, text }) => {
   const id = await checkUser(conn, target)
 
   const chat = global.db.data.chats[m.chat]
+  if (!chat.prosesTransaksi) chat.prosesTransaksi = {}
 
   if (chat.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(id)} Sedang Dalam Proses Transaksi`)
 
+  const catatan = text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"
+
   chat.prosesTransaksi[id] = {
-    status: "proses",
     waktu: Date.now(),
-    waktuSelesai: 0,
     by: senderKey,
     to: id,
     chat: m.chat,
-    catatan: text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan",
+    catatan: catatan,
     group: await conn.getName(m.chat),
   }
 
@@ -30,7 +31,7 @@ Transaksi Oleh : ${await conn.tagUser(senderKey)}
 User : ${await conn.tagUser(id)}
 Waktu Mulai : ${msToTime(chat.prosesTransaksi[id].waktu)}
 
-Catatan : ${text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"}
+Catatan : ${catatan}
 
 _Untuk menyelesaikan transaksi, silahkan kirim perintah_ *.done*
 `.trim()
@@ -43,3 +44,4 @@ handler.command = /^(proses)$/i
 handler.admin = true
 handler.group = true
 export default handler
+
