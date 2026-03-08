@@ -48,7 +48,7 @@ export async function before(m, { conn, senderKey, setting }) {
   return !0
 }
 
-async function canvafyRank(avatar, username, status, level, rank, cxp, rxp) {
+export async function canvafyRank(avatar, username, status, level, rank, cxp, rxp) {
   const background = fs.readFileSync("./media/levelup_bg.png")
   const backgroundUrl = await uploadFile(background)
   const rankBuffer = await new canvafy.Rank().setAvatar(avatar).setBackground("image", backgroundUrl).setUsername(username).setBorder("#FF00F1").setBarColor("#FF00F1").setStatus(status).setLevel(level).setRank(rank).setCurrentXp(cxp).setRequiredXp(rxp).build()

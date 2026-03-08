@@ -1,7 +1,5 @@
 import { canLevelUp, xpRange } from "../../lib/levelling.js"
-import moment from "moment-timezone"
-import canvafy from "canvafy"
-import fs from "fs"
+import { canvafyRank } from "../_functionBefore/_autolevelup.js"
 
 let handler = async (m, { conn, senderKey }) => {
   try {
@@ -44,8 +42,6 @@ Kurang *${max - user[senderKey].exp}* lagi! ✨
         await conn.sendFile(m.chat, img, "levelup.jpg", str, m)
       }
     }
-  } catch (e) {
-    throw e
   } finally {
     await conn.loading(m, conn, true)
   }
@@ -56,9 +52,3 @@ handler.tags = ["xp"]
 handler.command = /^level(|up)$/i
 
 export default handler
-
-async function canvafyRank(avatar, username, status, level, rank, cxp, rxp) {
-  const background = ["https://pomf2.lain.la/f/tjkwx2ro.jpg", "https://pomf2.lain.la/f/unw8fo6l.jpg", "https://pomf2.lain.la/f/kw2o7unm.jpg", "https://pomf2.lain.la/f/2kjrz5ho.jpg", "https://pomf2.lain.la/f/g3d4id5i.jpg"]
-  const rankBuffer = await new canvafy.Rank().setAvatar(avatar).setBackground("image", background.getRandom()).setUsername(username).setBorder("#FF00F1").setBarColor("#FF00F1").setStatus("online").setLevel(level).setRank(rank).setCurrentXp(cxp).setRequiredXp(rxp).build()
-  return rankBuffer
-}
