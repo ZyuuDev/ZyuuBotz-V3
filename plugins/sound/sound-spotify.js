@@ -23,18 +23,17 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
       let caption = `
 _*${result.name}*_
 
-Artist : ${result.artists[0].name}
-Duration : ${convertMsToMinSec(result.duration_ms)}
-Popularity : ${result.popularity}
+Artist : ${result.artists.map(a => a.name).join(", ")}
+${result.duration ? `Duration : ${result.duration}` : ""}
+${result.release_date ? `Release : ${result.release_date}` : ""}
 Id : ${result.id}
 
 Album Info :
 • Name : ${result.album.name}
-• Release : ${result.album.release_date}
 • Id : ${result.album.id}
 `.trim()
 
-      let chat = await conn.sendFile(m.chat, result.album.images[0].url, false, caption, m, false, false, { smlcap: true, except: [result.id, result.album.id] })
+      let chat = await conn.sendFile(m.chat, result.image || result.album.url, false, caption, m, false, false, { smlcap: true, except: [result.id, result.album.id] })
 
       await conn.sendFile(m.chat, result.audio_url, null, null, chat, false, { mimetype: "audio/mpeg" })
     } else {
@@ -42,16 +41,13 @@ Album Info :
       let response = await fetchData(global.API("ryhar", "/internet/spotify", { query: text }, "apikey"))
 
       let result = response.data
-      let list = result.items.map((v, i) => {
-        // paksa link hasil search juga intl-id
-        const intlUrl = v.external_urls.spotify.replace("open.spotify.com/", "open.spotify.com/intl-id/")
-
-        return [`${usedPrefix + command} ${intlUrl}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists[0].name}`]
+      let list = result.map((v, i) => {
+        return [`${usedPrefix + command} ${v.url}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists.map(a => a.name).join(", ")}`]
       })
 
-      const contextInfo = await getAdReply(conn, result.items[0].name, `Artist By ${result.items[0].artists[0].name}`, result.items[0].album.images[0].url, null, null)
+      const contextInfo = await getAdReply(conn, result[0].name, `Artist By ${result[0].artists[0].name}`, result[0].image, null, null)
 
-      await conn.textList(m.chat, `Terdapat *${result.items.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, { ...contextInfo })
+      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih lagu yang kamu mau!`, false, list, m, { ...contextInfo })
     }
   } finally {
     await conn.loading(m, conn, true)
@@ -64,10 +60,3 @@ handler.command = /^spotify$/i
 handler.onlyprem = true
 handler.limit = true
 export default handler
-
-function convertMsToMinSec(ms) {
-  let seconds = Math.floor(ms / 1000)
-  let minutes = Math.floor(seconds / 60)
-  let remainingSeconds = seconds % 60
-  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`
-}
