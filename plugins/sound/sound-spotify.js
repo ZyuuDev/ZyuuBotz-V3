@@ -18,31 +18,15 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems }) => {
       const spotifyUrl = `https://open.spotify.com/intl-id/track/${id}`
 
       let response = await fetchData(global.API("ryhar", "/downloader/spotify-audio", { url: spotifyUrl }, "apikey"))
-
       let result = response.data
-      let caption = `
-_*${result.name}*_
-
-Artist : ${result.artists.map(a => a.name).join(", ")}
-${result.duration ? `Duration : ${result.duration}` : ""}
-${result.release_date ? `Release : ${result.release_date}` : ""}
-Id : ${result.id}
-
-Album Info :
-• Name : ${result.album.name}
-• Id : ${result.album.id}
-`.trim()
-
-      let chat = await conn.sendFile(m.chat, result.image || result.album.url, false, caption, m, false, false, { smlcap: true, except: [result.id, result.album.id] })
-
-      await conn.sendFile(m.chat, result.audio_url, null, null, chat, false, { mimetype: "audio/mpeg" })
+      await conn.sendFile(m.chat, result.audio_url, null, null, m, false, { mimetype: "audio/mpeg" })
     } else {
       // search mode
       let response = await fetchData(global.API("ryhar", "/internet/spotify", { query: text }, "apikey"))
 
       let result = response.data
       let list = result.map((v, i) => {
-        return [`${usedPrefix + command} ${v.url}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists.map(a => a.name).join(", ")}`]
+        return [`${usedPrefix + command} ${v.url}`, (i + 1).toString(), `${v.name} \nArtist By ${v.artists.map((a) => a.name).join(", ")}`]
       })
 
       const contextInfo = await getAdReply(conn, result[0].name, `Artist By ${result[0].artists[0].name}`, result[0].image, null, null)
