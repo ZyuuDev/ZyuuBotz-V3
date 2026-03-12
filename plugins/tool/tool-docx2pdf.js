@@ -1,6 +1,5 @@
-import { ephemeral } from "../../lib/func.js"
+import { ephemeral, fetchData } from "../../lib/func.js"
 import uploadFile from "../../lib/uploadFile.js"
-import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, usedPrefix, command, text }) => {
   try {
@@ -22,7 +21,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
 }
 handler.help = ["docx2pdf"]
 handler.tags = ["tool"]
-handler.command = /^(docx|word)(2|to)pdf)$/i
+handler.command = /^((docx|word)(2|to)pdf)$/i
 handler.limit = true
 handler.onlyprem = true
 export default handler
