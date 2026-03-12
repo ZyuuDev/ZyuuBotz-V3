@@ -8,6 +8,9 @@ export async function before(m, { conn, senderKey }) {
   const img2pdf = conn.image2pdf
   if (img2pdf[senderKey]) {
     if (/done|udah|selesai/i.test(m.text)) {
+      if (!img2pdf[senderKey].image.length) {
+        return m.reply("Tidak ada gambar yang dijadikan pdf, menghapus...").then(() => delete img2pdf[senderKey])
+      }
       const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
       const result = await fetch(global.API("ryhar", "/tools/image-to-pdf"), {
         method: "POST",
