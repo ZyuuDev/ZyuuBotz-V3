@@ -29,7 +29,9 @@ export async function before(m, { conn, senderKey }) {
     const imageBuffer = await m.download()
     const imageUrl = await uploadFile(imageBuffer)
     clearTimeout(img2pdf[senderKey].timeOut)
-    img2pdf[senderKey].timeOut = setTimeout(() => delete img2pdf[senderKey], 5 * 60000)
+    img2pdf[senderKey].timeOut = setTimeout(() => {
+      m.reply("Waktu habis, menghapus...").then(() => delete img2pdf[senderKey])
+    }, 5 * 60000)
     img2pdf[senderKey].image.push(imageUrl)
     await conn.sendReact(m.chat, "👍", m.key)
   }
