@@ -1,0 +1,34 @@
+import fetch from "node-fetch"
+import uploadFile from "../../lib/uploadFile.js"
+import { ephemeral } from "../../lib/func.js"
+
+export async function before(m, { conn, senderKey }) {
+  if (!/lid|@s.whatsapp.net/.test(senderKey)) return
+  if (!m.quoted && !m.quoted?.fromMe) return
+  if (!conn.image2pdf) conn.image2pdf = {}
+  const img2pdf = conn.image2pdf
+  if (img2pdf[senderKey]) {
+    if (/done|udah|selesai/i.test(m.text)) {
+      const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
+      const result = await fetch(global.API("ryhar", "/tools/image-to-pdf"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-apikey": apiKey,
+        },
+        body: JSON.stringify({ url: img2pdf[senderKey].image }),
+      })
+      const resultBuffer = await result.buffer()
+      return await conn.sendMessage(m.chat, { document: resultBuffer, fileName: "txt2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }).then(() => delete img2pdf[senderKey])
+    }
+    const mime = (m.msg || m).mimetype || ""
+    if (!mime) return m.reply(`Silahkan kirim gambar yang ingin dijadikan pdf, ketik *done* jika selesai.`)
+    if (!/image\/(jpe?g|png)/i.test(mime)) return m.reply("Hanya Support Image!")
+    const imageBuffer = await m.download()
+    const imageUrl = await uploadFile(imageBuffer)
+    clearTimeout(img2pdf[senderKey].timeOut)
+    img2pdf[senderKey].timeOut = setTimeout(() => delete img2pdf[senderKey], 60000)
+    img2pdf[senderKey].image.push(imageUrl)
+    await conn.sendReact(m.chat, "👍", m.key)
+  }
+}
