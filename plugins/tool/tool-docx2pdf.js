@@ -21,7 +21,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
 }
 handler.help = ["docx2pdf"]
 handler.tags = ["tool"]
-handler.command = /^((docx|word)(2|to)pdf)$/i
+handler.command = /^((doc(x)?|word)(2|to)pdf)$/i
 handler.limit = true
 handler.onlyprem = true
 export default handler
