@@ -14,7 +14,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
     const { data } = await fetchData(global.API("ryhar", "/tools/docx-to-pdf", { url: fileUrl }, "apikey"))
     const resultBuffer = await conn.getFile(data.download_url)
 
-    await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "docx2pdf.docx", mimetype: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
+    await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "docx2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } finally {
     await conn.loading(m, conn, true)
   }
