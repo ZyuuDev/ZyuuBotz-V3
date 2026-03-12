@@ -18,7 +18,7 @@ export async function before(m, { conn, senderKey }) {
         body: JSON.stringify({ url: img2pdf[senderKey].image }),
       })
       const resultBuffer = await result.buffer()
-      return await conn.sendMessage(m.chat, { document: resultBuffer, fileName: "txt2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }).then(() => delete img2pdf[senderKey])
+      return await conn.sendMessage(m.chat, { document: resultBuffer, fileName: "image2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }).then(() => delete img2pdf[senderKey])
     }
     const mime = (m.msg || m).mimetype || ""
     if (!mime) return m.reply(`Silahkan kirim gambar yang ingin dijadikan pdf, ketik *done* jika selesai.`)
