@@ -15,7 +15,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
       body: JSON.stringify({ text }),
     })
     const resultBuffer = await conn.getFile(result)
-    await conn.sendMessage(m.chat, { document: resultBuffer, fileName: "txt2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
+    await conn.sendMessage(m.chat, { document: resultBuffer.data, fileName: "txt2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
   } finally {
     await conn.loading(m, conn, true)
   }
