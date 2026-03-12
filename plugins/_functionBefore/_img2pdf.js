@@ -4,7 +4,6 @@ import { ephemeral } from "../../lib/func.js"
 
 export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  if (!m.quoted && !m.quoted?.fromMe) return
   if (!conn.image2pdf) conn.image2pdf = {}
   const img2pdf = conn.image2pdf
   if (img2pdf[senderKey]) {
