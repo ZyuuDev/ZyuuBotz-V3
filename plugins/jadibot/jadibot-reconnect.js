@@ -75,12 +75,15 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
       return
     }
 
+    let connectionTimeout
+
     connectionListener = async ({ connection, lastDisconnect }) => {
       if (connection === "close") {
         const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode
         const isLoggedOut = code === DisconnectReason.loggedOut
 
         if (isLoggedOut) {
+          if (connectionTimeout) clearTimeout(connectionTimeout)
           await conn.reply(m.chat, `Sesi ${num} telah keluar (logged out).\n\n_Silahkan daftar ulang dengan :_\n*${usedPrefix}jadibot ${num}*`, m)
           await stopChild(num, "deleted")
 
@@ -91,6 +94,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
       }
 
       if (connection === "open") {
+        if (connectionTimeout) clearTimeout(connectionTimeout)
         jadibot[num].aktif = true
         jadibot[num].lastReconnectedAt = Date.now()
 
@@ -106,8 +110,16 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
 
     child.ev.on("connection.update", connectionListener)
 
-    await conn.reply(m.chat, `Menunggu koneksi untuk sesi ${num}...\n\n_Jika tidak tersambung dalam 30 detik, coba jalankan command ini lagi atau gunakan :_\n*${usedPrefix}jadibot ${num}*`, m)
+    connectionTimeout = setTimeout(async () => {
+      if (child?.ev && connectionListener) {
+        child.ev.off("connection.update", connectionListener)
+      }
+      await conn.reply(m.chat, `Gagal menyambungkan sesi ${num} dalam 30 detik.\n\n_Coba lagi dengan :_\n*${usedPrefix}${command} ${num}*\n\n_Atau daftar ulang dengan :_\n*${usedPrefix}jadibot ${num}*`, m)
+    }, 30000)
+
+    await conn.reply(m.chat, `Menunggu koneksi untuk sesi ${num}...\n\n_Jika tidak tersambung dalam 30 detik, akan otomatis timeout_`, m)
   } catch (e) {
+    if (connectionTimeout) clearTimeout(connectionTimeout)
     if (child?.ev && connectionListener) {
       try {
         child.ev.off("connection.update", connectionListener)

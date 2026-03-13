@@ -52,14 +52,17 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, isMods }) 
   await conn.reply(m.chat, `Menghapus sessions jadibot ${num}...\n\n_Mohon tunggu, proses ini akan :_\n- Memutus koneksi bot\n- Menghapus file session\n- Menghapus data dari database`, m)
 
   try {
-    if (isMods && jadibot[num].owner !== senderKey) {
+    const isModAction = isMods && jadibot[num]?.owner !== senderKey
+    await stopChild(num, "deleted")
+
+    if (isModAction) {
+      await conn.reply(m.chat, `Sesi jadibot ${num} berhasil dihapus oleh moderator!`, m)
+    } else {
       await conn.reply(m.chat, `Sesi jadibot ${num} berhasil dihapus!`, m)
     }
-
-    await stopChild(num, "deleted")
   } catch (e) {
     console.error("Error deleting bot:", e)
-    await conn.reply(m.chat, `Terjadi error saat menghapus jadibot ${num} :\n\n${e?.message || e}\n\n_Namun data sudah dihapus dari database. Jika session file masih ada, akan otomatis terhapus saat restart._`, m)
+    await conn.reply(m.chat, `Terjadi error saat menghapus jadibot ${num} :\n\n${e?.message || e}\n\n_Silakan coba lagi atau hubungi admin._`, m)
   }
 }
 

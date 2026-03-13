@@ -26,14 +26,14 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     if (isNaN(target)) 
         return m.reply("Gunakan hanya nomor")
     let byId = getPlayerById2(sender, parseInt(target), ww)
+    if (!byId) 
+        return m.reply("Player tidak terdaftar")
     if (byId.db.isdead === true) 
         return m.reply("Player sudah mati")
     if (byId.db.id === sender)
         return m.reply("Tidak bisa menggunakan skill untuk diri sendiri")
-    if (byId === false) 
-        return m.reply("Player tidak terdaftar")
     if (/kill/i.test(value)) {
-        if (!/werewolf|sorcerer/i.test(dataPlayer(sender, ww).role))
+        if (!/werewolf/i.test(dataPlayer(sender, ww).role))
             return m.reply("Peran ini bukan untuk kamu")
 
             return m.reply("Berhasil membunuh player " + parseInt(target)).then(() => {
