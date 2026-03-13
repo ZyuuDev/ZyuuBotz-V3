@@ -11,7 +11,7 @@ const handler = async (m, { conn, senderKey }) => {
   await conn.reply(m.chat, `Silahkan kirim gambar yang ingin dijadikan pdf, ketik *done* jika selesai, timeout 5 menit / gambar`, m)
 }
 handler.help = ["img2pdf"]
-handler.tags = ["tool"]
+handler.tags = ["tools"]
 handler.command = /^((img|image)(2|to)pdf)$/i
 handler.limit = true
 handler.onlyprem = true

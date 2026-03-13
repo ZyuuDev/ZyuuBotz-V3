@@ -20,7 +20,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
   }
 }
 handler.help = ["docx2pdf"]
-handler.tags = ["tool"]
+handler.tags = ["tools"]
 handler.command = /^((doc(x)?|word)(2|to)pdf)$/i
 handler.limit = true
 handler.onlyprem = true

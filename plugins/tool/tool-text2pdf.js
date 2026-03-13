@@ -21,7 +21,7 @@ const handler = async (m, { conn, usedPrefix, command, text }) => {
   }
 }
 handler.help = ["text2pdf"]
-handler.tags = ["tool"]
+handler.tags = ["tools"]
 handler.command = /^(text2pdf|txt2pdf|texttopdf|txttopdf)$/i
 handler.limit = true
 handler.onlyprem = true
