@@ -9,7 +9,10 @@ export async function before(m, { conn, senderKey }) {
   if (img2pdf[senderKey]) {
     if (/done|udah|selesai/i.test(m.text)) {
       if (!img2pdf[senderKey].image.length) {
-        return m.reply("Tidak ada gambar yang dijadikan pdf, menghapus...").then(() => delete img2pdf[senderKey])
+        return m
+          .reply("Tidak ada gambar yang dijadikan pdf, menghapus...")
+          .then(() => clearTimeout(img2pdf[senderKey].timeOut))
+          .then(() => delete img2pdf[senderKey])
       }
       const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
       const result = await fetch(global.API("ryhar", "/tools/image-to-pdf"), {
@@ -21,7 +24,10 @@ export async function before(m, { conn, senderKey }) {
         body: JSON.stringify({ url: img2pdf[senderKey].image }),
       })
       const resultBuffer = await result.buffer()
-      return await conn.sendMessage(m.chat, { document: resultBuffer, fileName: "image2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) }).then(() => delete img2pdf[senderKey])
+      return await conn
+        .sendMessage(m.chat, { document: resultBuffer, fileName: "image2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
+        .then(() => clearTimeout(img2pdf[senderKey].timeOut))
+        .then(() => delete img2pdf[senderKey])
     }
     const mime = (m.msg || m).mimetype || ""
     if (!mime) return m.reply(`Silahkan kirim gambar yang ingin dijadikan pdf, ketik *done* jika selesai.`)
