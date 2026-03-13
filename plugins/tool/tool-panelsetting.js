@@ -110,8 +110,9 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
     case /^panel(-)?server$/i.test(command): {
       const oldServerName = panelItem.serverName
-      const changed = await panel.updateServer(panelItem.id, {
+      const changed = await panel.updateServer(panelItem.serverId, {
         name: data,
+        user: panelItem.id,
         description: "Server yang diperbarui oleh pengguna",
       })
 
