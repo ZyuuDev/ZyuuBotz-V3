@@ -1,6 +1,4 @@
-import moment from "moment-timezone"
-
-const TIMEZONE = process.env.TIMEZONE
+import { msToTime, msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey, usedPrefix }) => {
   const user = global.db.data.users[senderKey]
@@ -20,20 +18,18 @@ let handler = async (m, { conn, senderKey, usedPrefix }) => {
 
   for (let i = 0; i < sorted.length; i++) {
     const r = sorted[i]
-    const tanggal = moment.tz(r.tanggal, TIMEZONE).format("DD/MM/YYYY HH:mm")
     const sisa = r.tanggal - Date.now()
-    const hariSisa = Math.ceil(sisa / 86400000)
 
     txt += `*${i + 1}. ${r.pesan}*\n`
-    txt += `   📅 ${tanggal}\n`
+    txt += `   📅 ${msToTime(r.tanggal)}\n`
 
     if (r.lebihAwal > 0) {
-      const tanggalAwal = moment.tz(r.tanggal, TIMEZONE).subtract(r.lebihAwal, "days").format("DD/MM/YYYY HH:mm")
-      txt += `   ⏰ Pengingat awal: ${tanggalAwal} (${r.lebihAwal} hari sebelum)\n`
+      const tanggalAwal = r.tanggal - r.lebihAwal * 86400000
+      txt += `   ⏰ Pengingat awal: ${msToTime(tanggalAwal)} (${r.lebihAwal} hari sebelum)\n`
       if (r.sudahDikirimAwal) txt += `   ✅ Pengingat awal sudah terkirim\n`
     }
 
-    txt += `   ⏳ Sisa: ${hariSisa > 0 ? `${hariSisa} hari lagi` : "hari ini!"}\n`
+    txt += `   ⏳ Sisa: ${sisa > 0 ? msToDuration(sisa) : "hari ini!"}\n`
     txt += `   🆔 ID: ${r.id}\n\n`
   }
 

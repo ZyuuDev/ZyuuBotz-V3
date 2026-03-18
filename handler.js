@@ -236,6 +236,7 @@ export async function handler(chatUpdate) {
           if (!("saham" in user)) user.saham = {}
           if (!("task" in user)) user.task = {}
           if (!("historyTrx" in user)) user.historyTrx = []
+          if (!("pengingat" in user)) user.pengingat = []
           if (!("rumah" in user)) user.rumah = {}
           if (!isNumber(user.premiumTime)) user.premiumTime = 0
         } else
@@ -404,6 +405,7 @@ export async function handler(chatUpdate) {
             saham: {},
             task: {},
             historyTrx: [],
+            pengingat: [],
             rumah: {},
             premiumTime: 0,
           }

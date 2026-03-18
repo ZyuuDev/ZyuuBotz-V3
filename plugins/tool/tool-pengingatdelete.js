@@ -1,6 +1,4 @@
-import moment from "moment-timezone"
-
-const TIMEZONE = process.env.TIMEZONE
+import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
   const user = global.db.data.users[senderKey]
@@ -20,13 +18,13 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
       const target = sorted[0]
       user.pengingat = user.pengingat.filter((r) => r.id !== target.id)
 
-      const tanggal = moment.tz(target.tanggal, TIMEZONE).format("DD/MM/YYYY HH:mm")
+      const tanggal = msToTime(target.tanggal)
       return conn.reply(m.chat, `*✅ Pengingat berhasil dihapus!*\n\n*📝 Pesan :* ${target.pesan}\n*📅 Tanggal :* ${tanggal}`, m)
     }
 
     // Tampilkan textList untuk dipilih
     const list = sorted.map((r, i) => {
-      const tanggal = moment.tz(r.tanggal, TIMEZONE).format("DD/MM/YYYY HH:mm")
+      const tanggal = msToTime(r.tanggal)
       const sisa = r.tanggal - Date.now()
       const hariSisa = Math.ceil(sisa / 86400000)
       return [
@@ -55,7 +53,7 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
   const target = sorted[num - 1]
   user.pengingat = user.pengingat.filter((r) => r.id !== target.id)
 
-  const tanggal = moment.tz(target.tanggal, TIMEZONE).format("DD/MM/YYYY HH:mm")
+  const tanggal = msToTime(target.tanggal)
   return conn.reply(m.chat, `*✅ Pengingat berhasil dihapus!*\n\n*📝 Pesan :* ${target.pesan}\n*📅 Tanggal :* ${tanggal}`, m)
 }
 

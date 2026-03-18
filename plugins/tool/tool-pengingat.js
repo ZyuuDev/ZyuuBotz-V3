@@ -1,4 +1,5 @@
 import moment from "moment-timezone"
+import { msToTime, msToDuration } from "../../lib/func.js"
 
 const TIMEZONE = process.env.TIMEZONE
 
@@ -22,8 +23,8 @@ ${usedPrefix}${command} 04/12/2025|hari ulang tahun|1
 _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
 
 *Command Lainnya :*
-• *${usedPrefix}listpengingat* — Lihat daftar pengingat
-• *${usedPrefix}hapuspengingat* — Hapus pengingat
+> *${usedPrefix}listpengingat* — Lihat daftar pengingat
+> *${usedPrefix}hapuspengingat* — Hapus pengingat
 `.trim()
     return conn.reply(m.chat, caption, m)
   }
@@ -63,7 +64,7 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
 
   const now = moment.tz(TIMEZONE)
   if (tanggalMoment.isSameOrBefore(now)) {
-    return conn.reply(m.chat, `Tanggal harus di masa depan!\n\nSekarang: ${now.format("DD/MM/YYYY HH:mm")}`, m)
+    return conn.reply(m.chat, `Tanggal harus di masa depan!\n\nSekarang: ${msToTime(Date.now())}`, m)
   }
 
   // Parse lebih awal
@@ -80,7 +81,7 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
     // Cek apakah tanggal lebih awal masih di masa depan
     const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
     if (tanggalAwal.isSameOrBefore(now)) {
-      return conn.reply(m.chat, `Tanggal pengingat awal (${tanggalAwal.format("DD/MM/YYYY HH:mm")}) sudah lewat!\n\nSilakan sesuaikan tanggal atau jumlah hari lebih awal.`, m)
+      return conn.reply(m.chat, `Tanggal pengingat awal (${msToTime(tanggalAwal.valueOf())}) sudah lewat!\n\nSilakan sesuaikan tanggal atau jumlah hari lebih awal.`, m)
     }
   }
 
@@ -110,15 +111,14 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
 
   user.pengingat.push(reminder)
 
-  const formatTanggal = tanggalMoment.format("DD/MM/YYYY HH:mm")
-
   let caption = `*✅ Pengingat Berhasil Disimpan!*\n\n`
   caption += `*📝 Pesan :* ${pesan}\n`
-  caption += `*📅 Tanggal :* ${formatTanggal}\n`
+  caption += `*📅 Tanggal :* ${msToTime(tanggalMoment.valueOf())}\n`
+  caption += `*⏳ Sisa :* ${msToDuration(tanggalMoment.valueOf() - Date.now())}\n`
 
   if (lebihAwal > 0) {
     const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
-    caption += `*⏰ Pengingat Awal :* ${tanggalAwal.format("DD/MM/YYYY HH:mm")} (${lebihAwal} hari sebelumnya)\n`
+    caption += `*⏰ Pengingat Awal :* ${msToTime(tanggalAwal.valueOf())} (${lebihAwal} hari sebelumnya)\n`
   }
 
   caption += `\n_Pengingat akan dikirim via private chat_`
