@@ -14,7 +14,6 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
 
   if (!text) {
     if (sorted.length === 1) {
-      // Langsung hapus jika hanya ada 1
       const target = sorted[0]
       user.pengingat = user.pengingat.filter((r) => r.id !== target.id)
 
@@ -22,28 +21,21 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
       return conn.reply(m.chat, `*✅ Pengingat berhasil dihapus!*\n\n*📝 Pesan :* ${target.pesan}\n*📅 Tanggal :* ${tanggal}`, m)
     }
 
-    // Tampilkan textList untuk dipilih
     const list = sorted.map((r, i) => {
       const tanggal = msToTime(r.tanggal)
       const sisa = r.tanggal - Date.now()
       const hariSisa = Math.ceil(sisa / 86400000)
-      return [
-        `${usedPrefix}${command} ${i + 1}`,
-        (i + 1).toString(),
-        `*📝 Pesan :* ${r.pesan}\n*📅 Tanggal :* ${tanggal}\n*⏳ Sisa :* ${hariSisa > 0 ? `${hariSisa} hari lagi` : "hari ini!"}`,
-      ]
+      return [`${usedPrefix}${command} ${i + 1}`, (i + 1).toString(), `*📝 Pesan :* ${r.pesan}\n*📅 Tanggal :* ${tanggal}\n*⏳ Sisa :* ${hariSisa > 0 ? `${hariSisa} hari lagi` : "hari ini!"}`]
     })
     return await conn.textList(m.chat, `*Pilih pengingat yang ingin dihapus :*`, false, list, m)
   }
 
-  // Cek apakah input "semua" / "all"
   if (/^(semua|all)$/i.test(text.trim())) {
     const count = sorted.length
     user.pengingat = []
     return conn.reply(m.chat, `*✅ Semua pengingat berhasil dihapus!*\n\nTotal ${count} pengingat telah dihapus.`, m)
   }
 
-  // Parse nomor
   const num = parseInt(text.trim())
 
   if (isNaN(num) || num < 1 || num > sorted.length) {

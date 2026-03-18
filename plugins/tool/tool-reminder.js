@@ -41,11 +41,9 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
     return conn.reply(m.chat, `Pesan pengingat tidak boleh kosong!\n\nGunakan: ${usedPrefix}${command} DD/MM/YYYY|pesan`, m)
   }
 
-  // Parse tanggal dan jam
   let tanggalMoment
   let jam = "00:00"
 
-  // Cek apakah ada jam (DD/MM/YYYY HH:mm)
   const withTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2})$/)
   const withoutTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})$/)
 
@@ -67,7 +65,6 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
     return conn.reply(m.chat, `Tanggal harus di masa depan!\n\nSekarang: ${msToTime(Date.now())}`, m)
   }
 
-  // Parse lebih awal
   let lebihAwal = 0
   if (lebihAwalRaw) {
     lebihAwal = parseInt(lebihAwalRaw)
@@ -78,20 +75,17 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
       return conn.reply(m.chat, `Maksimal pengingat lebih awal adalah 30 hari!`, m)
     }
 
-    // Cek apakah tanggal lebih awal masih di masa depan
     const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
     if (tanggalAwal.isSameOrBefore(now)) {
       return conn.reply(m.chat, `Tanggal pengingat awal (${msToTime(tanggalAwal.valueOf())}) sudah lewat!\n\nSilakan sesuaikan tanggal atau jumlah hari lebih awal.`, m)
     }
   }
 
-  // Simpan ke database
   const user = global.db.data.users[senderKey]
   if (!user) return conn.reply(m.chat, `User data tidak ditemukan!`, m)
 
   if (!Array.isArray(user.pengingat)) user.pengingat = []
 
-  // Limit max 20 pengingat per user
   if (user.pengingat.length >= 20) {
     return conn.reply(m.chat, `Kamu sudah mencapai batas maksimal 20 pengingat!\n\nHapus pengingat lama dengan: ${usedPrefix}hapuspengingat`, m)
   }

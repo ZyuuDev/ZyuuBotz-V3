@@ -10,7 +10,6 @@ let handler = async (m, { conn, senderKey, usedPrefix }) => {
     return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${usedPrefix}pengingat DD/MM/YYYY|pesan`, m)
   }
 
-  // Sort by tanggal ascending
   const sorted = [...pengingat].sort((a, b) => a.tanggal - b.tanggal)
 
   let txt = `*📌 DAFTAR PENGINGAT*\n\n`

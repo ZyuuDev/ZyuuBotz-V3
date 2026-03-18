@@ -37,6 +37,11 @@ _Memperpanjang Sesi :_ *#perpanjang*
   const bot = global.db.data.bots
 
   const existingChild = getChildByNumber(msisdn)
+
+  if (existingChild?.user?.id) {
+    return conn.reply(m.chat, `Bot ${msisdn} sudah terhubung sebagai ${existingChild.user.id}\n\n_Tidak perlu menggunakan perintah ini lagi_`, m)
+  }
+
   const isExistingBot = bot.jadibot?.[msisdn]
 
   if (isExistingBot) {

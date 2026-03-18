@@ -1,3 +1,5 @@
+import { getLidFromJid } from "../../lib/checkUser.js"
+
 let handler = async (m, { conn, text, senderKey }) => {
   if (senderKey.endsWith("@s.whatsapp.net")) return m.reply("Nomor kamu sudah ada di database!")
 
@@ -17,6 +19,12 @@ let handler = async (m, { conn, text, senderKey }) => {
     return conn.reply(m.chat, `Nomor ${number} tidak terdaftar di WhatsApp`, m)
   }
 
+  const userLid = await getLidFromJid(jid, conn)
+
+  if (userLid && userLid !== lid) {
+    return conn.reply(m.chat, `Masukan nomor whatsapp yang saat ini kamu gunakan`, m)
+  }
+
   if (!user[jid] && user[lid]) {
     user[jid] = { ...user[lid], lid: lid }
     delete user[lid]
@@ -33,6 +41,8 @@ let handler = async (m, { conn, text, senderKey }) => {
       delete user[lid]
     }
   }
+
+  await conn.reply(m.chat, `Nomor ${number} berhasil disimpan di database`, m)
 }
 handler.help = ["setnumber"]
 handler.tags = ["main"]
