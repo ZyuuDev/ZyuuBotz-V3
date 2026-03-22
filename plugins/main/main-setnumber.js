@@ -1,13 +1,13 @@
-import { getLidFromJid } from "../../lib/checkUser.js"
-
 let handler = async (m, { conn, text, senderKey }) => {
   if (senderKey.endsWith("@s.whatsapp.net")) return m.reply("Nomor kamu sudah ada di database!")
 
   if (!text) return m.reply(`Masukan Nomor kamu! \n\nContoh: \n${usedPrefix + command} 628xxxx`)
 
   const number = normalizePhoneID(text)
+  let metadata = toSHA256(m.quoted?.text || "")
+  let replyText = global.db.data.bots.replyText[metadata] || {}
 
-  if (!number) return m.reply("Nomor kamu tidak valid!")
+  if (!number) return m.reply("Nomor kamu tidak valid!").then(() => (replyText.input = false))
 
   const jid = number + "@s.whatsapp.net"
   const lid = m.sender
@@ -15,15 +15,7 @@ let handler = async (m, { conn, text, senderKey }) => {
   const user = global.db.data.users
 
   const data = await conn.onWhatsApp(jid)
-  if (!data?.length || !data[0]?.jid) {
-    return conn.reply(m.chat, `Nomor ${number} tidak terdaftar di WhatsApp`, m)
-  }
-
-  const userLid = await getLidFromJid(jid, conn)
-
-  if (userLid && userLid !== lid) {
-    return conn.reply(m.chat, `Masukan nomor whatsapp yang saat ini kamu gunakan`, m)
-  }
+  if (!data?.length || !data[0]?.jid) return conn.reply(m.chat, `Nomor ${number} tidak terdaftar di WhatsApp`, m).then(() => (replyText.input = false))
 
   if (!user[jid] && user[lid]) {
     user[jid] = { ...user[lid], lid: lid }
