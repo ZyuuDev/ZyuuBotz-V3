@@ -3,7 +3,7 @@ import uploadFile from "../../lib/uploadFile.js"
 let handler = async (m, { conn, text, command, usedPrefix }) => {
   const store = global.db.data.chats[m.chat].store
   const args = (text || "").trim().split(/\s+/)
-  const sub = (args[0] || "").toLowerCase()
+  const sub = (args[0] || "").toLowerCase() || /list/i.test(command) ? "list" : ""
   const sisaText = args.slice(1).join(" ")
   const prefix = usedPrefix + command
 
@@ -95,7 +95,7 @@ ${prefix} add diamond@List Harga Diamond...`
 
 handler.help = ["store"]
 handler.tags = ["store"]
-handler.command = /^store$/i
+handler.command = /^store|list$/i
 handler.group = true
 handler.admin = true
 
