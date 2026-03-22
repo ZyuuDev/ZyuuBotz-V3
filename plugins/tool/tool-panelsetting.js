@@ -15,118 +15,97 @@ const panel = new Panel()
 let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
   const bot = global.db.data.bots
   const panelData = Object.values(bot.panel || {})
-  const [data, userID] = text.split("|").map((v) => v.trim())
+  const prefix = usedPrefix + command
 
-  if (!panelData || panelData.length === 0) {
-    return m.reply("Belum ada data panel di sistem.")
-  }
+  if (!panelData || panelData.length === 0) return m.reply("Belum ada data panel di sistem.")
 
   const panelku = panelData.filter((v) => v.owner === senderKey)
+  if (panelku.length === 0) return m.reply("Kamu belum memiliki panel. Silakan beli panel terlebih dahulu.")
 
-  if (panelku.length === 0) {
-    return m.reply("Kamu belum memiliki panel. Silakan beli panel terlebih dahulu.")
+  const args = (text || "").trim().split(/\s+/)
+  const sub = (args[0] || "").toLowerCase()
+  const sisaText = args.slice(1).join(" ")
+
+  const [data, userID] = sisaText ? sisaText.split("|").map((v) => v.trim()) : ["", ""]
+
+  if (!sub || !["username", "password", "server", "email"].includes(sub)) {
+    return m.reply(`*⚙️ PANEL SETTING*
+
+_Kelola pengaturan panel kamu_
+
+*Subcommand :*
+> *${prefix} username <data>* — Ubah username
+> *${prefix} password <data>* — Ubah password
+> *${prefix} server <data>* — Ubah nama server
+> *${prefix} email <data>* — Ubah email
+
+*Contoh :*
+${prefix} username NewUsername
+${prefix} password NewPassword123`)
   }
 
-  if (!data) {
-    return m.reply(`Gunakan format yang benar \n\nContoh : \n${usedPrefix + command} New Data`)
-  }
+  if (!data) return m.reply(`Gunakan format yang benar \n\nContoh : \n${prefix} ${sub} New Data`)
 
-  if (!userID && panelData.length > 1) {
+  if (!userID && panelku.length > 1) {
     const list = panelku.map((v, i) => {
-      const panel = panelPrice.find((p) => p.title === v.serverName)
-      const price = panel ? toRupiah(panel.price) : "-"
-      return [`${usedPrefix + command} ${data}|${v.id}`, (i + 1).toString(), `Username: ${v.username} - ${v.serverName} \nHarga: Rp ${price}\nExpired: ${msToDuration(v.expired - Date.now())}`]
+      const panelP = panelPrice.find((p) => p.title === v.serverName)
+      const price = panelP ? toRupiah(panelP.price) : "-"
+      return [`${prefix} ${sub} ${data}|${v.id}`, (i + 1).toString(), `Username: ${v.username} - ${v.serverName} \nHarga: Rp ${price}\nExpired: ${msToDuration(v.expired - Date.now())}`]
     })
     return conn.textList(m.chat, "Silakan pilih panel yang ingin di edit.", false, list, m)
   }
 
   const panelItem = userID ? panelku.find((v) => v.id == userID) : panelku[0]
+  if (!panelItem) return m.reply("Panel tidak ditemukan.")
+  if (!panelItem.email) panelItem.email = panelItem.username.toLowerCase() + "@ryhar.my.id"
 
-  if (!panelItem) {
-    return m.reply("Panel tidak ditemukan.")
-  }
+  const getFirstName = (username) => (username.includes("User-") ? "User-" + username.split("-")[1].toUpperCase() : capitalize(username))
 
-  if (!panelItem.email) {
-    panelItem.email = panelItem.username.toLowerCase() + "@ryhar.my.id"
-  }
-
-  const getFirstName = (username) => {
-    return username.includes("User-") ? "User-" + username.split("-")[1].toUpperCase() : capitalize(username)
-  }
-
-  const switchTrue = true
-  switch (switchTrue) {
-    case /^panel(-)?username$/i.test(command): {
+  switch (sub) {
+    case "username": {
       const oldUsername = panelItem.username
-      const newFirstName = getFirstName(data)
-      const changed = await panel.updateUser(panelItem.id, {
-        email: panelItem.email,
-        username: data,
-        first_name: newFirstName,
-        last_name: "Panel",
-      })
-
+      const changed = await panel.updateUser(panelItem.id, { email: panelItem.email, username: data, first_name: getFirstName(data), last_name: "Panel" })
       if (changed?.attributes?.username) {
         panelItem.username = changed.attributes.username
         return m.reply(`Username panel berhasil diubah dari *${oldUsername}* menjadi *${changed.attributes.username}*`)
-      } else {
-        return m.reply("Gagal mengubah username panel.")
       }
+      return m.reply("Gagal mengubah username panel.")
     }
 
-    case /^panel(-)?email$/i.test(command): {
+    case "email": {
       const oldEmail = panelItem.email
-      const changed = await panel.updateUser(panelItem.id, {
-        email: data,
-        username: panelItem.username,
-        first_name: getFirstName(panelItem.username),
-        last_name: "Panel",
-      })
-
+      const changed = await panel.updateUser(panelItem.id, { email: data, username: panelItem.username, first_name: getFirstName(panelItem.username), last_name: "Panel" })
       if (changed?.attributes?.email) {
         panelItem.email = changed.attributes.email
         return m.reply(`Email panel berhasil diubah dari *${oldEmail}* menjadi *${changed.attributes.email}*`)
-      } else {
-        return m.reply("Gagal mengubah email panel.")
       }
+      return m.reply("Gagal mengubah email panel.")
     }
 
-    case /^panel(-)?password$/i.test(command): {
-      const changed = await panel.updateUser(panelItem.id, {
-        email: panelItem.email,
-        username: panelItem.username,
-        first_name: getFirstName(panelItem.username),
-        last_name: "Panel",
-        password: data,
-      })
-
+    case "password": {
+      const changed = await panel.updateUser(panelItem.id, { email: panelItem.email, username: panelItem.username, first_name: getFirstName(panelItem.username), last_name: "Panel", password: data })
       if (changed?.attributes?.username) {
         panelItem.password = data
         return m.reply(`Password panel berhasil diubah menjadi *${data}*`)
-      } else {
-        return m.reply("Gagal mengubah password panel.")
       }
+      return m.reply("Gagal mengubah password panel.")
     }
 
-    case /^panel(-)?server$/i.test(command): {
+    case "server": {
       const oldServerName = panelItem.serverName
-      const changed = await panel.updateServer(panelItem.serverId, {
-        name: data,
-        user: panelItem.id,
-        description: "Server yang diperbarui oleh pengguna",
-      })
-
+      const changed = await panel.updateServer(panelItem.serverId, { name: data, user: panelItem.id, description: "Server yang diperbarui oleh pengguna" })
       if (changed?.attributes?.name) {
         panelItem.serverName = changed.attributes.name
         return m.reply(`Nama server panel berhasil diubah dari *${oldServerName}* menjadi *${changed.attributes.name}*`)
-      } else {
-        return m.reply("Gagal mengubah nama server panel.")
       }
+      return m.reply("Gagal mengubah nama server panel.")
     }
   }
 }
-handler.help = ["panel-username", "panel-password", "panel-server", "panel-email"]
+
+handler.help = ["panelsetting"]
 handler.tags = ["tools"]
-handler.command = /^panel(-)?(username|password|server|email)$/i
+handler.command = /^panelsetting$/i
 handler.botUtama = true
+
 export default handler

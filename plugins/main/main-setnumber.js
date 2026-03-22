@@ -1,3 +1,5 @@
+import { toSHA256 } from "../../lib/func.js"
+
 let handler = async (m, { conn, text, senderKey }) => {
   if (senderKey.endsWith("@s.whatsapp.net")) return m.reply("Nomor kamu sudah ada di database!")
 

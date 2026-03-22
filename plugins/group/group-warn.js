@@ -1,46 +1,73 @@
 import { checkUser } from "../../lib/checkUser.js"
 
-let limit = 5
+const WARN_LIMIT = 5
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
-  let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text ? text.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
-  if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${usedPrefix + command} @${senderKey.split("@")[0]}`, false, { mentions: [senderKey] })
+  const args = (text || "").trim().split(/\s+/)
+  const sub = (args[0] || "").toLowerCase()
+  const sisaText = args.slice(1).join(" ")
+  const prefix = usedPrefix + command
 
-  const quotedKey = await checkUser(conn, who)
+  let who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : sisaText ? sisaText.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
 
-  let chat = global.db.data.chats[m.chat]
-  let user = chat.member[quotedKey]
+  switch (sub) {
+    case "add":
+    case "tambah": {
+      if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${prefix} add @${senderKey.split("@")[0]}`, false, { mentions: [senderKey] })
+      const quotedKey = await checkUser(conn, who)
+      const chat = global.db.data.chats[m.chat]
+      const user = chat.member[quotedKey]
+      if (!user) return m.reply(`User tersebut tidak ada di Database!`)
 
-  if (!user) return m.reply(`User tersebut tidak ada di Database!`)
-
-  switch (command) {
-    case "addwarn":
-    case "warn":
       user.warn += 1
-      if (user.warn >= limit) {
-        await conn.reply(m.chat, `Warning user tersebut sudah lebih dari ${limit} maka akan dikick`, m)
+      if (user.warn >= WARN_LIMIT) {
+        await conn.reply(m.chat, `Warning user tersebut sudah lebih dari ${WARN_LIMIT} maka akan dikick`, m)
         await conn.groupParticipantsUpdate(m.chat, [quotedKey], "remove")
         user.warn = 0
       } else {
-        await conn.reply(m.chat, `Sukses memberi warning kepada user \nWarning user ${user.warn}/${limit}`, m)
+        await conn.reply(m.chat, `Sukses memberi warning kepada user \nWarning user ${user.warn}/${WARN_LIMIT}`, m)
       }
       break
-    case "delwarn":
-      if (user.warn == 0) {
+    }
+
+    case "del":
+    case "hapus":
+    case "delete": {
+      if (!who) return m.reply(`Reply atau tag orangnya! \n\nContoh : \n${prefix} del @${senderKey.split("@")[0]}`, false, { mentions: [senderKey] })
+      const quotedKey = await checkUser(conn, who)
+      const chat = global.db.data.chats[m.chat]
+      const user = chat.member[quotedKey]
+      if (!user) return m.reply(`User tersebut tidak ada di Database!`)
+
+      if (user.warn === 0) {
         await m.reply(`User tersebut tidak memiliki warn`)
       } else {
         user.warn -= 1
-        await m.reply(`Sukses menghapus warning user \nWarning user ${user.warn}/${limit}`)
+        await m.reply(`Sukses menghapus warning user \nWarning user ${user.warn}/${WARN_LIMIT}`)
       }
       break
+    }
 
-    default:
-    // code
+    default: {
+      const capt = `*⚠️ WARN*
+
+_Kelola warning member di grup ini_
+
+*Subcommand :*
+> *${prefix} add @user* — Tambah warning
+> *${prefix} del @user* — Hapus warning
+
+*Contoh :*
+${prefix} add @${senderKey.split("@")[0]}`
+      m.reply(capt, false, { mentions: [senderKey] })
+    }
   }
 }
-handler.help = ["addwarn", "delwarn"]
+
+handler.help = ["warn"]
 handler.tags = ["group"]
-handler.command = /((add|del(ete)?)warn|warn)$/i
+handler.command = /^warn$/i
 handler.admin = true
 handler.group = true
+
 export default handler

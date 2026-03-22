@@ -1,5 +1,5 @@
 import { getProduk, cekSaldo } from "../../lib/digiflazz.js"
-import crypto from "crypto"
+import { toSHA256 } from "../../lib/func.js"
 import fetch from "node-fetch"
 import { toRupiah } from "../../lib/func.js"
 
@@ -77,7 +77,3 @@ _*Note :* Pastikan ID/Nomor sesuai sebelum melakukan transaksi._
 handler.command = /(order)/i
 handler.botUtama = true
 export default handler
-
-function toSHA256(str) {
-  return crypto.createHash("sha256").update(str).digest("hex")
-}
