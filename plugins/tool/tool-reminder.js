@@ -81,12 +81,13 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
     }
   }
 
-  const user = global.db.data.users[senderKey]
-  if (!user) return conn.reply(m.chat, `User data tidak ditemukan!`, m)
+  const settings = global.db.data.settings[conn.user.jid]
+  if (!settings) return conn.reply(m.chat, `Settings data tidak ditemukan!`, m)
 
-  if (!Array.isArray(user.pengingat)) user.pengingat = []
+  if (typeof settings.reminder !== "object" || settings.reminder === null) settings.reminder = {}
+  if (!Array.isArray(settings.reminder[senderKey])) settings.reminder[senderKey] = []
 
-  if (user.pengingat.length >= 20) {
+  if (settings.reminder[senderKey].length >= 20) {
     return conn.reply(m.chat, `Kamu sudah mencapai batas maksimal 20 pengingat!\n\nHapus pengingat lama dengan: ${usedPrefix}hapuspengingat`, m)
   }
 
@@ -103,7 +104,7 @@ _Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_
     createdAt: Date.now(),
   }
 
-  user.pengingat.push(reminder)
+  settings.reminder[senderKey].push(reminder)
 
   let caption = `*✅ Pengingat Berhasil Disimpan!*\n\n`
   caption += `*📝 Pesan :* ${pesan}\n`

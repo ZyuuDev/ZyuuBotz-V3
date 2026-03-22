@@ -1,10 +1,10 @@
 import { msToTime, msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey, usedPrefix }) => {
-  const user = global.db.data.users[senderKey]
-  if (!user) return conn.reply(m.chat, `User data tidak ditemukan!`, m)
+  const settings = global.db.data.settings[conn.user.jid]
+  if (!settings) return conn.reply(m.chat, `Settings data tidak ditemukan!`, m)
 
-  const pengingat = (user.pengingat || []).filter((r) => !r.sudahDikirim)
+  const pengingat = (settings.reminder?.[senderKey] || []).filter((r) => !r.sudahDikirim)
 
   if (pengingat.length === 0) {
     return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${usedPrefix}pengingat DD/MM/YYYY|pesan`, m)

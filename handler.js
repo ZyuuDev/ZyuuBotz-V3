@@ -236,7 +236,7 @@ export async function handler(chatUpdate) {
           if (!("saham" in user)) user.saham = {}
           if (!("task" in user)) user.task = {}
           if (!("historyTrx" in user)) user.historyTrx = []
-          if (!("pengingat" in user)) user.pengingat = []
+
           if (!("rumah" in user)) user.rumah = {}
           if (!isNumber(user.premiumTime)) user.premiumTime = 0
         } else
@@ -405,7 +405,7 @@ export async function handler(chatUpdate) {
             saham: {},
             task: {},
             historyTrx: [],
-            pengingat: [],
+
             rumah: {},
             premiumTime: 0,
           }
@@ -572,6 +572,7 @@ export async function handler(chatUpdate) {
         if (!("loadingText" in settings)) settings.loadingText = false
         if (!("isButton" in settings)) settings.isButton = false
         if (!isNumber(settings.delay)) settings.delay = 0
+        if (!("reminder" in settings)) settings.reminder = {}
       } else
         global.db.data.settings[this.user.jid] = {
           self: false,
@@ -592,6 +593,7 @@ export async function handler(chatUpdate) {
           loadingText: false,
           isButton: false,
           delay: 0,
+          reminder: {},
         }
 
       let bot = global.db.data.bots

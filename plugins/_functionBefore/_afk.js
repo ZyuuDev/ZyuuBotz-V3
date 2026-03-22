@@ -8,6 +8,8 @@ export async function before(m, { senderKey, conn, setting }) {
   let user = global.db.data.users[senderKey]
 
   if (user.afk > -1) {
+    const duration = msToDuration(Date.now() - user.afk)
+    
     user.afk = -1
     user.afkReason = ""
 
@@ -17,7 +19,7 @@ export async function before(m, { senderKey, conn, setting }) {
     await m.reply(
       `
 ${await conn.tagUser(senderKey)} berhenti AFK${user.afkReason ? " setelah " + user.afkReason : ""}
-Selama ${msToDuration(Date.now() - user.afk)}
+Selama ${duration}
 `.trim(),
     )
   }

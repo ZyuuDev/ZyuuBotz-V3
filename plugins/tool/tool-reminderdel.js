@@ -1,10 +1,11 @@
 import { msToTime } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
-  const user = global.db.data.users[senderKey]
-  if (!user) return conn.reply(m.chat, `User data tidak ditemukan!`, m)
+  const settings = global.db.data.settings[conn.user.jid]
+  if (!settings) return conn.reply(m.chat, `Settings data tidak ditemukan!`, m)
 
-  const pengingat = (user.pengingat || []).filter((r) => !r.sudahDikirim)
+  const allReminders = settings.reminder?.[senderKey] || []
+  const pengingat = allReminders.filter((r) => !r.sudahDikirim)
 
   if (pengingat.length === 0) {
     return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${usedPrefix}pengingat DD/MM/YYYY|pesan`, m)
@@ -15,7 +16,7 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
   if (!text) {
     if (sorted.length === 1) {
       const target = sorted[0]
-      user.pengingat = user.pengingat.filter((r) => r.id !== target.id)
+      settings.reminder[senderKey] = allReminders.filter((r) => r.id !== target.id)
 
       const tanggal = msToTime(target.tanggal)
       return conn.reply(m.chat, `*✅ Pengingat berhasil dihapus!*\n\n*📝 Pesan :* ${target.pesan}\n*📅 Tanggal :* ${tanggal}`, m)
@@ -32,7 +33,7 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
 
   if (/^(semua|all)$/i.test(text.trim())) {
     const count = sorted.length
-    user.pengingat = []
+    settings.reminder[senderKey] = []
     return conn.reply(m.chat, `*✅ Semua pengingat berhasil dihapus!*\n\nTotal ${count} pengingat telah dihapus.`, m)
   }
 
@@ -43,7 +44,7 @@ let handler = async (m, { conn, text, senderKey, usedPrefix, command }) => {
   }
 
   const target = sorted[num - 1]
-  user.pengingat = user.pengingat.filter((r) => r.id !== target.id)
+  settings.reminder[senderKey] = allReminders.filter((r) => r.id !== target.id)
 
   const tanggal = msToTime(target.tanggal)
   return conn.reply(m.chat, `*✅ Pengingat berhasil dihapus!*\n\n*📝 Pesan :* ${target.pesan}\n*📅 Tanggal :* ${tanggal}`, m)
