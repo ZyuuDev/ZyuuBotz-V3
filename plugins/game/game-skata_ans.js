@@ -6,7 +6,6 @@ export async function before(m, { conn, senderKey }) {
   if (!(id in conn.skata)) return !0
   let room = conn.skata[id]
   let users = global.db.data.users
-  let _kata = await genKata()
   let member = room.player
   let bonus = rwd(500, 600)
   let lose_skata
@@ -37,8 +36,9 @@ export async function before(m, { conn, senderKey }) {
     if (!/nextkata/i.test(m.text)) return !0
     room.new = false
     room.killer = false
+    let _kata = await genKata()
     room.kata = _kata
-    room.chat = await conn.reply(m.chat, `Saatnya @${room.curr.split(`@`)[0]}\nMulai : *${_kata.toUpperCase()}*\n*${room.filter(_kata).toUpperCase()}... ?*\n*Reply untuk menjawab!*\n"nyerah" untuk menyerah\nXP terkumpul: ${room.win_point}\nTersisa: \n${room.player.map((v, i) => i + 1 + ". " + users[v].name).join("\n")}`, 0, { contextInfo: { mentionedJid: member } })
+    room.chat = await conn.reply(m.chat, `Saatnya @${room.curr.split(`@`)[0]}\nMulai : *${_kata.toUpperCase()}*\n*${room.filter(_kata).toUpperCase()}... ?*\n*Reply untuk menjawab!*\n"nyerah" untuk menyerah\nXP terkumpul: ${room.win_point}\nTersisa: \n${room.player.map((v, i) => i + 1 + ". " + users[v].name).join("\n")}`, m, { contextInfo: { mentionedJid: member } })
   }
   if (room.diam) {
     if (!/nextkata/i.test(m.text)) return !0
@@ -91,7 +91,7 @@ export async function before(m, { conn, senderKey }) {
       else room.curr = member[index]
       if (member.length == 1 && room.status == "play") {
         await conn.reply(m.chat, `@${member[0].split`@`[0]} Berhasil bertahan\n+${room.win_point}XP`, room.chat, { contextInfo: { mentionedJid: member } })
-        users[member[0]].skata += win_skata
+        if (win_skata) users[member[0]].skata += win_skata
         users[member[0]].exp += room.win_point
         delete conn.skata[id]
         return !0
@@ -101,6 +101,7 @@ export async function before(m, { conn, senderKey }) {
       who = room.curr
       let msg = await conn.preSudo("nextkata", who, m)
       conn.ev.emit("messages.upsert", msg)
+      return !0
     }
     if (!m.quoted || !m.quoted.fromMe || !/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text)) return !0
     if (m.quoted.id == room.chat.id) {
