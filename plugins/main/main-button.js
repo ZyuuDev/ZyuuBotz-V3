@@ -2,8 +2,7 @@ const handler = async (m, { conn, user, text, usedPrefix, command }) => {
   if (!text)
     return conn.textOptions(
       m.chat,
-      `Button saat ini sedang *${user.button ? "Aktif" : "Nonaktifkan"}*\n\n`,
-      "Silahkan Pilih Opsi Dibawah Ini!",
+      `Button saat ini sedang *${user.button ? "Aktif" : "Nonaktifkan"}*\n\n` + "Silahkan Pilih Opsi Dibawah Ini!",
       false,
       [
         [`${usedPrefix + command} 1`, "On"],
