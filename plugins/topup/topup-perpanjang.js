@@ -154,7 +154,7 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
         }
 
         const num = keys[0]
-        await conn.textInput(m.chat, `Nomor: ${num}\n\nSilakan balas pesan ini dengan jumlah hari yang ingin diperpanjang.\n\n_Catatan: Pastikan limit JB mencukupi._`, false, `${usedPrefix + command} jadibot|${num}-INPUT`, m)
+        await conn.textInput(m.chat, `Nomor: ${num}\nLimit JB kamu: ${user.limitjb}\n\nSilakan balas pesan ini dengan jumlah hari yang ingin diperpanjang.\n\n_Catatan: Pastikan limit JB mencukupi._`, false, `${usedPrefix + command} jadibot|${num}-INPUT`, m)
       } else if (number && !days) {
         if (!isMods && jadibot[number] && jadibot[number].owner !== senderKey) {
           return conn.reply(m.chat, `Kamu bukan owner dari jadibot ${number}`, m)
