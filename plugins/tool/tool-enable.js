@@ -1,5 +1,4 @@
-import moment from "moment-timezone"
-import fs from "fs"
+
 let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, isAdmin, isMods, isPrems }) => {
   let isEnable = /true|enable|(turn)?on|1/i.test(command)
   let chat = global.db.data.chats[m.chat]
@@ -10,64 +9,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
   let type = (args[0] || "").toLowerCase()
   let isAll = false,
     isUser = false
-  let caption = `
-${
-  !isOwner || m.chat.endsWith("@g.us")
-    ? `
-*ADMIN COMMAND :*
-• adminonly ${chat.adminOnly ? "*( ON )*" : "*( OFF )*"}
-• antilink ${chat.antiLinks ? "*( ON )*" : "*( OFF )*"}
-• antitagsw ${chat.antiTagSW ? "*( ON )*" : "*( OFF )*"}
-• antivn ${chat.antiVn ? "*( ON )*" : "*( OFF )*"}
-• antilinkgc ${chat.antiLinkGc ? "*( ON )*" : "*( OFF )*"}
-• antilinkwa ${chat.antiLinkWa ? "*( ON )*" : "*( OFF )*"}
-• antitoxic ${chat.antiToxic ? "*( ON )*" : "*( OFF )*"}
-• antibadword ${chat.antiBadword ? "*( ON )*" : "*( OFF )*"}
-• antidelete ${chat.antidelete ? "*( ON )*" : "*( OFF )*"}
-• antisticker ${chat.antiSticker ? "*( ON )*" : "*( OFF )*"}
-• antiimage ${chat.antiImage ? "*( ON )*" : "*( OFF )*"}
-• anticustomtext ${chat.antiCustomText ? "*( ON )*" : "*( OFF )*"}
-• restrict ${chat.pembatasan ? "*( ON )*" : "*( OFF )*"}
-• game ${chat.game ? "*( ON )*" : "*( OFF )*"}
-• rpg ${chat.rpg ? "*( ON )*" : "*( OFF )*"}
-• nsfw ${chat.nsfw ? "*( ON )*" : "*( OFF )*"}
-• welcome ${chat.welcome ? "*( ON )*" : "*( OFF )*"}
-• autolevelup ${chat.autolevelup ? "*( ON )*" : "*( OFF )*"}
-• autodownload ${chat.autodownload ? "*( ON )*" : "*( OFF )*"}
-• notifgempa ${chat.notifgempa ? "*( ON )*" : "*( OFF )*"}
-• notifadzan ${chat.notifAdzan ? "*( ON )*" : "*( OFF )*"}
-
-`
-    : ""
-} ${
-    isOwner
-      ? `
-*OWNER COMMAND :*
-• autobackup ${bot.backup ? "*( ON )*" : "*( OFF )*"}
-• autoread ${bot.autoread ? "*( ON )*" : "*( OFF )*"}
-• composing ${bot.composing ? "*( ON )*" : "*( OFF )*"}
-• swonly ${opts.swonly ? "*( ON )*" : "*( OFF )*"}
-• anticall ${bot.anticall ? "*( ON )*" : "*( OFF )*"}
-• noprint ${opts.noprint ? "*( ON )*" : "*( OFF )*"}
-• adreply ${bot.adReply ? "*( ON )*" : "*( OFF )*"}
-• noerror ${bot.noerror ? "*( ON )*" : "*( OFF )*"}
-• allrpg ${bot.rpg ? "*( ON )*" : "*( OFF )*"}
-• allnsfw ${bot.nsfw ? "*( ON )*" : "*( OFF )*"}
-• allgame ${bot.game ? "*( ON )*" : "*( OFF )*"}
-• loading ${bot.loading ? "*( ON )*" : "*( OFF )*"}
-• textloading ${bot.loadingText ? "*( ON )*" : "*( OFF )*"}
-• smlcap ${bot.smlcap ? "*( ON )*" : "*( OFF )*"}
-`
-      : ""
-  }
-––––––––––––––––––––––––
-
-💁🏻‍♂ Tip :
-➠ Type Command :
-${usedPrefix + command} [options]
-• Contoh :
-${usedPrefix + command} adminonly
-`.trim()
   switch (type) {
     case "welcome":
       if (m.isGroup) {
@@ -487,8 +428,57 @@ ${usedPrefix + command} adminonly
       }
       global.opts["swonly"] = isEnable
       break
-    default:
-      return conn.adReply(m.chat, caption, wish() + " " + name, "Setiap command memiliki fungsi masing masing", fs.readFileSync("./media/thumbnail.jpg"), global.config.website, m)
+    default: {
+      const prefix = usedPrefix + command
+      const adminOptions = !isOwner || m.chat.endsWith("@g.us") ? [
+        ["adminonly", chat.adminOnly, "Admin Only\nHanya admin yang bisa menggunakan bot"],
+        ["antilink", chat.antiLinks, "Anti Link\nHapus pesan yang mengandung link"],
+        ["antitagsw", chat.antiTagSW, "Anti Tag SW\nCegah tag status WhatsApp"],
+        ["antivn", chat.antiVn, "Anti VN\nHapus voice note"],
+        ["antilinkgc", chat.antiLinkGc, "Anti Link GC\nHapus link grup lain"],
+        ["antilinkwa", chat.antiLinkWa, "Anti Link WA\nHapus link WhatsApp"],
+        ["antitoxic", chat.antiToxic, "Anti Toxic\nFilter kata toxic"],
+        ["antibadword", chat.antiBadword, "Anti Badword\nFilter kata kasar"],
+        ["antidelete", chat.antidelete, "Anti Delete\nDeteksi pesan yang dihapus"],
+        ["antisticker", chat.antiSticker, "Anti Sticker\nHapus sticker"],
+        ["antiimage", chat.antiImage, "Anti Image\nHapus gambar"],
+        ["anticustomtext", chat.antiCustomText, "Anti Custom Text\nFilter teks kustom"],
+        ["restrict", chat.pembatasan, "Restrict\nPembatasan fitur"],
+        ["game", chat.game, "Game\nAktifkan fitur game"],
+        ["rpg", chat.rpg, "RPG\nAktifkan fitur RPG"],
+        ["nsfw", chat.nsfw, "NSFW\nAktifkan konten NSFW"],
+        ["welcome", chat.welcome, "Welcome\nPesan sambutan member"],
+        ["autolevelup", chat.autolevelup, "Auto Level Up\nNotifikasi level up otomatis"],
+        ["autodownload", chat.autodownload, "Auto Download\nDownload otomatis dari link"],
+        ["notifgempa", chat.notifgempa, "Notif Gempa\nNotifikasi gempa bumi"],
+        ["notifadzan", chat.notifAdzan, "Notif Adzan\nNotifikasi waktu adzan"],
+      ] : []
+
+      const ownerOptions = isOwner ? [
+        ["autobackup", bot.backup, "Auto Backup\nBackup database otomatis"],
+        ["autoread", bot.autoread, "Auto Read\nBaca pesan otomatis"],
+        ["composing", bot.composing, "Composing\nTampilkan sedang mengetik"],
+        ["anticall", bot.anticall, "Anti Call\nTolak panggilan otomatis"],
+        ["adreply", bot.adReply, "Ad Reply\nBalasan dengan iklan"],
+        ["noerror", bot.noerror, "No Error\nSembunyikan error"],
+        ["allrpg", bot.rpg, "All RPG\nAktifkan RPG global"],
+        ["allnsfw", bot.nsfw, "All NSFW\nAktifkan NSFW global"],
+        ["allgame", bot.game, "All Game\nAktifkan game global"],
+        ["loading", bot.loading, "Loading\nTampilkan loading indicator"],
+        ["textloading", bot.loadingText, "Text Loading\nTampilkan teks loading"],
+        ["smlcap", bot.smlcap, "Smlcap\nUbah teks menjadi small caps"],
+      ] : []
+
+      const allOptions = [...adminOptions, ...ownerOptions]
+      const list = allOptions.map((opt, i) => {
+        const [key, status, title] = opt
+        const toggleCmd = status ? `${usedPrefix}disable ${key}` : `${usedPrefix}enable ${key}`
+        return [toggleCmd, (i + 1).toString(), `${status ? "🟢" : "🔴"} ${title}`]
+      })
+
+      const statusCaption = `⚙️ *Pengaturan ${isEnable ? "Enable" : "Disable"}*\n\nPilih fitur yang ingin kamu ${isEnable ? "aktifkan" : "nonaktifkan"}.\n🟢 = Aktif | 🔴 = Nonaktif\n\n_Tap untuk toggle on/off_`
+      return conn.textList(m.chat, statusCaption, false, list, m)
+    }
   }
   await m.reply(`${type} berhasil ${isEnable ? "dinyalakan" : "dimatikan"} untuk ${isAll ? "bot ini" : "chat ini"} !`)
 }
@@ -497,28 +487,3 @@ handler.tags = ["tools"]
 handler.command = /^((en|dis)able|(turn)?o(n|ff))$/i
 
 export default handler
-
-function wish() {
-  let wishloc = ""
-  const time = moment.tz(process.env.TIMEZONE).format("HH")
-  wishloc = "Hi"
-  if (time >= 0) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 4) {
-    wishloc = "Selamat Pagi"
-  }
-  if (time >= 11) {
-    wishloc = "Selamat Siang"
-  }
-  if (time >= 15) {
-    wishloc = "️Selamat Sore"
-  }
-  if (time >= 18) {
-    wishloc = "Selamat Malam"
-  }
-  if (time >= 23) {
-    wishloc = "Selamat Malam"
-  }
-  return wishloc
-}
