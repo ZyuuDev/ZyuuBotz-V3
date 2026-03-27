@@ -56,7 +56,6 @@ ${
 • allgame ${bot.game ? "*( ON )*" : "*( OFF )*"}
 • loading ${bot.loading ? "*( ON )*" : "*( OFF )*"}
 • textloading ${bot.loadingText ? "*( ON )*" : "*( OFF )*"}
-• button ${bot.isButton ? "*( ON )*" : "*( OFF )*"}
 • smlcap ${bot.smlcap ? "*( ON )*" : "*( OFF )*"}
 `
       : ""
@@ -336,14 +335,6 @@ ${usedPrefix + command} adminonly
         return
       }
       bot.nsfw = isEnable
-      break
-    case "button":
-      isAll = true
-      if (!isOwner) {
-        global.dfail("owner", m, conn)
-        return
-      }
-      bot.isButton = isEnable
       break
     case "allrpg":
       isAll = true

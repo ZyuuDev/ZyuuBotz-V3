@@ -1,21 +1,23 @@
 import fs from "fs"
 import canvafy from "canvafy"
 import { toRupiah, capitalize, isNumber } from "../../lib/func.js"
+import uploadFile from "../../lib/uploadFile.js"
+
 const leaderboards = ["atm", "level", "exp", "money", "iron", "gold", "diamond", "emerald", "trash", "potion", "wood", "rock", "string", "umpan", "petfood", "common", "uncommon", "mythic", "legendary", "pet", "bank", "chip", "skata", "donasi", "deposit", "garam", "minyak", "gandum", "steak", "ayam_goreng", "ribs", "roti", "udang_goreng", "bacon"]
 
 leaderboards.sort((a, b) => a.localeCompare(b))
 
-let handler = async (m, { senderKey, conn, data, args, participants, usedPrefix, command }) => {
-  let users = Object.entries(global.db.data.users).map(([key, value]) => {
+const handler = async (m, { senderKey, conn, data, args, participants, usedPrefix, command }) => {
+  const users = Object.entries(global.db.data.users).map(([key, value]) => {
     return {
       ...value,
       jid: key,
     }
   })
-  let leaderboard = leaderboards.filter((v) => v && users.filter((user) => user && user[v]).length)
-  let type = (args[0] || "").toLowerCase()
+  const leaderboard = leaderboards.filter((v) => v && users.filter((user) => user && user[v]).length)
+  const type = (args[0] || "").toLowerCase()
   const getPage = (item) => Math.ceil(users.filter((user) => user && user[item]).length / 5)
-  let wrong = `🔖 type list :
+  const wrong = `🔖 type list :
 ${leaderboard
   .map((v) =>
     `
@@ -30,11 +32,11 @@ ${usedPrefix}${command} [type]
 ★ Example:
 ${usedPrefix}${command} legendary`.trim()
   if (!leaderboard.includes(type)) return conn.adReply(m.chat, "*––––『 𝙻𝙴𝙰𝙳𝙴𝚁𝙱𝙾𝙰𝚁𝙳 』––––*\n" + wrong, "L E A D E R B O A R D", "", flaImg.getRandom() + "LEADERBOARD", global.config.website, m)
-  let page = isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 0), getPage(type)) : 0
-  let sortedItem = users.map(toNumber(type)).sort(sort(type))
-  let userItem = sortedItem.map(enumGetKey)
+  const page = isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 0), getPage(type)) : 0
+  const sortedItem = users.map(toNumber(type)).sort(sort(type))
+  const userItem = sortedItem.map(enumGetKey)
   const pp = async (who) => await conn.getProfileImage(who)
-  let dataUser = await Promise.all(
+  const dataUser = await Promise.all(
     sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
       return {
         top: i + 1,
@@ -44,17 +46,18 @@ ${usedPrefix}${command} legendary`.trim()
       }
     }),
   )
-  let imageLb = await topRank(type, "https://pomf2.lain.la/f/ff3tkfm.jpg", dataUser)
+  const imageUrl = await uploadFile(fs.readFileSync("./media/leaderboard.jpg"))
+  const imageLb = await topRank(type, imageUrl, dataUser)
 
-  let leaderboardLines = await Promise.all(
+  const leaderboardLines = await Promise.all(
     sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
-      let name = await conn.getName(user.jid)
-      let isInGroup = participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid))
+      const name = await conn.getName(user.jid)
+      const isInGroup = participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid))
       return `${i + 1 + page * 5}.*﹙${toRupiah(user[type])}﹚*- ${isInGroup ? `${name} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`
     }),
   )
 
-  let text = `
+  const text = `
 🏆 rank: ${toRupiah(userItem.indexOf(senderKey) + 1)} out of ${toRupiah(userItem.length)}
 
                 *• ${global.rpg.emoticon(type)} ${type} •*
