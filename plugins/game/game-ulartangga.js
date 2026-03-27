@@ -1,74 +1,62 @@
 import GameSession from "../../lib/ulartangga.js"
 
 let handler = async (m, { args, conn, usedPrefix, command, senderKey }) => {
-    conn.ulartangga = conn.ulartangga || {};
-    const sessions = (conn.ulartangga_ = conn.ulartangga_ || {});
-    const sessionId = m.chat;
-    const session = sessions[sessionId] || (sessions[sessionId] = new GameSession(sessionId, conn));
-    const game = session.game;
-    const { state } = conn.ulartangga[m.chat] || { state: false };
+  const sessions = (conn.ulartangga_ = conn.ulartangga_ || {})
+  const sessionId = m.chat
+  const session = sessions[sessionId] || (sessions[sessionId] = new GameSession(sessionId, conn))
+  const game = session.game
+  const isStarted = game.isGameStarted()
 
-    switch (args[0]) {
-        case 'join':
-            if (state) return m.reply('🛑 *Permainan sudah dimulai.*\nTidak dapat bergabung.');
-            const playerName = senderKey;
-            const joinSuccess = game.addPlayer(playerName);
-            joinSuccess ? m.reply(`👋 ${game.formatPlayerName(playerName)} *bergabung ke dalam permainan.*`, null, { mentions: [playerName] }) : m.reply('*Anda sudah bergabung atau permainan sudah penuh.*\nTidak dapat bergabung.');
-            break;
+  switch (args[0]) {
+    case "join":
+      if (isStarted) return m.reply("🛑 *Permainan sudah dimulai.*\nTidak dapat bergabung.")
+      const joinSuccess = game.addPlayer(senderKey)
+      joinSuccess
+        ? m.reply(`👋 ${game.formatPlayerName(senderKey)} *bergabung ke dalam permainan.*`, null, { mentions: [senderKey] })
+        : m.reply("*Anda sudah bergabung atau permainan sudah penuh.*\nTidak dapat bergabung.")
+      break
 
-        case 'start':
-            if (state) return m.reply('🛑 *Permainan sudah dimulai.*\nTidak dapat memulai ulang.');
-            conn.ulartangga[m.chat] = {
-                ...conn.ulartangga[m.chat],
-                state: true
-            };
-            if (game.players.length === 2) {
-                await game.startGame(m, game.players[0], game.players[1]);
-                return;
-            } else {
-                await m.reply('👥 *Tidak cukup pemain untuk memulai permainan.*\nDiperlukan minimal 2 pemain.');
-                return;
-            }
-            break;
+    case "start":
+      if (isStarted) return m.reply("🛑 *Permainan sudah dimulai.*\nTidak dapat memulai ulang.")
+      if (game.players.length >= 2) {
+        await game.startGame(m, game.players[0], game.players[1])
+      } else {
+        await m.reply("👥 *Tidak cukup pemain untuk memulai permainan.*\nDiperlukan minimal 2 pemain.")
+      }
+      break
 
-        case 'roll':
-            if (!state) return m.reply(`🛑 *Permainan belum dimulai.*\nKetik *${usedPrefix + command} start* untuk memulai.`);
-            if (game.isGameStarted()) {
-                const currentPlayer = game.players[game.currentPlayerIndex];
-                if (senderKey !== currentPlayer) {
-                    await m.reply(`🕒 *Bukan giliranmu.* \n\nSekarang giliran ${game.formatPlayerName(currentPlayer)}`, null, { mentions: [currentPlayer] });
-                    return;
-                } else {
-                    await game.playTurn(m, currentPlayer);
-                    return;
-                }
-            } else {
-                await m.reply(`🛑 *Permainan belum dimulai.*\nKetik *${usedPrefix + command} start* untuk memulai.`);
-                return;
-            }
-            break;
+    case "roll":
+      if (!isStarted) return m.reply("🛑 *Permainan belum dimulai.*\nGunakan menu untuk memulai.")
+      const currentPlayer = game.players[game.currentPlayerIndex]
+      if (senderKey !== currentPlayer) {
+        return m.reply(`🕒 *Bukan giliranmu.* \n\nSekarang giliran ${game.formatPlayerName(currentPlayer)}`, null, { mentions: [currentPlayer] })
+      }
+      await game.playTurn(m, currentPlayer)
+      break
 
-        case 'reset':
-            conn.ulartangga[m.chat] = {
-                ...conn.ulartangga[m.chat],
-                state: false
-            };
-            session.game.resetSession();
-            delete sessions[sessionId];
-            await m.reply('🔄 *Sesi permainan direset.*');
-            break;
+    case "reset":
+      game.resetSession()
+      delete sessions[sessionId]
+      await m.reply("🔄 *Sesi permainan direset.*")
+      break
 
-        case 'help':
-            await m.reply(`🎲🐍 *Permainan Ular Tangga* 🐍🎲\n\n*Commands:*\n- *${usedPrefix + command} join :* Bergabung ke dalam permainan.\n- *${usedPrefix + command} start :* Memulai permainan.\n- *${usedPrefix + command} roll :* Melempar dadu untuk bergerak.\n- *${usedPrefix + command} reset :* Mereset sesi permainan.`);
-            break;
-
-        default:
-            m.reply(`❓ *Perintah tidak valid.*\nGunakan *${usedPrefix + command} help* untuk melihat daftar perintah.`);
+    default: {
+      const prefix = usedPrefix + command
+      const caption = `🎲🐍 *Permainan Ular Tangga* 🐍🎲\n\nPermainan klasik Ular Tangga! Lempar dadu, naik tangga, dan hindari ular. Pemain pertama yang mencapai kotak 100 menang!\n\n_${isStarted ? "⚠️ Permainan sedang berlangsung" : `Butuh 2 pemain untuk bermain. ${game.players.length}/2 bergabung.`}_`
+      const list = [
+        [`${prefix} join`, "1", "Join Game\nBergabung ke dalam permainan"],
+        [`${prefix} start`, "2", "Start Game\nMulai permainan"],
+        [`${prefix} roll`, "3", "Roll Dice\nLempar dadu untuk bergerak"],
+        [`${prefix} reset`, "4", "Reset Game\nReset sesi permainan"],
+      ]
+      await conn.textList(m.chat, caption, false, list, m)
+      break
     }
-};
+  }
+}
 
-handler.help = ['ulartangga'];
-handler.tags = ['game'];
-handler.command = /^(ular(tangga)?|ladders|snak(e)?)$/i;
+handler.help = ["ulartangga"]
+handler.tags = ["game"]
+handler.command = /^(ular(tangga)?|ladders|snak(e)?)$/i
 handler.game = true
-export default handler;
+export default handler
