@@ -39,10 +39,10 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
     default: {
       const caption = `*🎮 Akinator*\n\nAkinator adalah permainan yang berupaya menebak isi pikiranmu melalui serentetan pertanyaan.\n\n_${senderKey in room ? "⚠️ Kamu masih dalam sesi Akinator" : "Mulai sesi baru untuk bermain!"}_`
       const list = [
-        [`${usedPrefix + command} start`, "Mulai Game"],
-        [`${usedPrefix + command} end`, "Keluar Sesi"],
+        [`${usedPrefix + command} start`, "1", "Mulai Game\nMulai sesi akinator baru"],
+        [`${usedPrefix + command} end`, "2", "Keluar Sesi\nKeluar dari sesi akinator"],
       ]
-      await conn.textOptions(m.chat, caption, fs.readFileSync("./media/akinator.jpg"), list, m)
+      await conn.textList(m.chat, caption, fs.readFileSync("./media/akinator.jpg"), list, m)
       break
     }
   }

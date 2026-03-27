@@ -66,13 +66,13 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
           await conn.textList(m.chat, `Terdapat *${rumah.length} Rumah* baru yang sedang dijual`, false, list, m)
         }
       } else {
-        await conn.textOptions(
+        await conn.textList(
           m.chat,
           "Kamu ingin membeli rumah Baru / Bekas",
           false,
           [
-            [`${usedPrefix + command} baru|`, "Baru"],
-            [`${usedPrefix + command} bekas|`, "Bekas"],
+            [`${usedPrefix + command} baru|`, "1", "Baru\nBeli rumah baru"],
+            [`${usedPrefix + command} bekas|`, "2", "Bekas\nBeli rumah bekas"],
           ],
           m,
         )

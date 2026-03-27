@@ -22,13 +22,13 @@ let handler = async (m, { conn, senderKey, text, usedPrefix }) => {
     return m.reply("Email kamu belum terverifikasi! tidak bisa logout")
   }
 
-  await conn.textOptions(
+  await conn.textList(
     m.chat,
     `Apa kamu yakin ingin logout?`,
     false,
     [
-      [`${prefix}logout iya`, "iya"],
-      [`${prefix}logout tidak`, "tidak"],
+      [`${prefix}logout iya`, "1", "Ya\nLogout dari akun"],
+      [`${prefix}logout tidak`, "2", "Tidak\nBatalkan logout"],
     ],
     m
   )

@@ -17,13 +17,13 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 *Url :* ${url}
 `.trim()
     const contextInfo = await getAdReply(conn, title.trim(), global.config.watermark, thumbnail, null, null)
-    await conn.textOptions(
+    await conn.textList(
       m.chat,
       caption,
       false,
       [
-        [`${usedPrefix}ytmp3 ${url}`, "Audio"],
-        [`${usedPrefix}ytmp4 ${url}`, "Video"],
+        [`${usedPrefix}ytmp3 ${url}`, "1", "Audio\nDownload sebagai audio"],
+        [`${usedPrefix}ytmp4 ${url}`, "2", "Video\nDownload sebagai video"],
       ],
       m,
       {

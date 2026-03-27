@@ -24,13 +24,13 @@ let handler = async (m, { senderKey, conn, user, args, usedPrefix, command }) =>
   if (jumlah >= 20) harga = 7500 * Math.floor(jumlah / 20) + 4000 * Math.floor((jumlah % 20) / 10) + 2250 * Math.floor(((jumlah % 20) % 10) / 5) + 500 * (((jumlah % 20) % 10) % 5)
   if (jumlah >= 30) harga = 10000 * Math.floor(jumlah / 30) + 7500 * Math.floor((jumlah % 30) / 20) + 4000 * Math.floor(((jumlah % 30) % 20) / 10) + 2250 * Math.floor((((jumlah % 30) % 20) % 10) / 5) + 500 * ((((jumlah % 30) % 20) % 10) % 5)
 
-  await conn.textOptions(
+  await conn.textList(
     m.chat,
     `Silahkan pilih metode pembayaran dibawah ini:\n\nNominal: Rp ${toRupiah(harga)}\nJumlah: ${jumlah}JB`,
     false,
     [
-      [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|deposit`, "Deposit"],
-      [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|qris`, "Qris"],
+      [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|deposit`, "1", "Deposit\nBayar menggunakan saldo deposit"],
+      [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|qris`, "2", "QRIS\nBayar menggunakan QRIS"],
     ],
     m,
   )
