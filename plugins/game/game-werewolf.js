@@ -1,12 +1,11 @@
 const delay = (time) => new Promise((res) => setTimeout(res, time))
-import { emoji_role, sesi, playerOnGame, playerOnRoom, playerExit, dataPlayer, dataPlayerById, getPlayerById, getPlayerById2, killWerewolf, killww, dreamySeer, sorcerer, protectGuardian, roleShuffle, roleChanger, roleAmount, roleGenerator, addTimer, startGame, playerHidup, playerMati, vote, voteResult, clearAllVote, getWinner, win, pagi, malam, skill, voteStart, voteDone, voting, run, run_vote, run_malam, run_pagi } from "../../lib/werewolf.js"
+import { emoji_role, playerOnGame, playerOnRoom, playerExit, dataPlayer, getPlayerById2, roleGenerator, addTimer, startGame, vote, clearAllVote, run, run_vote, run_malam, run_pagi } from "../../lib/werewolf.js"
 import fs from "fs"
 
-let handler = async (m, { conn, command, usedPrefix, args }) => {
+let handler = async (m, { conn, usedPrefix, args }) => {
   let { sender, chat } = m
   conn.werewolf = conn.werewolf ? conn.werewolf : {}
   let ww = conn.werewolf
-  let data = ww[chat]
   let value = args[0]
   let target = args[1]
 
@@ -82,59 +81,36 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     }
     if (ww[chat].status === true) return m.reply("Sesi permainan telah dimulai")
     if (ww[chat].owner !== sender) return m.reply(`Hanya @${ww[chat].owner.split("@")[0]} yang dapat memulai permainan`, null, { mentions: [ww[chat].owner] })
-    let list1 = ""
-    let list2 = ""
-    let player = []
     roleGenerator(chat, ww)
     addTimer(chat, ww)
     startGame(chat, ww)
-    for (let i = 0; i < ww[chat].player.length; i++) {
-      list1 += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)}\n`
-      player.push(ww[chat].player[i].id)
-    }
-    for (let i = 0; i < ww[chat].player.length; i++) {
-      list2 += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].role === "werewolf" || ww[chat].player[i].role === "sorcerer" ? `[${ww[chat].player[i].role}]` : ""}\n`
-      player.push(ww[chat].player[i].id)
-    }
     await conn.adReply(m.chat, "*⌂ W E R E W O L F - G A M E*\n\nGame telah dimulai, para player akan memerankan perannya masing masing, silahkan cek chat pribadi untuk melihat role kalian. Berhati-hatilah para warga, mungkin malam ini adalah malah terakhir untukmu", "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
-    for (let i = 0; i < ww[chat].player.length; i++) {
-      // [ Werewolf ]
-      if (ww[chat].player[i].role === "werewolf") {
-        if (ww[chat].player[i].isdead != true) {
-          var text = `Hai ${await conn.getName(ww[chat].player[i].id)}, Kamu telah dipilih untuk memerankan *Werewolf* ${emoji_role("werewolf")} pada permainan kali ini, silahkan pilih salah satu player yang ingin kamu makan pada malam hari ini\n*LIST PLAYER*:\n${list2}\n\nKetik *.wwpc kill nomor* untuk membunuh player`
-
-          await conn.reply(ww[chat].player[i].id, text)
-        }
-
-        // [ villager ]
-      } else if (ww[chat].player[i].role === "warga") {
-        if (ww[chat].player[i].isdead != true) {
-          let text = `*⌂ W E R E W O L F - G A M E*\n\nHai ${await conn.getName(ww[chat].player[i].id)} Peran kamu adalah *Warga Desa* ${emoji_role("warga")}, tetap waspada, mungkin *Werewolf* akan memakanmu malam ini, silakan masuk kerumah masing masing.\n*LIST PLAYER*:\n${list1}`
-          await conn.reply(ww[chat].player[i].id, text)
-        }
-
-        // [ Penerawangan ]
-      } else if (ww[chat].player[i].role === "seer") {
-        if (ww[chat].player[i].isdead != true) {
-          let text = `Hai ${await conn.getName(ww[chat].player[i].id)} Kamu telah terpilih  untuk menjadi *Penerawang* ${emoji_role("seer")}. Dengan sihir yang kamu punya, kamu bisa mengetahui peran pemain pilihanmu.\n*LIST PLAYER*:\n${list1}\n\nKetik *.wwpc dreamy nomor* untuk melihat role player`
-          await conn.reply(ww[chat].player[i].id, text)
-        }
-
-        // [ Guardian ]
-      } else if (ww[chat].player[i].role === "guardian") {
-        if (ww[chat].player[i].isdead != true) {
-          let text = `Hai ${await conn.getName(ww[chat].player[i].id)} Kamu terpilih untuk memerankan *Malaikat Pelindung* ${emoji_role("guardian")}, dengan kekuatan yang kamu miliki, kamu bisa melindungi para warga, silahkan pilih salah 1 player yang ingin kamu lindungi\n*LIST PLAYER*:\n${list1}\n\nKetik *.wwpc deff nomor* untuk melindungi player`
-          await conn.reply(ww[chat].player[i].id, text)
-        }
-
-        // [ Sorcerer ]
-      } else if (ww[chat].player[i].role === "sorcerer") {
-        if (ww[chat].player[i].isdead != true) {
-          let text = `Hai ${await conn.getName(ww[chat].player[i].id)} Kamu terpilih sebagai Penyihir ${emoji_role("sorcerer")}, dengan kekuasaan yang kamu punya, kamu bisa membuka identitas para player, silakan pilih 1 orang yang ingin kamu buka identitasnya\n*LIST PLAYER*:\n${list2}\n\nKetik *.wwpc sorcerer nomor* untuk melihat role player`
-          await conn.reply(ww[chat].player[i].id, text)
-        }
+    const fakeM = (jid) => ({ sender: jid, chat: jid })
+    for (const p of ww[chat].player) {
+      if (p.isdead) {
+        await delay(1500)
+        continue
       }
+      const othersAlive = ww[chat].player.filter((x) => !x.isdead && x.id !== p.id)
+      const allAlive = ww[chat].player.filter((x) => !x.isdead)
+      const name = await conn.getName(p.id)
 
+      if (p.role === "werewolf") {
+        const list = othersAlive.map((x) => [`.wwpc kill ${x.number}`, x.number.toString(), `Player ${x.number}${x.role === "werewolf" || x.role === "sorcerer" ? ` [${x.role}]` : ""}`])
+        await conn.textList(p.id, `🐺 *Hai ${name}!*\n\nKamu telah dipilih sebagai *Werewolf* ${emoji_role("werewolf")}. Pilih siapa yang ingin kamu makan malam ini!`, false, list, fakeM(p.id))
+      } else if (p.role === "warga") {
+        const list = allAlive.map((x) => [`.wwpc info ${x.number}`, x.number.toString(), `Player ${x.number}`])
+        await conn.textList(p.id, `👱 *Hai ${name}!*\n\nPeran kamu adalah *Warga Desa* ${emoji_role("warga")}. Tetap waspada, mungkin *Werewolf* akan memakanmu malam ini!`, false, list, fakeM(p.id))
+      } else if (p.role === "seer") {
+        const list = othersAlive.map((x) => [`.wwpc dreamy ${x.number}`, x.number.toString(), `Player ${x.number}`])
+        await conn.textList(p.id, `👳 *Hai ${name}!*\n\nKamu adalah *Penerawang* ${emoji_role("seer")}. Gunakan kemampuanmu untuk melihat peran orang lain!`, false, list, fakeM(p.id))
+      } else if (p.role === "guardian") {
+        const list = othersAlive.map((x) => [`.wwpc deff ${x.number}`, x.number.toString(), `Player ${x.number}`])
+        await conn.textList(p.id, `👼 *Hai ${name}!*\n\nKamu adalah *Guardian Angel* ${emoji_role("guardian")}. Pilih siapa yang ingin kamu lindungi malam ini!`, false, list, fakeM(p.id))
+      } else if (p.role === "sorcerer") {
+        const list = othersAlive.map((x) => [`.wwpc sorcerer ${x.number}`, x.number.toString(), `Player ${x.number}${x.role === "werewolf" || x.role === "sorcerer" ? ` [${x.role}]` : ""}`])
+        await conn.textList(p.id, `🔮 *Hai ${name}!*\n\nKamu adalah *Penyihir* ${emoji_role("sorcerer")}. Pilih siapa yang ingin kamu buka identitasnya!`, false, list, fakeM(p.id))
+      }
       await delay(1500)
     }
     await run(conn, chat, ww)
@@ -144,14 +120,18 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     if (ww[chat].time !== "voting") return m.reply("Sesi voting belum dimulai")
     if (playerOnRoom(sender, chat, ww) === false) return m.reply("Kamu bukan player")
     if (dataPlayer(sender, ww).isdead === true) return m.reply("Kamu sudah mati")
-    if (!target || target.length < 1 || target.split("").length > 2) return m.reply("Masukan nomor player")
+    if (!target) {
+      const aliveList = ww[chat].player.filter((p) => !p.isdead).map((p) => [`.ww vote ${p.number}`, p.number.toString(), `Player ${p.number}`])
+      return await conn.textList(m.chat, "🗳️ *Pilih player yang ingin kamu vote:*", false, aliveList, m)
+    }
     if (isNaN(target)) return m.reply("Gunakan hanya nomor")
+    const targetNum = parseInt(target)
+    if (targetNum < 1 || targetNum > ww[chat].player.length) return m.reply("Nomor player tidak valid")
     if (dataPlayer(sender, ww).isvote === true) return m.reply("Kamu sudah melakukan voting")
-    let byId = getPlayerById2(sender, parseInt(target), ww)
+    const byId = getPlayerById2(sender, targetNum, ww)
+    if (!byId) return m.reply("Player tidak terdaftar!")
     if (byId.db.isdead === true) return m.reply("Player sudah mati")
-    if (ww[chat].player.length < parseInt(target)) return m.reply("Invalid")
-    if (getPlayerById(chat, sender, parseInt(target), ww) === false) return m.reply("Player tidak terdaftar!")
-    vote(chat, parseInt(target), sender, ww)
+    vote(chat, targetNum, sender, ww)
     return m.reply("✅ Vote")
   } else if (value == "exit") {
     if (!ww[chat]) return m.reply("Tidak ada sesi permainan")
@@ -169,23 +149,22 @@ let handler = async (m, { conn, command, usedPrefix, args }) => {
     if (!ww[chat]) return m.reply("Tidak ada sesi permainan")
     if (playerOnRoom(sender, chat, ww) === false) return m.reply("Kamu tidak dalam sesi permainan")
     if (ww[chat].player.length === 0) return m.reply("Sesi permainan belum memiliki player")
-    let player = []
     let text = "\n*⌂ W E R E W O L F - G A M E*\n\nLIST PLAYER:\n"
     for (let i = 0; i < ww[chat].player.length; i++) {
       text += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
-      player.push(ww[chat].player[i].id)
     }
     conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
   } else {
-    let text = `\n*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini\n\n*⌂ C O M M A N D*\n`
-    text += ` • ww create\n`
-    text += ` • ww join\n`
-    text += ` • ww start\n`
-    text += ` • ww exit\n`
-    text += ` • ww delete\n`
-    text += ` • ww player\n`
-    text += `\nPermainan ini dapat dimainkan oleh 5 sampai 15 orang.`
-    await conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
+    const caption = `*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini.\n\n_Permainan ini dapat dimainkan oleh 5 sampai 15 orang._`
+    const list = [
+      [`${usedPrefix}ww create`, "1", "Create Room\nBuat sesi permainan baru"],
+      [`${usedPrefix}ww join`, "2", "Join Room\nGabung ke sesi yang sudah ada"],
+      [`${usedPrefix}ww start`, "3", "Start Game\nMulai permainan"],
+      [`${usedPrefix}ww exit`, "4", "Exit Room\nKeluar dari sesi"],
+      [`${usedPrefix}ww delete`, "5", "Delete Room\nHapus sesi permainan"],
+      [`${usedPrefix}ww player`, "6", "List Player\nLihat daftar player"],
+    ]
+    await conn.textList(m.chat, caption, fs.readFileSync("./media/malam.jpg"), list, m)
   }
 }
 handler.help = ["werewolf"]

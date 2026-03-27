@@ -1,45 +1,53 @@
 import { Akinator } from "@aqul/akinator-api"
 import fs from "fs"
+
+const ANSWER_LIST = (usedPrefix) => [
+  [`${usedPrefix}answer 0`, "0", "Ya"],
+  [`${usedPrefix}answer 1`, "1", "Tidak"],
+  [`${usedPrefix}answer 2`, "2", "Saya Tidak Tahu"],
+  [`${usedPrefix}answer 3`, "3", "Mungkin"],
+  [`${usedPrefix}answer 4`, "4", "Mungkin Tidak"],
+]
+
 let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
   conn.akinator = conn.akinator ? conn.akinator : {}
   let room = conn.akinator
+
   switch (args[0]) {
     case "end":
       if (!(senderKey in room)) return m.reply("Anda tidak sedang dalam sesi Akinator")
       delete conn.akinator[senderKey]
       m.reply("Berhasil keluar dari sesi Akinator.")
       break
+
     case "start":
       if (senderKey in room) return conn.reply(m.chat, "Anda masih berada dalam sesi Akinator", m)
       room[senderKey] = new Akinator({ region: "id" })
       await room[senderKey].start()
-      let { question } = room[senderKey]
-      let txt = `🎮 *Akinator* 🎮\n\n${question}\n\n`
-      txt += "🎮 _*Silahkan Jawab Dengan Cara:*_\n"
-      txt += `_*Ya* - ${usedPrefix}answer 0_\n`
-      txt += `_*Tidak* - ${usedPrefix}answer 1_\n`
-      txt += `_*Saya Tidak Tahu* - ${usedPrefix}answer 2_\n`
-      txt += `_*Mungkin* - ${usedPrefix}answer 3_\n`
-      txt += `_*Mungkin Tidak* - ${usedPrefix}answer 4_\n\n`
-      txt += `*${usedPrefix + command} end* untuk keluar dari sesi Akinator`
 
+      const { question } = room[senderKey]
       room[senderKey].currentStep = 1
 
-      room[senderKey].chat = await conn.reply(m.chat, txt, m)
+      room[senderKey].chat = await conn.textList(m.chat, `🎮 *Akinator* 🎮\n\n${question}\n\n_step 1 — pilih jawaban di bawah:_`, false, ANSWER_LIST(usedPrefix), m)
+
       room[senderKey].waktu = setTimeout(() => {
-        conn.reply(m.chat, `Waktu Memilih Akinator Habis`, room[senderKey].chat)
+        conn.reply(m.chat, "Waktu Memilih Akinator Habis", room[senderKey]?.chat)
         delete conn.akinator[senderKey]
       }, 5 * 60000)
       break
-    default:
-      let cap = "Akinator adalah sebuah permainan dan aplikasi perangkat bergerak yang berupaya menebak secara rinci dan pasti isi pikiran pengguna permainan ini melalui serentetan pertanyaan.\n\n"
-      cap += "🎮 _*Cara Bermain:*_\n"
-      cap += `${usedPrefix + command} start ~ Untuk Memulai Permainan\n`
-      cap += `${usedPrefix + command} end ~ Untuk Menghapus Sesi Permainan\n`
-      cap += `${usedPrefix}answer ~ Untuk Menjawab Pertanyaan`
-      return conn.adReply(m.chat, cap, senderKey in room ? "Kamu Masih Berada Didalam Sesi Akinator" : "", "", fs.readFileSync("./media/akinator.jpg"), "", m)
+
+    default: {
+      const caption = `*🎮 Akinator*\n\nAkinator adalah permainan yang berupaya menebak isi pikiranmu melalui serentetan pertanyaan.\n\n_${senderKey in room ? "⚠️ Kamu masih dalam sesi Akinator" : "Mulai sesi baru untuk bermain!"}_`
+      const list = [
+        [`${usedPrefix + command} start`, "Mulai Game"],
+        [`${usedPrefix + command} end`, "Keluar Sesi"],
+      ]
+      await conn.textOptions(m.chat, caption, fs.readFileSync("./media/akinator.jpg"), list, m)
+      break
+    }
   }
 }
+
 handler.help = ["akinator"]
 handler.tags = ["game"]
 handler.command = /^(akinator)$/i

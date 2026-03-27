@@ -1,71 +1,78 @@
-import {
-    playerOnGame,
-    dataPlayer,
-    getPlayerById2,
-    killWerewolf,
-    dreamySeer,
-    sorcerer,
-    protectGuardian
-} from '../../lib/werewolf.js'
+import { playerOnGame, playerOnRoom, dataPlayer, getPlayerById2, killWerewolf, dreamySeer, sorcerer, protectGuardian, sesi } from "../../lib/werewolf.js"
+
+const ROLE_COMMAND_MAP = {
+  kill: "werewolf",
+  dreamy: "seer",
+  deff: "guardian",
+  sorcerer: "sorcerer",
+}
+
+const buildPlayerList = (players, commandPrefix, excludeSelf = null) => players.filter((p) => !p.isdead && p.id !== excludeSelf).map((p) => [`.wwpc ${commandPrefix} ${p.number}`, p.number.toString(), `Player ${p.number}`])
 
 let handler = async (m, { conn, command, usedPrefix, args }) => {
-    let { sender, chat } = m
-    conn.werewolf = conn.werewolf ? conn.werewolf : {}
-    let ww = conn.werewolf
-    let value = (args[0] || '').toLowerCase()
-    let target = args[1]
+  const { sender } = m
+  conn.werewolf = conn.werewolf || {}
+  const ww = conn.werewolf
+  const value = (args[0] || "").toLowerCase()
+  const target = args[1]
 
-    if (playerOnGame(sender, ww) === false)
-        return m.reply("Kamu tidak dalam sesi game")
-    if (dataPlayer(sender, ww).status === true)
-        return m.reply("Skill telah digunakan, skill hanya bisa digunakan sekali setiap malam")
-    if (dataPlayer(sender, ww).isdead === true)
-        return m.reply("Kamu sudah mati")
-    if (!target || target.length < 1 || target.split('').length > 2) 
-        return m.reply(`Masukan nomor player \nContoh : \n${usedPrefix + command} kill 1`)
-    if (isNaN(target)) 
-        return m.reply("Gunakan hanya nomor")
-    let byId = getPlayerById2(sender, parseInt(target), ww)
-    if (!byId) 
-        return m.reply("Player tidak terdaftar")
-    if (byId.db.isdead === true) 
-        return m.reply("Player sudah mati")
-    if (byId.db.id === sender)
-        return m.reply("Tidak bisa menggunakan skill untuk diri sendiri")
-    if (/kill/i.test(value)) {
-        if (!/werewolf/i.test(dataPlayer(sender, ww).role))
-            return m.reply("Peran ini bukan untuk kamu")
+  if (playerOnGame(sender, ww) === false) return m.reply("Kamu tidak dalam sesi game")
 
-            return m.reply("Berhasil membunuh player " + parseInt(target)).then(() => {
-                dataPlayer(sender, ww).status = true
-                killWerewolf(sender, parseInt(target), ww)
-            })
-    } else if (/dreamy/i.test(value)) {
-        if (!/seer/i.test(dataPlayer(sender, ww).role)) 
-            return m.reply("Peran ini bukan untuk kamu")
+  const playerData = dataPlayer(sender, ww)
+  if (!playerData) return m.reply("Data player tidak ditemukan")
+  if (playerData.status === true) return m.reply("Skill telah digunakan, skill hanya bisa digunakan sekali setiap malam")
+  if (playerData.isdead === true) return m.reply("Kamu sudah mati")
 
-        let dreamy = dreamySeer(sender, parseInt(target), ww)
-        return m.reply(`Berhasil membuka identitas player ${target} adalah ${dreamy}`).then(() => {
-                dataPlayer(sender, ww).status = true
-        })
-    } else if (/deff/i.test(value)) {
-        if (!/guardian/i.test(dataPlayer(sender, ww).role)) 
-            return m.reply("Peran ini bukan untuk kamu")
+  const expectedRole = ROLE_COMMAND_MAP[value]
+  if (!expectedRole) return m.reply(`Subcommand tidak dikenal. Gunakan: kill, dreamy, deff, atau sorcerer`)
 
-        return m.reply(`Berhasil melindungi player ${target}`).then(() => {
-            protectGuardian(sender, parseInt(target), ww)
-            dataPlayer(sender, ww).status = true
-        })
-    } else if (/sorcerer/i.test(value)) {
-        if (!/sorcerer/i.test(dataPlayer(sender, ww).role)) 
-            return m.reply("Peran ini bukan untuk kamu")
+  if (playerData.role !== expectedRole) return m.reply("Peran ini bukan untuk kamu")
 
-        let sorker = sorcerer(sender, parseInt(target), ww)
-        return m.reply(`Berhasil membuka identitas player ${target} adalah ${sorker}`).then(() => {
-            dataPlayer(sender, ww).status = true
-        })
-    }
+  const room = sesi(playerData.sesi, ww)
+  if (!room) return m.reply("Sesi permainan tidak ditemukan")
+
+  // If no target provided → show interactive player list
+  if (!target) {
+    const list = buildPlayerList(room.player, value, sender)
+    return await conn.textList(sender, `Pilih player target untuk skill *${value}*:`, false, list, m)
+  }
+
+  if (isNaN(target) || target.length > 2) return m.reply("Gunakan nomor player yang valid")
+
+  const byId = getPlayerById2(sender, parseInt(target), ww)
+  if (!byId) return m.reply("Player tidak terdaftar")
+  if (byId.db.isdead === true) return m.reply("Player sudah mati")
+  if (byId.db.id === sender) return m.reply("Tidak bisa menggunakan skill untuk diri sendiri")
+
+  if (value === "kill") {
+    return m.reply(`✅ Berhasil membunuh player ${parseInt(target)}`).then(() => {
+      playerData.status = true
+      killWerewolf(sender, parseInt(target), ww)
+    })
+  }
+
+  if (value === "dreamy") {
+    const dreamy = dreamySeer(sender, parseInt(target), ww)
+    return m.reply(`🔍 Player ${target} adalah *${dreamy}*`).then(() => {
+      playerData.status = true
+    })
+  }
+
+  if (value === "deff") {
+    return m.reply(`🛡️ Berhasil melindungi player ${target}`).then(() => {
+      protectGuardian(sender, parseInt(target), ww)
+      playerData.status = true
+    })
+  }
+
+  if (value === "sorcerer") {
+    const sorker = sorcerer(sender, parseInt(target), ww)
+    return m.reply(`🔮 Player ${target} adalah *${sorker}*`).then(() => {
+      playerData.status = true
+    })
+  }
 }
+
 handler.command = /^((ww|werewolf)pc)$/i
 handler.private = true
 export default handler
