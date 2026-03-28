@@ -4,7 +4,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
   const store = global.db.data.chats[m.chat].store
   const prefix = usedPrefix + command
   const sub = (text || "").trim().toLowerCase() || /list/i.test(command) ? "list" : ""
-  const sisaText = (text || "").trim().slice(1).join(" ")
+  const sisaText = (text || "").trim().slice(1).join(" ") || ""
 
   switch (sub) {
     case "del":
