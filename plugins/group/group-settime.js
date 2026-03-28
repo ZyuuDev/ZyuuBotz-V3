@@ -35,27 +35,23 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     }
 
     default: {
-      const capt = `*⏰ SET TIME*
+      const statusOpen = chat.opentime ? `✅ ${chat.opentime}` : "❌ Belum diatur"
+      const statusClose = chat.closetime ? `✅ ${chat.closetime}` : "❌ Belum diatur"
 
-_Atur waktu buka dan tutup grup otomatis_
-
-*Subcommand :*
-> *${prefix} open <HH:mm>* — Set waktu buka
-> *${prefix} close <HH:mm>* — Set waktu tutup
-> *${prefix} open reset* — Hapus waktu buka
-> *${prefix} close reset* — Hapus waktu tutup
-
-*Contoh :*
-${prefix} open 06:00
-${prefix} close 23:00`
-      m.reply(capt)
+      const lists = [
+        [`${prefix} open`, "1", `🔓 Set Waktu Buka\nAtur waktu buka grup (${statusOpen})`],
+        [`${prefix} close`, "2", `🔒 Set Waktu Tutup\nAtur waktu tutup grup (${statusClose})`],
+        [`${prefix} open reset`, "3", "🔓 Hapus Waktu Buka\nReset waktu buka grup"],
+        [`${prefix} close reset`, "4", "🔒 Hapus Waktu Tutup\nReset waktu tutup grup"],
+      ]
+      await conn.textList(m.chat, `*⏰ SET TIME*\n\n_Atur waktu buka dan tutup grup otomatis_\n\n*Status saat ini:*\n> Buka: ${statusOpen}\n> Tutup: ${statusClose}\n\n_Pilih menu di bawah:_`, false, lists, m)
     }
   }
 }
 
-handler.help = ["settime"]
+handler.help = ["grouptime"]
 handler.tags = ["group"]
-handler.command = /^settime$/i
+handler.command = /^grouptime$/i
 handler.admin = true
 handler.group = true
 handler.botAdmin = true

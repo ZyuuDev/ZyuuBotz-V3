@@ -12,6 +12,8 @@ try {
 
 const panel = new Panel()
 
+const VALID_FIELDS = ["username", "password", "server", "email"]
+
 let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
   const bot = global.db.data.bots
   const panelData = Object.values(bot.panel || {})
@@ -22,27 +24,24 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
   const panelku = panelData.filter((v) => v.owner === senderKey)
   if (panelku.length === 0) return m.reply("Kamu belum memiliki panel. Silakan beli panel terlebih dahulu.")
 
-  const args = (text || "").trim().split(/\s+/)
-  const sub = (args[0] || "").toLowerCase()
-  const sisaText = args.slice(1).join(" ")
+  const rawText = (text || "").trim()
+  const firstSpace = rawText.indexOf(" ")
+  const sub = (firstSpace === -1 ? rawText : rawText.slice(0, firstSpace)).toLowerCase()
+  const sisaText = firstSpace === -1 ? "" : rawText.slice(firstSpace + 1).trim()
 
-  const [data, userID] = sisaText ? sisaText.split("|").map((v) => v.trim()) : ["", ""]
-
-  if (!sub || !["username", "password", "server", "email"].includes(sub)) {
-    return m.reply(`*⚙️ PANEL SETTING*
-
-_Kelola pengaturan panel kamu_
-
-*Subcommand :*
-> *${prefix} username <data>* — Ubah username
-> *${prefix} password <data>* — Ubah password
-> *${prefix} server <data>* — Ubah nama server
-> *${prefix} email <data>* — Ubah email
-
-*Contoh :*
-${prefix} username NewUsername
-${prefix} password NewPassword123`)
+  if (!sub || !VALID_FIELDS.includes(sub)) {
+    const lists = [
+      [`${prefix} username`, "1", "👤 Ubah Username\nGanti username panel kamu"],
+      [`${prefix} password`, "2", "🔑 Ubah Password\nGanti password panel kamu"],
+      [`${prefix} server`, "3", "🖥️ Ubah Nama Server\nGanti nama server panel kamu"],
+      [`${prefix} email`, "4", "📧 Ubah Email\nGanti email panel kamu"],
+    ]
+    return conn.textList(m.chat, `*⚙️ PANEL SETTING*\n\n_Kelola pengaturan panel kamu_\n\n*Cara penggunaan:*\n> ${prefix} username <data>\n> ${prefix} server <nama server>\n\n_Contoh: ${prefix} username NewUsername_\n\n_Pilih menu di bawah:_`, false, lists, m)
   }
+
+  const pipeIndex = sisaText.lastIndexOf("|")
+  const data = pipeIndex === -1 ? sisaText : sisaText.slice(0, pipeIndex).trim()
+  const userID = pipeIndex === -1 ? "" : sisaText.slice(pipeIndex + 1).trim()
 
   if (!data) return m.reply(`Gunakan format yang benar \n\nContoh : \n${prefix} ${sub} New Data`)
 

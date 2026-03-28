@@ -7,39 +7,6 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
   const sisaText = (text || "").trim().split(/\s+/).slice(1).join(" ")
 
   switch (sub) {
-    case "add":
-    case "tambah": {
-      if (!sisaText) return conn.textInput(m.chat, `📝 *Masukan nama command yang ingin ditambahkan*\n\n_Contoh: diamond_`, false, `${prefix} addcmd INPUT`, m)
-      // fallthrough to addcmd
-    }
-    case "addcmd": {
-      const input = sub === "addcmd" ? sisaText : sisaText
-      const [cmdRaw, captionRaw] = input.split("@")
-      const cmd = (cmdRaw || "").trim()
-      const caption = (captionRaw || "").trim()
-
-      if (!cmd) return conn.textInput(m.chat, `📝 *Masukan nama command yang ingin ditambahkan*\n\n_Contoh: diamond_`, false, `${prefix} addcmd INPUT`, m)
-      if (typeof store[cmd] !== "undefined") return m.reply("⚠️ Command tersebut sudah ada! Gunakan menu *Update* untuk mengubahnya.")
-
-      const q = m.quoted ? m.quoted : m
-      const mime = (q.msg || q).mimetype || ""
-
-      if (cmd && !caption && !m.quoted && !/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
-        return conn.textInput(m.chat, `📝 *Masukan isi/caption untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_`, false, `${prefix} addcmd ${cmd}@INPUT`, m)
-      }
-
-      if (/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
-        const media = await q.download()
-        const { filePath } = await saveStoreMedia(media)
-        store[cmd] = { command: cmd, media: filePath, caption: caption || (m.quoted ? m.quoted.text : "") }
-      } else {
-        store[cmd] = { command: cmd, media: false, caption: caption || (m.quoted ? m.quoted.text : "") }
-      }
-
-      m.reply(`✅ Sukses menambahkan command *${cmd}* ke store`)
-      break
-    }
-
     case "del":
     case "hapus":
     case "delete": {
@@ -82,8 +49,9 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     case "update":
     case "edit": {
       if (sisaText) {
-        const [cmdRaw, captionRaw] = sisaText.split("@")
-        const cmd = (cmdRaw || "").trim()
+        const pipeIdx = sisaText.indexOf("|")
+        const cmd = (pipeIdx === -1 ? sisaText : sisaText.slice(0, pipeIdx)).trim()
+        const captionRaw = pipeIdx === -1 ? "" : sisaText.slice(pipeIdx + 1)
         const caption = (captionRaw || "").trim()
 
         if (!cmd) return m.reply("⚠️ Nama command tidak boleh kosong")
@@ -93,7 +61,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
         const mime = (q.msg || q).mimetype || ""
 
         if (!caption && !m.quoted && !/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
-          return conn.textInput(m.chat, `📝 *Masukan isi/caption baru untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_`, false, `${prefix} updatecmd ${cmd}@INPUT`, m)
+          return m.reply(`📝 *Masukan isi/caption baru untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_\n\nContoh:\n${prefix} update ${cmd}|isi caption`)
         }
 
         if (/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
@@ -118,8 +86,9 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     }
 
     case "updatecmd": {
-      const [cmdRaw, captionRaw] = sisaText.split("@")
-      const cmd = (cmdRaw || "").trim()
+      const pipeIdx = sisaText.indexOf("|")
+      const cmd = (pipeIdx === -1 ? sisaText : sisaText.slice(0, pipeIdx)).trim()
+      const captionRaw = pipeIdx === -1 ? "" : sisaText.slice(pipeIdx + 1)
       const caption = (captionRaw || "").trim()
 
       if (!cmd) return m.reply("⚠️ Nama command tidak boleh kosong")
@@ -129,7 +98,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
       const mime = (q.msg || q).mimetype || ""
 
       if (!caption && !m.quoted && !/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
-        return conn.textInput(m.chat, `📝 *Masukan isi/caption baru untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_`, false, `${prefix} updatecmd ${cmd}@INPUT`, m)
+        return m.reply(`📝 *Masukan isi/caption baru untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_\n\nContoh:\n${prefix} update ${cmd}|isi caption`)
       }
 
       if (/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
@@ -147,13 +116,39 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     }
 
     default: {
+      if (text && text.trim()) {
+        const input = text.trim()
+        const pipeIdx = input.indexOf("|")
+        const cmd = (pipeIdx === -1 ? input : input.slice(0, pipeIdx)).trim()
+        const caption = (pipeIdx === -1 ? "" : input.slice(pipeIdx + 1)).trim()
+
+        if (typeof store[cmd] !== "undefined") return m.reply("⚠️ Command tersebut sudah ada! Gunakan menu *Update* untuk mengubahnya.")
+
+        const q = m.quoted ? m.quoted : m
+        const mime = (q.msg || q).mimetype || ""
+
+        if (cmd && !caption && !m.quoted && !/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
+          return m.reply(`📝 *Masukan isi/caption untuk command "${cmd}"*\n\n_Atau kirim/reply image/video dengan caption_\n\nContoh:\n${prefix} ${cmd}|isi caption`)
+        }
+
+        if (/image\/(jpe?g|png)|video\/mp4/.test(mime)) {
+          const media = await q.download()
+          const { filePath } = await saveStoreMedia(media)
+          store[cmd] = { command: cmd, media: filePath, caption: caption || (m.quoted ? m.quoted.text : "") }
+        } else {
+          store[cmd] = { command: cmd, media: false, caption: caption || (m.quoted ? m.quoted.text : "") }
+        }
+
+        m.reply(`✅ Sukses menambahkan command *${cmd}* ke store`)
+        return
+      }
+
       const lists = [
-        [`${prefix} add`, "1", "➕ Tambah Command\nTambahkan command baru ke store"],
-        [`${prefix} del`, "2", "🗑️ Hapus Command\nHapus command yang sudah ada"],
-        [`${prefix} list`, "3", "📋 Daftar Command\nLihat semua command di store"],
-        [`${prefix} update`, "4", "✏️ Update Command\nPerbarui isi command yang sudah ada"],
+        [`${prefix} del`, "1", "🗑️ Hapus Command\nHapus command yang sudah ada"],
+        [`${prefix} list`, "2", "📋 Daftar Command\nLihat semua command di store"],
+        [`${prefix} update`, "3", "✏️ Update Command\nPerbarui isi command yang sudah ada"],
       ]
-      await conn.textList(m.chat, `*🏪 STORE*\n\n_Kelola store command di grup ini_\n_Pilih menu di bawah:_`, false, lists, m)
+      await conn.textList(m.chat, `*🏪 STORE*\n\n_Kelola store command di grup ini_\n\n*Cara tambah command:*\n> ${prefix} <nama>|<caption>\n\n_Contoh: ${prefix} diamond|Harga diamond 100rb_\n\n_Pilih menu di bawah:_`, false, lists, m)
     }
   }
 }

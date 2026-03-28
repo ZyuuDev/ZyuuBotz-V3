@@ -15,71 +15,11 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
   if (!Array.isArray(settings.reminder[senderKey])) settings.reminder[senderKey] = []
 
   switch (sub) {
-    case "set":
-    case "add":
-    case "buat": {
-      const input = sisaText || ""
-      if (!input) {
-        return conn.reply(m.chat, `*📌 PENGINGAT / REMINDER*\n\n_Atur pengingat dan bot akan mengirim notifikasi private chat ke kamu pada waktu yang ditentukan._\n\n*Format :*\n${prefix} set DD/MM/YYYY|pesan\n${prefix} set DD/MM/YYYY HH:mm|pesan\n${prefix} set DD/MM/YYYY|pesan|hari_lebih_awal\n\n*Contoh :*\n${prefix} set 04/12/2025|hari ulang tahun\n${prefix} set 04/12/2025 20:00|hari ulang tahun ibu\n${prefix} set 04/12/2025|hari ulang tahun|1\n\n_Contoh terakhir akan mengirim pengingat 1 hari lebih awal + tepat waktu_`, m)
-      }
-
-      const parts = input.split("|").map((s) => s.trim())
-      if (parts.length < 2) return conn.reply(m.chat, `Format salah!\n\nGunakan: ${prefix} set DD/MM/YYYY|pesan`, m)
-
-      const [tanggalRaw, pesan, lebihAwalRaw] = parts
-      if (!pesan) return conn.reply(m.chat, `Pesan pengingat tidak boleh kosong!\n\nGunakan: ${prefix} set DD/MM/YYYY|pesan`, m)
-
-      let tanggalMoment
-      let jam = "00:00"
-      const withTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2})$/)
-      const withoutTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})$/)
-
-      if (withTime) {
-        tanggalMoment = moment.tz(withTime[1] + " " + withTime[2], "DD/MM/YYYY HH:mm", TIMEZONE)
-        jam = withTime[2]
-      } else if (withoutTime) {
-        tanggalMoment = moment.tz(withoutTime[1], "DD/MM/YYYY", TIMEZONE)
-      } else {
-        return conn.reply(m.chat, `Format tanggal salah!\n\nGunakan format: DD/MM/YYYY atau DD/MM/YYYY HH:mm\nContoh: 04/12/2025 atau 04/12/2025 20:00`, m)
-      }
-
-      if (!tanggalMoment.isValid()) return conn.reply(m.chat, `Tanggal tidak valid! Pastikan format benar.\nContoh: 04/12/2025`, m)
-
-      const now = moment.tz(TIMEZONE)
-      if (tanggalMoment.isSameOrBefore(now)) return conn.reply(m.chat, `Tanggal harus di masa depan!\n\nSekarang: ${msToTime(Date.now())}`, m)
-
-      let lebihAwal = 0
-      if (lebihAwalRaw) {
-        lebihAwal = parseInt(lebihAwalRaw)
-        if (isNaN(lebihAwal) || lebihAwal < 0) return conn.reply(m.chat, `Nilai "hari lebih awal" harus angka positif!\nContoh: ${prefix} set 04/12/2025|ulang tahun|1`, m)
-        if (lebihAwal > 30) return conn.reply(m.chat, `Maksimal pengingat lebih awal adalah 30 hari!`, m)
-
-        const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
-        if (tanggalAwal.isSameOrBefore(now)) return conn.reply(m.chat, `Tanggal pengingat awal (${msToTime(tanggalAwal.valueOf())}) sudah lewat!\n\nSilakan sesuaikan tanggal atau jumlah hari lebih awal.`, m)
-      }
-
-      if (settings.reminder[senderKey].length >= 20) return conn.reply(m.chat, `Kamu sudah mencapai batas maksimal 20 pengingat!\n\nHapus pengingat lama dengan: ${prefix} hapus`, m)
-
-      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-      settings.reminder[senderKey].push({ id, pesan, tanggal: tanggalMoment.valueOf(), jam, lebihAwal, sudahDikirimAwal: false, sudahDikirim: false, createdAt: Date.now() })
-
-      let caption = `*✅ Pengingat Berhasil Disimpan!*\n\n`
-      caption += `*📝 Pesan :* ${pesan}\n`
-      caption += `*📅 Tanggal :* ${msToTime(tanggalMoment.valueOf())}\n`
-      caption += `*⏳ Sisa :* ${msToDuration(tanggalMoment.valueOf() - Date.now())}\n`
-      if (lebihAwal > 0) {
-        const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
-        caption += `*⏰ Pengingat Awal :* ${msToTime(tanggalAwal.valueOf())} (${lebihAwal} hari sebelumnya)\n`
-      }
-      caption += `\n_Pengingat akan dikirim via private chat_`
-      return conn.reply(m.chat, caption, m)
-    }
-
     case "list":
     case "daftar":
     case "cek": {
       const pengingat = (settings.reminder[senderKey] || []).filter((r) => !r.sudahDikirim)
-      if (pengingat.length === 0) return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${prefix} set DD/MM/YYYY|pesan`, m)
+      if (pengingat.length === 0) return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${prefix} DD/MM/YYYY|pesan`, m)
 
       const sorted = [...pengingat].sort((a, b) => a.tanggal - b.tanggal)
       let txt = `*📌 DAFTAR PENGINGAT*\n\n*Total :* ${sorted.length} pengingat\n\n`
@@ -105,7 +45,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     case "delete": {
       const allReminders = settings.reminder[senderKey] || []
       const pengingat = allReminders.filter((r) => !r.sudahDikirim)
-      if (pengingat.length === 0) return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${prefix} set DD/MM/YYYY|pesan`, m)
+      if (pengingat.length === 0) return conn.reply(m.chat, `Kamu belum memiliki pengingat.\n\nBuat dengan: ${prefix} DD/MM/YYYY|pesan`, m)
 
       const sorted = [...pengingat].sort((a, b) => a.tanggal - b.tanggal)
       const delArg = sisaText.trim()
@@ -139,20 +79,67 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     }
 
     default: {
-      const capt = `*📌 PENGINGAT / REMINDER*
+      if (text && text.trim()) {
+        const input = text.trim()
+        const parts = input.split("|").map((s) => s.trim())
+        if (parts.length < 2) {
+          return conn.reply(m.chat, `Format salah!\n\nGunakan: ${prefix} DD/MM/YYYY|pesan\n\nContoh:\n${prefix} 04/12/2025|hari ulang tahun`, m)
+        }
 
-_Atur pengingat dan bot akan mengirim notifikasi private chat ke kamu pada waktu yang ditentukan._
+        const [tanggalRaw, pesan, lebihAwalRaw] = parts
+        if (!pesan) return conn.reply(m.chat, `Pesan pengingat tidak boleh kosong!\n\nGunakan: ${prefix} DD/MM/YYYY|pesan`, m)
 
-*Subcommand :*
-> *${prefix} set DD/MM/YYYY|pesan* — Buat pengingat
-> *${prefix} list* — Lihat daftar pengingat
-> *${prefix} hapus <nomor>* — Hapus pengingat
+        let tanggalMoment
+        let jam = "00:00"
+        const withTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2})$/)
+        const withoutTime = tanggalRaw.match(/^(\d{1,2}\/\d{1,2}\/\d{4})$/)
 
-*Contoh :*
-${prefix} set 04/12/2025|hari ulang tahun
-${prefix} set 04/12/2025 20:00|hari ulang tahun ibu
-${prefix} set 04/12/2025|hari ulang tahun|1`
-      return conn.reply(m.chat, capt, m)
+        if (withTime) {
+          tanggalMoment = moment.tz(withTime[1] + " " + withTime[2], "DD/MM/YYYY HH:mm", TIMEZONE)
+          jam = withTime[2]
+        } else if (withoutTime) {
+          tanggalMoment = moment.tz(withoutTime[1], "DD/MM/YYYY", TIMEZONE)
+        } else {
+          return conn.reply(m.chat, `Format tanggal salah!\n\nGunakan format: DD/MM/YYYY atau DD/MM/YYYY HH:mm\nContoh: 04/12/2025 atau 04/12/2025 20:00`, m)
+        }
+
+        if (!tanggalMoment.isValid()) return conn.reply(m.chat, `Tanggal tidak valid! Pastikan format benar.\nContoh: 04/12/2025`, m)
+
+        const now = moment.tz(TIMEZONE)
+        if (tanggalMoment.isSameOrBefore(now)) return conn.reply(m.chat, `Tanggal harus di masa depan!\n\nSekarang: ${msToTime(Date.now())}`, m)
+
+        let lebihAwal = 0
+        if (lebihAwalRaw) {
+          lebihAwal = parseInt(lebihAwalRaw)
+          if (isNaN(lebihAwal) || lebihAwal < 0) return conn.reply(m.chat, `Nilai "hari lebih awal" harus angka positif!\nContoh: ${prefix} 04/12/2025|ulang tahun|1`, m)
+          if (lebihAwal > 30) return conn.reply(m.chat, `Maksimal pengingat lebih awal adalah 30 hari!`, m)
+
+          const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
+          if (tanggalAwal.isSameOrBefore(now)) return conn.reply(m.chat, `Tanggal pengingat awal (${msToTime(tanggalAwal.valueOf())}) sudah lewat!\n\nSilakan sesuaikan tanggal atau jumlah hari lebih awal.`, m)
+        }
+
+        if (settings.reminder[senderKey].length >= 20) return conn.reply(m.chat, `Kamu sudah mencapai batas maksimal 20 pengingat!\n\nHapus pengingat lama dengan: ${prefix} hapus`, m)
+
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+        settings.reminder[senderKey].push({ id, pesan, tanggal: tanggalMoment.valueOf(), jam, lebihAwal, sudahDikirimAwal: false, sudahDikirim: false, createdAt: Date.now() })
+
+        let caption = `*✅ Pengingat Berhasil Disimpan!*\n\n`
+        caption += `*📝 Pesan :* ${pesan}\n`
+        caption += `*📅 Tanggal :* ${msToTime(tanggalMoment.valueOf())}\n`
+        caption += `*⏳ Sisa :* ${msToDuration(tanggalMoment.valueOf() - Date.now())}\n`
+        if (lebihAwal > 0) {
+          const tanggalAwal = tanggalMoment.clone().subtract(lebihAwal, "days")
+          caption += `*⏰ Pengingat Awal :* ${msToTime(tanggalAwal.valueOf())} (${lebihAwal} hari sebelumnya)\n`
+        }
+        caption += `\n_Pengingat akan dikirim via private chat_`
+        return conn.reply(m.chat, caption, m)
+      }
+
+      const lists = [
+        [`${prefix} list`, "1", "📋 Daftar Pengingat\nLihat semua pengingat kamu"],
+        [`${prefix} hapus`, "2", "🗑️ Hapus Pengingat\nHapus pengingat yang sudah ada"],
+      ]
+      await conn.textList(m.chat, `*📌 PENGINGAT / REMINDER*\n\n_Atur pengingat dan bot akan mengirim notifikasi private chat ke kamu pada waktu yang ditentukan._\n\n*Cara membuat pengingat:*\n> ${prefix} DD/MM/YYYY|pesan\n> ${prefix} DD/MM/YYYY HH:mm|pesan\n> ${prefix} DD/MM/YYYY|pesan|hari_lebih_awal\n\n_Contoh: ${prefix} 04/12/2025|hari ulang tahun_\n\n_Pilih menu di bawah:_`, false, lists, m)
     }
   }
 }

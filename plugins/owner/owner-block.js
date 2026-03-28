@@ -6,49 +6,38 @@ let handler = async (m, { senderKey, text, conn, usedPrefix, command }) => {
   const sisaText = args.slice(1).join(" ")
   const prefix = usedPrefix + command
 
-  const who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : sisaText ? sisaText.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
-  const why = `*Contoh:*\n${prefix} ${sub || "add"} @${senderKey.split("@")[0]}`
+  const who = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
 
   switch (sub) {
-    case "add":
-    case "tambah": {
-      if (!who) return conn.reply(m.chat, why, m, { mentions: [senderKey] })
-      const quotedKey = await checkUser(conn, who)
-      if (quotedKey) {
-        await conn.updateBlockStatus(quotedKey, "block")
-        conn.reply(m.chat, `Sukses block @${quotedKey.split("@")[0]}`, m, { mentions: [quotedKey] })
-      } else {
-        conn.reply(m.chat, why, m, { mentions: [senderKey] })
-      }
-      break
-    }
-
     case "un":
     case "hapus":
     case "del": {
-      if (!who) return conn.reply(m.chat, why, m, { mentions: [senderKey] })
-      const quotedKey = await checkUser(conn, who)
+      const unWho = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : sisaText ? sisaText.replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
+      if (!unWho) return conn.reply(m.chat, `*Contoh:*\n${prefix} un @${senderKey.split("@")[0]}`, m, { mentions: [senderKey] })
+      const quotedKey = await checkUser(conn, unWho)
       if (quotedKey) {
         await conn.updateBlockStatus(quotedKey, "unblock")
         conn.reply(m.chat, `Sukses unblock @${quotedKey.split("@")[0]}`, m, { mentions: [quotedKey] })
       } else {
-        conn.reply(m.chat, why, m, { mentions: [senderKey] })
+        conn.reply(m.chat, `*Contoh:*\n${prefix} un @${senderKey.split("@")[0]}`, m, { mentions: [senderKey] })
       }
       break
     }
 
     default: {
-      const capt = `*🚫 BLOCK*
+      if (who) {
+        const quotedKey = await checkUser(conn, who)
+        if (quotedKey) {
+          await conn.updateBlockStatus(quotedKey, "block")
+          conn.reply(m.chat, `Sukses block @${quotedKey.split("@")[0]}`, m, { mentions: [quotedKey] })
+        } else {
+          conn.reply(m.chat, `*Contoh:*\n${prefix} @${senderKey.split("@")[0]}`, m, { mentions: [senderKey] })
+        }
+        return
+      }
 
-_Kelola block/unblock user_
-
-*Subcommand :*
-> *${prefix} add @user* — Block user
-> *${prefix} un @user* — Unblock user
-
-*Contoh :*
-${prefix} add @${senderKey.split("@")[0]}`
-      conn.reply(m.chat, capt, m, { mentions: [senderKey] })
+      const lists = [[`${prefix} un`, "1", "🔓 Unblock User\nUnblock user yang sudah diblokir"]]
+      await conn.textList(m.chat, `*🚫 BLOCK*\n\n_Kelola block/unblock user_\n\n*Cara block user:*\n> ${prefix} @user\n\n_Contoh: ${prefix} @${senderKey.split("@")[0]}_\n\n_Pilih menu di bawah:_`, false, lists, m, { mentions: [senderKey] })
     }
   }
 }

@@ -13,23 +13,10 @@ let handler = async (m, { conn, usedPrefix, text, command, participants, isAdmin
   const prefix = usedPrefix + command
 
   switch (sub) {
-    case "mulai":
-    case "start":
-    case "buat":
-    case "create": {
-      if (!isAdmin) return global.dfail("admin", m, conn)
-      if (!sisaText) return m.reply(`Gunakan Format Yang Benar \n\nContoh : ${prefix} mulai Uang 10 Juta`)
-      if (id in conn.giveway) return m.reply(`_*Masih ada GIVEAWAY di chat ini!*_`)
-
-      const capt = `Berhasil memulai giveaway!\n\n*${prefix} ikut* - untuk ikut giveaway\n*${prefix} list* - untuk cek yang ikut\n*${prefix} roll* - untuk mencari pemenang\n*${prefix} delete* - untuk hapus giveaway\n\n*INFORMASI:*\n\n${sisaText}`
-      conn.giveway[id] = [m.reply(capt, false, { mentions: participants.map((a) => a.id) }), [], sisaText]
-      break
-    }
-
     case "roll":
     case "acak": {
       if (!isAdmin) return global.dfail("admin", m, conn)
-      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} mulai <hadiah>* - untuk memulai giveaway`)
+      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} <hadiah>* - untuk memulai giveaway`)
       const absen = conn.giveway[id][1]
       if (absen.length <= 1) return m.reply("Minimal 2 orang untuk bisa roll")
 
@@ -50,7 +37,7 @@ let handler = async (m, { conn, usedPrefix, text, command, participants, isAdmin
     case "list":
     case "cek":
     case "check": {
-      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} mulai <hadiah>* - untuk memulai giveaway`)
+      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} <hadiah>* - untuk memulai giveaway`)
       const absen = conn.giveway[id][1]
       const list = absen.map((v, i) => `│ ${i + 1}. @${v.split("@")[0]}`).join("\n")
 
@@ -62,7 +49,7 @@ let handler = async (m, { conn, usedPrefix, text, command, participants, isAdmin
     case "hapus":
     case "del": {
       if (!isAdmin) return global.dfail("admin", m, conn)
-      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} mulai <hadiah>* - untuk memulai giveaway`)
+      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} <hadiah>* - untuk memulai giveaway`)
       delete conn.giveway[id]
       conn.sendMessage(m.chat, { text: "*GIVEAWAY* telah selesai", mentions: participants.map((a) => a.id) })
       break
@@ -70,7 +57,7 @@ let handler = async (m, { conn, usedPrefix, text, command, participants, isAdmin
 
     case "ikut":
     case "join": {
-      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} mulai <hadiah>* - untuk memulai giveaway`)
+      if (!(id in conn.giveway)) return m.reply(`_*Tidak ada GIVEAWAY berlangsung digrup ini!*_\n\n*${prefix} <hadiah>* - untuk memulai giveaway`)
       const absen = conn.giveway[id][1]
       if (absen.includes(senderKey)) return m.reply("*Kamu sudah ikut!*")
       absen.push(senderKey)
@@ -79,20 +66,23 @@ let handler = async (m, { conn, usedPrefix, text, command, participants, isAdmin
     }
 
     default: {
-      const capt = `*🎁 GIVEAWAY*
+      if (text && text.trim()) {
+        if (!isAdmin) return global.dfail("admin", m, conn)
+        const hadiah = text.trim()
+        if (id in conn.giveway) return m.reply(`_*Masih ada GIVEAWAY di chat ini!*_`)
 
-_Kelola giveaway di grup ini_
+        const capt = `Berhasil memulai giveaway!\n\n*${prefix} ikut* - untuk ikut giveaway\n*${prefix} list* - untuk cek yang ikut\n*${prefix} roll* - untuk mencari pemenang\n*${prefix} delete* - untuk hapus giveaway\n\n*INFORMASI:*\n\n${hadiah}`
+        conn.giveway[id] = [m.reply(capt, false, { mentions: participants.map((a) => a.id) }), [], hadiah]
+        return
+      }
 
-*Subcommand :*
-> *${prefix} mulai <hadiah>* — Mulai giveaway baru
-> *${prefix} ikut* — Ikut giveaway
-> *${prefix} list* — Cek peserta
-> *${prefix} roll* — Acak pemenang
-> *${prefix} delete* — Hapus giveaway
-
-*Contoh :*
-${prefix} mulai Uang 10 Juta`
-      m.reply(capt)
+      const lists = [
+        [`${prefix} ikut`, "1", "🎫 Ikut Giveaway\nIkut giveaway yang sedang berlangsung"],
+        [`${prefix} list`, "2", "📋 Cek Peserta\nLihat siapa saja yang sudah ikut"],
+        [`${prefix} roll`, "3", "🎲 Acak Pemenang\nCari pemenang secara acak"],
+        [`${prefix} delete`, "4", "🗑️ Hapus Giveaway\nHapus giveaway yang berlangsung"],
+      ]
+      await conn.textList(m.chat, `*🎁 GIVEAWAY*\n\n_Kelola giveaway di grup ini_\n\n*Cara mulai giveaway:*\n> ${prefix} <hadiah>\n\n_Contoh: ${prefix} Uang 10 Juta_\n\n_Pilih menu di bawah:_`, false, lists, m)
     }
   }
 }
