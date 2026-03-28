@@ -3,8 +3,8 @@ import { saveStoreMedia, deleteStoreMedia } from "../../lib/storeMedia.js"
 let handler = async (m, { conn, text, command, usedPrefix }) => {
   const store = global.db.data.chats[m.chat].store
   const prefix = usedPrefix + command
-  const sub = (text || "").trim().toLowerCase() || /list/i.test(command) ? "list" : ""
-  const sisaText = (text || "").trim()?.slice(1).join(" ") || ""
+  const sub = /list/i.test(command) ? "list" : (text || "").trim().split(/\s+/)[0]?.toLowerCase() || ""
+  const sisaText = (text || "").trim().split(/\s+/).slice(1).join(" ")
 
   switch (sub) {
     case "del":
