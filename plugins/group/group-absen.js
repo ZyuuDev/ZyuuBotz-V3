@@ -44,9 +44,37 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
       break
     }
 
+    case "konfirmasiabsen": {
+      if (!data.tanggal) return m.reply("⚠️ Tidak ada absen aktif di grup ini")
+      if (data.close) return m.reply("⚠️ Absen telah ditutup")
+      if (data.absen.includes(senderKey)) return m.reply("⚠️ Kamu sudah absen")
+
+      data.absen.push(senderKey)
+      const formatted = formatAbsenList(data, prefix)
+      await m.reply("✅ Absen berhasil!\n\n" + formatted, false, {
+        contextInfo: { mentionedJid: data.absen },
+      })
+      break
+    }
+
     default: {
       if (data.tanggal && !sub) {
-        if (data.close) return m.reply("⚠️ Absen telah ditutup")
+        if (data.close) {
+          if (!isAdmin) return m.reply("⚠️ Absen telah ditutup")
+
+          const options = [
+            [`${prefix} delete`, "Hapus"],
+          ]
+          await conn.textOptions(
+            m.chat,
+            `*📝 ABSEN*\n\nAbsen telah ditutup.\n_Pilih aksi:_`,
+            false,
+            options,
+            m
+          )
+          return
+        }
+
         if (data.absen.includes(senderKey)) return m.reply("⚠️ Kamu sudah absen")
 
         data.absen.push(senderKey)
