@@ -1,4 +1,3 @@
-
 let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, isAdmin, isMods, isPrems }) => {
   let isEnable = /true|enable|(turn)?on|1/i.test(command)
   let chat = global.db.data.chats[m.chat]
@@ -380,6 +379,14 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
       }
       bot.cleartmp = isEnable
       break
+    case "button":
+      isAll = true
+      if (!isOwner) {
+        global.dfail("owner", m, conn)
+        return
+      }
+      bot.button = isEnable
+      break
     case "autorestock":
       isAll = true
       if (!isOwner) {
@@ -430,44 +437,50 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
       break
     default: {
       const prefix = usedPrefix + command
-      const adminOptions = !isOwner || m.chat.endsWith("@g.us") ? [
-        ["adminonly", chat.adminOnly, "Admin Only\nHanya admin yang bisa menggunakan bot"],
-        ["antilink", chat.antiLinks, "Anti Link\nHapus pesan yang mengandung link"],
-        ["antitagsw", chat.antiTagSW, "Anti Tag SW\nCegah tag status WhatsApp"],
-        ["antivn", chat.antiVn, "Anti VN\nHapus voice note"],
-        ["antilinkgc", chat.antiLinkGc, "Anti Link GC\nHapus link grup lain"],
-        ["antilinkwa", chat.antiLinkWa, "Anti Link WA\nHapus link WhatsApp"],
-        ["antitoxic", chat.antiToxic, "Anti Toxic\nFilter kata toxic"],
-        ["antibadword", chat.antiBadword, "Anti Badword\nFilter kata kasar"],
-        ["antidelete", chat.antidelete, "Anti Delete\nDeteksi pesan yang dihapus"],
-        ["antisticker", chat.antiSticker, "Anti Sticker\nHapus sticker"],
-        ["antiimage", chat.antiImage, "Anti Image\nHapus gambar"],
-        ["anticustomtext", chat.antiCustomText, "Anti Custom Text\nFilter teks kustom"],
-        ["restrict", chat.pembatasan, "Restrict\nPembatasan fitur"],
-        ["game", chat.game, "Game\nAktifkan fitur game"],
-        ["rpg", chat.rpg, "RPG\nAktifkan fitur RPG"],
-        ["nsfw", chat.nsfw, "NSFW\nAktifkan konten NSFW"],
-        ["welcome", chat.welcome, "Welcome\nPesan sambutan member"],
-        ["autolevelup", chat.autolevelup, "Auto Level Up\nNotifikasi level up otomatis"],
-        ["autodownload", chat.autodownload, "Auto Download\nDownload otomatis dari link"],
-        ["notifgempa", chat.notifgempa, "Notif Gempa\nNotifikasi gempa bumi"],
-        ["notifadzan", chat.notifAdzan, "Notif Adzan\nNotifikasi waktu adzan"],
-      ] : []
+      const adminOptions =
+        !isOwner || m.chat.endsWith("@g.us")
+          ? [
+              ["adminonly", chat.adminOnly, "Admin Only\nHanya admin yang bisa menggunakan bot"],
+              ["antilink", chat.antiLinks, "Anti Link\nHapus pesan yang mengandung link"],
+              ["antitagsw", chat.antiTagSW, "Anti Tag SW\nCegah tag status WhatsApp"],
+              ["antivn", chat.antiVn, "Anti VN\nHapus voice note"],
+              ["antilinkgc", chat.antiLinkGc, "Anti Link GC\nHapus link grup lain"],
+              ["antilinkwa", chat.antiLinkWa, "Anti Link WA\nHapus link WhatsApp"],
+              ["antitoxic", chat.antiToxic, "Anti Toxic\nFilter kata toxic"],
+              ["antibadword", chat.antiBadword, "Anti Badword\nFilter kata kasar"],
+              ["antidelete", chat.antidelete, "Anti Delete\nDeteksi pesan yang dihapus"],
+              ["antisticker", chat.antiSticker, "Anti Sticker\nHapus sticker"],
+              ["antiimage", chat.antiImage, "Anti Image\nHapus gambar"],
+              ["anticustomtext", chat.antiCustomText, "Anti Custom Text\nFilter teks kustom"],
+              ["restrict", chat.pembatasan, "Restrict\nPembatasan fitur"],
+              ["game", chat.game, "Game\nAktifkan fitur game"],
+              ["rpg", chat.rpg, "RPG\nAktifkan fitur RPG"],
+              ["nsfw", chat.nsfw, "NSFW\nAktifkan konten NSFW"],
+              ["welcome", chat.welcome, "Welcome\nPesan sambutan member"],
+              ["autolevelup", chat.autolevelup, "Auto Level Up\nNotifikasi level up otomatis"],
+              ["autodownload", chat.autodownload, "Auto Download\nDownload otomatis dari link"],
+              ["notifgempa", chat.notifgempa, "Notif Gempa\nNotifikasi gempa bumi"],
+              ["notifadzan", chat.notifAdzan, "Notif Adzan\nNotifikasi waktu adzan"],
+            ]
+          : []
 
-      const ownerOptions = isOwner ? [
-        ["autobackup", bot.backup, "Auto Backup\nBackup database otomatis"],
-        ["autoread", bot.autoread, "Auto Read\nBaca pesan otomatis"],
-        ["composing", bot.composing, "Composing\nTampilkan sedang mengetik"],
-        ["anticall", bot.anticall, "Anti Call\nTolak panggilan otomatis"],
-        ["adreply", bot.adReply, "Ad Reply\nBalasan dengan iklan"],
-        ["noerror", bot.noerror, "No Error\nSembunyikan error"],
-        ["allrpg", bot.rpg, "All RPG\nAktifkan RPG global"],
-        ["allnsfw", bot.nsfw, "All NSFW\nAktifkan NSFW global"],
-        ["allgame", bot.game, "All Game\nAktifkan game global"],
-        ["loading", bot.loading, "Loading\nTampilkan loading indicator"],
-        ["textloading", bot.loadingText, "Text Loading\nTampilkan teks loading"],
-        ["smlcap", bot.smlcap, "Smlcap\nUbah teks menjadi small caps"],
-      ] : []
+      const ownerOptions = isOwner
+        ? [
+            ["autobackup", bot.backup, "Auto Backup\nBackup database otomatis"],
+            ["autoread", bot.autoread, "Auto Read\nBaca pesan otomatis"],
+            ["composing", bot.composing, "Composing\nTampilkan sedang mengetik"],
+            ["anticall", bot.anticall, "Anti Call\nTolak panggilan otomatis"],
+            ["adreply", bot.adReply, "Ad Reply\nBalasan dengan iklan"],
+            ["noerror", bot.noerror, "No Error\nSembunyikan error"],
+            ["allrpg", bot.rpg, "All RPG\nAktifkan RPG global"],
+            ["allnsfw", bot.nsfw, "All NSFW\nAktifkan NSFW global"],
+            ["allgame", bot.game, "All Game\nAktifkan game global"],
+            ["loading", bot.loading, "Loading\nTampilkan loading indicator"],
+            ["textloading", bot.loadingText, "Text Loading\nTampilkan teks loading"],
+            ["smlcap", bot.smlcap, "Smlcap\nUbah teks menjadi small caps"],
+            ["button", bot.button, "Button\nAktifkan fitur button"],
+          ]
+        : []
 
       const allOptions = [...adminOptions, ...ownerOptions]
       const list = allOptions.map((opt, i) => {

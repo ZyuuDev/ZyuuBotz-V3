@@ -1,10 +1,15 @@
 .env
 config.js
-tmp
+tmp/*
+!tmp/.gitkeep
 sessions
 sessions-jadibot
 node_modules
 database.json
 package-lock.json
 data.store.json
+store/image/*
+store/video/*
+!store/image/.gitkeep
+!store/video/.gitkeep
 .agents

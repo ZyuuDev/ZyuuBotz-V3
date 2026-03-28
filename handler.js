@@ -227,7 +227,6 @@ export async function handler(chatUpdate) {
           if (!isNumber(user.fishingrod)) user.fishingrod = 0
           if (!isNumber(user.fishingroddurability)) user.fishingroddurability = 0
 
-          if (!("button" in user)) user.button = false
           if (!("premium" in user)) user.premium = false
           if (!("notifExpired" in user)) user.notifExpired = false
           if (!("autolevelup" in user)) user.autolevelup = false
@@ -397,7 +396,6 @@ export async function handler(chatUpdate) {
             lastweekly: 0,
             lastmonthly: 0,
 
-            button: false,
             premium: false,
             notifExpired: false,
             autolevelup: false,
@@ -574,6 +572,7 @@ export async function handler(chatUpdate) {
         if (!("loadingText" in settings)) settings.loadingText = false
         if (!isNumber(settings.delay)) settings.delay = 0
         if (!("reminder" in settings)) settings.reminder = {}
+        if (!("button" in settings)) settings.button = false
       } else
         global.db.data.settings[this.user.jid] = {
           self: false,
@@ -594,6 +593,7 @@ export async function handler(chatUpdate) {
           loadingText: false,
           delay: 0,
           reminder: {},
+          button: false,
         }
 
       let bot = global.db.data.bots
