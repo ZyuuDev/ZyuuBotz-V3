@@ -1,49 +1,99 @@
 let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey }) => {
-  let id = m.chat
-  let data = global.db.data.bots.absen[id]
+  const id = m.chat
+  const prefix = usedPrefix + command
 
-  if (!data) {
+  if (!global.db.data.bots.absen[id]) {
     global.db.data.bots.absen[id] = {}
-    data = global.db.data.bots.absen[id]
   }
 
-  switch (text) {
+  const data = global.db.data.bots.absen[id]
+  const sub = (text || "").trim().toLowerCase()
+
+  switch (sub) {
     case "start": {
       if (!isAdmin) return global.dfail("admin", m, conn)
-      if (data.tanggal) return m.reply(`_*Masih ada absen di chat ini!*_\n\n*${usedPrefix + command} delete* - untuk menghapus absen`)
-      m.reply("Done!")
+      if (data.tanggal) return m.reply(`⚠️ Masih ada absen aktif di chat ini!\n\n_Gunakan menu *Hapus Absen* untuk menghapusnya_`)
       data.tanggal = new Date() * 1
       data.absen = []
       data.close = false
+      m.reply("✅ Absen berhasil dimulai!\n\n_Ketik *" + prefix + "* untuk melakukan absen_")
       break
     }
+
     case "close": {
       if (!isAdmin) return global.dfail("admin", m, conn)
-      if (!data.tanggal) return m.reply(`_*Tidak ada absen di group ini!*_\n\n*${usedPrefix + command} start* - untuk memulai absen`)
-      if (data.close) return m.reply("Absen telah ditutup")
-      m.reply("Done!")
+      if (!data.tanggal) return m.reply("⚠️ Tidak ada absen aktif di grup ini")
+      if (data.close) return m.reply("⚠️ Absen sudah ditutup sebelumnya")
       data.close = true
+      m.reply("✅ Absen berhasil ditutup!")
       break
     }
+
     case "delete": {
       if (!isAdmin) return global.dfail("admin", m, conn)
-      if (!data.tanggal) return m.reply(`_*Tidak ada absen di group ini!*_\n\n*${usedPrefix + command} start* - untuk memulai absen`)
-      m.reply("Done!")
+      if (!data.tanggal) return m.reply("⚠️ Tidak ada absen aktif di grup ini")
       delete global.db.data.bots.absen[id]
+      m.reply("✅ Absen berhasil dihapus!")
       break
     }
+
     case "cek": {
-      if (!data.tanggal) return m.reply(`_*Tidak ada absen di group ini!*_\n\n*${usedPrefix + command} start* - untuk memulai absen`)
-      let d = new Date(data.tanggal)
-      let date = d.toLocaleDateString("id", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-      let list = data.absen.map((v, i) => `│ ${i + 1}. @${v.split`@`[0]}`).join("\n")
-      m.reply(
-        `
-*「 ABSEN 」${data?.close ? " ( DITUTUP )*" : "*"}
+      if (!data.tanggal) return m.reply("⚠️ Tidak ada absen aktif di grup ini")
+      const formatted = formatAbsenList(data, prefix)
+      m.reply(formatted, false, { contextInfo: { mentionedJid: data.absen } })
+      break
+    }
+
+    default: {
+      if (data.tanggal && !sub) {
+        if (data.close) return m.reply("⚠️ Absen telah ditutup")
+        if (data.absen.includes(senderKey)) return m.reply("⚠️ Kamu sudah absen")
+
+        data.absen.push(senderKey)
+        const formatted = formatAbsenList(data, prefix)
+        await m.reply("✅ Absen berhasil!\n\n" + formatted, false, {
+          contextInfo: { mentionedJid: data.absen },
+        })
+        return
+      }
+
+      const statusText = data.tanggal
+        ? `Status: *${data.close ? "DITUTUP" : "AKTIF"}* | Peserta: *${data.absen?.length || 0}*`
+        : "Status: *Belum dimulai*"
+
+      const lists = []
+
+      if (!data.tanggal) {
+        lists.push([`${prefix} start`, "1", "▶️ Mulai Absen\nBuat sesi absen baru"])
+      } else {
+        lists.push([`${prefix} cek`, "1", "📋 Cek Absen\nLihat daftar yang sudah absen"])
+        if (!data.close) {
+          lists.push([`${prefix} close`, "2", "🔒 Tutup Absen\nTutup sesi absen saat ini"])
+        }
+        lists.push([`${prefix} delete`, data.close ? "2" : "3", "🗑️ Hapus Absen\nHapus sesi absen saat ini"])
+      }
+
+      await conn.textList(
+        m.chat,
+        `*📝 ABSEN*\n\n${statusText}\n\n*Cara absen:*\n> Ketik *${prefix}* (tanpa argumen)\n\n_Pilih menu di bawah:_`,
+        false,
+        lists,
+        m
+      )
+    }
+  }
+}
+
+function formatAbsenList(data, prefix) {
+  const d = new Date(data.tanggal)
+  const date = d.toLocaleDateString("id", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  })
+  const list = data.absen.map((v, i) => `│ ${i + 1}. @${v.split`@`[0]}`).join("\n")
+
+  return `*「 ABSEN 」${data.close ? " ( DITUTUP )*" : "*"}
 
 Tanggal: ${date}
 
@@ -52,64 +102,12 @@ Tanggal: ${date}
 │ Total: ${data.absen.length}
 ${list}
 │ 
-└────
-`.trim(),
-        false,
-        { contextInfo: { mentionedJid: data.absen } }
-      )
-      break
-    }
-    case "help": {
-      m.reply(
-        `
-Cara Penggunaan:
-${usedPrefix + command} start - Untuk memulai Absen
-${usedPrefix + command} delete - Untuk menghapus Absen
-${usedPrefix + command} cek - Untuk mengecek Absen
-${usedPrefix + command} close - Untuk menutup Absen
-${usedPrefix + command} - Untuk Absen
-`.trim()
-      )
-      break
-    }
-    default: {
-      if (!data.tanggal) return m.reply(`_*Tidak ada absen di group ini!*_\n\n*${usedPrefix + command} start* - untuk memulai absen`)
-      if (!data.close && !data.absen.includes(senderKey)) {
-        data.absen.push(senderKey)
-        await m.reply("Absen berhasil!")
-      } else if (data.close) {
-        return m.reply("Absen telah ditutup")
-      } else {
-        return m.reply("Anda sudah absen")
-      }
-      let d = new Date(data.tanggal)
-      let date = d.toLocaleDateString("id", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-      let list = data.absen.map((v, i) => `│ ${i + 1}. @${v.split`@`[0]}`).join("\n")
-      await m.reply(
-        `
-Tanggal: ${date}
-
-┌「 *Absen* 」  
-├ Total: ${data.absen.length}
-${list} 
-└────
-Untuk melihat cara penggunaan silahkan ketik
-${usedPrefix + command} help
-`.trim(),
-        false,
-        { contextInfo: { mentionedJid: data.absen } }
-      )
-      break
-    }
-  }
+└────`.trim()
 }
 
 handler.help = ["absen"]
 handler.tags = ["group"]
 handler.command = /^(absen|hadir)$/i
 handler.group = true
+
 export default handler
