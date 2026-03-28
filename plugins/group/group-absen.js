@@ -51,9 +51,15 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
 
       data.absen.push(senderKey)
       const formatted = formatAbsenList(data, prefix)
-      await m.reply("✅ Absen berhasil!\n\n" + formatted, false, {
-        contextInfo: { mentionedJid: data.absen },
-      })
+      const absenLists = buildAbsenMenu(data, prefix, isAdmin)
+      await conn.textList(
+        m.chat,
+        `✅ Absen berhasil!\n\n${formatted}`,
+        false,
+        absenLists,
+        m,
+        { contextInfo: { mentionedJid: data.absen } }
+      )
       break
     }
 
@@ -79,9 +85,15 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
 
         data.absen.push(senderKey)
         const formatted = formatAbsenList(data, prefix)
-        await m.reply("✅ Absen berhasil!\n\n" + formatted, false, {
-          contextInfo: { mentionedJid: data.absen },
-        })
+        const absenLists = buildAbsenMenu(data, prefix, isAdmin)
+        await conn.textList(
+          m.chat,
+          `✅ Absen berhasil!\n\n${formatted}`,
+          false,
+          absenLists,
+          m,
+          { contextInfo: { mentionedJid: data.absen } }
+        )
         return
       }
 
@@ -110,6 +122,19 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
       )
     }
   }
+}
+
+function buildAbsenMenu(data, prefix, isAdmin) {
+  const lists = []
+  let idx = 1
+  lists.push([`${prefix} cek`, String(idx++), "📋 Cek Absen\nLihat daftar yang sudah absen"])
+  if (isAdmin && !data.close) {
+    lists.push([`${prefix} close`, String(idx++), "🔒 Tutup Absen\nTutup sesi absen saat ini"])
+  }
+  if (isAdmin) {
+    lists.push([`${prefix} delete`, String(idx++), "🗑️ Hapus Absen\nHapus sesi absen saat ini"])
+  }
+  return lists
 }
 
 function formatAbsenList(data, prefix) {
