@@ -1,12 +1,11 @@
 import { Jimp } from "jimp"
 import uploadFile from "../../lib/uploadFile.js"
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, usedPrefix, command }) => {
   try {
     let towidth = args[0]
     let toheight = args[1]
-    if (!towidth) return m.reply("size width?")
-    if (!toheight) return m.reply("size height?")
+    if (!towidth || !toheight) return m.reply(`Masukan width dan height \n\nContoh :\n${usedPrefix + command} 1280 720`)
 
     let q = m.quoted ? m.quoted : m
     let mime = (q.msg || q).mimetype || ""
