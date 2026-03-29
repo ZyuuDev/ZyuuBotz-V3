@@ -1,6 +1,4 @@
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const Jimp = require("jimp");
+import { Jimp } from "jimp"
 import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { conn, args }) => {
@@ -22,8 +20,8 @@ let handler = async (m, { conn, args }) => {
     let source = await Jimp.read(link)
     let size = {
       before: {
-        height: await source.getHeight(),
-        width: await source.getWidth(),
+        height: source.height,
+        width: source.width,
       },
       after: {
         height: toheight,

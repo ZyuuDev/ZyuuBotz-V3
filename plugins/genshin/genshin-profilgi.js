@@ -1,7 +1,5 @@
 import fetch from "node-fetch"
-import { createRequire } from "module"
-const require = createRequire(import.meta.url)
-const Jimp = require("jimp")
+import { Jimp } from "jimp"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
@@ -23,7 +21,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     const screenshot = global.API("ryhar", "/internet/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
     const { filename } = await conn.getFile(screenshot, true)
     const image = await Jimp.read(filename)
-    const crop = await image.crop(310, 350, 1300, 535).getBufferAsync("image/png")
+    const crop = image.crop({ x: 310, y: 350, w: 1300, h: 535 }).getBuffer("image/png")
     await conn.sendFile(m.chat, crop, "profilgenshin.jpg", teks, m)
   } finally {
     await conn.loading(m, conn, true)

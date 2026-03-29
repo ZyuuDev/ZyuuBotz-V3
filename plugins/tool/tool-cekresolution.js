@@ -1,6 +1,4 @@
-import { createRequire } from "module"
-const require = createRequire(import.meta.url)
-const Jimp = require("jimp")
+import { Jimp } from "jimp"
 import uploadFile from "../../lib/uploadFile.js"
 
 let handler = async (m, { conn }) => {
@@ -14,8 +12,8 @@ let handler = async (m, { conn }) => {
     let link = await uploadFile(media)
 
     let source = await Jimp.read(link)
-    let height = await source.getHeight()
-    let width = await source.getWidth()
+    let height = source.height
+    let width = source.width
 
     m.reply(`_*RESOLUTION :*_ ${width} x ${height}
 
