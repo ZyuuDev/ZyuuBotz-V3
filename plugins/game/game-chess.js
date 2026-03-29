@@ -30,7 +30,16 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
       black: null,
       white: null,
     }
-    return conn.reply(m.chat, "🎮 *Permainan catur dimulai.*\nMenunggu pemain lain untuk bergabung.", m)
+    return conn.textList(
+      m.chat,
+      "🎮 *Permainan catur dimulai.*\nMenunggu pemain untuk bergabung.",
+      false,
+      [
+        [`${usedPrefix + command} join`, "1", "🙋‍♂️ Bergabung\nIkut dalam permainan catur"],
+        [`${usedPrefix + command} delete`, "2", "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"],
+      ],
+      m
+    )
   }
 
   if (feature === "join") {
@@ -52,11 +61,28 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
       gameData.black = black
       gameData.white = white
       chessData.currentTurn = white
-      return conn.reply(m.chat, `🙌 *Pemain yang telah bergabung:*\n${(await Promise.all(hasJoined.map(async (playerId) => `- ${await conn.tagUser(playerId)}`))).join("\n")}\n\n*Hitam:* ${await conn.tagUser(black)}\n*Putih:* ${await conn.tagUser(white)}\n\nSilakan gunakan *'chess start'* untuk memulai permainan.`, m, {
-        mentions: hasJoined,
-      })
+      return conn.textList(
+        m.chat,
+        `🙌 *Pemain yang telah bergabung:*\n${(await Promise.all(hasJoined.map(async (playerId) => `- ${await conn.tagUser(playerId)}`))).join("\n")}\n\n*Hitam:* ${await conn.tagUser(black)}\n*Putih:* ${await conn.tagUser(white)}\n\nSilakan mulai permainan.`,
+        false,
+        [
+          [`${usedPrefix + command} start`, "1", "▶️ Mulai Game\nMulai permainan sekarang"],
+          [`${usedPrefix + command} delete`, "2", "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"],
+        ],
+        m,
+        { mentions: hasJoined }
+      )
     } else {
-      return conn.reply(m.chat, "🙋‍♂️ *Anda telah bergabung dalam permainan catur.*\nMenunggu pemain lain untuk bergabung.", m)
+      return conn.textList(
+        m.chat,
+        "🙋‍♂️ *Anda telah bergabung dalam permainan catur.*\nMenunggu pemain lain untuk bergabung.",
+        false,
+        [
+          [`${usedPrefix + command} join`, "1", "🙋‍♂️ Bergabung\nIkut dalam permainan catur"],
+          [`${usedPrefix + command} delete`, "2", "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"],
+        ],
+        m
+      )
     }
   }
 
@@ -86,7 +112,16 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
       }
       return
     } else {
-      return conn.reply(m.chat, "🙋‍♂️ *Anda telah bergabung dalam permainan catur.*\nMenunggu pemain lain untuk bergabung.", m)
+      return conn.textList(
+        m.chat,
+        "🙋‍♂️ *Anda telah bergabung dalam permainan catur.*\nMenunggu pemain lain untuk bergabung.",
+        false,
+        [
+          [`${usedPrefix + command} join`, "1", "🙋‍♂️ Bergabung\nIkut dalam permainan catur"],
+          [`${usedPrefix + command} delete`, "2", "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"],
+        ],
+        m
+      )
     }
   }
 
@@ -152,26 +187,36 @@ const handler = async (m, { conn, args, usedPrefix, command, senderKey }) => {
     return
   }
 
-  if (feature === "help") {
-    return conn.reply(
+  if (!feature || feature === "help") {
+    const lists = []
+    let idx = 1
+
+    if (!gameData) {
+      lists.push([`${usedPrefix + command} create`, String(idx++), "➕ Buat Permainan\nMulai sesi permainan catur baru"])
+    } else if (gameData.status === "waiting") {
+      lists.push([`${usedPrefix + command} join`, String(idx++), "🙋‍♂️ Bergabung\nIkut dalam permainan catur"])
+      lists.push([`${usedPrefix + command} delete`, String(idx++), "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"])
+    } else if (gameData.status === "ready") {
+      lists.push([`${usedPrefix + command} start`, String(idx++), "▶️ Mulai Game\nMulai permainan yang sudah penuh"])
+      lists.push([`${usedPrefix + command} delete`, String(idx++), "🏳️ Hentikan Permainan\nBatalkan permainan saat ini"])
+    } else if (gameData.status === "playing") {
+      lists.push([`${usedPrefix + command} delete`, String(idx++), "🏳️ Menyerah / Hentikan\nAkhiri permainan saat ini"])
+    }
+
+    const statusText = gameData
+      ? `Status: *${gameData.status.toUpperCase()}* | Pemain: *${players.length}/2*`
+      : "Status: *Belum ada permainan*"
+
+    return conn.textList(
       m.chat,
-      `
-🌟 *Perintah Permainan Catur:*
-
-> ${usedPrefix + command} create - Mulai permainan catur
-> ${usedPrefix + command} join - Bergabung dalam permainan catur yang sedang menunggu
-> ${usedPrefix + command} start - Memulai permainan catur jika ada dua pemain yang sudah bergabung
-> ${usedPrefix + command} delete - Menghentikan permainan catur
-> ${usedPrefix + command} [dari] [ke] - Melakukan langkah dalam permainan catur
-
-Contoh:
-Ketik ${usedPrefix + command} create untuk memulai permainan catur.
-Ketik ${usedPrefix + command} join untuk bergabung dalam permainan catur yang sedang menunggu.
-`,
+      `*♟️ CHESS GAME*\n\n${statusText}\n\n*Cara bermain:*\n> Ketik *${usedPrefix + command} [dari] [ke]* untuk melangkah\n> Contoh: *${usedPrefix + command} e2 e4*\n\n_Pilih menu di bawah:_`,
+      false,
+      lists,
       m
     )
   }
-  return conn.reply(m.chat, '❓ Perintah tidak valid. Gunakan *"chess help"* untuk melihat bantuan.', m)
+
+  return conn.reply(m.chat, `❓ Perintah tidak valid. Gunakan *"${usedPrefix + command}"* untuk melihat menu.`, m)
 }
 
 handler.help = ["catur"]
