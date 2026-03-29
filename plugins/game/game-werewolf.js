@@ -27,7 +27,16 @@ let handler = async (m, { conn, usedPrefix, args }) => {
       seer: false,
       guardian: [],
     }
-    await m.reply("Room berhasil dibuat, ketik *.ww join* untuk bergabung")
+    await conn.textList(
+      m.chat,
+      "🐺 *Room Werewolf berhasil dibuat!*\n\nSilakan bergabung ke dalam sesi permainan.",
+      fs.readFileSync("./media/malam.jpg"),
+      [
+        [`${usedPrefix}ww join`, "1", "🙋‍♂️ Join Room\nGabung ke sesi permainan"],
+        [`${usedPrefix}ww delete`, "2", "🏳️ Delete Room\nHapus sesi permainan"]
+      ],
+      m
+    )
 
     // [ Join sesi permainan ]
   } else if (value === "join") {
@@ -56,7 +65,13 @@ let handler = async (m, { conn, usedPrefix, args }) => {
     }
     text += "\nJumlah player minimal adalah 5 dan maximal 15"
     text += "\n\n_Silahkan Chat Bot terlebih dahulu sebelum memainkan game ini untuk menghindari spam!_"
-    await conn.adReply(m.chat, text.trim(), "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
+    const listOpt = [
+        [`${usedPrefix}ww join`, "1", "🙋‍♂️ Join Room\nGabung ke sesi permainan"],
+        [`${usedPrefix}ww start`, "2", "▶️ Start Game\nMulai permainan"],
+        [`${usedPrefix}ww exit`, "3", "🏃 Exit Room\nKeluar dari sesi"],
+        [`${usedPrefix}ww delete`, "4", "🏳️ Delete Room\nHapus sesi permainan"]
+    ]
+    await conn.textList(m.chat, text.trim(), fs.readFileSync("./media/malam.jpg"), listOpt, m, { mentions: player })
 
     // [ Game Play ]
   } else if (value === "start") {
@@ -137,8 +152,13 @@ let handler = async (m, { conn, usedPrefix, args }) => {
     if (!ww[chat]) return m.reply("Tidak ada sesi permainan")
     if (playerOnRoom(sender, chat, ww) === false) return m.reply("Kamu tidak dalam sesi permainan")
     if (ww[chat].status === true) return m.reply("Permainan sudah dimulai, kamu tidak bisa keluar")
-    m.reply(`@${sender.split("@")[0]} Keluar dari permainan`, null, { mentions: [sender] })
     playerExit(chat, sender, ww)
+    const listOpt = [
+        [`${usedPrefix}ww join`, "1", "🙋‍♂️ Join Room\nGabung ke sesi permainan"],
+        [`${usedPrefix}ww start`, "2", "▶️ Start Game\nMulai permainan"],
+        [`${usedPrefix}ww delete`, "3", "🏳️ Delete Room\nHapus sesi permainan"]
+    ]
+    await conn.textList(m.chat, `@${sender.split("@")[0]} Keluar dari permainan`, false, listOpt, m, { mentions: [sender] })
   } else if (value === "delete") {
     if (!ww[chat]) return m.reply("Tidak ada sesi permainan")
     if (ww[chat].owner !== sender) return m.reply(`Hanya @${ww[chat].owner.split("@")[0]} yang dapat menghapus sesi permainan ini`)
@@ -151,19 +171,36 @@ let handler = async (m, { conn, usedPrefix, args }) => {
     if (ww[chat].player.length === 0) return m.reply("Sesi permainan belum memiliki player")
     let text = "\n*⌂ W E R E W O L F - G A M E*\n\nLIST PLAYER:\n"
     for (let i = 0; i < ww[chat].player.length; i++) {
-      text += `(${ww[chat].player[i].number}) ${await conn.tagUser(ww[chat].player[i].id)} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
+      text += `(${ww[chat].player[i].number}) @${ww[chat].player[i].id.split("@")[0]} ${ww[chat].player[i].isdead === true ? `☠️ ${ww[chat].player[i].role}` : ""}\n`
     }
-    conn.adReply(m.chat, text, "W E R E - W O L F", "", fs.readFileSync("./media/malam.jpg"), null, m)
-  } else {
-    const caption = `*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini.\n\n_Permainan ini dapat dimainkan oleh 5 sampai 15 orang._`
-    const list = [
-      [`${usedPrefix}ww create`, "1", "Create Room\nBuat sesi permainan baru"],
-      [`${usedPrefix}ww join`, "2", "Join Room\nGabung ke sesi yang sudah ada"],
-      [`${usedPrefix}ww start`, "3", "Start Game\nMulai permainan"],
-      [`${usedPrefix}ww exit`, "4", "Exit Room\nKeluar dari sesi"],
-      [`${usedPrefix}ww delete`, "5", "Delete Room\nHapus sesi permainan"],
-      [`${usedPrefix}ww player`, "6", "List Player\nLihat daftar player"],
+    const listOpt = [
+        [`${usedPrefix}ww join`, "1", "🙋‍♂️ Join Room\nGabung ke sesi permainan"],
+        [`${usedPrefix}ww start`, "2", "▶️ Start Game\nMulai permainan"],
+        [`${usedPrefix}ww exit`, "3", "🏃 Exit Room\nKeluar dari sesi"]
     ]
+    await conn.textList(m.chat, text, fs.readFileSync("./media/malam.jpg"), listOpt, m, { mentions: ww[chat].player.map(p => p.id) })
+  } else {
+    let caption = `*⌂ W E R E W O L F - G A M E*\n\nPermainan Sosial Yang Berlangsung Dalam Beberapa Putaran/ronde. Para Pemain Dituntut Untuk Mencari Seorang Penjahat Yang Ada Dipermainan. Para Pemain Diberi Waktu, Peran, Serta Kemampuannya Masing-masing Untuk Bermain Permainan Ini.\n\n_Permainan ini dapat dimainkan oleh 5 sampai 15 orang._\n\n`
+    const list = []
+    let idx = 1
+    
+    if (!ww[chat]) {
+      caption += "💡 *Status:* Belum ada sesi permainan."
+      list.push([`${usedPrefix}ww create`, String(idx++), "➕ Create Room\nBuat sesi permainan baru"])
+    } else if (ww[chat].status === false) {
+      caption += `💡 *Status:* Menunggu player... (${ww[chat].player.length} bergabung)`
+      list.push([`${usedPrefix}ww join`, String(idx++), "🙋‍♂️ Join Room\nGabung ke sesi permainan"])
+      list.push([`${usedPrefix}ww start`, String(idx++), "▶️ Start Game\nMulai permainan (min 5 player)"])
+      list.push([`${usedPrefix}ww player`, String(idx++), "📋 List Player\nLihat daftar player saat ini"])
+      list.push([`${usedPrefix}ww exit`, String(idx++), "🏃 Exit Room\nKeluar dari room"])
+      list.push([`${usedPrefix}ww delete`, String(idx++), "🏳️ Delete Room\nHapus sesi permainan"])
+    } else if (ww[chat].status === true) {
+      caption += `💡 *Status:* Permainan sedang berlangsung (Fase ${ww[chat].time})`
+      list.push([`${usedPrefix}ww player`, String(idx++), "📋 List Player\nLihat daftar player saat ini"])
+      if (ww[chat].time === "voting") list.push([`${usedPrefix}ww vote`, String(idx++), "🗳️ Vote Player\nVote pemain saat fase voting"])
+      list.push([`${usedPrefix}ww delete`, String(idx++), "🏳️ Delete Room\nHentikan permainan dan hapus sesi"])
+    }
+
     await conn.textList(m.chat, caption, fs.readFileSync("./media/malam.jpg"), list, m)
   }
 }

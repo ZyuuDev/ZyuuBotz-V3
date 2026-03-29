@@ -7,21 +7,40 @@ let handler = async (m, { args, conn, usedPrefix, command, senderKey }) => {
   const game = session.game
   const isStarted = game.isGameStarted()
 
-  switch (args[0]) {
+  const prefix = usedPrefix + command
+
+  switch (args[0]?.toLowerCase()) {
     case "join":
       if (isStarted) return m.reply("🛑 *Permainan sudah dimulai.*\nTidak dapat bergabung.")
       const joinSuccess = game.addPlayer(senderKey)
-      joinSuccess
-        ? m.reply(`👋 ${game.formatPlayerName(senderKey)} *bergabung ke dalam permainan.*`, null, { mentions: [senderKey] })
-        : m.reply("*Anda sudah bergabung atau permainan sudah penuh.*\nTidak dapat bergabung.")
-      break
+      if (joinSuccess) {
+        if (game.players.length >= 2) {
+            const listReady = [
+                [`${prefix} start`, "1", "▶️ Start Game\nMulai permainan sekarang"],
+                [`${prefix} reset`, "2", "🏳️ Reset Game\nReset sesi permainan"]
+            ]
+            return conn.textList(m.chat, `🙌 *Pemain mencukupi.*\n${game.formatPlayerName(game.players[0])} vs ${game.formatPlayerName(game.players[1])}\n\nSilakan mulai permainan.`, false, listReady, m, { mentions: game.players })
+        } else {
+            const listWait = [
+                [`${prefix} join`, "1", "🙋‍♂️ Join Game\nIkut dalam permainan"],
+                [`${prefix} reset`, "2", "🏳️ Reset Game\nBatalkan sesi ini"]
+            ]
+            return conn.textList(m.chat, `👋 ${game.formatPlayerName(senderKey)} *bergabung.*\nMenunggu pemain lain untuk bergabung. (${game.players.length}/2)`, false, listWait, m, { mentions: [senderKey] })
+        }
+      } else {
+        return m.reply("*Anda sudah bergabung atau permainan sudah penuh.*\nTidak dapat bergabung.")
+      }
 
     case "start":
       if (isStarted) return m.reply("🛑 *Permainan sudah dimulai.*\nTidak dapat memulai ulang.")
       if (game.players.length >= 2) {
-        await game.startGame(m, game.players[0], game.players[1])
+        await game.startGame(m, game.players[0], game.players[1], prefix)
       } else {
-        await m.reply("👥 *Tidak cukup pemain untuk memulai permainan.*\nDiperlukan minimal 2 pemain.")
+        const listFail = [
+            [`${prefix} join`, "1", "🙋‍♂️ Join Game\nBergabung ke permainan"],
+            [`${prefix} reset`, "2", "🏳️ Reset Game\nReset sesi permainan"]
+        ]
+        return conn.textList(m.chat, "👥 *Tidak cukup pemain untuk memulai permainan.*\nDiperlukan minimal 2 pemain.", false, listFail, m)
       }
       break
 
@@ -31,25 +50,32 @@ let handler = async (m, { args, conn, usedPrefix, command, senderKey }) => {
       if (senderKey !== currentPlayer) {
         return m.reply(`🕒 *Bukan giliranmu.* \n\nSekarang giliran ${game.formatPlayerName(currentPlayer)}`, null, { mentions: [currentPlayer] })
       }
-      await game.playTurn(m, currentPlayer)
+      await game.playTurn(m, currentPlayer, prefix)
       break
 
     case "reset":
       game.resetSession()
       delete sessions[sessionId]
-      await m.reply("🔄 *Sesi permainan direset.*")
-      break
+      return m.reply("🔄 *Sesi permainan direset.*")
 
     default: {
-      const prefix = usedPrefix + command
       const caption = `🎲🐍 *Permainan Ular Tangga* 🐍🎲\n\nPermainan klasik Ular Tangga! Lempar dadu, naik tangga, dan hindari ular. Pemain pertama yang mencapai kotak 100 menang!\n\n_${isStarted ? "⚠️ Permainan sedang berlangsung" : `Butuh 2 pemain untuk bermain. ${game.players.length}/2 bergabung.`}_`
-      const list = [
-        [`${prefix} join`, "1", "Join Game\nBergabung ke dalam permainan"],
-        [`${prefix} start`, "2", "Start Game\nMulai permainan"],
-        [`${prefix} roll`, "3", "Roll Dice\nLempar dadu untuk bergerak"],
-        [`${prefix} reset`, "4", "Reset Game\nReset sesi permainan"],
-      ]
-      await conn.textList(m.chat, caption, false, list, m)
+      
+      const list = []
+      let idx = 1
+      if (!isStarted) {
+         if (game.players.length < 2) {
+             list.push([`${prefix} join`, String(idx++), "🙋‍♂️ Join Game\nBergabung ke permainan"])
+         } else {
+             list.push([`${prefix} start`, String(idx++), "▶️ Start Game\nMulai permainan"])
+         }
+         if (game.players.length > 0) list.push([`${prefix} reset`, String(idx++), "🏳️ Reset Game\nReset sesi permainan"])
+      } else {
+         list.push([`${prefix} roll`, String(idx++), "🎲 Lempar Dadu\nMenggulingkan dadu"])
+         list.push([`${prefix} reset`, String(idx++), "🏳️ Reset Game\nReset permainan ini"])
+      }
+
+      await conn.textList(m.chat, caption, false, list.length ? list : [[`${prefix} join`, "1", "Join Game"]], m)
       break
     }
   }

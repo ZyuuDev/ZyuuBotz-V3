@@ -67,22 +67,27 @@ export async function before(m, { conn, senderKey }) {
 ${arr.slice(0, 3).join("")}
 ${arr.slice(3, 6).join("")}
 ${arr.slice(6).join("")}
+
 ${isWin ? `@${winner.split("@")[0]} Menang! (+${winScore} XP)` : isTie ? `Game berakhir (+${playScore} XP)` : `Giliran ${["❌", "⭕"][1 * room.game._currentTurn]} (@${room.game.currentTurn.split("@")[0]})`}
 ❌: @${room.game.playerX.split("@")[0]}
 ⭕: @${room.game.playerO.split("@")[0]}
-Ketik *nyerah* untuk nyerah
 Room ID: ${room.id}
 `.trim()
     let users = global.db.data.users
     if ((room.game._currentTurn ^ isSurrender ? room.x : room.o) !== m.chat) room[room.game._currentTurn ^ isSurrender ? "x" : "o"] = m.chat
-    if (room.x !== room.o) await conn.reply(room.x, str, m, { mentions: conn.parseMention(str) })
-    await conn.reply(room.o, str, m, { mentions: conn.parseMention(str) })
+    
     if (isTie || isWin) {
+      if (room.x !== room.o) await conn.reply(room.x, str, m, { mentions: conn.parseMention(str) })
+      await conn.reply(room.o, str, m, { mentions: conn.parseMention(str) })
+      
       users[room.game.playerX].exp += playScore
       users[room.game.playerO].exp += playScore
       if (isWin) users[winner].exp += winScore - playScore
       if (debugMode) m.reply("[DEBUG]\n" + format(room))
       delete conn.tictactoe[room.id]
+    } else {
+      if (room.x !== room.o) await conn.textList(room.x, str, false, [["nyerah", "1", "🏳️ Nyerah\nMenyerah dari permainan saat ini"]], m, { mentions: conn.parseMention(str) })
+      await conn.textList(room.o, str, false, [["nyerah", "1", "🏳️ Nyerah\nMenyerah dari permainan saat ini"]], m, { mentions: conn.parseMention(str) })
     }
   }
   return !0
