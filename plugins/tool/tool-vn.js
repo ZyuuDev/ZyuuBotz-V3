@@ -24,7 +24,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     res = await tts(text, defaultLang)
   } finally {
     if (res) {
-      let ptt = await toPtt(res.data)
+      let ptt = await toPtt(res)
       await conn.sendMessage(m.chat, { audio: ptt.data, mimetype: "audio/ogg; codecs=opus", ptt: true }, { quoted: m })
     }
   }
