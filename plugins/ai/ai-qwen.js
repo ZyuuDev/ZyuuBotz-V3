@@ -1,39 +1,14 @@
-import fetch from "node-fetch"
+import { fetchData } from "../../lib/func.js"
 
-const SESSION_TIMEOUT_MS = 10 * 60 * 1000 // 10 minutes
+const SESSION_TIMEOUT_MS = 10 * 60 * 1000
 
-/**
- * Call /ai/qwen-ai via POST and return the response data string.
- * @param {string} apiKey
- * @param {string} text
- * @param {Array<{role:string, content:string}>} history
- * @returns {Promise<string>}
- */
-async function callQwenApi(apiKey, text, history) {
+async function callQwenApi(text, history) {
   const url = global.API("ryhar", "/ai/qwen-ai")
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-apikey": apiKey,
-    },
-    body: JSON.stringify({ text, history }),
-  })
-
-  if (!res.ok) throw new Error(`Qwen API responded with status ${res.status}`)
-
-  const json = await res.json()
-  if (!json.success) throw new Error(json.message || "Qwen API returned failure")
-
-  return json.data
+  const res = await fetchData(url, { text, history }, "POST")
+  if (!res.success) throw new Error(res.message || "Qwen API returned failure")
+  return res.data
 }
 
-/**
- * Initialise or refresh the per-user Qwen session on conn.
- * @param {object} conn
- * @param {string} senderKey
- * @returns {{ history: Array, timeOut: ReturnType<typeof setTimeout> }}
- */
 function getOrCreateSession(conn, senderKey) {
   if (!conn.qwen) conn.qwen = {}
 
@@ -57,9 +32,8 @@ const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     await conn.loading(m, conn)
 
     const session = getOrCreateSession(conn, senderKey)
-    const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
 
-    const response = await callQwenApi(apiKey, text, session.history)
+    const response = await callQwenApi(text, session.history)
 
     session.history.push({ role: "user", content: text }, { role: "assistant", content: response })
 

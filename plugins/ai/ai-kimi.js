@@ -1,50 +1,21 @@
-import fetch from "node-fetch"
 import uploadFile from "../../lib/uploadFile.js"
+import { fetchData } from "../../lib/func.js"
 
-const SESSION_TIMEOUT_MS = 10 * 60 * 1000 // 10 minutes
+const SESSION_TIMEOUT_MS = 10 * 60 * 1000
 
-/**
- * Build the POST body for the Kimi AI endpoint.
- * @param {string} text
- * @param {string|null} imageUrl
- * @param {Array<{role:string, content:string}>} history
- */
 function buildRequestBody(text, imageUrl, history) {
   const body = { text, history }
   if (imageUrl) body.image = imageUrl
   return body
 }
 
-/**
- * Call /ai/kimi-ai via POST and return the response data string.
- * @param {string} apiKey
- * @param {object} body
- * @returns {Promise<string>}
- */
-async function callKimiApi(apiKey, body) {
+async function callKimiApi(body) {
   const url = global.API("ryhar", "/ai/kimi-ai")
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-apikey": apiKey,
-    },
-    body: JSON.stringify(body),
-  })
-
-  if (!res.ok) throw new Error(`Kimi API responded with status ${res.status}`)
-
-  const json = await res.json()
-  if (!json.success) throw new Error(json.message || "Kimi API returned failure")
-
-  return json.data
+  const res = await fetchData(url, body, "POST")
+  if (!res.success) throw new Error(res.message || "Kimi API returned failure")
+  return res.data
 }
 
-/**
- * Initialise or reset the per-user Kimi session on conn.
- * @param {object} conn
- * @param {string} senderKey
- */
 function getOrCreateSession(conn, senderKey) {
   if (!conn.kimi) conn.kimi = {}
 
@@ -71,7 +42,6 @@ const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     await conn.loading(m, conn)
 
     const session = getOrCreateSession(conn, senderKey)
-    const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
 
     let imageUrl = null
     if (hasImage) {
@@ -80,7 +50,7 @@ const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     }
 
     const body = buildRequestBody(text || "", imageUrl, session.history)
-    const response = await callKimiApi(apiKey, body)
+    const response = await callKimiApi(body)
 
     session.history.push({ role: "user", content: text || (imageUrl ? "[image]" : "") }, { role: "assistant", content: response })
 

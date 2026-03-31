@@ -1,6 +1,5 @@
-import fetch from "node-fetch"
 import uploadFile from "../../lib/uploadFile.js"
-import { ephemeral } from "../../lib/func.js"
+import { ephemeral, fetchData } from "../../lib/func.js"
 
 export async function before(m, { conn, senderKey }) {
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
@@ -14,16 +13,7 @@ export async function before(m, { conn, senderKey }) {
           .then(() => clearTimeout(img2pdf[senderKey].timeOut))
           .then(() => delete img2pdf[senderKey])
       }
-      const apiKey = global.config.APIKeys[global.config.APIs["ryhar"]]
-      const result = await fetch(global.API("ryhar", "/tools/image-to-pdf"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-apikey": apiKey,
-        },
-        body: JSON.stringify({ url: img2pdf[senderKey].image }),
-      })
-      const resultBuffer = await result.buffer()
+      const resultBuffer = await fetchData(global.API("ryhar", "/tools/image-to-pdf"), { url: img2pdf[senderKey].image }, "POST")
       return await conn
         .sendMessage(m.chat, { document: resultBuffer, fileName: "image2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
         .then(() => clearTimeout(img2pdf[senderKey].timeOut))
