@@ -113,8 +113,7 @@ let handler = async (m, { conn, usedPrefix, args }) => {
         const list = othersAlive.map((x) => [`.wwpc kill ${x.number}`, x.number.toString(), `Player ${x.number}${x.role === "werewolf" || x.role === "sorcerer" ? ` [${x.role}]` : ""}`])
         await conn.textList(p.id, `🐺 *Hai ${name}!*\n\nKamu telah dipilih sebagai *Werewolf* ${emoji_role("werewolf")}. Pilih siapa yang ingin kamu makan malam ini!`, false, list)
       } else if (p.role === "warga") {
-        const list = allAlive.map((x) => [`.wwpc info ${x.number}`, x.number.toString(), `Player ${x.number}`])
-        await conn.textList(p.id, `👱 *Hai ${name}!*\n\nPeran kamu adalah *Warga Desa* ${emoji_role("warga")}. Tetap waspada, mungkin *Werewolf* akan memakanmu malam ini!`, false, list)
+        await conn.reply(p.id, `👱 *Hai ${name}!*\n\nPeran kamu adalah *Warga Desa* ${emoji_role("warga")}. Tetap waspada, mungkin *Werewolf* akan memakanmu malam ini!`)
       } else if (p.role === "seer") {
         const list = othersAlive.map((x) => [`.wwpc dreamy ${x.number}`, x.number.toString(), `Player ${x.number}`])
         await conn.textList(p.id, `👳 *Hai ${name}!*\n\nKamu adalah *Penerawang* ${emoji_role("seer")}. Gunakan kemampuanmu untuk melihat peran orang lain!`, false, list)
