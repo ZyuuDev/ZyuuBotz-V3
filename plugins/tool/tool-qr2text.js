@@ -14,8 +14,11 @@ const handler = async (m, { conn, usedPrefix, command }) => {
     const media = await q.download()
     const url = await uploadFile(media)
 
-    const result = await fetchData(global.API("ryhar", "/tools/qr-to-text", { url }, "apikey"))
-    await conn.sendFile(m.chat, result, "qrcode.png", "¯\\_(ツ)_/¯", m)
+    const { data } = await fetchData(global.API("ryhar", "/tools/qr-to-text", { url }, "apikey"))
+
+    if (!data) return m.reply("Gagal Mengubah QR Code Menjadi Text!")
+
+    m.reply(`Hasil QR Code:\n\n${data}`)
   } finally {
     await conn.loading(m, conn, true)
   }
