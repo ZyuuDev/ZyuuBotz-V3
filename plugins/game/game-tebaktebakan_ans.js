@@ -26,7 +26,7 @@ export async function before(m, { conn, senderKey }) {
     } else if (--conn.tebaktebakan[id][3] == 0) {
       clearTimeout(conn.tebaktebakan[id][4])
       delete conn.tebaktebakan[id]
-      conn.reply(m.chat, `*Kesempatan habis!*\nJawaban: *${json.jawaban}*`, m)
+      conn.reply(m.chat, `*Kesempatan habis!*`, m)
     } else m.reply(`*Jawaban Salah!*\nMasih ada ${conn.tebaktebakan[id][3]} kesempatan`)
   }
   return !0
