@@ -1,19 +1,19 @@
 import { checkUser } from "../../lib/checkUser.js"
-import { msToTime } from "../../lib/func.js"
+import { msToTime, toSHA256 } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey, text }) => {
   let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : false
 
   if (!target) return m.reply("Tag User Yang Ingin Diproses Transaksinya")
 
-  const id = await checkUser(conn, target)
+  const userJid = await checkUser(conn, target)
+  const catatan = m.quoted ? m.quoted.text : "Tidak Ada Catatan"
+  const id = toSHA256(userJid + m.chat + "prosesTransaksi" + catatan)
 
   const chat = global.db.data.chats[m.chat]
   if (!chat.prosesTransaksi) chat.prosesTransaksi = {}
 
   if (chat.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(id)} Sedang Dalam Proses Transaksi`)
-
-  const catatan = text ? text : m.quoted ? m.quoted.text : "Tidak Ada Catatan"
 
   chat.prosesTransaksi[id] = {
     waktu: Date.now(),
@@ -44,4 +44,3 @@ handler.command = /^(proses)$/i
 handler.admin = true
 handler.group = true
 export default handler
-
