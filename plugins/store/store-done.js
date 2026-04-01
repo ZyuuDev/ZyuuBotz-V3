@@ -13,7 +13,7 @@ let handler = async (m, { conn }) => {
   const chat = global.db.data.chats[m.chat]
   if (!chat.prosesTransaksi) chat.prosesTransaksi = {}
 
-  if (!chat.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(id)} Tidak Sedang Dalam Proses Transaksi`)
+  if (!chat.prosesTransaksi[id]) return m.reply(`User ${await conn.tagUser(userJid)} Tidak Sedang Dalam Proses Transaksi`)
 
   const trx = chat.prosesTransaksi[id]
 
@@ -21,7 +21,7 @@ let handler = async (m, { conn }) => {
 *「 SELESAI TRANSAKSI 」*
 
 Transaksi Oleh : ${await conn.tagUser(trx.by)}
-User : ${await conn.tagUser(id)}
+User : ${await conn.tagUser(trx.to)}
 Waktu Mulai : ${msToTime(trx.waktu)}
 Waktu Selesai : ${msToTime(Date.now())}
 
