@@ -9,6 +9,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isOwner, isAdmin, sen
   if (isAdmin) {
     let footer = `_Sekarang @${quotedKey.split("@")[0]} Tidak Bisa Menggunakan Bot Di Group Ini!_`
     let user = global.db.data.chats[m.chat].member[quotedKey]
+    if (!user) return m.reply("User Tidak Ditemukan Di Group Ini!")
     if (args[1]) {
       if (isNaN(args[1])) return m.reply("Hanya Angka!")
       m.reply(`Sukses Membanned @${quotedKey.split("@")[0]} Selama ${args[1]} Hari \n${footer}`, false, { mentions: [quotedKey] })
@@ -22,6 +23,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isOwner, isAdmin, sen
     }
   } else if (isOwner) {
     let user = global.db.data.users[quotedKey]
+    if (!user) return m.reply("User Tidak Ditemukan Di Database!")
     if (args[1]) {
       if (isNaN(args[1])) return m.reply("Hanya Angka!")
       m.reply(`Sukses Membanned @${quotedKey.split("@")[0]} Selama ${args[1]} Hari`, false, { mentions: [quotedKey] })
