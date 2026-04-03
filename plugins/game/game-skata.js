@@ -17,6 +17,8 @@ let handler = async (m, { conn, text, isPrems, isROwner, usedPrefix, command, se
         if (text == 'start' && room.status == 'wait') {
             if (!member.includes(senderKey)) return m.reply('Kamu belum ikut')
             if (member.length < 2) return m.reply(`Minimal 2 orang`)
+            clearTimeout(room.waktu_list)
+            room.waktu_list = null
             room.curr = member[0]
             room.status = 'play'
             room.chat = await conn.reply(m.chat, `Saatnya @${member[0].split`@`[0]}\nMulai : *${(room.kata).toUpperCase()}*\n*${room.filter(room.kata).toUpperCase()}... ?*\n*Reply untuk menjawab!*\n"nyerah" untuk menyerah\nTotal: ${member.length} Player`, m, { contextInfo: { mentionedJid: member } })
@@ -25,7 +27,6 @@ let handler = async (m, { conn, text, isPrems, isROwner, usedPrefix, command, se
                 let user = global.db.data.users[i]
                 if (!('skata' in user)) user.skata = 0
             }
-            clearTimeout(room.waktu_list)
             room.waktu = setTimeout(() => {
                 conn.reply(m.chat, `Waktu jawab habis\n@${room.curr.split`@`[0]} tereliminasi`, room.chat, { contextInfo: { mentionedJid: member } }).then(_ => {
                     room.eliminated.push(room.curr)

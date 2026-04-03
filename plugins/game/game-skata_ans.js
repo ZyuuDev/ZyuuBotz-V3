@@ -103,38 +103,38 @@ export async function before(m, { conn, senderKey }) {
       conn.ev.emit("messages.upsert", msg)
       return !0
     }
-    if (!m.quoted || !m.quoted.fromMe || !/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text)) return !0
-    if (m.quoted.id == room.chat.id) {
-      let answerF = m.text.toLowerCase().split` `[0].trim().replace(/[^a-z]/gi, "")
-      let checkF = await cKata(m.text.toLowerCase().split` `[0])
-      if (!answerF.startsWith(room.filter(room.kata))) {
-        return m.reply(`👎🏻 *Salah!*\nJawaban harus dimulai dari kata *${room.filter(room.kata)}*`)
-      } else if (!checkF.status) {
-        return m.reply(`👎🏻 *Salah!*\nKata *${m.text.toUpperCase()}* tidak valid!`)
-      } else if (room.filter(room.kata) == answerF) {
-        return m.reply(`👎🏻 *Salah!*\nJawabanmu sama dengan soal, silahkan cari kata lain!`)
-      } else if (room.basi.includes(answerF)) {
-        return m.reply(`👎🏻 *Salah!*\nKata *${m.text.toUpperCase()}* sudah pernah digunakan!`)
-      }
-      clearTimeout(room.waktu)
-      room.killer = room.curr
-      users[senderKey].exp += bonus
-      let waktunya = member.indexOf(room.curr)
-      room.curr = member[waktunya + 1]
-      if (waktunya + 1 >= member.length) room.curr = member[0]
-      room.basi.push(answerF)
-      room.win_point += 200
-      room.chat = await conn.reply(m.chat, `👍+${bonus}XP\nGiliran @${room.curr.split`@`[0]}\n*${room.filter(answerF).toUpperCase()}... ?*\n*Reply untuk menjawab!*\n"nyerah" untuk menyerah\nXP terkumpul: ${room.win_point}\nTersisa: \n${room.player.map((v, i) => i + 1 + ". " + users[v].name).join("\n")}`, m, { contextInfo: { mentionedJid: member } })
-      room.diam = true
-      room.kata = answerF
-      who = room.curr
-      let msg = await conn.preSudo("nextkata", who, m)
-      conn.ev.emit("messages.upsert", msg)
-      return !0
+    let isQuotedGame = m.quoted && m.quoted.fromMe && (/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text) || m.quoted.id == (room.chat?.id || room.chat?.key?.id))
+    if (!isQuotedGame) return !0
+    let answerF = m.text.toLowerCase().split` `[0].trim().replace(/[^a-z]/gi, "")
+    let checkF = await cKata(answerF)
+    if (!answerF.startsWith(room.filter(room.kata))) {
+      return m.reply(`👎🏻 *Salah!*\nJawaban harus dimulai dari kata *${room.filter(room.kata)}*`)
+    } else if (!checkF.status) {
+      return m.reply(`👎🏻 *Salah!*\nKata *${m.text.toUpperCase()}* tidak valid!`)
+    } else if (room.filter(room.kata) == answerF) {
+      return m.reply(`👎🏻 *Salah!*\nJawabanmu sama dengan soal, silahkan cari kata lain!`)
+    } else if (room.basi.includes(answerF)) {
+      return m.reply(`👎🏻 *Salah!*\nKata *${m.text.toUpperCase()}* sudah pernah digunakan!`)
     }
+    clearTimeout(room.waktu)
+    room.killer = room.curr
+    users[senderKey].exp += bonus
+    let waktunya = member.indexOf(room.curr)
+    room.curr = member[waktunya + 1]
+    if (waktunya + 1 >= member.length) room.curr = member[0]
+    room.basi.push(answerF)
+    room.win_point += 200
+    room.chat = await conn.reply(m.chat, `👍+${bonus}XP\nGiliran @${room.curr.split`@`[0]}\n*${room.filter(answerF).toUpperCase()}... ?*\n*Reply untuk menjawab!*\n"nyerah" untuk menyerah\nXP terkumpul: ${room.win_point}\nTersisa: \n${room.player.map((v, i) => i + 1 + ". " + users[v].name).join("\n")}`, m, { contextInfo: { mentionedJid: member } })
+    room.diam = true
+    room.kata = answerF
+    who = room.curr
+    let msg = await conn.preSudo("nextkata", who, m)
+    conn.ev.emit("messages.upsert", msg)
+    return !0
   } else if (room.curr !== senderKey) {
-    if (!m.quoted || !m.quoted.fromMe || !/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text)) return !0
-    if (m.quoted.id == room.chat.id) {
+    let isQuotedGameOther = m.quoted && m.quoted.fromMe && (/(Mulai|Tersisa) ?:|(ᴍᴜʟᴀɪ|ᴛᴇʀꜱɪꜱᴀ) ?:/i.test(m.quoted.text) || m.quoted.id == (room.chat?.id || room.chat?.key?.id))
+    if (!isQuotedGameOther) return !0
+    if (m.quoted.id == (room.chat?.id || room.chat?.key?.id)) {
       if (room.eliminated.includes(senderKey)) m.reply(`_Hei, kamu sudah tereliminasi, tunggu hingga game ini selesai_\n*Nice Try, next game*`)
       else if (room.player.includes(senderKey)) {
         m.reply(`_Bukan giliranmu.._`)
