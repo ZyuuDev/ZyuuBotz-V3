@@ -16,12 +16,12 @@ const VALID_FIELDS = ["username", "password", "server", "email"]
 
 let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
   const bot = global.db.data.bots
-  const panelData = Object.values(bot.panel || {})
+  const allAccounts = bot.panel || []
   const prefix = usedPrefix + command
 
-  if (!panelData || panelData.length === 0) return m.reply("Belum ada data panel di sistem.")
+  if (!allAccounts || allAccounts.length === 0) return m.reply("Belum ada data panel di sistem.")
 
-  const panelku = panelData.filter((v) => v.owner === senderKey)
+  const panelku = allAccounts.filter((v) => v.owner === senderKey)
   if (panelku.length === 0) return m.reply("Kamu belum memiliki panel. Silakan beli panel terlebih dahulu.")
 
   const rawText = (text || "").trim()
@@ -41,20 +41,66 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
 
   const pipeIndex = sisaText.lastIndexOf("|")
   const data = pipeIndex === -1 ? sisaText : sisaText.slice(0, pipeIndex).trim()
-  const userID = pipeIndex === -1 ? "" : sisaText.slice(pipeIndex + 1).trim()
+  const targetID = pipeIndex === -1 ? "" : sisaText.slice(pipeIndex + 1).trim()
 
   if (!data) return m.reply(`Gunakan format yang benar \n\nContoh : \n${prefix} ${sub} New Data`)
 
-  if (!userID && panelku.length > 1) {
-    const list = panelku.map((v, i) => {
-      const panelP = panelPrice.find((p) => p.title === v.serverName)
-      const price = panelP ? toRupiah(panelP.price) : "-"
-      return [`${prefix} ${sub} ${data}|${v.id}`, (i + 1).toString(), `Username: ${v.username} - ${v.serverName} \nHarga: Rp ${price}\nExpired: ${msToDuration(v.expired - Date.now())}`]
-    })
-    return conn.textList(m.chat, "Silakan pilih panel yang ingin di edit.", false, list, m)
+  if (sub === "server") {
+    // Server rename: need to select a specific server across all accounts
+    const allServers = []
+    for (const acc of panelku) {
+      for (const srv of acc.servers || []) {
+        allServers.push({ account: acc, server: srv })
+      }
+    }
+
+    if (allServers.length === 0) return m.reply("Kamu belum memiliki server.")
+
+    if (!targetID && allServers.length > 1) {
+      const list = allServers.map((item, i) => {
+        const panelP = panelPrice.find((p) => p.title === item.server.serverName)
+        const price = panelP ? toRupiah(panelP.price) : "-"
+        return [`${prefix} ${sub} ${data}|${item.server.serverId}`, (i + 1).toString(), `Akun: ${item.account.username} - ${item.server.serverName}\nHarga: Rp ${price}\nExpired: ${msToDuration(item.server.expired - Date.now())}`]
+      })
+      return conn.textList(m.chat, "Silakan pilih server yang ingin di edit.", false, list, m)
+    }
+
+    let targetServer = null
+    let targetAccount = null
+    if (targetID) {
+      for (const item of allServers) {
+        if (item.server.serverId == targetID) {
+          targetServer = item.server
+          targetAccount = item.account
+          break
+        }
+      }
+    } else {
+      targetServer = allServers[0].server
+      targetAccount = allServers[0].account
+    }
+
+    if (!targetServer) return m.reply("Server tidak ditemukan.")
+
+    const oldServerName = targetServer.serverName
+    const changed = await panel.updateServer(targetServer.serverId, { name: data, user: targetAccount.id, description: "Server yang diperbarui oleh pengguna" })
+    if (changed?.attributes?.name) {
+      targetServer.serverName = changed.attributes.name
+      return m.reply(`Nama server panel berhasil diubah dari *${oldServerName}* menjadi *${changed.attributes.name}*`)
+    }
+    return m.reply("Gagal mengubah nama server panel.")
   }
 
-  const panelItem = userID ? panelku.find((v) => v.id == userID) : panelku[0]
+  // Account-level fields: username, password, email
+  if (!targetID && panelku.length > 1) {
+    const list = panelku.map((acc, i) => {
+      const serverCount = acc.servers.length
+      return [`${prefix} ${sub} ${data}|${acc.id}`, (i + 1).toString(), `Username: ${acc.username} (${serverCount} server)`]
+    })
+    return conn.textList(m.chat, "Silakan pilih akun panel yang ingin di edit.", false, list, m)
+  }
+
+  const panelItem = targetID ? panelku.find((v) => v.id == targetID) : panelku[0]
   if (!panelItem) return m.reply("Panel tidak ditemukan.")
   if (!panelItem.email) panelItem.email = panelItem.username.toLowerCase() + "@ryhar.my.id"
 
@@ -88,16 +134,6 @@ let handler = async (m, { conn, text, command, usedPrefix, senderKey }) => {
         return m.reply(`Password panel berhasil diubah menjadi *${data}*`)
       }
       return m.reply("Gagal mengubah password panel.")
-    }
-
-    case "server": {
-      const oldServerName = panelItem.serverName
-      const changed = await panel.updateServer(panelItem.serverId, { name: data, user: panelItem.id, description: "Server yang diperbarui oleh pengguna" })
-      if (changed?.attributes?.name) {
-        panelItem.serverName = changed.attributes.name
-        return m.reply(`Nama server panel berhasil diubah dari *${oldServerName}* menjadi *${changed.attributes.name}*`)
-      }
-      return m.reply("Gagal mengubah nama server panel.")
     }
   }
 }

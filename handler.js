@@ -617,6 +617,33 @@ export async function handler(chatUpdate) {
         if (!("jadibot" in bot)) bot.jadibot = {}
         if (!("panel" in bot)) bot.panel = []
 
+        // Migrate old flat panel format to new account+servers structure
+        if (Array.isArray(bot.panel) && bot.panel.length > 0 && bot.panel.some((entry) => entry.serverId !== undefined)) {
+          const accountMap = new Map()
+          for (const entry of bot.panel) {
+            if (entry.serverId === undefined) continue
+            if (!accountMap.has(entry.id)) {
+              accountMap.set(entry.id, {
+                id: entry.id,
+                username: entry.username,
+                password: entry.password,
+                email: entry.email || entry.username.toLowerCase() + "@ryhar.my.id",
+                owner: entry.owner,
+                servers: [],
+              })
+            }
+            accountMap.get(entry.id).servers.push({
+              serverId: entry.serverId,
+              serverName: entry.serverName,
+              created: entry.created || Date.now(),
+              expired: entry.expired,
+              reminder: entry.reminder || false,
+            })
+          }
+          bot.panel = [...accountMap.values()]
+          console.log(`Migrated ${bot.panel.length} panel accounts to new format`)
+        }
+
         const sahamJson = JSON.parse(fs.readFileSync("./json/saham.json", "utf-8"))
         if (!("saham" in bot)) bot.saham = sahamJson
         if ("saham" in bot) {

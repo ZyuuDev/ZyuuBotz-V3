@@ -2,28 +2,37 @@ import { msToDuration } from "../../lib/func.js"
 
 let handler = async (m, { conn, senderKey }) => {
   const bot = global.db.data.bots
-  const panelku = bot.panel.filter((v) => v.owner == senderKey)
+  const panelku = (bot.panel || []).filter((v) => v.owner == senderKey)
 
   if (panelku.length === 0) {
     return m.reply("Anda belum memiliki account panel.")
   }
 
+  const totalServers = panelku.reduce((sum, acc) => sum + (acc.servers || []).length, 0)
+
   const caption = `
 Jumlah Account Panel : ${panelku.length}
+Jumlah Server : ${totalServers}
 
 ${panelku
-  .map((v, i) => {
-    return `
-*${i + 1}.* ${v.serverName}
+  .map((acc, i) => {
+    const serverList = (acc.servers || [])
+      .map((s, j) => {
+        return `  ${j + 1}. ${s.serverName}\n     Expired : ${msToDuration(s.expired - Date.now())}`
+      })
+      .join("\n")
 
-*Username :* ${v.username}
-*Password :* ${v.password}
-*Expired :* ${msToDuration(v.expired - Date.now())}
+    return `
+*${i + 1}.* Akun: ${acc.username}
+
+*Password :* ${acc.password}
+*Server :*
+${serverList}
 `.trim()
   })
   .join("\n\n")}
 
-Link Panel : 
+Link Panel :
 ${process.env.PANEL_API_URL}
 `.trim()
 
