@@ -1,26 +1,37 @@
 import uploadFile from "../../lib/uploadFile.js"
-import axios from "axios"
 import { sticker } from "../../lib/sticker.js"
+import { fetchData } from "../../lib/func.js"
 
-let handler = async (m, { conn, text, usedPrefix, command, isOwner }) => {
+const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
   try {
-    let q = m.quoted && !text ? m.quoted : m
-    let mime = (q.msg || q).mimetype || ""
-    let txt = text ? text : typeof q.text == "string" ? q.text : ""
+    const q = m.quoted ? m.quoted : m
+    const txt = text ? text : typeof q.text == "string" ? q.text : ""
     if (!txt) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
-    let avatar = await conn.getProfileImage(q.sender)
-    if (!/image\/(jpe?g|png)|opus|webp/i.test(mime)) {
-      let req = await fakechat(txt, q.name, avatar)
-      let stiker = await sticker(false, req, global.config.stickpack, global.config.stickauth)
-      await conn.sendFile(m.chat, stiker, "sticker.webp", "", m)
+    const avatar = await conn.getProfileImage(q.sender)
+    const avatarUrl = await uploadFile(avatar)
+    const name = await conn.getName(senderKey)
+    let payload
+    if (m.quoted && m.quoted.text) {
+      const replyName = await conn.getName(m.quoted.sender)
+      payload = {
+        text: m.quoted.text,
+        author: name,
+        avatar: avatarUrl,
+        replyName,
+        replyText: m.quoted.text,
+      }
     } else {
-      let img = await q.download()
-      let files = await uploadFile(img)
-      let req = await fakechat(txt, q.name, avatar, files)
-      let stiker = await sticker(false, req, global.config.stickpack, global.config.stickauth)
-      await conn.sendFile(m.chat, stiker, "sticker.webp", "", m)
+      payload = {
+        text: m.quoted.text,
+        author: name,
+        avatar: avatarUrl,
+      }
     }
+
+    const response = await fetchData(global.API("ryhar", "/maker/fakechat", payload, "apikey"))
+    const result = await sticker(response, false, global.config.stickpack, global.config.stickauth)
+    await conn.sendFile(m.chat, result, "sticker.webp", "", m)
   } finally {
     await conn.loading(m, conn, true)
   }
@@ -31,59 +42,3 @@ handler.command = /^(fc|qc|fakechat)$/i
 handler.limit = true
 handler.onlyprem = true
 export default handler
-
-async function fakechat(text, name, avatar, url = false) {
-  let body1 = {
-    type: "quote",
-    format: "png",
-    backgroundColor: "#FFFFFF",
-    width: 512,
-    height: 768,
-    scale: 2,
-    messages: [
-      {
-        entities: [],
-        media: {
-          url: url,
-        },
-        avatar: true,
-        from: {
-          id: 1,
-          name: name,
-          photo: {
-            url: avatar,
-          },
-        },
-        text: text,
-        replyMessage: {},
-      },
-    ],
-  }
-
-  let body2 = {
-    type: "quote",
-    format: "webp",
-    backgroundColor: "#FFFFFF",
-    width: 512,
-    height: 512,
-    scale: 2,
-    messages: [
-      {
-        avatar: true,
-        from: {
-          first_name: name,
-          language_code: "en",
-          name: name,
-          photo: {
-            url: avatar,
-          },
-        },
-        text: text,
-        replyMessage: {},
-      },
-    ],
-  }
-
-  let { data } = await axios.post("https://quote.ryhar.my.id/generate", url ? body1 : body2)
-  return Buffer.from(data.result.image, "base64")
-}
