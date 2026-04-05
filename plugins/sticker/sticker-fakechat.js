@@ -9,7 +9,8 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     if (!txt) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
     const avatar = await conn.getProfileImage(q.sender)
-    const avatarUrl = await uploadFile(avatar)
+    const avatarBuffer = await conn.getFile(avatar).then((res) => res.data)
+    const avatarUrl = await uploadFile(avatarBuffer)
     const name = await conn.getName(senderKey)
     let payload
     if (m.quoted && m.quoted.text) {
