@@ -3,11 +3,9 @@ import { sticker } from "../../lib/sticker.js"
 
 const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
   try {
-    const q = m.quoted ? m.quoted : m
-    const txt = text ? text : typeof q.text == "string" ? q.text : ""
-    if (!txt) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
+    if (!text) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
-    const avatar = await conn.getProfileImage(q.sender)
+    const avatar = await conn.getProfileImage(senderKey)
     const avatarBuffer = await conn.getFile(avatar).then((res) => res.data)
     const avatarUrl = await uploadFile(avatarBuffer)
     const name = await conn.getName(senderKey)
@@ -15,7 +13,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     if (m.quoted && m.quoted.text) {
       const replyName = await conn.getName(m.quoted.sender)
       payload = {
-        text: txt,
+        text,
         name,
         avatar: avatarUrl,
         replyName,
@@ -23,7 +21,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
       }
     } else {
       payload = {
-        text: txt,
+        text,
         name,
         avatar: avatarUrl,
       }
