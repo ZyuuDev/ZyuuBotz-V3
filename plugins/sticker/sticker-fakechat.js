@@ -24,7 +24,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
       }
     } else {
       payload = {
-        text: m.quoted.text,
+        text: txt,
         author: name,
         avatar: avatarUrl,
       }
