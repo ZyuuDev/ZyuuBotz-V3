@@ -16,7 +16,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     if (m.quoted && m.quoted.text) {
       const replyName = await conn.getName(m.quoted.sender)
       payload = {
-        text: m.quoted.text,
+        text: txt,
         author: name,
         avatar: avatarUrl,
         replyName,
