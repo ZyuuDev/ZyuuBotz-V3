@@ -7,6 +7,7 @@ export async function before(m, { conn, senderKey }) {
   const img2pdf = conn.image2pdf
   if (img2pdf[senderKey]) {
     if (/done|udah|selesai/i.test(m.text)) {
+      await conn.readAndComposing(m)
       if (!img2pdf[senderKey].image.length) {
         return m
           .reply("Tidak ada gambar yang dijadikan pdf, menghapus...")
