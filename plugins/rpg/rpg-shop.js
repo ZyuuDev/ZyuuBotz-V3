@@ -265,7 +265,8 @@ ${emot(v)} ${capitalize(v)} ${!/exp|limit/i.test(v) ? `\n• Stock : ${toRupiah(
 `.trim()
     })
     .join("\n\n")
-  let total = Math.floor(parseInt(args[1]) ? Math.min(Math.max(parseInt(args[1]), 1), Number.MAX_SAFE_INTEGER) : 1) * 1
+  let parsed = parseInt(args[1])
+  let total = !isNumber(parsed) || parsed < 1 ? 1 : Math.min(parsed, Number.MAX_SAFE_INTEGER)
   let diskon = user.dog != 0 && command != "sell" ? `_Kamu mendapakan diskon harga ${user.dog}% karna mempunyai pet dog_\n\n` : ""
   if (expLimit && bank) return m.reply(`Tidak bisa membeli ${capitalize(item)} ${emot(item)} dengan menggunakan bank!`)
   if (!listItems[item]) return conn.adReply(m.chat, header + diskon + caption + footer, "S H O P", "", flaImg.getRandom() + "SHOP", global.config.website, m)
