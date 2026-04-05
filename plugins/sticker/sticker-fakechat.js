@@ -17,7 +17,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
       const replyName = await conn.getName(m.quoted.sender)
       payload = {
         text: txt,
-        author: name,
+        name,
         avatar: avatarUrl,
         replyName,
         replyText: m.quoted.text,
@@ -25,13 +25,13 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     } else {
       payload = {
         text: txt,
-        author: name,
+        name,
         avatar: avatarUrl,
       }
     }
 
     const response = global.API("ryhar", "/maker/fakechat", payload, "apikey")
-    const result = await sticker(response, false, global.config.stickpack, global.config.stickauth)
+    const result = await sticker(false, response, global.config.stickpack, global.config.stickauth)
     await conn.sendFile(m.chat, result, "sticker.webp", "", m)
   } finally {
     await conn.loading(m, conn, true)
