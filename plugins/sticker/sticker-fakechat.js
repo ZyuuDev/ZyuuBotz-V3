@@ -30,7 +30,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
       }
     }
 
-    const response = await fetchData(global.API("ryhar", "/maker/fakechat", payload, "apikey"))
+    const response = global.API("ryhar", "/maker/fakechat", payload, "apikey")
     const result = await sticker(response, false, global.config.stickpack, global.config.stickauth)
     await conn.sendFile(m.chat, result, "sticker.webp", "", m)
   } finally {
