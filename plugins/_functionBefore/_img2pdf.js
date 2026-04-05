@@ -14,7 +14,14 @@ export async function before(m, { conn, senderKey }) {
           .then(() => clearTimeout(img2pdf[senderKey].timeOut))
           .then(() => delete img2pdf[senderKey])
       }
-      const resultBuffer = await fetchData(global.API("ryhar", "/tools/image-to-pdf"), { url: img2pdf[senderKey].image }, "POST")
+      const result = await fetchData(global.API("ryhar", "/tools/image-to-pdf"), { url: img2pdf[senderKey].image }, "POST")
+      if (!result) {
+        return m
+          .reply("Gagal membuat PDF, silahkan coba lagi.")
+          .then(() => clearTimeout(img2pdf[senderKey].timeOut))
+          .then(() => delete img2pdf[senderKey])
+      }
+      const resultBuffer = result instanceof ArrayBuffer ? Buffer.from(result) : result
       return await conn
         .sendMessage(m.chat, { document: resultBuffer, fileName: "image2pdf.pdf", mimetype: "application/pdf" }, { quoted: m, ephemeralExpiration: ephemeral(conn, m) })
         .then(() => clearTimeout(img2pdf[senderKey].timeOut))
