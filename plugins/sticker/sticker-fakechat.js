@@ -1,6 +1,5 @@
 import uploadFile from "../../lib/uploadFile.js"
 import { sticker } from "../../lib/sticker.js"
-import { fetchData } from "../../lib/func.js"
 
 const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
   try {
