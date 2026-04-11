@@ -7,10 +7,11 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
     if (!txt) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
     const quotedSender = m.quoted ? await checkUser(conn, m.quoted.sender) : null
-    const avatar = await conn.getProfileImage(quotedSender || senderKey)
+    const target = m.quoted ? quotedSender : senderKey
+    const avatar = await conn.getProfileImage(target)
     const avatarBuffer = await conn.getFile(avatar).then((res) => res.data)
     const avatarUrl = await uploadFile(avatarBuffer)
-    const name = await conn.getName(quotedSender || senderKey)
+    const name = await conn.getName(target)
     let payload
     if (text && m.quoted && m.quoted.text) {
       const replyName = await conn.getName(quotedSender)
