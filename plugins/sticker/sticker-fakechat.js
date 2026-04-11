@@ -1,17 +1,19 @@
 import uploadFile from "../../lib/uploadFile.js"
 import { sticker } from "../../lib/sticker.js"
-
+import { checkUser } from "../../lib/checkUser.js"
 const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
   try {
     if (!text) return m.reply(`Masukan text \n\nContoh: \n${usedPrefix + command} halo`)
     await conn.loading(m, conn)
-    const avatar = await conn.getProfileImage(senderKey)
+    const txt = m.quoted && !text ? m.quoted.text : text
+    const quotedSender = m.quoted ? await checkUser(conn, m.quoted.sender) : null
+    const avatar = await conn.getProfileImage(quotedSender || senderKey)
     const avatarBuffer = await conn.getFile(avatar).then((res) => res.data)
     const avatarUrl = await uploadFile(avatarBuffer)
-    const name = await conn.getName(senderKey)
+    const name = await conn.getName(quotedSender || senderKey)
     let payload
-    if (m.quoted && m.quoted.text) {
-      const replyName = await conn.getName(m.quoted.sender)
+    if (text && m.quoted && m.quoted.text) {
+      const replyName = await conn.getName(quotedSender)
       payload = {
         text,
         name,
@@ -21,7 +23,7 @@ const handler = async (m, { conn, text, usedPrefix, command, senderKey }) => {
       }
     } else {
       payload = {
-        text,
+        txt,
         name,
         avatar: avatarUrl,
       }

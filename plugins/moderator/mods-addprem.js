@@ -5,9 +5,10 @@ let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
   let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : args[0] ? args[0].replace(/[^0-9]/g, "") + "@s.whatsapp.net" : false
 
   const quotedKey = await checkUser(conn, who)
+  if (!quotedKey) return m.reply("Masukan Nomor Atau Tag Orangnya!")
 
   let user = global.db.data.users[quotedKey]
-  if (!quotedKey) return m.reply("Masukan Nomor Atau Tag Orangnya!")
+  if (!user) return m.reply("User Tidak Ditemukan Di Database!")
   let txt = args[1]
   if (!txt) return m.reply("Masukan Jumlah Hari Yang Ingin Diberikan")
   if (isNaN(txt)) return m.reply(`Hanya Angka!\n\nContoh :\n${usedPrefix + command} @${senderKey.split`@`[0]} 7`)
