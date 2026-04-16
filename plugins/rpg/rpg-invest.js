@@ -45,6 +45,16 @@ Contoh Penggunaan:
   let commands = (command.split("-")[1] || "").toLowerCase()
   let coinName = (args[0] || "").toLowerCase()
 
+  // Chart/candle without coin name — show coin selection list
+  if ((commands === "chart" || commands === "candle") && !coinName) {
+    const list = invest.map((v, i) => [
+      `${usedPrefix}${command} ${v[0]}`,
+      (i + 1).toString(),
+      `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
+    ])
+    return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m)
+  }
+
   if (!coinName || !commands) {
     return conn.adReply(m.chat, cap, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/chart.jpg"), global.config.website, m)
   }
@@ -122,7 +132,12 @@ Contoh Penggunaan:
       const rangeOptions = ["today", "3d", "7d", "30d", "all"]
 
       if (!args[1]) {
-        return m.reply(`Silakan pilih rentang waktu untuk grafik:\n${rangeOptions.map((v) => `*•* ${v}`).join("\n")}\n\nContoh: ${usedPrefix + command} ${coinKey} 7d`)
+        const list = rangeOptions.map((v, i) => [
+          `${usedPrefix}${command} ${coinKey} ${v}`,
+          (i + 1).toString(),
+          `${capitalize(v)}`,
+        ])
+        return conn.textList(m.chat, `*${coinData.symbol} ${coinData.name}*\n\nSilakan pilih rentang waktu untuk grafik:`, false, list, m)
       }
 
       const range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
