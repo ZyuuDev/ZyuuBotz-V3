@@ -25,21 +25,20 @@ ${invest
     let hargaSekarang = v[1].harga
     let keuntungan = ((hargaSekarang - hargaSebelumnya) / hargaSebelumnya) * 100
     let update = hargaSekarang - hargaSebelumnya
+    let araP = hargaSebelumnya < 200 ? 0.35 : hargaSebelumnya <= 5000 ? 0.25 : 0.20
+    let ara = Math.round(hargaSebelumnya * (1 + araP))
+    let arb = Math.max(1, Math.round(hargaSebelumnya * (1 - araP)))
+    let lock = v[1].lockStatus === "LOCK_ARA" ? " 🔒 ARA" : v[1].lockStatus === "LOCK_ARB" ? " 🔒 ARB" : ""
 
     return `
-*${i + 1}.* ${v[1].symbol} ${v[1].name}
+*${i + 1}.* ${v[1].symbol} ${v[1].name}${lock}
 Harga: ${toRupiah(hargaSekarang)}
 Update: ${update > 0 ? `+${toRupiah(update)}` : toRupiah(update)} (${keuntungan.toFixed(2)}%)
+ARA: ${toRupiah(ara)} | ARB: ${toRupiah(arb)}
 Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
 `.trim()
   })
   .join("\n\n")}
-
-Contoh Penggunaan:
-> Untuk Membeli Crypto
-> ${usedPrefix}crypto-buy bitcoin 100
-> Untuk Menjual Crypto
-> ${usedPrefix}crypto-sell bitcoin 100
 `.trim()
 
   let commands = (command.split("-")[1] || "").toLowerCase()
@@ -55,8 +54,34 @@ Contoh Penggunaan:
     return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m)
   }
 
+  // Orderbook without coin name — show coin selection list
+  if (commands === "orderbook" && !coinName) {
+    const list = invest.map((v, i) => [
+      `${usedPrefix}${command} ${v[0]}`,
+      (i + 1).toString(),
+      `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
+    ])
+    return conn.textList(m.chat, `*Crypto Order Book*\n\nSilakan pilih koin:`, false, list, m)
+  }
+
+  // History without coin name — show coin selection list
+  if (commands === "history" && !coinName) {
+    const list = invest.map((v, i) => [
+      `${usedPrefix}${command} ${v[0]}`,
+      (i + 1).toString(),
+      `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
+    ])
+    return conn.textList(m.chat, `*Crypto Price History*\n\nSilakan pilih koin:`, false, list, m)
+  }
+
   if (!coinName || !commands) {
-    return conn.adReply(m.chat, cap, `Halo ${name}, ${wish()}`, global.config.watermark, fs.readFileSync("./media/chart.jpg"), global.config.website, m)
+    // Show market list with buttons
+    const buttons = [
+      [`${usedPrefix}crypto-chart`, "📊 Chart"],
+      [`${usedPrefix}crypto-orderbook`, "📋 Order Book"],
+      [`${usedPrefix}crypto-history`, "📈 Price History"],
+    ]
+    return conn.textOptions(m.chat, cap, fs.readFileSync("./media/chart.jpg"), buttons, m)
   }
 
   let coinEntry = Object.entries(bot.invest.item).find(([key, val]) => (val.name.toLowerCase() === coinName || key === coinName) && !val.suspend)
@@ -87,6 +112,7 @@ Contoh Penggunaan:
 
       coinData.marketcap += total
       coinData.volumeBuy += total
+      coinData.lastTradeType = "buy"
       coinData.trade.push({ user: senderKey, total, type: "buy" })
 
       m.reply(`Berhasil membeli ${total} ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot("bank")}`)
@@ -104,27 +130,106 @@ Contoh Penggunaan:
 
       user.bank += price
       user.invest[coinKey].stock -= total
-      // Tidak perlu update average saat jual
 
       coinData.marketcap -= total
       coinData.volumeSell += total
+      coinData.lastTradeType = "sell"
       coinData.trade.push({ user: senderKey, total, type: "sell" })
 
       m.reply(`Berhasil menjual ${total} ${capitalize(coinKey)} ${coinData.symbol} seharga ${toRupiah(price)} Bank ${emot("bank")}`)
       break
     }
     case "history": {
-      let tradeData = [...coinData.trade].reverse().slice(0, 19)
-      let footer = `${coinData.name} Trade History\n\n`
-      let historyLines = await Promise.all(
-        tradeData.map(async (v) => {
-          let username = (await conn.getName(v.user)).slice(0, 5)
-          let action = v.type === "buy" ? "_Membeli_" : "_Menjual_"
-          return `> (${username}..) ${action} *${v.total}* ${coinData.symbol} ${coinData.name}`
-        }),
-      )
-      let cap = historyLines.join("\n")
-      m.reply(footer + cap)
+      const chart = coinData.chart || {}
+      const timestamps = Object.keys(chart).map(Number).sort((a, b) => b - a)
+
+      if (timestamps.length === 0) return m.reply("Belum ada data harga.")
+
+      const now = Date.now()
+      const periods = [
+        { label: "Today", start: new Date(new Date().setHours(0, 0, 0, 0)).getTime() },
+        { label: "Yesterday", start: now - 1 * 24 * 60 * 60 * 1000, end: new Date(new Date().setHours(0, 0, 0, 0)).getTime() },
+        { label: "3 Days", start: now - 3 * 24 * 60 * 60 * 1000 },
+        { label: "7 Days", start: now - 7 * 24 * 60 * 60 * 1000 },
+        { label: "30 Days", start: now - 30 * 24 * 60 * 60 * 1000 },
+      ]
+
+      let historyLines = []
+      for (const period of periods) {
+        const relevantKeys = timestamps.filter((t) => t >= period.start && (!period.end || t < period.end))
+        if (relevantKeys.length === 0) continue
+
+        const oldestKey = relevantKeys[relevantKeys.length - 1]
+        const openPrice = chart[oldestKey][0]
+        const closePrice = period.end ? chart[relevantKeys[0]][3] : coinData.harga
+        const change = closePrice - openPrice
+        const changePct = openPrice > 0 ? ((change / openPrice) * 100).toFixed(2) : "0.00"
+        const arrow = change > 0 ? "📈" : change < 0 ? "📉" : "➡️"
+        const sign = change > 0 ? "+" : ""
+
+        historyLines.push(`${arrow} *${period.label}:* ${sign}${toRupiah(change)} (${sign}${changePct}%)`)
+      }
+
+      const araP = (coinData.hargaBefore || harga) < 200 ? 0.35 : (coinData.hargaBefore || harga) <= 5000 ? 0.25 : 0.20
+      const ara = Math.round((coinData.hargaBefore || harga) * (1 + araP))
+      const arb = Math.max(1, Math.round((coinData.hargaBefore || harga) * (1 - araP)))
+
+      let caption = `*${coinData.symbol} ${coinData.name} — Price History*
+
+*Harga Sekarang:* ${toRupiah(harga)}
+*ARA:* ${toRupiah(ara)} | *ARB:* ${toRupiah(arb)}
+${coinData.lockStatus ? `*Status: ${coinData.lockStatus}*` : ""}
+
+${historyLines.join("\n")}
+
+*Open:* ${toRupiah(coinData.open)} | *High:* ${toRupiah(coinData.high)} | *Low:* ${toRupiah(coinData.low)}
+*Volume Buy:* ${toRupiah(coinData.volumeBuy)} | *Volume Sell:* ${toRupiah(coinData.volumeSell)}`.trim()
+
+      m.reply(caption)
+      break
+    }
+    case "orderbook": {
+      const araP = (coinData.hargaBefore || harga) < 200 ? 0.35 : (coinData.hargaBefore || harga) <= 5000 ? 0.25 : 0.20
+      const basePrice = coinData.hargaBefore || harga
+      const ara = Math.round(basePrice * (1 + araP))
+      const arb = Math.max(1, Math.round(basePrice * (1 - araP)))
+
+      const bidVol = Math.round(coinData.bidVolume || 0)
+      const offerVol = Math.round(coinData.offerVolume || 0)
+      const totalVol = bidVol + offerVol || 1
+      const bidPct = ((bidVol / totalVol) * 100).toFixed(1)
+      const offerPct = ((offerVol / totalVol) * 100).toFixed(1)
+
+      const imbalance = totalVol > 0 ? ((bidVol - offerVol) / totalVol) : 0
+      let signal = "➡️ Netral"
+      if (imbalance > 0.3) signal = "📈 Bullish (Demand Dominan)"
+      else if (imbalance > 0.15) signal = "📈 Slight Bullish"
+      else if (imbalance < -0.3) signal = "📉 Bearish (Supply Dominan)"
+      else if (imbalance < -0.15) signal = "📉 Slight Bearish"
+
+      const lockText = coinData.lockStatus === "LOCK_ARA" ? "\n🔒 *LOCK ARA* — Antrian beli penuh, tidak ada yang jual!" : coinData.lockStatus === "LOCK_ARB" ? "\n🔒 *LOCK ARB* — Antrian jual penuh, tidak ada yang beli!" : ""
+
+      const momentum = typeof coinData.momentum === "number" ? coinData.momentum.toFixed(1) : "0"
+
+      const bidBar = "🟢".repeat(Math.min(10, Math.round((bidVol / totalVol) * 10)))
+      const offerBar = "🔴".repeat(Math.min(10, Math.round((offerVol / totalVol) * 10)))
+
+      let caption = `*${coinData.symbol} ${coinData.name} — Order Book*
+
+*Harga:* ${toRupiah(harga)}
+*ARA:* ${toRupiah(ara)} | *ARB:* ${toRupiah(arb)}${lockText}
+
+*📗 Bid (Demand):* ${toRupiah(bidVol)} (${bidPct}%)
+${bidBar}
+*📕 Offer (Supply):* ${toRupiah(offerVol)} (${offerPct}%)
+${offerBar}
+
+*Signal:* ${signal}
+*Momentum:* ${momentum}
+*Last Trade:* ${coinData.lastTradeType ? capitalize(coinData.lastTradeType) : "-"}
+*Vol Buy:* ${toRupiah(coinData.volumeBuy || 0)} | *Vol Sell:* ${toRupiah(coinData.volumeSell || 0)}`.trim()
+
+      m.reply(caption)
       break
     }
     case "chart":
@@ -156,8 +261,8 @@ Lowest : ${toRupiah(coinData.low)}
 Close  : ${toRupiah(coinData.harga)}
 `.trim()
 
-      const chart = await chartImage(chartPoints)
-      await conn.sendFile(m.chat, chart, null, caption, m)
+      const chartImg = await chartImage(chartPoints)
+      await conn.sendFile(m.chat, chartImg, null, caption, m)
       break
     }
     default:
@@ -167,7 +272,7 @@ Close  : ${toRupiah(coinData.harga)}
 
 handler.help = ["crypto"]
 handler.tags = ["rpg"]
-handler.command = /^((invest(asi)?|crypto)(-buy|-sell|-history|-chart|-candle)?)$/i
+handler.command = /^((invest(asi)?|crypto)(-buy|-sell|-history|-chart|-candle|-orderbook)?)$/i
 handler.rpg = true
 handler.group = true
 export default handler
