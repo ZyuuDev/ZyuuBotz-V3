@@ -23,7 +23,7 @@ let handler = async (m, { conn, groupMetadata }) => {
       caption += `*${nomor++}.* ${await conn.getName(member[i])}\n`
       caption += `Chat Today : ${toRupiah(user[member[i]].command)}\n`
       caption += `Total Chat : ${toRupiah(user[member[i]].commandTotal)}\n`
-      caption += `Last Chat : ${getTime(user[member[i]].lastseen)}\n\n`
+      caption += `Last Chat : ${timeAgo(user[member[i]].lastseen)}\n\n`
     }
   }
   await m.reply(head + caption.trim())
