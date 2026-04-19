@@ -123,15 +123,14 @@ async function groupStatus(conn, jid, content) {
   })
 
   const messageSecret = crypto.randomBytes(32)
+
   const message = baileys.generateWAMessageFromContent(
     jid,
     {
       messageContextInfo: { messageSecret },
       groupStatusMessageV2: {
-        message: {
-          ...inside,
-          messageContextInfo: { messageSecret },
-        },
+        message: inside,
+        messageContextInfo: { messageSecret },
       },
     },
     {}
