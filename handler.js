@@ -1144,6 +1144,7 @@ export async function participantsUpdate({ id, participants, action }) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
         if (chat.member[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
+        if (senderKey === this.decodeJid(this.user.jid)) continue
 
         if (chat.blacklist.includes(senderKey)) {
           await this.groupParticipantsUpdate(id, [senderKey], "remove")
@@ -1169,6 +1170,7 @@ export async function participantsUpdate({ id, participants, action }) {
       for (let user of participants) {
         const senderKey = await checkUser(this, user.phoneNumber || user.id)
         if (!senderKey) continue
+        if (senderKey === this.decodeJid(this.user.jid)) continue
 
         let name = await this.getName(senderKey)
         let pp = await this.getProfileImage(senderKey)
