@@ -9,8 +9,8 @@ export async function before(m, { senderKey, conn, setting }) {
   const chat = global.db.data.chats[m.chat]
 
   if (!m.isGroup || !m.text || chat.mute || chat.isBanned || user.banned || m.fromMe) return
-  if (m.text.startsWith("=>") || m.text.startsWith(">") || m.text.startsWith(".") || m.text.startsWith("#") || m.text.startsWith("!") || m.text.startsWith("/") || m.text.startsWith("/")) return
-  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
+  if (m?.text.startsWith("=>") || m?.text.startsWith(">") || m?.text.startsWith(".") || m?.text.startsWith("#") || m?.text.startsWith("!") || m?.text.startsWith("/") || m?.text.startsWith("/")) return
+  if (/elaina/gi.test(m?.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey].chat.text)) return
 
   const text = m.text.replace(/\n+/g, " ")
   if ((chat.autodownload || user.autodownload) && text.match(regex)) {
