@@ -1,31 +1,30 @@
 import { plugins } from "../../lib/plugins.js"
 import { timeAgo } from "../../lib/func.js"
-
-const MIN_TOTAL_CALLS = 2
+import moment from "moment-timezone"
 
 function buildErrorRanking() {
   const stats = global.db.data.stats
+  const todayStart = moment.tz(process.env.TIMEZONE).startOf("day").valueOf()
+
   return Object.entries(stats)
-    .filter(([, val]) => {
-      if (!val || typeof val.total !== "number" || val.total < MIN_TOTAL_CALLS) return false
-      return val.total - (val.success || 0) > 0
-    })
     .map(([key, val]) => {
-      const errorCount = val.total - (val.success || 0)
-      const rate = (errorCount / val.total) * 100
+      if (!val || !Array.isArray(val.errors)) return null
+      const todayErrors = val.errors.filter((e) => typeof e.timestamp === "number" && e.timestamp >= todayStart)
+      if (!todayErrors.length) return null
       const rawName = Array.isArray(plugins[key]?.help) ? plugins[key]?.help?.join(" & ") : plugins[key]?.help || key
       const name = rawName.includes("-") && rawName.endsWith(".js") ? rawName.split("-")[1].replace(".js", "") : rawName
-      return { pluginKey: key, name, total: val.total, errors: errorCount, rate, logs: Array.isArray(val.errors) ? val.errors : [] }
+      return { pluginKey: key, name, todayCount: todayErrors.length, logs: val.errors }
     })
-    .sort((a, b) => b.rate - a.rate)
+    .filter(Boolean)
+    .sort((a, b) => b.todayCount - a.todayCount)
     .map((entry, idx) => ({ rank: idx + 1, ...entry }))
 }
 
 function buildSummaryRows(list, usedPrefix) {
-  return list.map(({ rank, name, total, errors, rate }) => [
+  return list.map(({ rank, name, todayCount }) => [
     `${usedPrefix}toperror ${rank}`,
     rank.toString(),
-    `${name}\nError: ${errors}/${total}  |  Rate: ${rate.toFixed(1)}%`,
+    `${name}\nError hari ini: ${todayCount}`,
   ])
 }
 
@@ -48,9 +47,10 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   const ranking = buildErrorRanking()
 
   if (!args[0]) {
-    if (!ranking.length) return m.reply("Tidak ada fitur yang mengalami error.")
+    if (!ranking.length) return m.reply("Tidak ada error hari ini.")
     const top15 = ranking.slice(0, 15)
-    const caption = `*Top Error Features*\nDiurutkan berdasarkan persentase error\n\nTotal fitur bermasalah: *${ranking.length}*\n_Pilih nomor untuk melihat log detail._`
+    const tanggal = moment.tz(process.env.TIMEZONE).format("DD/MM/YYYY")
+    const caption = `*Top Error Hari Ini — ${tanggal}*\nDiurutkan berdasarkan jumlah error hari ini\n\nTotal fitur bermasalah: *${ranking.length}*\n_Pilih nomor untuk melihat log detail._`
     return conn.textList(m.chat, caption, false, buildSummaryRows(top15, usedPrefix), m)
   }
 
@@ -58,9 +58,9 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   if (isNaN(num) || num < 1) return m.reply(`Masukkan nomor yang valid.\nContoh: *${usedPrefix}toperror 1*`)
 
   const entry = ranking[num - 1]
-  if (!entry) return m.reply(`Tidak ada fitur di nomor *${num}*.\nTotal fitur dengan error: *${ranking.length}*`)
+  if (!entry) return m.reply(`Tidak ada fitur di nomor *${num}*.\nTotal fitur dengan error hari ini: *${ranking.length}*`)
 
-  const caption = `*Detail Error — ${entry.name}*\n\nError Rate : *${entry.rate.toFixed(1)}%*\nError / Total : ${entry.errors} / ${entry.total}`
+  const caption = `*Detail Error — ${entry.name}*\n\nError hari ini : *${entry.todayCount}*`
   if (!entry.logs.length) return m.reply(`${caption}\n\n_Belum ada log error tersimpan untuk fitur ini._`)
 
   return conn.textList(m.chat, caption, false, buildDetailRows(entry, usedPrefix), m)

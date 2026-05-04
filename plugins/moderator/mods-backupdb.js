@@ -1,13 +1,20 @@
 import { runBackupDB } from "../../lib/autoScedule.js"
 
 const MAX_BACKUP_HOURS = 168
+const TARGETS = { wa: "wa", tele: "tele", both: "both" }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const bots = global.db.data.bots
 
   if (!args[0]) {
     await m.reply("Memproses backup database, harap tunggu...")
-    await runBackupDB(conn, m.chat, m, false)
+    await runBackupDB(conn, m.chat, m, "both")
+    return
+  }
+
+  if (args[0] in TARGETS) {
+    await m.reply("Memproses backup database, harap tunggu...")
+    await runBackupDB(conn, m.chat, m, TARGETS[args[0]])
     return
   }
 
@@ -18,7 +25,13 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
   const hours = parseInt(args[0])
   if (isNaN(hours) || hours < 1 || hours > MAX_BACKUP_HOURS) {
-    return m.reply(`Masukkan angka jam yang valid (1 - ${MAX_BACKUP_HOURS}).\nContoh: *${usedPrefix}${command} 6*\nMatikan: *${usedPrefix}${command} off*`)
+    return m.reply(
+      `Masukkan angka jam yang valid (1 - ${MAX_BACKUP_HOURS}).\n` +
+      `Contoh: *${usedPrefix}${command} 6*\n` +
+      `Kirim WA: *${usedPrefix}${command} wa*\n` +
+      `Kirim Telegram: *${usedPrefix}${command} tele*\n` +
+      `Matikan: *${usedPrefix}${command} off*`
+    )
   }
 
   bots.backupDBInterval = hours
