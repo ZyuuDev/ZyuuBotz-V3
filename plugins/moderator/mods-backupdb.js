@@ -1,20 +1,23 @@
 import { runBackupDB } from "../../lib/autoScedule.js"
 
 const MAX_BACKUP_HOURS = 168
-const TARGETS = { wa: "wa", tele: "tele", both: "both" }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const bots = global.db.data.bots
 
   if (!args[0]) {
-    await m.reply("Memproses backup database, harap tunggu...")
-    await runBackupDB(conn, m.chat, m, "both")
-    return
+    const caption = `*Backup Database*\nPilih tujuan pengiriman backup:`
+    const buttons = [
+      [`${usedPrefix}${command} wa`, "WhatsApp"],
+      [`${usedPrefix}${command} tele`, "Telegram"],
+      [`${usedPrefix}${command} both`, "Keduanya"],
+    ]
+    return conn.textOptions(m.chat, caption, false, buttons, m)
   }
 
-  if (args[0] in TARGETS) {
+  if (args[0] === "wa" || args[0] === "tele" || args[0] === "both") {
     await m.reply("Memproses backup database, harap tunggu...")
-    await runBackupDB(conn, m.chat, m, TARGETS[args[0]])
+    await runBackupDB(conn, m.chat, m, args[0])
     return
   }
 
@@ -28,8 +31,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     return m.reply(
       `Masukkan angka jam yang valid (1 - ${MAX_BACKUP_HOURS}).\n` +
       `Contoh: *${usedPrefix}${command} 6*\n` +
-      `Kirim WA: *${usedPrefix}${command} wa*\n` +
-      `Kirim Telegram: *${usedPrefix}${command} tele*\n` +
       `Matikan: *${usedPrefix}${command} off*`
     )
   }
