@@ -10,7 +10,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     let list = item.map((v, i) => {
       return [`${usedPrefix}cekproduk ${v.buyer_sku_code}`, (i + 1).toString(), `${v.product_name} \nHarga : Rp ${toRupiah(v.price)} \nStatus : ${v.buyer_product_status && v.seller_product_status ? "Ready" : "Tidak Ready"}`]
     })
-    await conn.textList(m.chat, `Silahkan Pilih Jumlah Item Yang Ingin Kamu Beli.`, false, list, m)
+    await conn.textList(m.chat, `Pilih produk yang ingin kamu beli:`, false, list, m)
   } else if (category && brand && !type) {
     let produk = await listHarga(brand)
     let item = produk.filter((v) => v.category == category && v.brand == brand)
@@ -21,12 +21,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       list = item.map((v, i) => {
         return [`${usedPrefix}cekproduk ${v.buyer_sku_code}`, (i + 1).toString(), `${v.product_name} \nHarga : Rp ${toRupiah(v.price)} \nStatus : ${v.buyer_product_status && v.seller_product_status ? "Ready" : "Tidak Ready"}`]
       })
-      return await conn.textList(m.chat, `Silahkan Pilih Jumlah Item Yang Ingin Kamu Beli.`, false, list, m)
+      return await conn.textList(m.chat, `Pilih produk yang ingin kamu beli:`, false, list, m)
     }
     list = typeList.map((v, i) => {
       return [`${usedPrefix + command} ${category}|${brand}|${v.type}`, (i + 1).toString(), v.type]
     })
-    await conn.textList(m.chat, `Silahkan Pilih Type Produk Yang Mau Dibeli.`, false, list, m)
+    await conn.textList(m.chat, `Pilih tipe produk *${brand}* yang kamu cari:`, false, list, m)
   } else if (category && !brand && !type) {
     let produk = await listHarga()
     let item = produk.filter((v) => v.category === category)
@@ -34,7 +34,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     let list = brandList.map((v, i) => {
       return [`${usedPrefix + command} ${category}|${v.brand}`, (i + 1).toString(), `${v.brand}`]
     })
-    await conn.textList(m.chat, `Silahkan Pilih Jenis Brand Yang Kamu Cari.`, false, list, m)
+    await conn.textList(m.chat, `Pilih brand yang tersedia dalam kategori *${category}*:`, false, list, m)
   }
 }
 handler.help = ["listharga"]

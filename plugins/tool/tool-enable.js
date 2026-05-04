@@ -363,14 +363,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
       }
       conn.callWhitelistMode = isEnable
       break
-    case "autobackup":
-      isAll = true
-      if (!isOwner) {
-        global.dfail("owner", m, conn)
-        return
-      }
-      bot.backup = isEnable
-      break
     case "autocleartmp":
       isAll = true
       if (!isOwner) {
@@ -466,7 +458,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
 
       const ownerOptions = isOwner
         ? [
-            ["autobackup", bot.backup, "Auto Backup\nBackup database otomatis"],
             ["autoread", bot.autoread, "Auto Read\nBaca pesan otomatis"],
             ["composing", bot.composing, "Composing\nTampilkan sedang mengetik"],
             ["anticall", bot.anticall, "Anti Call\nTolak panggilan otomatis"],

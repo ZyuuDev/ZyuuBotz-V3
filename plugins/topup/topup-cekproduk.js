@@ -2,7 +2,7 @@ import { getProduk } from "../../lib/digiflazz.js"
 import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
-  if (!text) return m.reply(`Masukan Kode Produk \n\nContoh: \n${usedPrefix + command} ML5`)
+  if (!text) return m.reply(`Masukkan kode produk yang ingin dicek.\nKode produk bisa dilihat dari menu *${usedPrefix}topup* atau *${usedPrefix}listharga*.\n\nContoh:\n${usedPrefix + command} ML5`)
   let item = await getProduk(text)
   if (!item) return m.reply("Kode Produk Tersebut Tidak Ditemukan!")
   let caption = `

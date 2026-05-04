@@ -51,7 +51,13 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
     await conn.textList(
       m.chat,
-      `${head} \n\nSilahkan Pilih Metode Pembayaran Kamu!`,
+      `*Konfirmasi Pesanan*
+
+${head}
+Produk : ${item.product_name}
+Harga  : Rp ${toRupiah(item.price)}
+
+Pilih metode pembayaran:`,
       false,
       [
         [`${usedPrefix}pembayaran ${code}|${number}|${item.price}|${item.product_name}|qris`, "1", "QRIS"],
@@ -60,17 +66,20 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       m,
     )
   } else {
-    if (!code) return m.reply(`Masukan Kode Produk \n\nContoh: \n${usedPrefix + command} ML5`)
-    let item = await getProduk(code)
-    if (!item) return m.reply("Kode Produk Tersebut Tidak Ditemukan!")
-    if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
-    if (parseInt(item.price) > (await cekSaldo()).data.deposit) return m.reply("System sedang mengalami gangguan, silahkan coba beberapa saat lagi atau hubungi owner!")
-    let footer = `${/MOBILE LEGEND/i.test(item.brand) ? "Contoh ID : 12345678 (2314)" : ""}
+    if (!code) return m.reply(`Masukkan kode produk yang ingin dipesan.
+Kode bisa dilihat dari *${usedPrefix}topup* atau *${usedPrefix}cekproduk*.
 
-Silahkan Balas/Reply pesan ini dengan ID/Nomor kamu!
-_*Note :* Pastikan ID/Nomor sesuai sebelum melakukan transaksi._
+Contoh: ${usedPrefix + command} ML5`)
+    let item = await getProduk(code)
+    if (!item) return m.reply("Kode produk tidak ditemukan. Pastikan kode produk sudah benar.")
+    if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Produk ini sedang tidak tersedia (Tidak Ready). Silakan coba produk lain.")
+    if (parseInt(item.price) > (await cekSaldo()).data.deposit) return m.reply("Produk ini sedang tidak dapat diproses. Silakan hubungi owner atau coba beberapa saat lagi.")
+    let footer = `${/MOBILE LEGEND/i.test(item.brand) ? "Format ID: 12345678 (2314) — ID diikuti zona server dalam tanda kurung." : ""}
+
+Balas/Reply pesan ini dengan ID atau Nomor tujuan kamu.
+_Pastikan ID/Nomor sudah benar sebelum melanjutkan._
 `.trim()
-    await conn.textInput(m.chat, `Kamu akan membeli *${item.product_name}* seharga *Rp ${toRupiah(item.price)}* \n\n${footer}`, false, `${usedPrefix + command} ${code}|INPUT`, m)
+    await conn.textInput(m.chat, `Kamu akan membeli *${item.product_name}*\nHarga: *Rp ${toRupiah(item.price)}*\n\n${footer}`, false, `${usedPrefix + command} ${code}|INPUT`, m)
   }
 }
 

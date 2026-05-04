@@ -4,15 +4,16 @@ let handler = async (m, { senderKey, conn, user }) => {
   let accountCreated = msToTime(user.created)
   let name = user.registered ? user.name : m.name
   let caption = `
-Name : ${name}
-Rank : ${user.rank}
-UID : ${senderKey.split("@")[0]}
-Email : ${user.email ? user.email : "Belum Terdaftar"}
-Saldo : Rp ${toRupiah(user.deposit)}
-Tanggal Pembuatan Akun : 
-${accountCreated}
+*INFO AKUN SAYA*
 
-_Kami berkomitmen untuk menjaga kerahasiaan akun Anda dengan sangat baik dan memastikan informasi pribadi Anda tetap aman._
+Nama   : ${name}
+Rank   : ${user.rank}
+UID    : ${senderKey.split("@")[0]}
+Email  : ${user.email ? user.email : "Belum terdaftar"}
+Saldo  : Rp ${toRupiah(user.deposit)}
+Bergabung : ${accountCreated}
+
+_Info akun ini hanya bisa dilihat oleh kamu sendiri dan tidak dibagikan ke siapapun._
 `.trim()
   if (m.isGroup) {
     await m.reply("Info Account Telah Dikirim ke Private Chat Anda")

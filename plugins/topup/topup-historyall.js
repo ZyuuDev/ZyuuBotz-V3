@@ -20,16 +20,18 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
   result.sort((a, b) => b.time - a.time)
 
-  let caption = `*HISTORY SEMUA TRANSAKSI*\n\n`
+  if (!result.length) return m.reply("Belum ada riwayat transaksi dari semua pengguna.")
+
+  let caption = `*RIWAYAT SEMUA TRANSAKSI*\nTotal: ${result.length} transaksi\n\n`
 
   for (let i = 0; i < result.length; i++) {
     let v = result[i]
     caption +=
       `
 *${i + 1}.* ${v.jid.slice(0, 6)}..
-Type : ${v.type}
+Jenis   : ${v.type}
 Nominal : Rp ${toRupiah(v.nominal)}
-Transaksi Time : ${timeAgo(v.time)}
+Waktu   : ${timeAgo(v.time)}
 `.trim() + "\n\n"
   }
 

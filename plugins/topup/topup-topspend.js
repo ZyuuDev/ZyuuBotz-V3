@@ -21,14 +21,16 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
   result = result.filter((v) => v.total > 0)
   result.sort((a, b) => +b.total - +a.total)
-  let caption = `*TOP SPENDER*\n\n`
+
+  if (!result.length) return m.reply("Belum ada data pengeluaran pengguna.")
+
+  let caption = `*TOP SPENDER*\nTotal pengguna: ${result.length}\n\n`
   for (let i = 0; i < result.length; i++) {
     let v = result[i]
-    //let name = user[v.jid].registered ? user[v.jid].name : m.name
     caption +=
       `
-${v.jid.slice(0, 6)}..
-Total Spend : Rp ${toRupiah(v.total)}
+*${i + 1}.* ${v.jid.slice(0, 6)}..
+Total Belanja : Rp ${toRupiah(v.total)}
 `.trim() + "\n\n"
   }
 

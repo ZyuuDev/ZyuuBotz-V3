@@ -5,18 +5,21 @@ let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
   let name = await conn.getName(senderKey)
   const history = user.historyTrx.sort((a, b) => a.time - b.time)
+  if (!history.length) return m.reply("Kamu belum memiliki riwayat transaksi.")
   let caption = `
-Nama : ${name}
-Saldo : Rp.${toRupiah(user.deposit)}
-Total Transaksi : ${history.length}
+*RIWAYAT TRANSAKSI*
+
+Nama  : ${name}
+Saldo : Rp ${toRupiah(user.deposit)}
+Total : ${history.length} transaksi
 
 ${history
   .map((v, i) => {
     let time = formattedDate(v.time)
     return `
 *${i + 1}.* ${time}
-Type : ${capitalize(v.type)}
-Nominal : Rp.${toRupiah(v.nominal)}
+Jenis   : ${capitalize(v.type)}
+Nominal : Rp ${toRupiah(v.nominal)}
 `.trim()
   })
   .join("\n\n")}

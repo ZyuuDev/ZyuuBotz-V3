@@ -1,32 +1,36 @@
 import { toRupiah } from "../../lib/func.js"
 
-const listharga = `
-Harga Topup:
-1JB = Rp 500
+const HARGA_PER_HARI = 500
 
-Bundle Harga:
-5JB = Rp 2.250
-10JB = Rp 4.000
-20JB = Rp 7.500
-30JB = Rp 10.000
-`.trim()
-let handler = async (m, { senderKey, conn, user, args, usedPrefix, command }) => {
+let handler = async (m, { senderKey, conn, args, usedPrefix, command }) => {
   conn.pembayaran = conn.pembayaran || {}
 
-  if (!args[0]) return m.reply(`${listharga}\n\nContoh: \n${usedPrefix + command} 10`)
-  let jumlah = args[0].replace(/[^0-9]/g, "")
-  if (isNaN(jumlah)) return m.reply(`Jumlah harus berupa angka!\n\nContoh:\n${usedPrefix + command} 10\n\n${listharga}`)
-  if (jumlah < 1) return m.reply(`Minimal topup 1JB\n\nContoh:\n${usedPrefix + command} 10\n\n${listharga}`)
-  if (jumlah > 1000) return m.reply(`Maksimal topup 1000JB\n\nContoh:\n${usedPrefix + command} 10\n\n${listharga}`)
-  let harga = 500 * jumlah
-  if (jumlah >= 5) harga = 2250 * Math.floor(jumlah / 5) + 500 * (jumlah % 5)
-  if (jumlah >= 10) harga = 4000 * Math.floor(jumlah / 10) + 2250 * Math.floor((jumlah % 10) / 5) + 500 * ((jumlah % 10) % 5)
-  if (jumlah >= 20) harga = 7500 * Math.floor(jumlah / 20) + 4000 * Math.floor((jumlah % 20) / 10) + 2250 * Math.floor(((jumlah % 20) % 10) / 5) + 500 * (((jumlah % 20) % 10) % 5)
-  if (jumlah >= 30) harga = 10000 * Math.floor(jumlah / 30) + 7500 * Math.floor((jumlah % 30) / 20) + 4000 * Math.floor(((jumlah % 30) % 20) / 10) + 2250 * Math.floor((((jumlah % 30) % 20) % 10) / 5) + 500 * ((((jumlah % 30) % 20) % 10) % 5)
+  if (!args[0]) return m.reply(
+    `Limit JB digunakan untuk menjalankan bot WhatsApp kamu melalui fitur Jadibot.\n` +
+    `Setiap 1 hari = 1 hari aktif bot kamu berjalan.\n\n` +
+    `Harga  : Rp ${toRupiah(HARGA_PER_HARI)} / hari\n` +
+    `Min    : 1 hari\n` +
+    `Maks   : 1000 hari\n\n` +
+    `Contoh beli 10 hari (Rp ${toRupiah(HARGA_PER_HARI * 10)}):\n` +
+    `${usedPrefix + command} 10`
+  )
+
+  const jumlah = parseInt(args[0].replace(/[^0-9]/g, ""))
+  if (isNaN(jumlah) || jumlah < 1) return m.reply(
+    `Masukkan jumlah hari yang valid, minimal 1 hari.\n\nContoh:\n${usedPrefix + command} 10`
+  )
+  if (jumlah > 1000) return m.reply(
+    `Maksimal pembelian 1000 hari sekaligus.\n\nContoh:\n${usedPrefix + command} 30`
+  )
+
+  const harga = HARGA_PER_HARI * jumlah
 
   await conn.textList(
     m.chat,
-    `Silahkan pilih metode pembayaran dibawah ini:\n\nNominal: Rp ${toRupiah(harga)}\nJumlah: ${jumlah}JB`,
+    `Konfirmasi Pembelian Limit JB\n\n` +
+    `Jumlah : ${jumlah} hari\n` +
+    `Harga  : Rp ${toRupiah(harga)}\n\n` +
+    `Pilih metode pembayaran:`,
     false,
     [
       [`${usedPrefix}pembayaran limitjb${jumlah}|${senderKey}|${harga}|Pembelian Limit JB|deposit`, "1", "Deposit\nBayar menggunakan saldo deposit"],
@@ -35,8 +39,10 @@ let handler = async (m, { senderKey, conn, user, args, usedPrefix, command }) =>
     m,
   )
 }
+
 handler.help = ["buylimitjb"]
 handler.tags = ["topup"]
 handler.command = /^(buylimit(jb|jadibot))$/i
 handler.botUtama = true
+
 export default handler

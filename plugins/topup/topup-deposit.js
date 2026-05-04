@@ -10,20 +10,28 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   }
 
   if (/cancel/i.test(text)) {
-    if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu Tidak Mempunyai Transaksi Yang Berjalan!")
-    await m.reply("Berhasil Menghapus Transaksi!")
+    if (typeof conn.pembayaran[senderKey] === "undefined") return m.reply("Kamu tidak memiliki transaksi yang sedang berjalan.")
+    await m.reply("Transaksi berhasil dibatalkan.")
     await conn.sendMessage(m.chat, { delete: conn.pembayaran[senderKey].key })
     clearTimeout(conn.pembayaran[senderKey].expired)
     delete conn.pembayaran[senderKey]
     return
   } else if (isNaN(text)) {
-    return m.reply(`Masukkan Nominal! \n\nContoh: \n${usedPrefix + command} 1000`)
+    return m.reply(`Masukkan nominal deposit dalam angka.
+
+Contoh: ${usedPrefix + command} 10000`)
   }
 
-  if (!text) return m.reply(`Masukkan Nominal! \n\nContoh: \n${usedPrefix + command} 1000`)
-  if (senderKey in conn.pembayaran) return m.reply("Kamu masih memiliki transaksi yang belum selesai!")
-  if (text < 1000) return m.reply("Minimal 1000")
-  if (text > 10000000) return m.reply("Maximal 10.000.000")
+  if (!text) return m.reply(`Masukkan nominal deposit yang ingin ditambahkan ke saldo kamu.
+
+Min  : Rp 1.000
+Maks : Rp 10.000.000
+
+Contoh: ${usedPrefix + command} 50000`)
+  if (senderKey in conn.pembayaran) return m.reply(`Kamu masih memiliki transaksi yang belum selesai.
+Ketik *${usedPrefix + command} cancel* untuk membatalkannya terlebih dahulu.`)
+  if (text < 1000) return m.reply("Minimal deposit adalah Rp 1.000.")
+  if (text > 10000000) return m.reply("Maksimal deposit adalah Rp 10.000.000.")
 
   let refID = generateRefID()
   let harga = parseInt(text)
@@ -31,16 +39,16 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, text }) => {
   let qris = await createQris(harga, refID)
 
   let caption = `
-*TRANSAKSI TELAH DIBUAT*
+*TRANSAKSI DEPOSIT DIBUAT*
 
 Nominal : Rp ${toRupiah(harga)}
-Type : Deposit
-Dibuat : ${formattedDate(Date.now())}
-Expired : 15 Menit
+Jenis   : Deposit Saldo
+Dibuat  : ${formattedDate(Date.now())}
+Expired : 15 menit
 
-_Silahkan Scan QRIS di atas dengan nominal *Rp.${toRupiah(harga)}* yang telah ditentukan! Jika sudah transaksi akan otomatis selesai_
-
-_*Note :* Tidak boleh melebihi atau kurang dari nominal tersebut, karena transaksi dicek oleh BOT!_
+_Scan QRIS di atas dengan nominal tepat *Rp ${toRupiah(harga)}*._
+_Transaksi akan otomatis dikonfirmasi setelah pembayaran berhasil._
+_Jangan lebih atau kurang dari nominal yang tertera._
 `.trim()
 
   const sent = await conn.textOptions(m.chat, caption, qris.actions[0].url, [[`${usedPrefix + command} cancel`, "Cancel"]], m)
