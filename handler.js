@@ -616,6 +616,10 @@ export async function handler(chatUpdate) {
         if (!("transaksi" in bot)) bot.transaksi = {}
         if (!("jadibot" in bot)) bot.jadibot = {}
         if (!("panel" in bot)) bot.panel = []
+        if (!("backupInterval" in bot)) bot.backupInterval = 0
+        if (!("backupDBInterval" in bot)) bot.backupDBInterval = 0
+        if (!("lastBackupSC" in bot)) bot.lastBackupSC = 0
+        if (!("lastBackupDB" in bot)) bot.lastBackupDB = 0
 
         // Migrate old flat panel format to new account+servers structure
         if (Array.isArray(bot.panel) && bot.panel.length > 0 && bot.panel.some((entry) => entry.serverId !== undefined)) {
@@ -1039,6 +1043,20 @@ export async function handler(chatUpdate) {
         } catch (e) {
           m.error = e
           console.error(e)
+
+          const MAX_ERROR_LOGS = 10
+          const statEntry = global.db.data.stats[name]
+          if (statEntry) {
+            if (!Array.isArray(statEntry.errors)) statEntry.errors = []
+            statEntry.errors.unshift({
+              timestamp: Date.now(),
+              sender: senderKey,
+              command: `${usedPrefix}${command} ${args.join(" ")}`.trim(),
+              message: format(e),
+            })
+            if (statEntry.errors.length > MAX_ERROR_LOGS) statEntry.errors.length = MAX_ERROR_LOGS
+          }
+
           if (e && setting.noerror) {
             m.reply(global.config.errorMsg)
           } else if (e) {
@@ -1098,6 +1116,7 @@ export async function handler(chatUpdate) {
             success: m.error != null ? 0 : 1,
             last: now,
             lastSuccess: m.error != null ? 0 : now,
+            errors: [],
           }
         stat.total += 1
         stat.last = now

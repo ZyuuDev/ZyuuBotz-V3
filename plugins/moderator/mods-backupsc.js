@@ -1,40 +1,31 @@
-import archiver from "archiver"
-import moment from "moment-timezone"
-import fs from "fs"
+import { runBackup } from "../../lib/autoScedule.js"
 
-let handler = async (m, { conn }) => {
-  const filename = `backupsc-${moment.tz(process.env.TIMEZONE).format("DD-MM-YYYY-HH-mm-ss")}.zip`
+const MAX_BACKUP_HOURS = 168
 
-  try {
-    const output = fs.createWriteStream(filename)
-    const archive = archiver("zip", {
-      zlib: { level: 9 },
-    })
+let handler = async (m, { conn, args, usedPrefix, command }) => {
+  const bots = global.db.data.bots
 
-    output.on("close", async () => {
-      await conn.reply(m.chat, `Selesai. Total ${archive.pointer()} byte`, m), await conn.sendFile(m.chat, filename, "backupsc.zip", "", m)
-      fs.unlinkSync(filename)
-    })
-
-    archive.on("error", (err) => {
-      throw err
-    })
-
-    archive.pipe(output)
-
-    const sourceFolder = "./"
-    const excludeFolders = ["node_modules", "tmp", "sessions"]
-
-    archive.glob("**/*", {
-      cwd: sourceFolder,
-      ignore: excludeFolders.map((dir) => `${dir}/**`),
-    })
-
-    archive.finalize()
-  } catch (e) {
-    console.log(e)
-    throw e
+  if (!args[0]) {
+    await m.reply("Memproses backup, harap tunggu...")
+    await runBackup(conn, m.chat, m, false)
+    return
   }
+
+  if (/^off$/i.test(args[0])) {
+    bots.backupInterval = 0
+    return m.reply("Auto backup dinonaktifkan.")
+  }
+
+  const hours = parseInt(args[0])
+  if (isNaN(hours) || hours < 1 || hours > MAX_BACKUP_HOURS) {
+    return m.reply(`Masukkan angka jam yang valid (1 - ${MAX_BACKUP_HOURS}).\nContoh: *${usedPrefix}${command} 6*\nMatikan: *${usedPrefix}${command} off*`)
+  }
+
+  bots.backupInterval = hours
+  bots.lastBackupSC = Date.now()
+
+  const hasTelegram = !!(process.env.BOT_TELE_TOKEN && process.env.TELE_CHAT_ID)
+  await m.reply(`Auto backup aktif setiap *${hours} jam*.\nTelegram : ${hasTelegram ? "Aktif" : "Tidak aktif (BOT_TELE_TOKEN / TELE_CHAT_ID belum diset)"}`)
 }
 
 handler.help = ["backupsc"]
@@ -42,4 +33,5 @@ handler.tags = ["mods"]
 handler.command = /^(backup(script|sc))$/i
 handler.mods = true
 handler.private = true
+
 export default handler

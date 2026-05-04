@@ -2,7 +2,7 @@ process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
 import "./config.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat } from "./lib/autoScedule.js"
+import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -219,6 +219,8 @@ if (!opts["test"]) {
         async () => {
           clearTmp()
           if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
+          await checkBackupSC(global.conn).catch(console.error)
+          await checkBackupDB(global.conn).catch(console.error)
         },
         global.config.botKe * 2500 + 10000,
       )
@@ -301,6 +303,12 @@ async function connectionUpdate(update) {
   if (isOnline == false) console.log(chalk.red("Status Mati"))
   if (receivedPendingNotifications) console.log(chalk.yellow("Menunggu Pesan Baru"))
   if (connection == "close") console.log(chalk.red("koneksi terputus & mencoba menyambung ulang..."))
+  if (connection == "open") {
+    if (global.db.data) {
+      checkBackupSC(conn).catch(console.error)
+      checkBackupDB(conn).catch(console.error)
+    }
+  }
   global.timestamp.connect = new Date()
   if (lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode !== DisconnectReason.loggedOut) {
     await global.reloadHandler(true)
