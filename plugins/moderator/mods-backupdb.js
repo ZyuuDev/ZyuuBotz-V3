@@ -7,12 +7,12 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
   if (!args[0]) {
     const caption = `*Backup Database*\nPilih tujuan pengiriman backup:`
-    const buttons = [
-      [`${usedPrefix}${command} wa`, "WhatsApp"],
-      [`${usedPrefix}${command} tele`, "Telegram"],
-      [`${usedPrefix}${command} both`, "Keduanya"],
+    const list = [
+      [`${usedPrefix}${command} wa`, "1", "Kirim ke WhatsApp\nBot akan mengirimkan file database langsung ke chat ini"],
+      [`${usedPrefix}${command} tele`, "2", "Kirim ke Telegram\nBot akan mengirimkan file database ke Telegram yang terhubung"],
+      [`${usedPrefix}${command} both`, "3", "Kirim ke Keduanya\nBot akan mengirimkan file database ke WhatsApp dan Telegram"],
     ]
-    return conn.textOptions(m.chat, caption, false, buttons, m)
+    return conn.textList(m.chat, caption, false, list, m)
   }
 
   if (args[0] === "wa" || args[0] === "tele" || args[0] === "both") {

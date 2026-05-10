@@ -77,12 +77,12 @@ Harga Per/Lot : ${toRupiah(v[1].harga * 100)}
 
   if (!coinName || !commands) {
     // Show market list with buttons
-    const buttons = [
-      [`${usedPrefix}saham-chart`, "📊 Chart"],
-      [`${usedPrefix}saham-orderbook`, "📋 Order Book"],
-      [`${usedPrefix}saham-history`, "📈 Price History"],
+    const list = [
+      [`${usedPrefix}saham-chart`, "1", "Lihat Grafik Saham\nMemunculkan grafik pergerakan harga saham saat ini"],
+      [`${usedPrefix}saham-orderbook`, "2", "Lihat Order Book\nMengecek daftar antrian orang yang sedang beli dan jual saham"],
+      [`${usedPrefix}saham-history`, "3", "Lihat Riwayat Harga\nMengecek riwayat naik-turunnya harga saham"],
     ]
-    return conn.textOptions(m.chat, cap, fs.readFileSync("./media/chart.jpg"), buttons, m)
+    return conn.textList(m.chat, cap, fs.readFileSync("./media/chart.jpg"), list, m)
   }
 
   let coinEntry = Object.entries(bot.saham.item).find(([key, val]) => (val.name.toLowerCase() === coinName || key === coinName) && !val.suspend)

@@ -76,12 +76,12 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
 
   if (!coinName || !commands) {
     // Show market list with buttons
-    const buttons = [
-      [`${usedPrefix}crypto-chart`, "📊 Chart"],
-      [`${usedPrefix}crypto-orderbook`, "📋 Order Book"],
-      [`${usedPrefix}crypto-history`, "📈 Price History"],
+    const list = [
+      [`${usedPrefix}crypto-chart`, "1", "Lihat Grafik Crypto\nMemunculkan grafik pergerakan harga crypto saat ini"],
+      [`${usedPrefix}crypto-orderbook`, "2", "Lihat Order Book\nMengecek daftar antrian orang yang sedang beli dan jual crypto"],
+      [`${usedPrefix}crypto-history`, "3", "Lihat Riwayat Harga\nMengecek riwayat naik-turunnya harga crypto"],
     ]
-    return conn.textOptions(m.chat, cap, fs.readFileSync("./media/chart.jpg"), buttons, m)
+    return conn.textList(m.chat, cap, fs.readFileSync("./media/chart.jpg"), list, m)
   }
 
   let coinEntry = Object.entries(bot.invest.item).find(([key, val]) => (val.name.toLowerCase() === coinName || key === coinName) && !val.suspend)

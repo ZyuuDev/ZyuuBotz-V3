@@ -104,13 +104,13 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
       const lists = []
 
       if (!data.tanggal) {
-        lists.push([`${prefix} start`, "1", "▶️ Mulai Absen\nBuat sesi absen baru"])
+        lists.push([`${prefix} start`, "1", "Mulai Absen\nMembuat sesi absen baru untuk grup ini"])
       } else {
-        lists.push([`${prefix} cek`, "1", "📋 Cek Absen\nLihat daftar yang sudah absen"])
+        lists.push([`${prefix} cek`, "1", "Cek Daftar Absen\nMelihat siapa saja pengguna yang sudah melakukan absen"])
         if (!data.close) {
-          lists.push([`${prefix} close`, "2", "🔒 Tutup Absen\nTutup sesi absen saat ini"])
+          lists.push([`${prefix} close`, "2", "Tutup Sesi Absen\nMenutup sesi absen yang sedang berjalan"])
         }
-        lists.push([`${prefix} delete`, data.close ? "2" : "3", "🗑️ Hapus Absen\nHapus sesi absen saat ini"])
+        lists.push([`${prefix} delete`, data.close ? "2" : "3", "Hapus Sesi Absen\nMenghapus sesi absen secara keseluruhan dari sistem"])
       }
 
       await conn.textList(
@@ -127,12 +127,12 @@ let handler = async (m, { conn, usedPrefix, command, text, isAdmin, senderKey })
 function buildAbsenMenu(data, prefix, isAdmin) {
   const lists = []
   let idx = 1
-  lists.push([`${prefix} cek`, String(idx++), "📋 Cek Absen\nLihat daftar yang sudah absen"])
+  lists.push([`${prefix} cek`, String(idx++), "Cek Daftar Absen\nMelihat siapa saja pengguna yang sudah melakukan absen"])
   if (isAdmin && !data.close) {
-    lists.push([`${prefix} close`, String(idx++), "🔒 Tutup Absen\nTutup sesi absen saat ini"])
+    lists.push([`${prefix} close`, String(idx++), "Tutup Sesi Absen\nMenutup sesi absen yang sedang berjalan"])
   }
   if (isAdmin) {
-    lists.push([`${prefix} delete`, String(idx++), "🗑️ Hapus Absen\nHapus sesi absen saat ini"])
+    lists.push([`${prefix} delete`, String(idx++), "Hapus Sesi Absen\nMenghapus sesi absen secara keseluruhan dari sistem"])
   }
   return lists
 }
