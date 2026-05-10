@@ -1,6 +1,6 @@
 import chartImage from "../../lib/chart.js"
 import fs from "fs"
-import { toRupiah, wish, capitalize } from "../../lib/func.js"
+import { toRupiah, wish, capitalize, getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
   let bot = global.db.data.bots
@@ -51,7 +51,8 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m)
+    const contextInfo = await getAdReply(conn, "Crypto Chart", global.config.watermark, "./media/chart.jpg", null, null)
+    return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m, { ...contextInfo })
   }
 
   // Orderbook without coin name — show coin selection list
@@ -61,7 +62,8 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    return conn.textList(m.chat, `*Crypto Order Book*\n\nSilakan pilih koin:`, false, list, m)
+    const contextInfo = await getAdReply(conn, "Crypto Order Book", global.config.watermark, "./media/chart.jpg", null, null)
+    return conn.textList(m.chat, `*Crypto Order Book*\n\nSilakan pilih koin:`, false, list, m, { ...contextInfo })
   }
 
   // History without coin name — show coin selection list
@@ -71,7 +73,8 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    return conn.textList(m.chat, `*Crypto Price History*\n\nSilakan pilih koin:`, false, list, m)
+    const contextInfo = await getAdReply(conn, "Crypto Price History", global.config.watermark, "./media/chart.jpg", null, null)
+    return conn.textList(m.chat, `*Crypto Price History*\n\nSilakan pilih koin:`, false, list, m, { ...contextInfo })
   }
 
   if (!coinName || !commands) {
@@ -81,7 +84,8 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
       [`${usedPrefix}crypto-orderbook`, "2", "Lihat Order Book\nMengecek daftar antrian orang yang sedang beli dan jual crypto"],
       [`${usedPrefix}crypto-history`, "3", "Lihat Riwayat Harga\nMengecek riwayat naik-turunnya harga crypto"],
     ]
-    return conn.textList(m.chat, cap, fs.readFileSync("./media/chart.jpg"), list, m)
+    const contextInfo = await getAdReply(conn, `Market Bot ${conn.user.name}`, global.config.watermark, "./media/chart.jpg", null, null)
+    return conn.textList(m.chat, cap, false, list, m, { ...contextInfo })
   }
 
   let coinEntry = Object.entries(bot.invest.item).find(([key, val]) => (val.name.toLowerCase() === coinName || key === coinName) && !val.suspend)
@@ -242,7 +246,8 @@ ${offerBar}
           (i + 1).toString(),
           `${capitalize(v)}`,
         ])
-        return conn.textList(m.chat, `*${coinData.symbol} ${coinData.name}*\n\nSilakan pilih rentang waktu untuk grafik:`, false, list, m)
+        const contextInfo = await getAdReply(conn, `${coinData.symbol} ${coinData.name}`, global.config.watermark, "./media/chart.jpg", null, null)
+        return conn.textList(m.chat, `*${coinData.symbol} ${coinData.name}*\n\nSilakan pilih rentang waktu untuk grafik:`, false, list, m, { ...contextInfo })
       }
 
       const range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
