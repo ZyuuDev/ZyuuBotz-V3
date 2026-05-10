@@ -37,7 +37,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         let list = downloads.map((v, i) => {
           let resMatch = v.url.match(/(mkv\d{3,4}p|\d{3,4}p)/i)
           if (resMatch) currentRes = resMatch[1].toLowerCase()
-          return [v.url, (i + 1).toString(), `${v.title} (${currentRes})`]
+          return [`${usedPrefix}wganime-getlink ${v.url}`, (i + 1).toString(), `${v.title} (${currentRes})`]
         })
         
         await conn.textList(m.chat, `*${title}*\n\nSilahkan pilih link video yang ingin kamu akses!`, false, list, m)
@@ -46,6 +46,10 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         return m.reply("Terjadi kesalahan saat mengambil link download.")
       }
       break
+    }
+    case "wganime-getlink": {
+      if (!text) return m.reply("Link tidak ditemukan!")
+      return m.reply(text)
     }
     default: {
       if (!text) return m.reply(`Masukan nama Anime! \n\nContoh : \n${usedPrefix + command} naruto`)
@@ -73,6 +77,6 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
 handler.help = ["wganime"]
 handler.tags = ["anime"]
-handler.command = /^(wganime(-detail|-download)?)$/i
+handler.command = /^(wganime(-detail|-download|-getlink)?)$/i
 
 export default handler
