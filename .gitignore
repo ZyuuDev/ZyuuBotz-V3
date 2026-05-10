@@ -14,3 +14,4 @@ store/video/*
 !store/video/.gitkeep
 .agents
 STRUCTURE.md
+AGENTS.md

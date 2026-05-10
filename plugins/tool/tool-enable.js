@@ -252,6 +252,14 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
       }
       bot.adReply = isEnable
       break
+    case "adreply2":
+      isAll = true
+      if (!isOwner) {
+        global.dfail("owner", m, conn)
+        return
+      }
+      bot.adreply2 = isEnable
+      break
     case "loading":
       isAll = true
       if (!isOwner) {
@@ -462,6 +470,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
             ["composing", bot.composing, "Composing\nTampilkan sedang mengetik"],
             ["anticall", bot.anticall, "Anti Call\nTolak panggilan otomatis"],
             ["adreply", bot.adReply, "Ad Reply\nBalasan dengan iklan"],
+            ["adreply2", bot.adreply2, "Ad Reply 2\nBalasan tanpa external adReply (sendFile)"],
             ["noerror", bot.noerror, "No Error\nSembunyikan error"],
             ["allrpg", bot.rpg, "All RPG\nAktifkan RPG global"],
             ["allnsfw", bot.nsfw, "All NSFW\nAktifkan NSFW global"],
