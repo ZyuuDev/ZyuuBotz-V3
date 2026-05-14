@@ -58,7 +58,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 ❃ _Unlimited Limit_
 ❃ _Nsfw_
 ❃ _Bebas Pakai Bot Di Pc_
-❃ _No Limit Command_
+❃ _Tidak ada Batasan Command_
 ❃ _Dan Lain Lain_
 
 Minat? Silahkan Chat Nomor Owner Dibawah 

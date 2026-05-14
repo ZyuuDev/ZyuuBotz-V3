@@ -8,7 +8,8 @@
 
 Sebelum membuat fungsi baru, cek terlebih dahulu:
 
-- `lib/func.js` — utility umum (`toRupiah`, `timeAgo`, `msToTime`, `delay`, `capitalize`, `isNumber`, `groups`, dll)
+- `lib/func.js` — utility umum (`toRupiah`, `timeAgo`, `msToTime`, `delay`, `capitalize`, `isNumber`, `groups`, `ensureDefaults`, dll)
+- `lib/schema.js` — default values untuk semua entitas DB (users, chats, member, settings, bots)
 - `lib/converter.js` — konversi media (audio, video, buffer)
 - `lib/scrape.js` — semua fungsi scraping eksternal
 - `lib/transaksi.js` — logika transaksi (QRIS, deposit, pembayaran)
@@ -110,7 +111,9 @@ Contoh: `topup-deposit.js`, `mods-backupsc.js`, `info-toperror.js`
   - `global.db.data.bots` — setting global bot (satu objek)
   - `global.db.data.settings[jid]` — setting per sesi bot
   - `global.db.data.stats` — statistik penggunaan plugin
-- Default nilai baru harus ditambahkan di `handler.js` pada blok inisialisasi yang sesuai
+- Default nilai baru harus ditambahkan di `lib/schema.js` pada objek default yang sesuai
+- Inisialisasi menggunakan `ensureDefaults(target, defaults)` dari `lib/func.js`
+- Field dinamis seperti `name` dan `created` di-override di `handler.js` saat init
 
 ### 8. Error Handling
 
@@ -142,7 +145,8 @@ elaina/
 │
 ├── lib/                        # Library & utilitas inti
 │   ├── simple.js               # Ekstensi conn: reply, sendFile, textList, textOptions, textInput, dll
-│   ├── func.js                 # Utility umum: toRupiah, timeAgo, msToTime, delay, capitalize, groups, isNumber
+│   ├── func.js                 # Utility umum: toRupiah, timeAgo, msToTime, delay, capitalize, groups, isNumber, ensureDefaults
+│   ├── schema.js               # Default values DB: USER_DEFAULTS, CHAT_DEFAULTS, MEMBER_DEFAULTS, SETTINGS_DEFAULTS, BOT_DEFAULTS
 │   ├── autoScedule.js          # Semua cron function: backup SC/DB, sholat, gempa, saham, crypto, sewa, premium
 │   ├── scrape.js               # Semua fungsi scraping: downloader, AI, search, info, dll
 │   ├── transaksi.js            # Logika transaksi: QRIS, deposit, panel, digital, premium
@@ -245,6 +249,23 @@ elaina/
 | `isNumber(n)` | Cek apakah string adalah angka |
 | `groups(conn)` | Ambil semua JID grup dari koneksi |
 | `toSHA256(str)` | Hash SHA256 |
+| `ensureDefaults(target, defaults)` | Assign default values ke objek target jika belum ada |
+
+### `lib/schema.js`
+| Export | Kegunaan |
+|---|---|
+| `USER_DEFAULTS` | Default values untuk user baru |
+| `NEW_USER_OVERRIDES` | Override untuk user pertama kali (potion, apel) |
+| `CHAT_DEFAULTS` | Default values untuk chat/grup baru |
+| `NEW_CHAT_OVERRIDES` | Override untuk chat pertama kali (teks) |
+| `MEMBER_DEFAULTS` | Default values untuk member grup |
+| `SETTINGS_DEFAULTS` | Default values untuk settings bot |
+| `BOT_DEFAULTS` | Default values untuk bots global |
+| `NEW_BOT_DEFAULTS` | BOT_DEFAULTS + cached JSON (crypto, stock, saham, rumah) |
+| `cachedSahamJson` | Cached `json/saham.json` |
+| `cachedCryptoJson` | Cached `json/crypto.json` |
+| `cachedStockJson` | Cached `json/stock.json` |
+| `cachedRumahJson` | Cached `json/rumah.json` |
 
 ### `lib/autoScedule.js`
 | Fungsi | Kegunaan |
@@ -261,6 +282,12 @@ elaina/
 | `checkGempa(conn)` | Cek gempa terbaru dari BMKG |
 | `checkSholat(conn)` | Kirim notif waktu sholat |
 | `checkPembayaran(conn)` | Cek status pembayaran QRIS pending |
+| `cekExpiredPanel()` | Cek & hapus panel server yang expired |
+| `checkPengingat(conn)` | Kirim reminder terjadwal ke user |
+| `updateSaham()` | Update harga saham (market simulation) |
+| `updateCrypto()` | Update harga crypto (market simulation) |
+| `cekSaldoDG()` | Cek saldo Digiflazz & notif jika rendah |
+| `openAndCloseGC(conn)` | Buka/tutup grup otomatis sesuai jadwal |
 
 ### `lib/simple.js` (metode `conn`)
 | Metode | Kegunaan |
