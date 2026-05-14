@@ -8,24 +8,18 @@ import fs from "fs"
 import Helper from "./lib/helper.js"
 import canvafy from "canvafy"
 import { plugins } from "./lib/plugins.js"
-import { getAdReply, findAsync } from "./lib/func.js"
+import { getAdReply, findAsync, ensureDefaults, isNumber, delay } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
 import uploadFile from "./lib/uploadFile.js"
+import { USER_DEFAULTS, NEW_USER_OVERRIDES, CHAT_DEFAULTS, NEW_CHAT_OVERRIDES, MEMBER_DEFAULTS, SETTINGS_DEFAULTS, BOT_DEFAULTS, NEW_BOT_DEFAULTS, cachedSahamJson, cachedCryptoJson, cachedStockJson, cachedRumahJson } from "./lib/schema.js"
 
 const printMessage = (await import("./lib/print.js")).default
 
 if (!global.conns) global.conns = []
 if (!global.jadibotMap) global.jadibotMap = new Map()
 
-const isNumber = (x) => typeof x === "number" && !isNaN(x)
-const delay = (ms) =>
-  isNumber(ms) &&
-  new Promise((resolve) =>
-    setTimeout(function () {
-      clearTimeout(this)
-      resolve()
-    }, ms),
-  )
+const DENIED_IMG = fs.readFileSync("./media/denied.jpg")
+const THUMBNAIL_IMG = fs.readFileSync("./media/thumbnail.jpg")
 
 export async function handler(chatUpdate) {
   this.msgqueque = this.msgqueque || []
@@ -52,606 +46,46 @@ export async function handler(chatUpdate) {
       if (senderKey.endsWith("@s.whatsapp.net") || senderKey.endsWith("@lid")) {
         if (typeof user !== "object") global.db.data.users[senderKey] = {}
         if (user) {
-          if (!isNumber(user.money)) user.money = 0
-          if (!isNumber(user.exp)) user.exp = 0
-          if (!isNumber(user.chat)) user.chat = 0
-          if (!isNumber(user.limitjb)) user.limitjb = 1
-          if (!isNumber(user.chatTotal)) user.chatTotal = 0
-          if (!isNumber(user.limit)) user.limit = 50
-          if (!isNumber(user.donasi)) user.donasi = 0
-          if (!isNumber(user.deposit)) user.deposit = 0
-          if (!isNumber(user.lastclaim)) user.lastclaim = 0
-          if (!isNumber(user.skata)) user.skata = 0
-          if (!isNumber(user.pc)) user.pc = 0
-          if (!isNumber(user.lastseen)) user.lastseen = 0
-          if (!isNumber(user.pacaranTime)) user.pacaranTime = 0
-          if (!("registered" in user)) user.registered = false
-          if (!("pacar" in user)) user.pacar = ""
-          if (!("tembak" in user)) user.tembak = ""
-          if (!("ditembak" in user)) user.ditembak = false
-          if (!user.registered) {
-            if (!("name" in user)) user.name = m.name
-            if (!isNumber(user.age)) user.age = -1
-            if (!isNumber(user.regTime)) user.regTime = -1
-          }
-          if (!isNumber(user.afk)) user.afk = -1
-          if (!isNumber(user.unbanwa)) user.unbanwa = 0
-          if (!("unreg" in user)) user.unreg = false
-          if (!("afkReason" in user)) user.afkReason = ""
-          if (!("banned" in user)) user.banned = false
-          if (!isNumber(user.bannedTime)) user.bannedTime = 0
-          if ((!"WarnReason") in user) user.WarnReason = ""
-          if (!isNumber(user.warning)) user.warning = 0
-          if (!isNumber(user.level)) user.level = 0
-          if (!("role" in user)) user.role = "Beginner"
-          if (!("skill" in user)) user.skill = ""
-          if (!("rank" in user)) user.rank = "Bronze"
-          if (!isNumber(user.created)) user.created = Date.now()
-
-          if ((!"email") in user) user.email = ""
-          if ((!"verif") in user) user.verif = false
-          if (!isNumber(user.command)) user.command = 0
-          if (!isNumber(user.commandTotal)) user.commandTotal = 0
-          if (!isNumber(user.commandLimit)) user.commandLimit = 50
-          if (!isNumber(user.cmdLimitMsg)) user.cmdLimitMsg = 0
-
-          if (!isNumber(user.chip)) user.chip = 0
-          if (!isNumber(user.atm)) user.atm = 0
-          if (!isNumber(user.fullatm)) user.fullatm = 0
-          if (!isNumber(user.bank)) user.bank = 0
-          if (!isNumber(user.health)) user.health = 100
-          if (!isNumber(user.energy)) user.energy = 100
-          if (!isNumber(user.sleep)) user.sleep = 100
-          if (!isNumber(user.potion)) user.potion = 0
-          if (!isNumber(user.trash)) user.trash = 0
-          if (!isNumber(user.wood)) user.wood = 0
-          if (!isNumber(user.rock)) user.rock = 0
-          if (!isNumber(user.string)) user.string = 0
-          if (!isNumber(user.petfood)) user.petfood = 0
-
-          if (!isNumber(user.emerald)) user.emerald = 0
-          if (!isNumber(user.diamond)) user.diamond = 0
-          if (!isNumber(user.gold)) user.gold = 0
-          if (!isNumber(user.botol)) user.botol = 0
-          if (!isNumber(user.kardus)) user.kardus = 0
-          if (!isNumber(user.kaleng)) user.kaleng = 0
-          if (!isNumber(user.gelas)) user.gelas = 0
-          if (!isNumber(user.plastik)) user.plastik = 0
-          if (!isNumber(user.iron)) user.iron = 0
-
-          if (!isNumber(user.common)) user.common = 0
-          if (!isNumber(user.uncommon)) user.uncommon = 0
-          if (!isNumber(user.mythic)) user.mythic = 0
-          if (!isNumber(user.legendary)) user.legendary = 0
-          if (!isNumber(user.umpan)) user.umpan = 0
-          if (!isNumber(user.pet)) user.pet = 0
-
-          if (!isNumber(user.paus)) user.paus = 0
-          if (!isNumber(user.kepiting)) user.kepiting = 0
-          if (!isNumber(user.gurita)) user.gurita = 0
-          if (!isNumber(user.cumi)) user.cumi = 0
-          if (!isNumber(user.buntal)) user.buntal = 0
-          if (!isNumber(user.dory)) user.dory = 0
-          if (!isNumber(user.lumba)) user.lumba = 0
-          if (!isNumber(user.lobster)) user.lobster = 0
-          if (!isNumber(user.hiu)) user.hiu = 0
-          if (!isNumber(user.udang)) user.udang = 0
-          if (!isNumber(user.orca)) user.orca = 0
-
-          if (!isNumber(user.banteng)) user.banteng = 0
-          if (!isNumber(user.gajah)) user.gajah = 0
-          if (!isNumber(user.harimau)) user.harimau = 0
-          if (!isNumber(user.kambing)) user.kambing = 0
-          if (!isNumber(user.panda)) user.panda = 0
-          if (!isNumber(user.buaya)) user.buaya = 0
-          if (!isNumber(user.kerbau)) user.kerbau = 0
-          if (!isNumber(user.sapi)) user.sapi = 0
-          if (!isNumber(user.monyet)) user.monyet = 0
-          if (!isNumber(user.babihutan)) user.babihutan = 0
-          if (!isNumber(user.babi)) user.babi = 0
-          if (!isNumber(user.ayam)) user.ayam = 0
-
-          if (!isNumber(user.steak)) user.steak = 0
-          if (!isNumber(user.ayam_goreng)) user.ayam_goreng = 0
-          if (!isNumber(user.ribs)) user.ribs = 0
-          if (!isNumber(user.roti)) user.roti = 0
-          if (!isNumber(user.udang_goreng)) user.udang_goreng = 0
-          if (!isNumber(user.bacon)) user.bacon = 0
-          if (!isNumber(user.gandum)) user.gandum = 0
-          if (!isNumber(user.minyak)) user.minyak = 0
-          if (!isNumber(user.garam)) user.garam = 0
-
-          if (!isNumber(user.ojek)) user.ojek = 0
-          if (!isNumber(user.polisi)) user.polisi = 0
-          if (!isNumber(user.roket)) user.roket = 0
-          if (!isNumber(user.taxy)) user.taxy = 0
-
-          if (!isNumber(user.lockBankCD)) user.lockBankCD = 0
-          if (!isNumber(user.lasthackbank)) user.lasthackbank = 0
-          if (!isNumber(user.lastadventure)) user.lastadventure = 0
-          if (!isNumber(user.lastkill)) user.lastkill = 0
-          if (!isNumber(user.lastmisi)) user.lastmisi = 0
-          if (!isNumber(user.lastdungeon)) user.lastdungeon = 0
-          if (!isNumber(user.lastwar)) user.lastwar = 0
-          if (!isNumber(user.lastsda)) user.lastsda = 0
-          if (!isNumber(user.lastduel)) user.lastduel = 0
-          if (!isNumber(user.lastmining)) user.lastmining = 0
-          if (!isNumber(user.lasthunt)) user.lasthunt = 0
-          if (!isNumber(user.lastgift)) user.lastgift = 0
-          if (!isNumber(user.lastberkebon)) user.lastberkebon = 0
-          if (!isNumber(user.lastdagang)) user.lastdagang = 0
-          if (!isNumber(user.lasthourly)) user.lasthourly = 0
-          if (!isNumber(user.lastbansos)) user.lastbansos = 0
-          if (!isNumber(user.lastrampok)) user.lastrampok = 0
-          if (!isNumber(user.lastclaim)) user.lastclaim = 0
-          if (!isNumber(user.lastnebang)) user.lastnebang = 0
-          if (!isNumber(user.lastweekly)) user.lastweekly = 0
-          if (!isNumber(user.lastmonthly)) user.lastmonthly = 0
-
-          if (!isNumber(user.apel)) user.apel = 0
-          if (!isNumber(user.anggur)) user.anggur = 0
-          if (!isNumber(user.jeruk)) user.jeruk = 0
-          if (!isNumber(user.mangga)) user.mangga = 0
-          if (!isNumber(user.pisang)) user.pisang = 0
-          if (!isNumber(user.makanan)) user.makanan = 0
-          if (!isNumber(user.bibitanggur)) user.bibitanggur = 0
-          if (!isNumber(user.bibitpisang)) user.bibitpisang = 0
-          if (!isNumber(user.bibitapel)) user.bibitapel = 0
-          if (!isNumber(user.bibitmangga)) user.bibitmangga = 0
-          if (!isNumber(user.bibitjeruk)) user.bibitjeruk = 0
-
-          if (!isNumber(user.horse)) user.horse = 0
-          if (!isNumber(user.horseexp)) user.horseexp = 0
-          if (!isNumber(user.cat)) user.cat = 0
-          if (!isNumber(user.catexp)) user.catexp = 0
-          if (!isNumber(user.fox)) user.fox = 0
-          if (!isNumber(user.foxhexp)) user.foxexp = 0
-          if (!isNumber(user.dogexp)) user.dogexp = 0
-          if (!isNumber(user.robo)) user.robo = 0
-          if (!isNumber(user.roboexp)) user.roboexp = 0
-
-          if (!isNumber(user.horselastfeed)) user.horselastfeed = 0
-          if (!isNumber(user.catlastfeed)) user.catlastfeed = 0
-          if (!isNumber(user.robolastfeed)) user.robolastfeed = 0
-          if (!isNumber(user.foxlastfeed)) user.foxlastfeed = 0
-          if (!isNumber(user.doglastfeed)) user.doglastfeed = 0
-
-          if (!isNumber(user.robo)) user.robo = 0
-          if (!isNumber(user.robodurability)) user.robodurability = 0
-          if (!isNumber(user.armor)) user.armor = 0
-          if (!isNumber(user.armordurability)) user.armordurability = 0
-          if (!isNumber(user.sword)) user.sword = 0
-          if (!isNumber(user.sworddurability)) user.sworddurability = 0
-          if (!isNumber(user.pickaxe)) user.pickaxe = 0
-          if (!isNumber(user.pickaxedurability)) user.pickaxedurability = 0
-          if (!isNumber(user.fishingrod)) user.fishingrod = 0
-          if (!isNumber(user.fishingroddurability)) user.fishingroddurability = 0
-
-          if (!("premium" in user)) user.premium = false
-          if (!("notifExpired" in user)) user.notifExpired = false
-          if (!("autolevelup" in user)) user.autolevelup = false
-          if (!("autodownload" in user)) user.autodownload = false
-          if (!("sticker" in user)) user.sticker = {}
-          if (!("invest" in user)) user.invest = {}
-          if (!("saham" in user)) user.saham = {}
-          if (!("task" in user)) user.task = {}
-          if (!("historyTrx" in user)) user.historyTrx = []
-
-          if (!("rumah" in user)) user.rumah = {}
-          if (!isNumber(user.premiumTime)) user.premiumTime = 0
-        } else
-          global.db.data.users[senderKey] = {
-            money: 0,
-            exp: 0,
-            limit: 50,
-            chat: 0,
-            limitjb: 1,
-            chatTotal: 0,
-            lastclaim: 0,
-            skata: 0,
-            donasi: 0,
-            deposit: 0,
-            registered: false,
-            pacar: "",
-            tembak: "",
-            ditembak: false,
-            pacaranTime: 0,
-            name: m.name,
-            pc: 0,
-            lastseen: 0,
-            age: -1,
-            regTime: -1,
-            unreg: false,
-            afk: -1,
-            unbanwa: 0,
-            afkReason: "",
-            banned: false,
-            bannedTime: 0,
-            warning: 0,
-            level: 0,
-            role: "Beginner",
-            skill: "",
-            WarnReason: "",
-            rank: "Bronze",
-            created: Date.now(),
-
-            chip: 0,
-            bank: 0,
-            atm: 0,
-            fullatm: 0,
-            health: 100,
-            energy: 100,
-            sleep: 100,
-            potion: 10,
-            trash: 0,
-            wood: 0,
-            rock: 0,
-            string: 0,
-            emerald: 0,
-            diamond: 0,
-            gold: 0,
-            iron: 0,
-            common: 0,
-            uncommon: 0,
-            mythic: 0,
-            legendary: 0,
-            umpan: 0,
-            pet: 0,
-            horse: 0,
-            horseexp: 0,
-            horselastfeed: 0,
-            cat: 0,
-            catexp: 0,
-            catlastfeed: 0,
-            fox: 0,
-            foxexp: 0,
-            foxlastfeed: 0,
-            robo: 0,
-            roboexp: 0,
-            robolastfeed: 0,
-            dog: 0,
-            dogexp: 0,
-            doglastfeed: 0,
-
-            email: "",
-            verif: false,
-            command: 0,
-            commandTotal: 0,
-            commandLimit: 50,
-            cmdLimitMsg: 0,
-
-            paus: 0,
-            kepiting: 0,
-            gurita: 0,
-            cumi: 0,
-            buntal: 0,
-            dory: 0,
-            lumba: 0,
-            lobster: 0,
-            hiu: 0,
-            udang: 0,
-            ikan: 0,
-            orca: 0,
-            banteng: 0,
-            harimau: 0,
-            gajah: 0,
-            kambing: 0,
-            buaya: 0,
-            kerbau: 0,
-            sapi: 0,
-            monyet: 0,
-            babi: 0,
-            ayam: 0,
-
-            ojek: 0,
-            polisi: 0,
-            roket: 0,
-            taxy: 0,
-
-            armor: 0,
-            armordurability: 0,
-            sword: 0,
-            sworddurability: 0,
-            pickaxe: 0,
-            pickaxedurability: 0,
-            fishingrod: 0,
-            fishingroddurability: 0,
-            robo: 0,
-            robodurability: 0,
-            apel: 20,
-            pisang: 0,
-            anggur: 0,
-            mangga: 0,
-            jeruk: 0,
-
-            steak: 0,
-            ayam_goreng: 0,
-            ribs: 0,
-            roti: 0,
-            udang_goreng: 0,
-            bacon: 0,
-            gandum: 0,
-            minyak: 0,
-            garam: 0,
-
-            lastadventure: 0,
-            lockBankCD: 0,
-            lasthackbank: 0,
-            lastkill: 0,
-            lastmisi: 0,
-            lastdungeon: 0,
-            lastwar: 0,
-            lastsda: 0,
-            lastduel: 0,
-            lastmining: 0,
-            lasthunt: 0,
-            lastgift: 0,
-            lastberkebon: 0,
-            lastdagang: 0,
-            lasthourly: 0,
-            lastbansos: 0,
-            lastrampok: 0,
-            lastclaim: 0,
-            lastnebang: 0,
-            lastweekly: 0,
-            lastmonthly: 0,
-
-            premium: false,
-            notifExpired: false,
-            autolevelup: false,
-            autodownload: false,
-            sticker: {},
-            invest: {},
-            saham: {},
-            task: {},
-            historyTrx: [],
-
-            rumah: {},
-            premiumTime: 0,
-          }
+          ensureDefaults(user, { ...USER_DEFAULTS, name: m.name, created: Date.now() })
+        } else {
+          global.db.data.users[senderKey] = { ...USER_DEFAULTS, ...NEW_USER_OVERRIDES, name: m.name, created: Date.now() }
+        }
       }
 
       let chat = global.db.data.chats[m.chat]
       if (m.chat.endsWith("@g.us")) {
         if (typeof chat !== "object") global.db.data.chats[m.chat] = {}
         if (chat) {
-          if (!("isBanned" in chat)) chat.isBanned = false
-          if (!("isBannedTime" in chat)) chat.isBannedTime = false
-          if (!("mute" in chat)) chat.mute = false
-          if (!("adminOnly" in chat)) chat.adminOnly = false
-          if (!("antiBot" in chat)) chat.antiBot = false
-
-          if (!("welcome" in chat)) chat.welcome = false
-          if (!("detect" in chat)) chat.detect = false
-          if (!("sWelcome" in chat)) chat.sWelcome = ""
-          if (!("sBye" in chat)) chat.sBye = ""
-          if (!("sPromote" in chat)) chat.sPromote = ""
-          if (!("sDemote" in chat)) chat.sDemote = ""
-
-          if (!("otakuNews" in chat)) chat.otakuNews = false
-          if (!("otakuNow" in chat)) chat.otakuNow = ""
-          if (!("komikuNews" in chat)) chat.komikuNews = false
-          if (!("komikuNow" in chat)) chat.komikuNow = ""
-          if (!("antidelete" in chat)) chat.antidelete = false
-          if (!("antiLinks" in chat)) chat.antiLinks = false
-          if (!("antiTagSW" in chat)) chat.antiTagSW = false
-          if (!("antiLinkGc" in chat)) chat.antiLinkGc = false
-          if (!("antiVn" in chat)) chat.antiVn = false
-          if (!("antiSticker" in chat)) chat.antiSticker = false
-          if (!("antiLinkWa" in chat)) chat.antiLinkWa = false
-          if (!("antiVirtex" in chat)) chat.antiVirtex = false
-          if (!("antiToxic" in chat)) chat.antiToxic = false
-          if (!("antiBadword" in chat)) chat.antiBadword = false
-          if (!("pembatasan" in chat)) chat.pembatasan = false
-          if (!("viewonce" in chat)) chat.viewonce = false
-          if (!("simi" in chat)) chat.simi = false
-          if (!("nsfw" in chat)) chat.nsfw = false
-          if (!("rpg" in chat)) chat.rpg = true
-          if (!("game" in chat)) chat.game = true
-          if (!("teks" in chat)) chat.teks = false
-          if (!("notifgempa" in chat)) chat.notifgempa = false
-          if (!("notifAdzan" in chat)) chat.notifAdzan = false
-          if (!("notifSholat" in chat)) chat.notifSholat = {}
-          if (!("gempaDateTime" in chat)) chat.gempaDateTime = ""
-
-          if (!("autolevelup" in chat)) chat.autolevelup = false
-          if (!("autodownload" in chat)) chat.autodownload = false
-          if (!isNumber(chat.expired)) chat.expired = 0
-          if (!("notifExpired" in chat)) chat.notifExpired = false
-          if (!("antiCustomText" in chat)) chat.antiCustomText = false
-          if (!("customText" in chat)) chat.customText = []
-
-          if (!("opentime" in chat)) chat.opentime = ""
-          if (!("closetime" in chat)) chat.closetime = ""
-          if (!("antiImage" in chat)) chat.antiImage = false
-          if (!("prosesTransaksi" in chat)) chat.prosesTransaksi = {}
-
-          if (!("store" in chat)) chat.store = {}
-          if (!("member" in chat)) chat.member = {}
-          if (!("blacklist" in chat)) chat.blacklist = []
-        } else
-          global.db.data.chats[m.chat] = {
-            isBanned: false,
-            isBannedTime: false,
-            mute: false,
-            adminOnly: false,
-            antiBot: false,
-
-            welcome: false,
-            detect: false,
-            sWelcome: "",
-            sBye: "",
-            sPromote: "",
-            sDemote: "",
-
-            otakuNews: false,
-            otakuNow: "",
-            komikuNews: false,
-            komikuNow: "",
-            antidelete: false,
-            antiLinks: false,
-            antiTagSW: false,
-            antiLinkGc: false,
-            antiVn: false,
-            antiLinkWa: false,
-            antiSticker: false,
-            antiToxic: false,
-            antiVirtex: false,
-            antiBadword: false,
-            pembatasan: false,
-            viewonce: false,
-            simi: false,
-            nsfw: false,
-            rpg: true,
-            game: true,
-            teks: true,
-            notifgempa: false,
-            gempaDateTime: "",
-            notifAdzan: false,
-            notifSholat: {},
-
-            autolevelup: false,
-            autodownload: false,
-            expired: 0,
-            notifExpired: false,
-            antiCustomText: false,
-            customText: [],
-            prosesTransaksi: {},
-
-            opentime: "",
-            closetime: "",
-            antiImage: false,
-
-            store: {},
-            member: {},
-            blacklist: [],
-          }
+          ensureDefaults(chat, CHAT_DEFAULTS)
+        } else {
+          global.db.data.chats[m.chat] = { ...CHAT_DEFAULTS, ...NEW_CHAT_OVERRIDES }
+        }
 
         let member = global.db.data.chats[m.chat].member[senderKey]
         if (typeof member !== "object") global.db.data.chats[m.chat].member[senderKey] = {}
         if (member) {
-          if (!isNumber(member.warn)) member.warn = 0
-          if (!("banned" in member)) member.banned = false
-          if (!isNumber(member.bannedTime)) member.bannedTime = 0
-          if (!isNumber(member.chat)) member.chat = 0
-          if (!isNumber(member.chatTotal)) member.chatTotal = 0
-          if (!isNumber(member.command)) member.command = 0
-          if (!isNumber(member.commandTotal)) member.commandTotal = 0
-          if (!isNumber(member.lastseen)) member.lastseen = 0
-        } else
-          global.db.data.chats[m.chat].member[senderKey] = {
-            warn: 0,
-            banned: false,
-            bannedTime: 0,
-            chat: 0,
-            chatTotal: 0,
-            command: 0,
-            commandTotal: 0,
-            lastseen: 0,
-          }
+          ensureDefaults(member, MEMBER_DEFAULTS)
+        } else {
+          global.db.data.chats[m.chat].member[senderKey] = { ...MEMBER_DEFAULTS }
+        }
       }
 
       let settings = global.db.data.settings[this.user.jid]
       if (typeof settings !== "object") global.db.data.settings[this.user.jid] = {}
       if (settings) {
-        if (!("self" in settings)) settings.self = false
-        if (!("autoread" in settings)) settings.autoread = true
-        if (!("composing" in settings)) settings.composing = false
-        if (!("restrict" in settings)) settings.restrict = true
-        if (!("autorestart" in settings)) settings.autorestart = true
-        if (!("backup" in settings)) settings.backup = false
-        if (!("cleartmp" in settings)) settings.cleartmp = false
-        if (!("anticall" in settings)) settings.anticall = true
-        if (!("adReply" in settings)) settings.adReply = false
-        if (!("smlcap" in settings)) settings.smlcap = false
-        if (!("noerror" in settings)) settings.noerror = false
-        if (!("nsfw" in settings)) settings.nsfw = true
-        if (!("rpg" in settings)) settings.rpg = true
-        if (!("game" in settings)) settings.game = true
-        if (!("loading" in settings)) settings.loading = false
-        if (!("loadingText" in settings)) settings.loadingText = false
-        if (!isNumber(settings.delay)) settings.delay = 0
-        if (!("reminder" in settings)) settings.reminder = {}
-        if (!("button" in settings)) settings.button = false
-      } else
-        global.db.data.settings[this.user.jid] = {
-          self: false,
-          autoread: true,
-          composing: false,
-          restrict: true,
-          autorestart: true,
-          backup: false,
-          cleartmp: false,
-          anticall: true,
-          adReply: false,
-          smlcap: false,
-          noerror: false,
-          nsfw: true,
-          rpg: true,
-          game: true,
-          loading: false,
-          loadingText: false,
-          delay: 0,
-          reminder: {},
-          button: false,
-        }
+        ensureDefaults(settings, SETTINGS_DEFAULTS)
+      } else {
+        global.db.data.settings[this.user.jid] = { ...SETTINGS_DEFAULTS }
+      }
 
       let bot = global.db.data.bots
       if (typeof bot !== "object") global.db.data.bots = {}
       if (bot) {
-        if (!("cekSaldoDG" in bot)) bot.cekSaldoDG = false
-        if (!("refID" in bot)) bot.refID = {}
-        if (!("replyText" in bot)) bot.replyText = {}
-        if (!("rating" in bot)) bot.rating = {}
-        if (!("users" in bot)) bot.users = {}
-        if (!("menfess" in bot)) bot.menfess = {}
-        if (!("anonymous" in bot)) bot.anonymous = {}
-        if (!("absen" in bot)) bot.absen = {}
-        if (!("logs" in bot)) bot.logs = {}
-        if (!("ultah" in bot)) bot.ultah = {}
-        if (!("gempaDateTime" in bot)) bot.gempaDateTime = ""
-        if (!("otakuNow" in bot)) bot.otakuNow = ""
-        if (!("komikuNow" in bot)) bot.komikuNow = ""
-        if (!("sellRumah" in bot)) bot.sellRumah = {}
-        if (!("transaksi" in bot)) bot.transaksi = {}
-        if (!("jadibot" in bot)) bot.jadibot = {}
-        if (!("panel" in bot)) bot.panel = []
-        if (!("backupInterval" in bot)) bot.backupInterval = 0
-        if (!("backupDBInterval" in bot)) bot.backupDBInterval = 0
-        if (!("lastBackupSC" in bot)) bot.lastBackupSC = 0
-        if (!("lastBackupDB" in bot)) bot.lastBackupDB = 0
+        ensureDefaults(bot, BOT_DEFAULTS)
 
-        // Migrate old flat panel format to new account+servers structure
-        if (Array.isArray(bot.panel) && bot.panel.length > 0 && bot.panel.some((entry) => entry.serverId !== undefined)) {
-          const accountMap = new Map()
-          for (const entry of bot.panel) {
-            if (entry.serverId === undefined) continue
-            if (!accountMap.has(entry.id)) {
-              accountMap.set(entry.id, {
-                id: entry.id,
-                username: entry.username,
-                password: entry.password,
-                email: entry.email || entry.username.toLowerCase() + "@ryhar.my.id",
-                owner: entry.owner,
-                servers: [],
-              })
-            }
-            accountMap.get(entry.id).servers.push({
-              serverId: entry.serverId,
-              serverName: entry.serverName,
-              created: entry.created || Date.now(),
-              expired: entry.expired,
-              reminder: entry.reminder || false,
-            })
-          }
-          bot.panel = [...accountMap.values()]
-          console.log(`Migrated ${bot.panel.length} panel accounts to new format`)
-        }
-
-        const sahamJson = JSON.parse(fs.readFileSync("./json/saham.json", "utf-8"))
-        if (!("saham" in bot)) bot.saham = sahamJson
+        if (!("saham" in bot)) bot.saham = cachedSahamJson
         if ("saham" in bot) {
-          Object.entries(sahamJson.item).forEach(([key, value]) => {
+          Object.entries(cachedSahamJson.item).forEach(([key, value]) => {
             if (bot.saham.item[key] === undefined) bot.saham.item[key] = value
             Object.entries(value).forEach(([key2, value2]) => {
               if (bot.saham.item[key][key2] === undefined) bot.saham.item[key][key2] = value2
@@ -659,10 +93,9 @@ export async function handler(chatUpdate) {
           })
         }
 
-        const investJson = JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8"))
-        if (!("invest" in bot)) bot.invest = investJson
+        if (!("invest" in bot)) bot.invest = cachedCryptoJson
         if ("invest" in bot) {
-          Object.entries(investJson.item).forEach(([key, value]) => {
+          Object.entries(cachedCryptoJson.item).forEach(([key, value]) => {
             if (bot.invest.item[key] === undefined) bot.invest.item[key] = value
             Object.entries(value).forEach(([key2, value2]) => {
               if (bot.invest.item[key][key2] === undefined) bot.invest.item[key][key2] = value2
@@ -670,45 +103,22 @@ export async function handler(chatUpdate) {
           })
         }
 
-        const stockJson = JSON.parse(fs.readFileSync("./json/stock.json", "utf-8"))
-        if (!("stock" in bot)) bot.stock = stockJson
+        if (!("stock" in bot)) bot.stock = cachedStockJson
         if ("stock" in bot) {
-          Object.entries(stockJson).forEach(([key, value]) => {
+          Object.entries(cachedStockJson).forEach(([key, value]) => {
             if (bot.stock[key] === undefined) bot.stock[key] = value
           })
         }
 
-        const rumahJson = JSON.parse(fs.readFileSync("./json/rumah.json", "utf-8"))
-        if (!("rumah" in bot)) bot.rumah = rumahJson
+        if (!("rumah" in bot)) bot.rumah = cachedRumahJson
         if ("rumah" in bot) {
-          Object.entries(rumahJson).forEach(([key, value]) => {
+          Object.entries(cachedRumahJson).forEach(([key, value]) => {
             if (bot.rumah[key] === undefined) bot.rumah[key] = value
           })
         }
-      } else
-        global.db.data.bots = {
-          cekSaldoDG: false,
-          refID: {},
-          replyText: {},
-          rating: {},
-          users: {},
-          menfess: {},
-          anonymous: {},
-          absen: {},
-          logs: {},
-          ultah: {},
-          gempaDateTime: "",
-          otakuNow: "",
-          komikuNow: "",
-          sellRumah: {},
-          transaksi: {},
-          jadibot: {},
-          panel: [],
-          invest: JSON.parse(fs.readFileSync("./json/crypto.json", "utf-8")),
-          stock: JSON.parse(fs.readFileSync("./json/stock.json", "utf-8")),
-          saham: JSON.parse(fs.readFileSync("./json/saham.json", "utf-8")),
-          rumah: JSON.parse(fs.readFileSync("./json/rumah.json", "utf-8")),
-        }
+      } else {
+        global.db.data.bots = { ...NEW_BOT_DEFAULTS }
+      }
     } catch (e) {
       console.error(e)
     }
@@ -855,7 +265,7 @@ export async function handler(chatUpdate) {
         if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
         if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
           this.readAndComposing(m)
-          return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, fs.readFileSync("./media/thumbnail.jpg"), global.config.group, m).then(() => {
+          return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, THUMBNAIL_IMG, global.config.group, m).then(() => {
             user.pc = Date.now()
           })
         }
@@ -864,14 +274,6 @@ export async function handler(chatUpdate) {
           if (!/group-info/i.test(name) && !isAdmin && chat?.adminOnly) return
           if (!/group-modebot|owner-unbanchat|owner-exec|owner-exec2|tool-delete/i.test(name) && (chat?.isBanned || chat?.mute)) return
           if (!/group-unbanuser|info-cekbanned/i.test(name) && (user?.banned || userGroup?.banned)) return
-
-          // if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg < 600000) return
-          // if (!/jadibot|topup|exp-login|exp-logout|main-premium|main-sewa|info-owner|exp-daftar|exp-verif|info-limit/i.test(name) && user?.command >= user?.commandLimit && !isPrems && Date.now() - user?.cmdLimitMsg > 600000) {
-          //   this.readAndComposing(m)
-          //   return m.reply(`Limit command kamu sudah habis ${user.command} / ${user.commandLimit}, Silahkan tunggu limit reset pada jam 12 malam! \n\n${!user.verif ? "_Atau Verifikasi terlebih dahulu menggunakan command *#verif* untuk mendapatkan 1000 command limit_" : "_Atau ke Premium User untuk mendapatkan Unlimited Command Limit_"}`).then(() => {
-          //     user.cmdLimitMsg = Date.now()
-          //   })
-          // }
 
           if (m.isGroup) {
             chat.member[senderKey].command++
@@ -996,19 +398,19 @@ export async function handler(chatUpdate) {
           continue
         }
         if (plugin.level > _user.level) {
-          this.adReply(m.chat, `Untuk menggunakan fitur ini, kamu harus berada di level ${plugin.level}`, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+          this.adReply(m.chat, `Untuk menggunakan fitur ini, kamu harus berada di level ${plugin.level}`, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, global.config.website, m, false)
           continue
         }
         if (plugin.age > _user.age) {
-          this.adReply(m.chat, `Untuk menggunakan fitur ini, kamu harus berumur ${plugin.age} Tahun`, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+          this.adReply(m.chat, `Untuk menggunakan fitur ini, kamu harus berumur ${plugin.age} Tahun`, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, global.config.website, m, false)
           continue
         }
         if ((plugin.nsfw && !setting.nsfw) || (plugin.rpg && !setting.rpg) || (plugin.game && !setting.game)) {
-          this.adReply(m.chat, "Fitur ini sedang DI-Nonaktifkan oleh Owner!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+          this.adReply(m.chat, "Fitur ini sedang DI-Nonaktifkan oleh Owner!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, global.config.website, m, false)
           continue
         }
         if (plugin.botUtama && global.conn.user.jid != this.user.jid) {
-          this.adReply(m.chat, "Fitur ini hanya dapat digunakan oleh Bot Utama!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+          this.adReply(m.chat, "Fitur ini hanya dapat digunakan oleh Bot Utama!", "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, global.config.website, m, false)
           continue
         }
         let extra = {
@@ -1194,7 +596,7 @@ export async function participantsUpdate({ id, participants, action }) {
         let name = await this.getName(senderKey)
         let pp = await this.getProfileImage(senderKey)
         let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
-        text = chat.sBye || this.bye || this.bye || "Bye @user"
+        text = chat.sBye || this.bye || "Bye @user"
         text = text
           .replace("@subject", await this.getName(id))
           .replace("@desc", groupMetadata.desc?.toString() || "unknow")
@@ -1266,10 +668,10 @@ global.dfail = async (type, m, conn) => {
   }[type]
 
   if (msg && /unreg/i.test(type)) {
-    const contextInfo = await getAdReply(conn, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), null, null, true)
+    const contextInfo = await getAdReply(conn, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, null, null, true)
     await conn.textOptions(m.chat, msg, false, [[".daftar", "Daftar"]], m, { ...contextInfo })
   } else if (msg) {
-    await conn.adReply(m.chat, msg, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, fs.readFileSync("./media/denied.jpg"), global.config.website, m, false)
+    await conn.adReply(m.chat, msg, "ＡＫＳＥＳ ＤＩＴＯＬＡＫ", global.config.watermark, DENIED_IMG, global.config.website, m, false)
   }
 }
 

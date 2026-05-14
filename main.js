@@ -161,17 +161,17 @@ if (!opts["test"]) {
     if (global.db.data) await global.db.write().catch(console.error)
   }, 30 * 1000)
 
+  async function runForAllConns(fn) {
+    await fn(global.conn)
+    for (const c of global.conns) await fn(c)
+  }
+
   let checkBayar = false
   setInterval(async () => {
     if (checkBayar) return
     try {
       checkBayar = true
-      await checkPembayaran(global.conn)
-      if (global.conns.length > 0) {
-        for (let c of global.conns) {
-          await checkPembayaran(c)
-        }
-      }
+      await runForAllConns(checkPembayaran)
     } catch (e) {
       console.error(e)
     } finally {
@@ -210,8 +210,6 @@ if (!opts["test"]) {
     { scheduled: true, timezone: process.env.TIMEZONE },
   )
 
-
-
   cron.schedule(
     "0 * * * *",
     async () => {
@@ -236,13 +234,7 @@ if (!opts["test"]) {
           await updateSaham()
           await newChartCrypto()
           await newChartSaham()
-
-          await checkGempa(global.conn)
-          if (global.conns.length > 0) {
-            for (let c of global.conns) {
-              await checkGempa(c)
-            }
-          }
+          await runForAllConns(checkGempa)
         },
         global.config.botKe * 2500 + 5000,
       )
@@ -254,39 +246,13 @@ if (!opts["test"]) {
     "* * * * *",
     async () => {
       await updateCrypto()
-
-      await checkSewa(global.conn)
-      if (global.conns.length > 0) {
-        for (let c of global.conns) {
-          await checkSewa(c)
-        }
-      }
-
+      await runForAllConns(checkSewa)
       await checkPremium()
       await cekExpiredPanel()
-
-      await openAndCloseGC(global.conn)
-      if (global.conns.length > 0) {
-        for (let c of global.conns) {
-          await openAndCloseGC(c)
-        }
-      }
-
-      await checkSholat(global.conn)
-      if (global.conns.length > 0) {
-        for (let c of global.conns) {
-          await checkSholat(c)
-        }
-      }
-
+      await runForAllConns(openAndCloseGC)
+      await runForAllConns(checkSholat)
       await ensureScheduler()
-
-      await checkPengingat(global.conn)
-      if (global.conns.length > 0) {
-        for (let c of global.conns) {
-          await checkPengingat(c)
-        }
-      }
+      await runForAllConns(checkPengingat)
     },
     { scheduled: true, timezone: process.env.TIMEZONE },
   )
