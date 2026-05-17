@@ -13,17 +13,15 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     }
     await conn.loading(m, conn)
     if (/http(s)?:\/\/i.pinimg.com/i.test(text)) {
-      await conn.sendFile(m.chat, text, "", "", m)
+      await conn.sendMessage(m.chat, { image: { url: text }, caption: "Nih Kak" }, { quoted: m })
     } else {
       const url = global.API("ryhar", "/internet/pinterest", { query: text, count: PINTEREST_COUNT }, "apikey")
       const { data } = await fetchData(url)
       if (!data || data.length === 0) {
         return m.reply(`Tidak dapat menemukan *${text}*`)
       }
-      let list = data.map((v, i) => {
-        return [`${usedPrefix + command} ${v.image}`, (i + 1).toString(), `${v.title || "Untitled"} By ${v.pinner.full_name}\n${v.description}`.trim()]
-      })
-      await conn.textList(m.chat, `Terdapat *${data.length} Foto*`, data[0].image, list, m)
+      let res = data[Math.floor(Math.random() * data.length)]
+      await conn.sendMessage(m.chat, { image: { url: res.image }, caption: `*${res.title || "Untitled"}*\nBy ${res.pinner.full_name}\n${res.description}`.trim() }, { quoted: m })
     }
   } catch (e) {
     console.error(e)
