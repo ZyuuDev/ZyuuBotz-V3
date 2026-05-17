@@ -128,6 +128,12 @@ Contoh: `topup-deposit.js`, `mods-backupsc.js`, `info-toperror.js`
 - Konfigurasi via `.env`: `BOT_TELE_TOKEN` dan `TELE_CHAT_ID`
 - Pengiriman WhatsApp menggunakan `conn.sendFile(jid, path, filename, caption, m)`
 
+### 10. Penulisan Pesan & Caption Bot
+
+- **Minimalkan penggunaan emoticon/emoji** berlebihan pada setiap pesan atau caption yang dikirim oleh bot.
+- Teks balasan harus menggunakan tata bahasa yang jelas, lugas, profesional, dan **mudah dimengerti oleh user**.
+- Gunakan formatting markdown WA (`*bold*`, `_italic_`, dll) dengan rapi untuk memperjelas informasi, tanpa harus bergantung pada emoticon.
+
 ---
 
 ## Struktur Folder & File

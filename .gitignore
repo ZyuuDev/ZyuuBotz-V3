@@ -12,4 +12,3 @@ store/image/*
 store/video/*
 !store/image/.gitkeep
 !store/video/.gitkeep
-.agents
