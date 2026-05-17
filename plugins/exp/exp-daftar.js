@@ -60,9 +60,5 @@ Pendaftaran Selesai!
 handler.help = ["daftar"]
 handler.tags = ["xp"]
 handler.command = /^(daftar|verify|reg(ister)?)$/i
-handler.private = true
-export default handler
 
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)]
-}
+export default handler

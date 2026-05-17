@@ -33,6 +33,5 @@ Identitas kamu telah berhasil diperbarui dalam database!
 handler.help = ["rename"]
 handler.tags = ["xp"]
 handler.command = /^(rename|gantinama)$/i
-handler.private = true
-
+handler.register = true
 export default handler

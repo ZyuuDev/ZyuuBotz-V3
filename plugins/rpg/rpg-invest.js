@@ -44,41 +44,38 @@ Market Cap: ${toRupiah(v[1].marketcap * hargaSekarang)}
   let commands = (command.split("-")[1] || "").toLowerCase()
   let coinName = (args[0] || "").toLowerCase()
 
-  // Chart/candle without coin name — show coin selection list
+  
   if ((commands === "chart" || commands === "candle") && !coinName) {
     const list = invest.map((v, i) => [
       `${usedPrefix}${command} ${v[0]}`,
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    const contextInfo = await getAdReply(conn, "Crypto Chart", global.config.watermark, "./media/chart.jpg", null, null)
-    return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m, { ...contextInfo })
+    return conn.textList(m.chat, `*Crypto Chart*\n\nSilakan pilih koin untuk melihat grafik:`, false, list, m)
   }
 
-  // Orderbook without coin name — show coin selection list
+  
   if (commands === "orderbook" && !coinName) {
     const list = invest.map((v, i) => [
       `${usedPrefix}${command} ${v[0]}`,
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    const contextInfo = await getAdReply(conn, "Crypto Order Book", global.config.watermark, "./media/chart.jpg", null, null)
-    return conn.textList(m.chat, `*Crypto Order Book*\n\nSilakan pilih koin:`, false, list, m, { ...contextInfo })
+    return conn.textList(m.chat, `*Crypto Order Book*\n\nSilakan pilih koin:`, false, list, m)
   }
 
-  // History without coin name — show coin selection list
+  
   if (commands === "history" && !coinName) {
     const list = invest.map((v, i) => [
       `${usedPrefix}${command} ${v[0]}`,
       (i + 1).toString(),
       `${v[1].symbol} ${v[1].name}\nHarga: ${toRupiah(v[1].harga)}`,
     ])
-    const contextInfo = await getAdReply(conn, "Crypto Price History", global.config.watermark, "./media/chart.jpg", null, null)
-    return conn.textList(m.chat, `*Crypto Price History*\n\nSilakan pilih koin:`, false, list, m, { ...contextInfo })
+    return conn.textList(m.chat, `*Crypto Price History*\n\nSilakan pilih koin:`, false, list, m)
   }
 
   if (!coinName || !commands) {
-    // Show market list with buttons
+    
     const list = [
       [`${usedPrefix}crypto-chart`, "1", "Lihat Grafik Crypto\nMemunculkan grafik pergerakan harga crypto saat ini"],
       [`${usedPrefix}crypto-orderbook`, "2", "Lihat Order Book\nMengecek daftar antrian orang yang sedang beli dan jual crypto"],
@@ -246,8 +243,7 @@ ${offerBar}
           (i + 1).toString(),
           `${capitalize(v)}`,
         ])
-        const contextInfo = await getAdReply(conn, `${coinData.symbol} ${coinData.name}`, global.config.watermark, "./media/chart.jpg", null, null)
-        return conn.textList(m.chat, `*${coinData.symbol} ${coinData.name}*\n\nSilakan pilih rentang waktu untuk grafik:`, false, list, m, { ...contextInfo })
+        return conn.textList(m.chat, `*${coinData.symbol} ${coinData.name}*\n\nSilakan pilih rentang waktu untuk grafik:`, false, list, m)
       }
 
       const range = rangeOptions.includes(args[1].toLowerCase()) ? args[1].toLowerCase() : "all"
