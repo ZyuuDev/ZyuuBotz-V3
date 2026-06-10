@@ -33,7 +33,8 @@ async function runLoadingAnimation() {
 
   await animateStep("Mempersiapkan Engine Core...", 1000)
   await animateStep("Memuat Plugin Library...", 800)
-  await animateStep("Membaca Konfigurasi & Database... ", 1200)
+  await animateStep("Membaca Konfigurasi & Database...", 1200)
+  console.log(`\n  ${chalk.greenBright("Semua resources siap digunakan!")}\n`)
 }
 
 var isRunning = false
