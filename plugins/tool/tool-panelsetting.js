@@ -142,5 +142,6 @@ handler.help = ["panelsetting"]
 handler.tags = ["tools"]
 handler.command = /^panelsetting$/i
 handler.botUtama = true
+handler.disabled = !global.features.panel
 
 export default handler

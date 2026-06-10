@@ -678,7 +678,7 @@ global.dfail = async (type, m, conn) => {
 let file = Helper.__filename(import.meta.url, true)
 watchFile(file, async () => {
   unwatchFile(file)
-  console.log(chalk.redBright("Update 'handler.js'"))
+  console.warn("Update 'handler.js'")
   if (global.reloadHandler) console.log(await global.reloadHandler())
 })
 

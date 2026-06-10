@@ -1,5 +1,16 @@
+const originalEmit = process.emit
+process.emit = function (name, data, ...args) {
+  if (name === "warning" && typeof data === "object" && data.message && data.message.includes("NODE_TLS_REJECT_UNAUTHORIZED")) {
+    return false
+  }
+  return originalEmit.apply(process, arguments)
+}
+import { setupCustomLogger } from "./lib/customLogger.js"
+setupCustomLogger()
+
 process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
 import "./config.js"
+import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
 import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB } from "./lib/autoScedule.js"
@@ -59,7 +70,7 @@ try {
   }
 
   global.db = new Low(adapter)
-  console.log("Inisialisasi database berhasil")
+  console.success("Inisialisasi database berhasil")
 } catch (err) {
   console.error("Gagal menginisialisasi database:", err)
   process.exit(1)
@@ -92,8 +103,10 @@ global.loadDatabase = async function loadDatabase() {
 
 loadDatabase()
 
+checkEnv()
+
 const authFile = `${opts._[0] || "sessions"}`
-console.log(chalk.red(`[AUTH] Load AuthFile from ${authFile}`))
+console.info(`Load AuthFile dari ${authFile}`)
 const { state, saveCreds } = await useMultiFileAuthState(authFile)
 const { version, isLatest } = await fetchLatestBaileysVersion()
 console.log(chalk.green(`[BAILEYS] using WA v${version.join(".")}, isLatest: ${isLatest}`))
@@ -147,7 +160,7 @@ if (global.config.pairingAuth && !conn.authState.creds.registered) {
   setTimeout(async () => {
     let code = await conn.requestPairingCode(phoneNumber)
     code = code?.match(/.{1,4}/g)?.join("-") || code
-    console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)))
+    console.success(`Your Pairing Code : ${code}`)
   }, 3000)
 }
 
@@ -202,7 +215,7 @@ if (!opts["test"]) {
       setTimeout(
         async () => {
           await Backup()
-          if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await addProduk()
+          if (global.features.digiflazz && global.config.botUtama) await addProduk()
         },
         global.config.botKe * 2500 + 15000,
       )
@@ -216,7 +229,7 @@ if (!opts["test"]) {
       setTimeout(
         async () => {
           clearTmp()
-          if (process.env.DIGIFLAZZ_USERNAME && process.env.DIGIFLAZZ_APIKEY && global.config.botUtama) await cekSaldoDG()
+          if (global.features.digiflazz && global.config.botUtama) await cekSaldoDG()
           await checkBackupSC(global.conn).catch(console.error)
           await checkBackupDB(global.conn).catch(console.error)
         },
@@ -248,7 +261,7 @@ if (!opts["test"]) {
       await updateCrypto()
       await runForAllConns(checkSewa)
       await checkPremium()
-      await cekExpiredPanel()
+      if (global.features.panel) await cekExpiredPanel()
       await runForAllConns(openAndCloseGC)
       await runForAllConns(checkSholat)
       await ensureScheduler()
@@ -363,7 +376,7 @@ async function _quickTest() {
 }
 
 _quickTest()
-  .then(() => conn.logger.info("☑️ Quick Test Done"))
+  .then(() => conn.logger.info("[*] Quick Test Done"))
   .catch(console.error)
 
 await connectJadibot()

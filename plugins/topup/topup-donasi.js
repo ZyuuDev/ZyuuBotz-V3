@@ -83,6 +83,7 @@ handler.help = ["donasi"]
 handler.tags = ["topup"]
 handler.command = /^(donasi)$/i
 handler.botUtama = true
+handler.disabled = !global.features.midtrans
 export default handler
 
 function generateRefID() {

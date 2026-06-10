@@ -82,6 +82,7 @@ handler.help = ["deposit"]
 handler.tags = ["topup"]
 handler.command = /^(deposit)$/i
 handler.botUtama = true
+handler.disabled = !global.features.midtrans
 export default handler
 
 function generateRefID() {

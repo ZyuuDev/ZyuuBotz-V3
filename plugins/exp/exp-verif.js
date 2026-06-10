@@ -56,6 +56,7 @@ handler.help = ["verif"]
 handler.tags = ["xp"]
 handler.command = /^(verif)$/i
 handler.register = true
+handler.disabled = !global.features.google
 export default handler
 
 function generateVerificationCode(length = 6) {

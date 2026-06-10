@@ -1,62 +1,56 @@
-console.log("🕖 Starting...")
+import { setupCustomLogger, rawLog } from "./lib/customLogger.js"
+setupCustomLogger()
 
 import { join, dirname } from "path"
 import { createRequire } from "module"
 import { fileURLToPath } from "url"
 import { setupMaster, fork } from "cluster"
 import { watchFile, unwatchFile } from "fs"
-import cfonts from "cfonts"
 import { createInterface } from "readline"
 import yargs from "yargs"
 import "dotenv/config"
 
 // https://stackoverflow.com/a/50052194
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const require = createRequire(__dirname) // Bring in the ability to create the 'require' method
-const { name, author } = require(join(__dirname, "./package.json")) // https://www.stefanjudis.com/snippets/how-to-import-json-files-in-es-modules-node-js/
-const { say } = cfonts
 const rl = createInterface(process.stdin, process.stdout)
+import chalk from "chalk"
 
-say(`${name}-MD`, {
-  font: "pallet",
-  align: "center",
-  colors: ["white"],
-})
-say(`⧻ ${name} By ${author.name}`, {
-  font: "console",
-  align: "center",
-  colors: ["white"],
-})
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function runLoadingAnimation() {
+  const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+  
+  const animateStep = async (text, duration) => {
+    let i = 0
+    let interval = setInterval(() => {
+      process.stdout.write(`\r  ${chalk.cyanBright(frames[i])} ${chalk.gray(text)}`)
+      i = (i + 1) % frames.length
+    }, 80)
+    await sleep(duration)
+    clearInterval(interval)
+    process.stdout.write(`\r  ${chalk.green("+")} ${chalk.whiteBright(text.padEnd(35))} \n`)
+  }
+
+  await animateStep("Mempersiapkan Engine Core...", 1000)
+  await animateStep("Memuat Plugin Library...", 800)
+  await animateStep("Membaca Konfigurasi & Database... ", 1200)
+}
 
 var isRunning = false
 /**
  * Start a js file
  * @param {String} file `path/to/file`
  */
-function start(file) {
+async function start(file) {
   if (isRunning) return
   isRunning = true
   let args = [join(__dirname, file), ...process.argv.slice(2)]
-  say([process.argv[0], ...args].join(" "), {
-    font: "console",
-    align: "center",
-    colors: ["magenta"],
-  })
-  say("⸙ MEMUAT SOURCE...", {
-    font: "console",
-    align: "center",
-    colors: ["blue"],
-  })
-  say("⸙ MEMUAT PLUGINS...", {
-    font: "console",
-    align: "center",
-    colors: ["blue"],
-  })
-  say("✅ DONE !", {
-    font: "console",
-    align: "center",
-    colors: ["white"],
-  })
+  console.log(chalk.cyanBright("╭──────────────────────────────────────────────────────╮"))
+  console.log(chalk.cyanBright("│                    SYSTEM BOOTING                    │"))
+  console.log(chalk.cyanBright("╰──────────────────────────────────────────────────────╯\n"))
+
+  await runLoadingAnimation()
+
   setupMaster({
     exec: args[0],
     args: args.slice(1),

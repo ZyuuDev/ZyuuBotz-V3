@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai"
 import fs from "fs"
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_APIKEY })
+const ai = process.env.GEMINI_APIKEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_APIKEY }) : null
 
 const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
   try {
@@ -41,4 +41,5 @@ handler.help = ["gemini"]
 handler.tags = ["ai"]
 handler.command = ["gemini", "bard"]
 handler.limit = true
+handler.disabled = !global.features.gemini
 export default handler

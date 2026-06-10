@@ -3,14 +3,17 @@ import fs from "fs"
 import { checkUser } from "../../lib/checkUser.js"
 import { delay, msToTime } from "../../lib/func.js"
 
-const openai = new OpenAI({
-  apiKey: process.env.NVIDIA_APIKEY,
-  baseURL: "https://integrate.api.nvidia.com/v1",
-})
+const openai = process.env.NVIDIA_APIKEY
+  ? new OpenAI({
+      apiKey: process.env.NVIDIA_APIKEY,
+      baseURL: "https://integrate.api.nvidia.com/v1",
+    })
+  : null
 
 const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 
 export async function before(m, { conn, senderKey, setting }) {
+  if (!global.features.nvidia) return
   if (!conn.ai) conn.ai = {}
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
 

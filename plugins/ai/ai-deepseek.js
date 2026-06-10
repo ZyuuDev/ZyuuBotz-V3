@@ -1,8 +1,10 @@
 import OpenAI from "openai"
-const openai = new OpenAI({
-  apiKey: process.env.NVIDIA_APIKEY,
-  baseURL: "https://integrate.api.nvidia.com/v1",
-})
+const openai = process.env.NVIDIA_APIKEY
+  ? new OpenAI({
+      apiKey: process.env.NVIDIA_APIKEY,
+      baseURL: "https://integrate.api.nvidia.com/v1",
+    })
+  : null
 let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
   try {
     if (!conn.deepseek) conn.deepseek = {}
@@ -61,4 +63,5 @@ handler.tags = ["internet"]
 handler.command = /^(deepseek)$/i
 handler.limit = true
 handler.onlyprem = true
+handler.disabled = !global.features.nvidia
 export default handler

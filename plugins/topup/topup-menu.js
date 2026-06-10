@@ -27,6 +27,7 @@ handler.help = ["topup"]
 handler.tags = ["topup"]
 handler.command = /(topup(menu)?)/i
 handler.botUtama = true
+handler.disabled = !global.features.digiflazz
 export default handler
 
 const filterType = (data, idKey) => {

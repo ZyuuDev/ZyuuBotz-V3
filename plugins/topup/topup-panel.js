@@ -59,6 +59,7 @@ handler.help = ["panel"]
 handler.tags = ["topup", "main"]
 handler.command = /^(panel)$/i
 handler.botUtama = true
+handler.disabled = !global.features.panel
 export default handler
 
 const dependencies = ["Node.js v20+", "FFmpeg", "ImageMagick", "Git", "PM2", "NPM", "Yarn", "Puppeteer", "Pyhon3", "PHP7+", "Pm2"]

@@ -54,6 +54,7 @@ let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
 handler.help = ["login"]
 handler.tags = ["xp"]
 handler.command = /^(login)$/i
+handler.disabled = !global.features.google
 export default handler
 
 function generateVerificationCode(length = 6) {

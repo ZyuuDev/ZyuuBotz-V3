@@ -47,5 +47,6 @@ ${process.env.PANEL_API_URL}
 handler.help = ["panelku"]
 handler.tags = ["info"]
 handler.command = /^(panelku)$/i
+handler.disabled = !global.features.panel
 
 export default handler
