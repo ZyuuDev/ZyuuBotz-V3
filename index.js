@@ -28,7 +28,7 @@ async function runLoadingAnimation() {
     }, 80)
     await sleep(duration)
     clearInterval(interval)
-    process.stdout.write(`\r  ${chalk.green("+")} ${chalk.whiteBright(text.padEnd(35))} \n`)
+    process.stdout.write(`\r  ${chalk.whiteBright(text.padEnd(35))} \n`)
   }
 
   await animateStep("Mempersiapkan Engine Core...", 1000)

@@ -106,10 +106,9 @@ loadDatabase()
 checkEnv()
 
 const authFile = `${opts._[0] || "sessions"}`
-console.info(`Load AuthFile dari ${authFile}`)
+console.info(`Load AuthFile dari ${authFile}\n`)
 const { state, saveCreds } = await useMultiFileAuthState(authFile)
 const { version, isLatest } = await fetchLatestBaileysVersion()
-console.log(chalk.green(`[BAILEYS] using WA v${version.join(".")}, isLatest: ${isLatest}`))
 
 const connectionOptions = {
   version,
@@ -376,7 +375,7 @@ async function _quickTest() {
 }
 
 _quickTest()
-  .then(() => conn.logger.info("[*] Quick Test Done"))
+  .then(() => console.success(chalk.greenBright(`\n  Semua resources siap dikerahkan!\n`)))
   .catch(console.error)
 
 await connectJadibot()
