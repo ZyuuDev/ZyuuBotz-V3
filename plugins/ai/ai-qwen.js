@@ -45,6 +45,6 @@ const handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
 
 handler.help = ["qwen"]
 handler.tags = ["ai"]
-handler.command = /^(qwen(ai)?)$/i
+handler.command = /^(qwen(ai)?|ai)$/i
 handler.limit = true
 export default handler

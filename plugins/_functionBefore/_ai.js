@@ -1,19 +1,10 @@
-import OpenAI from "openai"
 import fs from "fs"
 import { checkUser } from "../../lib/checkUser.js"
-import { delay, msToTime } from "../../lib/func.js"
-
-const openai = process.env.NVIDIA_APIKEY
-  ? new OpenAI({
-      apiKey: process.env.NVIDIA_APIKEY,
-      baseURL: "https://integrate.api.nvidia.com/v1",
-    })
-  : null
+import { delay, msToTime, fetchData } from "../../lib/func.js"
 
 const commandJson = JSON.parse(fs.readFileSync("./json/command.json", "utf-8"))
 
 export async function before(m, { conn, senderKey, setting }) {
-  if (!global.features.nvidia) return
   if (!conn.ai) conn.ai = {}
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
 
@@ -33,7 +24,7 @@ export async function before(m, { conn, senderKey, setting }) {
 
     const infoChat = `
 Info :
-Time : ${msToTime(Date.now())}}
+Time : ${msToTime(Date.now())}
 Quoted User : ${quoted ? quoted : "No"}
 Quoted Text : ${m.quoted ? m.quoted.text : "No"}
 Is Group : ${m.isGroup ? "Yes" : "No"}
@@ -53,7 +44,7 @@ Sender Number : ${senderKey.replace(/@.+/, "")}
         messages: [
           {
             role: "system",
-            content: getPrompt(name, commandJson),
+            content: getPrompt(conn, name, commandJson),
           },
         ],
       }
@@ -63,58 +54,50 @@ Sender Number : ${senderKey.replace(/@.+/, "")}
 
     const ai = conn.ai[senderKey]
 
-    const completion = await openai.chat.completions.create({
-      model: "meta/llama-3.1-405b-instruct",
-      messages: [
-        ...ai.messages,
+    try {
+      const resJson = await fetchData("https://api.ryhar.my.id/ai/qwen-ai", {
+        text: text,
+        history: ai.messages
+      }, "POST")
+
+      if (!resJson.success) throw new Error(resJson.message)
+
+      let responseText = resJson.data
+
+      const result = parseMessage(responseText)
+      ai.chat = await conn.reply(m.chat, result.text, m)
+
+      if (result.command && result.command.name) {
+        const command = `${result.command.name} ${result.command.args || ""}`.trim()
+        conn.preSudo(command, senderKey, m).then(async (_) => {
+          conn.ev.emit("messages.upsert", _)
+        })
+      }
+
+      ai.messages.push(
         {
           role: "user",
           content: text,
         },
-      ],
-      temperature: 0.2,
-      top_p: 0.7,
-      max_tokens: 1024,
-      stream: true,
-    })
+        {
+          role: "assistant",
+          content: responseText,
+        },
+      )
+      
+      ai.timeOut = setTimeout(() => {
+        delete conn.ai[senderKey]
+      }, 600000)
 
-    let response = ""
-    for await (const chunk of completion) {
-      const content = chunk.choices?.[0]?.delta?.content
-      if (typeof content === "string") {
-        response += content
-      }
+    } catch (e) {
+      console.error(e)
     }
-
-    const result = parseMessage(response)
-    ai.chat = await conn.reply(m.chat, result.text, m)
-
-    if (result.command && result.command.name) {
-      const command = `${result.command.name} ${result.command.args || ""}`.trim()
-      conn.preSudo(command, senderKey, m).then(async (_) => {
-        conn.ev.emit("messages.upsert", _)
-      })
-    }
-
-    ai.messages.push(
-      {
-        role: "user",
-        content: text,
-      },
-      {
-        role: "assistant",
-        content: response,
-      },
-    )
-    ai.timeOut = setTimeout(() => {
-      delete conn.ai[senderKey]
-    }, 600000)
   }
 }
 
-function getPrompt(name, json) {
+function getPrompt(conn, name, json) {
   const prompt = `
-Kamu adalah asisten digital cerdas bernama ${conn.user.name}, diciptakan oleh ${global.config.author}. Kamu punya gaya bicara yang sopan, hangat, tidak kaku, dan terasa seperti asisten pribadi yang sigap membantu.
+Kamu adalah asisten digital cerdas bernama ${conn.user?.name || 'Elaina'}, diciptakan oleh ${global.config.author}. Kamu punya gaya bicara yang sopan, hangat, tidak kaku, dan terasa seperti asisten pribadi yang sigap membantu.
 Berikut adalah daftar perintah yang tersedia dalam format JSON:
 
 ${JSON.stringify(json, null, 2)}
