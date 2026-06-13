@@ -554,6 +554,7 @@ export async function handler(chatUpdate) {
 }
 
 export async function participantsUpdate({ id, participants, action }) {
+  if (global.db.data == null) await global.loadDatabase()
   let chat = global.db.data.chats[id] || {}
   let text = ""
 
