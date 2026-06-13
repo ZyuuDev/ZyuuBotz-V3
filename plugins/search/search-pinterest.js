@@ -23,7 +23,7 @@ let handler = async (m, { conn, command, usedPrefix, text }) => {
     if (/http(s)?:\/\/i.pinimg.com/i.test(text)) {
       await conn.sendMessage(m.chat, { image: { url: text }, caption: "Nih Kak" }, { quoted: m })
     } else {
-      const url = global.API("ryhar", "/internet/pinterest", { query: text, count: 30 }, "apikey")
+      const url = global.API("ryhar", "/internet/pinterest", { query: text, count: PINTEREST_COUNT }, "apikey")
       const { data } = await fetchData(url)
       if (!data || data.length === 0) {
         return m.reply(`Tidak dapat menemukan *${text}*`)
