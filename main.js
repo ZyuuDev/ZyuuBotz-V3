@@ -13,7 +13,7 @@ import "./config.js"
 import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB } from "./lib/autoScedule.js"
+import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -201,6 +201,7 @@ if (!opts["test"]) {
           await resetSahamPrice()
           await resetVolumeSaham()
           await resetVolumeCrypto()
+          await cleanupOldMarketData()
         },
         global.config.botKe * 2500 + 20000,
       )
@@ -257,14 +258,30 @@ if (!opts["test"]) {
   cron.schedule(
     "* * * * *",
     async () => {
-      await updateCrypto()
-      await runForAllConns(checkSewa)
-      await checkPremium()
-      if (global.features.panel) await cekExpiredPanel()
-      await runForAllConns(openAndCloseGC)
-      await runForAllConns(checkSholat)
-      await ensureScheduler()
-      await runForAllConns(checkPengingat)
+      try {
+        await updateCrypto()
+      } catch (e) { console.error("[CRON] updateCrypto error:", e) }
+      try {
+        await runForAllConns(checkSewa)
+      } catch (e) { console.error("[CRON] checkSewa error:", e) }
+      try {
+        await checkPremium()
+      } catch (e) { console.error("[CRON] checkPremium error:", e) }
+      try {
+        if (global.features.panel) await cekExpiredPanel()
+      } catch (e) { console.error("[CRON] cekExpiredPanel error:", e) }
+      try {
+        await runForAllConns(openAndCloseGC)
+      } catch (e) { console.error("[CRON] openAndCloseGC error:", e) }
+      try {
+        await runForAllConns(checkSholat)
+      } catch (e) { console.error("[CRON] checkSholat error:", e) }
+      try {
+        await ensureScheduler()
+      } catch (e) { console.error("[CRON] ensureScheduler error:", e) }
+      try {
+        await runForAllConns(checkPengingat)
+      } catch (e) { console.error("[CRON] checkPengingat error:", e) }
     },
     { scheduled: true, timezone: process.env.TIMEZONE },
   )
@@ -280,7 +297,16 @@ async function connectionUpdate(update) {
   if (isOnline == true) console.log(chalk.green("Status Aktif"))
   if (isOnline == false) console.log(chalk.red("Status Mati"))
   if (receivedPendingNotifications) console.log(chalk.yellow("Menunggu Pesan Baru"))
-  if (connection == "close") console.log(chalk.red("koneksi terputus & mencoba menyambung ulang..."))
+  if (connection == "close") {
+    const statusCode = lastDisconnect?.error?.output?.statusCode
+    console.log(chalk.red(`Koneksi terputus (code: ${statusCode || 'unknown'})`))
+    if (statusCode === DisconnectReason.loggedOut) {
+      console.log(chalk.red("Bot logged out! Silakan scan ulang QR/pairing code."))
+    } else {
+      console.log(chalk.yellow("Mencoba menyambung ulang..."))
+      await global.reloadHandler(true)
+    }
+  }
   if (connection == "open") {
     if (global.db.data) {
       checkBackupSC(conn).catch(console.error)
@@ -288,14 +314,11 @@ async function connectionUpdate(update) {
     }
   }
   global.timestamp.connect = new Date()
-  if (lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode !== DisconnectReason.loggedOut) {
-    await global.reloadHandler(true)
-    console.log(chalk.red("Connecting..."))
-  }
   if (global.db.data == null) await global.loadDatabase()
 }
 
 process.on("uncaughtException", console.error)
+process.on("unhandledRejection", console.error)
 
 let isInit = true
 let handler = await import("./handler.js")

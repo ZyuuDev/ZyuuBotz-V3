@@ -125,7 +125,7 @@ export async function handler(chatUpdate) {
 
     const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
     const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
-    const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
+    const jadibotOwner = Object.values(global.db.data.bots?.jadibot || {}).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
     const isMods = devs.includes(senderKey)
     const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
@@ -137,10 +137,11 @@ export async function handler(chatUpdate) {
         time = 1000 * 5
       const previousID = queque[queque.length - 1]
       queque.push(m.id || m.key.id)
-      setInterval(async function () {
-        if (queque.indexOf(previousID) === -1) clearInterval(this)
-        await delay(time)
-      }, time)
+      const waitForPrevious = () => {
+        if (queque.indexOf(previousID) === -1) return
+        setTimeout(waitForPrevious, time)
+      }
+      setTimeout(waitForPrevious, time)
     }
 
     if (this?.__isSubBot && m.chat == this.decodeJid(global.conn.user.id)) return
@@ -545,9 +546,11 @@ export async function handler(chatUpdate) {
 
     if (m.isGroup) {
       try {
-        chat.member[senderKey].chat++
-        chat.member[senderKey].chatTotal++
-        chat.member[senderKey].lastseen = Date.now()
+        if (chat?.member?.[senderKey]) {
+          chat.member[senderKey].chat++
+          chat.member[senderKey].chatTotal++
+          chat.member[senderKey].lastseen = Date.now()
+        }
       } catch (e) {}
     }
   }
