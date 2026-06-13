@@ -9,8 +9,15 @@ const ROLE_COMMAND_MAP = {
 
 const buildPlayerList = (players, commandPrefix, excludeSelf = null) => players.filter((p) => !p.isdead && p.id !== excludeSelf).map((p) => [`.wwpc ${commandPrefix} ${p.number}`, p.number.toString(), `Player ${p.number}`])
 
+function resolveWerewolfSender(rawSender, ww) {
+  if (playerOnGame(rawSender, ww)) return rawSender
+  const user = global.db.data.users[rawSender]
+  if (user?.lid && playerOnGame(user.lid, ww)) return user.lid
+  return rawSender
+}
+
 let handler = async (m, { conn, command, usedPrefix, args }) => {
-  const { sender } = m
+  const sender = resolveWerewolfSender(m.sender, conn.werewolf || {})
   conn.werewolf = conn.werewolf || {}
   const ww = conn.werewolf
   const value = (args[0] || "").toLowerCase()
