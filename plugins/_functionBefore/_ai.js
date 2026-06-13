@@ -55,7 +55,8 @@ Sender Number : ${senderKey.replace(/@.+/, "")}
     const ai = conn.ai[senderKey]
 
     try {
-      const resJson = await fetchData("https://api.ryhar.my.id/ai/qwen-ai", {
+      const apiUrl = global.API("ryhar", "/ai/qwen-ai")
+      const resJson = await fetchData(apiUrl, {
         text: text,
         history: ai.messages
       }, "POST")
