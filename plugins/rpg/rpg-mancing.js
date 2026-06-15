@@ -1,18 +1,20 @@
 import { msToDuration } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
-  let __timers = new Date() - global.db.data.users[senderKey].lastmisi
-  let _timers = 3600000 - __timers
+  let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(3600000, user)
+  let __timers = new Date() - user.lastmisi
+  let _timers = cooldown - __timers
   let timers = msToDuration(_timers)
 
-  let user = global.db.data.users[senderKey]
   let id = senderKey
   let kerja = "memancing"
   conn.misi = conn.misi ? conn.misi : {}
   if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
   if (user.umpan == 0) return m.reply("Kamu membutuhkan umpan 🪱 untuk uemancing!")
   if (user.fishingrod == 0) return m.reply("Kamu harus mempunyai Fishingrod 🎣 terlebih dahulu jika ingin memancing")
-  if (new Date() - user.lastmisi > 3600000) {
+  if (new Date() - user.lastmisi > cooldown) {
     let ikan1 = Math.floor(Math.random() * 5)
     let ikan2 = Math.floor(Math.random() * 5)
     let ikan3 = Math.floor(Math.random() * 5)

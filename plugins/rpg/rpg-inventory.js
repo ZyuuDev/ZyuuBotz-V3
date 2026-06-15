@@ -4,6 +4,7 @@ import monthly from "./rpg-monthly.js"
 import adventure from "./rpg-adventure.js"
 import { checkUser } from "../../lib/checkUser.js"
 import { toRupiah } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let inventory = {
   others: {
@@ -203,7 +204,7 @@ let handler = async (m, { senderKey, conn }) => {
     .join("\n")
     .trim()
   let cooldowns = Object.entries(inventory.cooldowns)
-    .map(([cd, { name, time }]) => cd in user && `*✧ ${name}*: ${new Date() - user[cd] >= time ? "✅" : "❌"}`)
+    .map(([cd, { name, time }]) => cd in user && `*✧ ${name}*: ${new Date() - user[cd] >= getCooldown(time, user) ? "✅" : "❌"}`)
     .filter((v) => v)
     .join("\n")
     .trim()

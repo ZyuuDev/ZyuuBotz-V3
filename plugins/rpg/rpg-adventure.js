@@ -1,7 +1,8 @@
 import fetch from "node-fetch"
 import { toRupiah, msToDuration } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
-const cooldown = 300000
+const baseCooldown = 300000
 
 let ct = [
   "AF",
@@ -264,6 +265,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
     let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
     let kt = await ke.json()
     let user = global.db.data.users[senderKey]
+    let cooldown = getCooldown(baseCooldown, user)
     let timers = cooldown - (new Date() - user.lastadventure)
     if (user.health < 80) {
       return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -293,6 +295,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
       let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
       let kt = await ke.json()
       let user = global.db.data.users[senderKey]
+      let cooldown = getCooldown(baseCooldown, user)
       let timers = cooldown - (new Date() - user.lastadventure)
       if (user.health < 80) {
         return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -322,6 +325,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
         let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
         let kt = await ke.json()
         let user = global.db.data.users[senderKey]
+        let cooldown = getCooldown(baseCooldown, user)
         let timers = cooldown - (new Date() - user.lastadventure)
         if (user.health < 80) {
           return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -351,6 +355,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
           let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
           let kt = await ke.json()
           let user = global.db.data.users[senderKey]
+          let cooldown = getCooldown(baseCooldown, user)
           let timers = cooldown - (new Date() - user.lastadventure)
           if (user.health < 80) {
             return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -380,6 +385,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
             let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
             let kt = await ke.json()
             let user = global.db.data.users[senderKey]
+            let cooldown = getCooldown(baseCooldown, user)
             let timers = cooldown - (new Date() - user.lastadventure)
             if (user.health < 80) {
               return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -409,6 +415,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
               let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
               let kt = await ke.json()
               let user = global.db.data.users[senderKey]
+              let cooldown = getCooldown(baseCooldown, user)
               let timers = cooldown - (new Date() - user.lastadventure)
               if (user.health < 80) {
                 return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
@@ -438,6 +445,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
                 let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
                 let kt = await ke.json()
                 let user = global.db.data.users[senderKey]
+                let cooldown = getCooldown(baseCooldown, user)
                 let timers = cooldown - (new Date() - user.lastadventure)
                 if (user.health < 80) {
                   return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)

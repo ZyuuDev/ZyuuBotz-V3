@@ -1,4 +1,5 @@
 import { toRupiah, msToDuration } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 const rewards = {
   exp: 9999,
@@ -7,10 +8,11 @@ const rewards = {
   limit: 5,
 }
 
-const cooldown = 79200000
+const baseCooldown = 79200000
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(baseCooldown, user)
   const timers = cooldown - (Date.now() - user.lastclaim)
   if (Date.now() - user.lastclaim < cooldown)
     return m.reply(
@@ -38,4 +40,5 @@ handler.command = /^(daily|claim)$/i
 handler.register = true
 handler.group = true
 handler.rpg = true
+handler.cooldown = baseCooldown
 export default handler

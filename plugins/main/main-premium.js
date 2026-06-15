@@ -59,6 +59,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
 ❃ _Nsfw_
 ❃ _Bebas Pakai Bot Di Pc_
 ❃ _Tidak ada Batasan Command_
+❃ _Pengurangan Cooldown semua fitur RPG menjadi 50%_
 ❃ _Dan Lain Lain_
 
 Minat? Silahkan Chat Nomor Owner Dibawah 

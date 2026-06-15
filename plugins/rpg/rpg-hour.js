@@ -1,14 +1,16 @@
 import { msToDuration } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 const rewards = {
   exp: 19,
   money: 99,
 }
 
-const cooldown = 3600000
+const baseCooldown = 3600000
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(baseCooldown, user)
   const timers = cooldown - (Date.now() - user.lastclaim)
   if (Date.now() - user.lastclaim < cooldown) return m.reply(`You have already claimed this daily claim!, wait for *${msToDuration(timers)}*`)
   let text = ""
@@ -25,6 +27,6 @@ handler.tags = ["xp"]
 handler.command = /^(hourclaim|hour)$/i
 handler.register = true
 handler.group = true
-handler.cooldown = cooldown
+handler.cooldown = baseCooldown
 handler.rpg = true
 export default handler

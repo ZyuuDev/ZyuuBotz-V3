@@ -1,5 +1,6 @@
 import { checkUser } from "../../lib/checkUser.js"
 import { msToDuration, toRupiah } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
   let dapat = Math.floor(Math.random() * 100000)
@@ -11,10 +12,14 @@ let handler = async (m, { senderKey, conn, text, usedPrefix, command }) => {
 
   if (typeof global.db.data.users[quotedKey] == "undefined") return m.reply("Pengguna tidak ada didalam database")
   if (users[quotedKey].level > users[senderKey].level) return m.reply(`Level kamu harus lebih tinggi dari @${quotedKey.split("@")[0]} Untuk bisa merampoknya!`, false, { mentions: [quotedKey] })
-  let __timers = new Date() - global.db.data.users[senderKey].lastrampok
-  let _timers = 3600000 - __timers
+
+  let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(3600000, user)
+  let __timers = new Date() - user.lastrampok
+  let _timers = Math.max(cooldown - __timers, 0)
   let timers = msToDuration(_timers)
-  if (new Date() - global.db.data.users[senderKey].lastrampok > 3600000) {
+
+  if (new Date() - user.lastrampok > cooldown) {
     if (10000 > users[quotedKey].money) return m.reply("target gaada 💰uang bodoh, kismin dia")
     users[quotedKey].money -= dapat * 1
     users[senderKey].money += dapat * 1

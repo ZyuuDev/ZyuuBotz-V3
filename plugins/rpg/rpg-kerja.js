@@ -1,9 +1,11 @@
 import { msToDuration, toRupiah } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
   let type = (args[0] || "").toLowerCase()
   let users = global.db.data.users[senderKey]
-  let time = users.lastkerja + 300000
+  const cooldown = getCooldown(300000, users)
+  let time = users.lastkerja + cooldown
   let __timers = new Date() - users.lastkerja
   let _timers = 0 - __timers
   let timers = msToDuration(_timers)
@@ -29,7 +31,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
   if (/kerja/i.test(command)) {
     switch (type) {
       case "ojek":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja\nSaatnya istirahat selama ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja\nSaatnya istirahat selama ${msToDuration(time - new Date())}`)
         let hasilojek = Math.floor(Math.random() * 150000)
         m.reply(`Kamu Sudah Mengantarkan *${penumpang}* 🚗\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilojek)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasilojek
@@ -37,7 +39,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         })
         break
       case "pedagang":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
         let hasildagang = Math.floor(Math.random() * 150000)
         m.reply(`Ada pembeli yg membeli *${dagangan}* 🛒\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildagang)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasildagang
@@ -45,7 +47,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         })
         break
       case "dokter":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
         let hasildokter = Math.floor(Math.random() * 150000)
         m.reply(`Kamu menyembuhkan pasien *${pasien}* 💉\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildokter)}* ${global.rpg.emoticon("money")}`).then(() => {
           users.money += hasildokter
@@ -53,7 +55,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         })
         break
       case "petani":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
         let hasiltani = Math.floor(Math.random() * 150000)
         m.reply(`${panen} Sudah Panen !🌽 Dan menjualnya 🧺\nDan mendapatkan uang senilai Rp *${toRupiah(hasiltani)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasiltani
@@ -61,7 +63,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         })
         break
       case "montir":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
         let hasilmontir = Math.floor(Math.random() * 150000)
         m.reply(`Kamu Baru saja mendapatkan pelanggan dan memperbaiki *${bengkel} 🔧*\nDan kamu mendapatkan uang senilai *Rp ${toRupiah(hasilmontir)}* ${global.rpg.emoticon("money")}`).then(() => {
           users.money += hasilmontir
@@ -69,7 +71,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         })
         break
       case "kuli":
-        if (new Date() - users.lastkerja < 300000) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
+        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
         let hasilkuli = Math.floor(Math.random() * 150000)
         m.reply(`Kamu baru saja selesai ${rumah} 🔨\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilkuli)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasilkuli

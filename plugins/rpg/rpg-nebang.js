@@ -1,9 +1,11 @@
 import { msToDuration, toRupiah } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
-  let time = user.lastparming + 1800000
-  if (new Date() - user.lastparming < 1800000) return m.reply(`Anda sudah lelah untuk bekerja\nTunggu selama ${msToDuration(time - new Date())} lagi`)
+  const cooldown = getCooldown(1800000, user)
+  let time = user.lastparming + cooldown
+  if (new Date() - user.lastparming < cooldown) return m.reply(`Anda sudah lelah untuk bekerja\nTunggu selama ${msToDuration(time - new Date())} lagi`)
   let wood = `${Math.floor(Math.random() * 50)}`.trim()
   let money = `${Math.floor(Math.random() * 50000)}`.trim()
   user.wood += wood * 1

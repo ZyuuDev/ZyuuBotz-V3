@@ -1,10 +1,12 @@
 import { msToDuration, toRupiah } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
-  let time = user.lastbonus + 86400000
+  const cooldown = getCooldown(86400000, user)
+  let time = user.lastbonus + cooldown
 
-  if (new Date() - user.lastbonus < 86400000) return m.reply(`Kamu Sudah Ambil Bonus Hari Ini\nTunggu selama ${msToDuration(time - new Date())} lagi`)
+  if (new Date() - user.lastbonus < cooldown) return m.reply(`Kamu Sudah Ambil Bonus Hari Ini\nTunggu selama ${msToDuration(time - new Date())} lagi`)
 
   let money = Math.floor(Math.random() * 50000000)
   user.money += money * 1

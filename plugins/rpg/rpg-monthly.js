@@ -1,4 +1,5 @@
-import { toRupiah } from "../../lib/func.js"
+import { toRupiah, msToDuration } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 
 const rewards = {
   exp: 50000,
@@ -9,10 +10,11 @@ const rewards = {
   limit: 20,
 }
 
-const cooldown = 2592000000
+const baseCooldown = 2592000000
 
 let handler = async (m, { senderKey }) => {
   let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(baseCooldown, user)
   const timers = cooldown - (Date.now() - user.lastmonthly)
   if (Date.now() - user.lastmonthly < cooldown)
     return m.reply(
@@ -37,6 +39,6 @@ handler.tags = ["rpg"]
 handler.command = /^(monthly)$/i
 handler.register = true
 handler.group = true
-handler.cooldown = cooldown
+handler.cooldown = baseCooldown
 handler.rpg = true
 export default handler
