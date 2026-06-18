@@ -1,8 +1,9 @@
-import daily from "../rpg/rpg-daily.js"
-import weekly from "../rpg/rpg-weekly.js"
-import monthly from "../rpg/rpg-monthly.js"
-import adventure from "../rpg/rpg-adventure.js"
-import { msToTime, msToDuration, toRupiah } from "../../lib/func.js"
+import daily from "./rpg-daily.js"
+import weekly from "./rpg-weekly.js"
+import monthly from "./rpg-monthly.js"
+import adventure from "./rpg-adventure.js"
+import { msToTime, msToDuration, toRupiah, levelMultiplier } from "../../lib/func.js"
+import { xpRange } from "../../lib/levelling.js"
 
 const inventory = {
   others: {
@@ -98,37 +99,56 @@ const inventory = {
 let handler = async (m, { conn, senderKey, isPrems }) => {
   let user = global.db.data.users[senderKey]
 
-  const caption = `*🧑🏻‍🏫 name:* ${await conn.getName(senderKey)}
-*▸ Exp:* ${toRupiah(user.exp)}
-*▸ Level:* ${toRupiah(user.level)}
-*▸ Role:* ${user.role}
+  let { min, xp, max } = xpRange(user.level, 38)
+  let currentXp = user.exp - min
+  let neededXp = max - user.exp
+  let percent = xp > 0 ? Math.max(0, Math.min(100, Math.floor((currentXp / xp) * 100))) : 0
+  let filled = Math.max(0, Math.min(20, Math.round(percent / 5)))
+  let bar = "█".repeat(filled) + "░".repeat(20 - filled)
+  let bonusNow = Math.round((levelMultiplier(user.level) - 1) * 100)
+  let bonusNext = Math.round((levelMultiplier(user.level + 1) - 1) * 100)
 
-*▸ Health:* ${toRupiah(user.health)}
-*▸ Limit:* ${isPrems ? "Unlimited" : toRupiah(user.limit)}
-*▸ Money:* ${toRupiah(user.money)}${
-    user.atm
-      ? `
-*▸ Atm:* lv.${toRupiah(user.atm)}
-*▸ Bank:* ${toRupiah(user.bank)} $ / ${toRupiah(user.fullatm)} $`
-      : ""
-  }
+  let allUsers = global.db.data.users
+  let sorted = Object.keys(allUsers)
+    .filter((v) => allUsers[v].level > 0)
+    .sort((a, b) => allUsers[b].level - allUsers[a].level)
+  let totalPlayers = sorted.length
+  let playerRank = sorted.indexOf(senderKey) + 1
+  let percentile = totalPlayers > 1 ? Math.floor(((totalPlayers - playerRank) / (totalPlayers - 1)) * 100) : 100
 
-▸ *Status:* ${isPrems ? "Premium" : "Free"}
-▸ *Registered:* ${user.registered ? "Yes" : "No"}${
+  const caption = `*${await conn.getName(senderKey)}* — ${user.role}
+
+*Level ${toRupiah(user.level)}*
+[${bar}] ${percent}%
+*${currentXp.toLocaleString("id")}* / *${xp.toLocaleString("id")}* XP
+Kurang *${neededXp.toLocaleString("id")}* XP lagi untuk naik level
+
+*Bonus Hadiah RPG:* +${bonusNow}%
+*Bonus di level ${user.level + 1}:* +${bonusNext}%
+Kamu melebihi *${percentile}%* player
+
+*Status*
+▸ Health: ${toRupiah(user.health)}
+▸ Energy: ${toRupiah(user.energy)}
+▸ Limit: ${isPrems ? "Unlimited" : toRupiah(user.limit)}
+
+*Keuangan*
+▸ Money: ${toRupiah(user.money)}
+▸ Bank: ${toRupiah(user.bank)}${user.atm ? ` (ATM lv.${toRupiah(user.atm)} | Max ${toRupiah(user.fullatm)})` : ""}
+
+▸ Status: ${isPrems ? "Premium" : "Free"}
+▸ Registered: ${user.registered ? "Yes" : "No"}${
     new Date() - user.premiumTime < 0
       ? `
-▸ *Expired:*
-${msToTime(user.premiumTime)}
-▸ *Time Left:*
-${msToDuration(user.premiumTime - Date.now())}
-`
+▸ Expired: ${msToTime(user.premiumTime)}
+▸ Time Left: ${msToDuration(user.premiumTime - Date.now())}`
       : ""
   }
 `.trim()
   await conn.adReply(m.chat, caption, "M Y  I N F O", "", flaImg.getRandom() + "MY INFO", global.config.website, m)
 }
 handler.help = ["my"]
-handler.tags = ["xp"]
+handler.tags = ["rpg"]
 handler.command = /^(my)$/i
 handler.register = false
 export default handler
