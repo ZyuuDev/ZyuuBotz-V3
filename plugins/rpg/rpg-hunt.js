@@ -1,4 +1,6 @@
 import { getCooldown } from "../../lib/rpgCooldown.js"
+import { scaleReward } from "../../lib/func.js"
+import fs from "fs"
 
 let handler = async (m, { senderKey, conn, text }) => {
   let monsters = [
@@ -51,8 +53,8 @@ let handler = async (m, { senderKey, conn, text }) => {
     let areaMonster = monsters[Math.floor(Math.random() * monsters.length)]
     let monster = areaMonster.name
     let monsterName = monster.toUpperCase()
-    let coins = Math.floor(Math.random() * 401)
-    let exp = Math.floor(Math.random() * 601)
+    let coins = scaleReward(Math.floor(Math.random() * 401), player.level)
+    let exp = scaleReward(Math.floor(Math.random() * 601), player.level)
     let sum = 82
     let damage = player.sword * 5 + player.armor * 5 - sum
     damage = damage < 0 ? Math.abs(damage) : 0
@@ -75,7 +77,7 @@ let handler = async (m, { senderKey, conn, text }) => {
     player.exp += exp
 
     let message = `*@${senderKey.split("@")[0]}* Menemukan Dan Membunuh *${monsterName}*\nMendapatkan ${new Intl.NumberFormat("en-US").format(coins)} coins & ${new Intl.NumberFormat("en-US").format(exp)} XP\nBerkurang -${damage}Hp, Tersisa ${player.health}/100`
-    await conn.reply(m.chat, message, m, { mentions: [senderKey] })
+    await conn.adReply(m.chat, message, "H U N T I N G", "", fs.readFileSync("./media/rpg_hunting.jpg"), global.config.website, m)
   } else {
     let remainingTimestamp = cooldown - timeSinceLastHunt
     let remainingMinutes = formatMinutes(remainingTimestamp)

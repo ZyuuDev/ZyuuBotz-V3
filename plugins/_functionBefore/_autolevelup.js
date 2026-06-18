@@ -1,7 +1,7 @@
 import { canLevelUp, xpRange } from "../../lib/levelling.js"
 import canvafy from "canvafy"
 import fs from "fs"
-import { delay } from "../../lib/func.js"
+import { delay, levelMultiplier } from "../../lib/func.js"
 import uploadFile from "../../lib/uploadFile.js"
 
 export async function before(m, { conn, senderKey, setting }) {
@@ -18,11 +18,13 @@ export async function before(m, { conn, senderKey, setting }) {
       let before = user[senderKey].level * 1
       while (canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) user[senderKey].level++
       if (before !== user[senderKey].level) {
+        let bonusPercent = Math.round((levelMultiplier(user[senderKey].level) - 1) * 100)
         let str = `
 *🎉 C O N G R A T S 🎉*
 *${before}* ➔ *${user[senderKey].level}* [ *${user[senderKey].role}* ]
 
-*Note:* _Semakin sering berinteraksi dengan bot Semakin Tinggi level kamu_
+*Bonus Hadiah RPG:* +${bonusPercent}%
+*Note:* _Semakin tinggi level, semakin besar hadiah RPG yang kamu dapatkan_
 `.trim()
         let member = Object.keys(user)
           .filter((v) => user[v].level > 0)

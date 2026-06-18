@@ -1,5 +1,6 @@
-import { toRupiah, msToDuration } from "../../lib/func.js"
+import { toRupiah, msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
+import fs from "fs"
 
 const rewards = {
   exp: 50000,
@@ -25,13 +26,11 @@ let handler = async (m, { senderKey }) => {
   let text = ""
   for (let reward of Object.keys(rewards))
     if (reward in user) {
-      user[reward] += rewards[reward]
-      text += `➠ ${global.rpg.emoticon(reward)} ${reward}: ${toRupiah(rewards[reward])}\n`
+      let scaled = scaleReward(rewards[reward], user.level)
+      user[reward] += scaled
+      text += `➠ ${global.rpg.emoticon(reward)} ${reward}: ${toRupiah(scaled)}\n`
     }
-  m.reply(
-    `🔖 Monthly Reward Received :
-${text}`.trim(),
-  )
+  conn.adReply(m.chat, `Monthly Reward Received :\n${text}`.trim(), "M O N T H L Y", "", fs.readFileSync("./media/rpg_daily.jpg"), global.config.website, m)
   user.lastmonthly = Date.now()
 }
 handler.help = ["monthly"]

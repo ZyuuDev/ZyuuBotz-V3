@@ -1,4 +1,5 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDuration, scaleReward } from "../../lib/func.js"
+import fs from "fs"
 
 let handler = async (m, { senderKey, conn }) => {
   let __timers = new Date() - global.db.data.users[senderKey].lastmisi
@@ -11,18 +12,18 @@ let handler = async (m, { senderKey, conn }) => {
   conn.misi = conn.misi ? conn.misi : {}
   if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
   if (new Date() - user.lastmisi > 3600000) {
-    let hewan1 = Math.floor(Math.random() * 10)
-    let hewan2 = Math.floor(Math.random() * 10)
-    let hewan3 = Math.floor(Math.random() * 10)
-    let hewan4 = Math.floor(Math.random() * 10)
-    let hewan5 = Math.floor(Math.random() * 10)
-    let hewan6 = Math.floor(Math.random() * 10)
-    let hewan7 = Math.floor(Math.random() * 10)
-    let hewan8 = Math.floor(Math.random() * 10)
-    let hewan9 = Math.floor(Math.random() * 10)
-    let hewan10 = Math.floor(Math.random() * 10)
-    let hewan11 = Math.floor(Math.random() * 10)
-    let hewan12 = Math.floor(Math.random() * 10)
+    let hewan1 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan2 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan3 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan4 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan5 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan6 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan7 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan8 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan9 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan10 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan11 = scaleReward(Math.floor(Math.random() * 10), user.level)
+    let hewan12 = scaleReward(Math.floor(Math.random() * 10), user.level)
 
     let hsl = `🕸 *Hasil buruan ${await conn.getName(senderKey)}*
         ${
@@ -113,7 +114,7 @@ let handler = async (m, { senderKey, conn }) => {
     ]
 
     setTimeout(() => {
-      m.reply(hsl)
+      conn.adReply(m.chat, hsl, "B E R B U R U", "", fs.readFileSync("./media/rpg_berburu.jpg"), global.config.website, m)
     }, 20000)
 
     user.lastmisi = new Date() * 1

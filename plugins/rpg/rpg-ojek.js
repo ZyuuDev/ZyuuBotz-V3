@@ -1,4 +1,4 @@
-import { msToDuration, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah, scaleReward } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
@@ -15,8 +15,8 @@ let handler = async (m, { senderKey, conn }) => {
     let randomaku4 = Math.floor(Math.random() * 10)
     let randomaku5 = Math.floor(Math.random() * 10)
 
-    let rbrb4 = randomaku4 * 100000
-    let rbrb5 = randomaku5 * 1000
+    let rbrb4 = scaleReward(randomaku4 * 100000, user.level)
+    let rbrb5 = scaleReward(randomaku5 * 1000, user.level)
 
     var hsl = `
 *—[ Hasil Ngojek ${name} ]—*

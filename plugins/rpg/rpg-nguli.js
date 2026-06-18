@@ -1,13 +1,15 @@
 import { getCooldown } from "../../lib/rpgCooldown.js"
-import { msToDuration } from "../../lib/func.js" // import msToDuration just in case
+import { msToDuration, scaleReward } from "../../lib/func.js"
+import fs from "fs"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
   const cooldown = getCooldown(86400000, user)
 
   if (Date.now() - user.lastnguli > cooldown) {
-    user.limit += 10
-    m.reply("_🎉Selamat kamu mendapatkan +10 limit_")
+    let limitReward = scaleReward(10, user.level)
+    user.limit += limitReward
+    conn.adReply(m.chat, `Selamat kamu mendapatkan +${limitReward} limit`, "N G U L I", "", fs.readFileSync("./media/rpg_work.jpg"), global.config.website, m)
     user.lastnguli = Date.now()
   } else {
     let timers = cooldown - (Date.now() - user.lastnguli)

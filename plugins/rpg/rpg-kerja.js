@@ -1,4 +1,4 @@
-import { msToDuration, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
@@ -32,7 +32,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
     switch (type) {
       case "ojek":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja\nSaatnya istirahat selama ${msToDuration(time - new Date())}`)
-        let hasilojek = Math.floor(Math.random() * 150000)
+        let hasilojek = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`Kamu Sudah Mengantarkan *${penumpang}* 🚗\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilojek)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasilojek
           users.lastkerja = new Date() * 1
@@ -40,7 +40,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         break
       case "pedagang":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasildagang = Math.floor(Math.random() * 150000)
+        let hasildagang = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`Ada pembeli yg membeli *${dagangan}* 🛒\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildagang)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasildagang
           users.lastkerja = new Date() * 1
@@ -48,7 +48,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         break
       case "dokter":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasildokter = Math.floor(Math.random() * 150000)
+        let hasildokter = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`Kamu menyembuhkan pasien *${pasien}* 💉\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildokter)}* ${global.rpg.emoticon("money")}`).then(() => {
           users.money += hasildokter
           users.lastkerja = new Date() * 1
@@ -56,7 +56,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         break
       case "petani":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasiltani = Math.floor(Math.random() * 150000)
+        let hasiltani = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`${panen} Sudah Panen !🌽 Dan menjualnya 🧺\nDan mendapatkan uang senilai Rp *${toRupiah(hasiltani)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasiltani
           users.lastkerja = new Date() * 1
@@ -64,7 +64,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         break
       case "montir":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasilmontir = Math.floor(Math.random() * 150000)
+        let hasilmontir = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`Kamu Baru saja mendapatkan pelanggan dan memperbaiki *${bengkel} 🔧*\nDan kamu mendapatkan uang senilai *Rp ${toRupiah(hasilmontir)}* ${global.rpg.emoticon("money")}`).then(() => {
           users.money += hasilmontir
           users.lastkerja = new Date() * 1
@@ -72,7 +72,7 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
         break
       case "kuli":
         if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasilkuli = Math.floor(Math.random() * 150000)
+        let hasilkuli = scaleReward(Math.floor(Math.random() * 150000), users.level)
         m.reply(`Kamu baru saja selesai ${rumah} 🔨\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilkuli)} ${global.rpg.emoticon("money")}*`).then(() => {
           users.money += hasilkuli
           users.lastkerja = new Date() * 1

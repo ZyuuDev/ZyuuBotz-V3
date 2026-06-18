@@ -1,5 +1,6 @@
-import { toRupiah, msToDuration } from "../../lib/func.js"
+import { toRupiah, msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
+import fs from "fs"
 
 const baseCooldown = 300000
 
@@ -15,7 +16,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
 You're already mining!!, please wait *🕐${msToDuration(timers)}*
 `.trim(),
     )
-  const rewards = reward(user)
+  const rewards = reward(user, user.level)
   let text = "you've been mining and lost"
   for (const lost in rewards.lost)
     if (user[lost]) {
@@ -30,7 +31,7 @@ You're already mining!!, please wait *🕐${msToDuration(timers)}*
       user[rewardItem] += total * 1
       if (total) text += `\n*${global.rpg.emoticon(rewardItem)}${rewardItem}:* ${toRupiah(total)}`
     }
-  m.reply(text.trim())
+  conn.adReply(m.chat, text.trim(), "M I N I N G", "", fs.readFileSync("./media/rpg_mining.jpg"), global.config.website, m)
   user.lastmining = new Date() * 1
 }
 handler.help = ["mining"]
@@ -41,14 +42,14 @@ handler.group = true
 handler.rpg = true
 export default handler
 
-function reward(user = {}) {
+function reward(user = {}, level = 0) {
   let rewards = {
     reward: {
-      exp: 1000,
-      trash: 101,
-      string: 25,
-      rock: 30,
-      iron: 25,
+      exp: scaleReward(1000, level),
+      trash: scaleReward(101, level),
+      string: scaleReward(25, level),
+      rock: scaleReward(30, level),
+      iron: scaleReward(25, level),
       emerald: [1, 4, 0, 0, 3],
       common: [10, 40, 82, 100, 3],
       uncommon: [34, 5, 23, 81],

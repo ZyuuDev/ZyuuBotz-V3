@@ -1,5 +1,6 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
+import fs from "fs"
 
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
@@ -15,17 +16,17 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
   if (user.umpan == 0) return m.reply("Kamu membutuhkan umpan 🪱 untuk uemancing!")
   if (user.fishingrod == 0) return m.reply("Kamu harus mempunyai Fishingrod 🎣 terlebih dahulu jika ingin memancing")
   if (new Date() - user.lastmisi > cooldown) {
-    let ikan1 = Math.floor(Math.random() * 5)
-    let ikan2 = Math.floor(Math.random() * 5)
-    let ikan3 = Math.floor(Math.random() * 5)
-    let ikan4 = Math.floor(Math.random() * 5)
-    let ikan5 = Math.floor(Math.random() * 5)
-    let ikan6 = Math.floor(Math.random() * 5)
-    let ikan7 = Math.floor(Math.random() * 5)
-    let ikan8 = Math.floor(Math.random() * 5)
-    let ikan9 = Math.floor(Math.random() * 5)
-    let ikan10 = Math.floor(Math.random() * 5)
-    let ikan11 = Math.floor(Math.random() * 5)
+    let ikan1 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan2 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan3 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan4 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan5 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan6 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan7 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan8 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan9 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan10 = scaleReward(Math.floor(Math.random() * 5), user.level)
+    let ikan11 = scaleReward(Math.floor(Math.random() * 5), user.level)
 
     let hsl = `
 *📮 Hasil tangkapan Mu*
@@ -113,7 +114,7 @@ ${
     ]
 
     setTimeout(() => {
-      m.reply(hsl)
+      conn.adReply(m.chat, hsl, "M A N C I N G", "", fs.readFileSync("./media/rpg_fishing.jpg"), global.config.website, m)
     }, 20000)
 
     user.lastmisi = new Date() * 1

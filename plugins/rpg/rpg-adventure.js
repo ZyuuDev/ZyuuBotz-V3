@@ -1,5 +1,5 @@
 import fetch from "node-fetch"
-import { toRupiah, msToDuration } from "../../lib/func.js"
+import { toRupiah, msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
 
 const baseCooldown = 300000
@@ -273,7 +273,7 @@ let handler = async (m, { senderKey, conn, usedPrefix }) => {
     if (new Date() - user.lastadventure <= cooldown) {
       return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
     }
-    let rewards = reward(user)
+    let rewards = reward(user, user.level)
     let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
     for (const lost in rewards.lost)
       if (user[lost]) {
@@ -490,16 +490,16 @@ handler.rpg = true
 
 export default handler
 
-function reward(user = {}) {
+function reward(user = {}, level = 0) {
   let rewards = {
     reward: {
-      money: 1027,
-      exp: 9251,
-      trash: 101,
-      potion: 2,
-      rock: 2,
-      wood: 2,
-      string: 2,
+      money: scaleReward(1027, level),
+      exp: scaleReward(9251, level),
+      trash: scaleReward(101, level),
+      potion: scaleReward(2, level),
+      rock: scaleReward(2, level),
+      wood: scaleReward(2, level),
+      string: scaleReward(2, level),
       common: [91, 5, 34, 56, 12],
       uncommon: [5, 1, 18, 1, 3],
       mythic: [9, 0, 4, 0, 0, 1, 0, 2, 0],

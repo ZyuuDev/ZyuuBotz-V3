@@ -1,4 +1,5 @@
-import { msToDuration, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah, scaleReward } from "../../lib/func.js"
+import fs from "fs"
 
 let handler = async (m, { senderKey, conn }) => {
   let __timers = new Date() - global.db.data.users[senderKey].lastclaim
@@ -6,9 +7,11 @@ let handler = async (m, { senderKey, conn }) => {
   let timers = msToDuration(_timers)
   let user = global.db.data.users[senderKey]
   if (new Date() - global.db.data.users[senderKey].lastclaim > 43200000) {
-    conn.reply(m.chat, `Kamu sudah mengclaim dan mendapatkan *${toRupiah(1000)} Money* ${global.rpg.emoticon("money")} dan *1 Potion* ${global.rpg.emoticon("potion")}`, m)
-    user.money += 1000
-    user.potion += 1
+    let moneyReward = scaleReward(1000, user.level)
+    let potionReward = scaleReward(1, user.level)
+    conn.adReply(m.chat, `Kamu sudah mengclaim dan mendapatkan *${toRupiah(moneyReward)} Money* ${global.rpg.emoticon("money")} dan *${potionReward} Potion* ${global.rpg.emoticon("potion")}`, "C O L L E C T", "", fs.readFileSync("./media/rpg_daily.jpg"), global.config.website, m)
+    user.money += moneyReward
+    user.potion += potionReward
     user.lastclaim = new Date() * 1
   } else conn.reply(m.chat, `silahkan tunggu *${timers}* lagi untuk bisa mengclaim lagi`, m)
 }

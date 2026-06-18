@@ -1,4 +1,5 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDuration, scaleReward } from "../../lib/func.js"
+import fs from "fs"
 
 const timeout = 1800000
 
@@ -25,11 +26,11 @@ ${user.bibitapel < 100 ? `${global.rpg.emoticon("bibitapel")} BibitApel: ${100 -
   }
 
   let hasilPanen = {
-    pisang: Math.floor(Math.random() * 100),
-    anggur: Math.floor(Math.random() * 100),
-    mangga: Math.floor(Math.random() * 100),
-    jeruk: Math.floor(Math.random() * 100),
-    apel: Math.floor(Math.random() * 100),
+    pisang: scaleReward(Math.floor(Math.random() * 100), user.level),
+    anggur: scaleReward(Math.floor(Math.random() * 100), user.level),
+    mangga: scaleReward(Math.floor(Math.random() * 100), user.level),
+    jeruk: scaleReward(Math.floor(Math.random() * 100), user.level),
+    apel: scaleReward(Math.floor(Math.random() * 100), user.level),
   }
 
   let hasilPanenMessage = `⌛ Hasil Panen Kamu
@@ -49,7 +50,7 @@ ${global.rpg.emoticon("apel")} Apel: ${hasilPanen.apel}`
 
   conn.reply(m.chat, "Sedang Menanam Bibit...", m)
   setTimeout(() => {
-    conn.reply(m.chat, hasilPanenMessage.trim(), m)
+    conn.adReply(m.chat, hasilPanenMessage.trim(), "B E R K E B U N", "", fs.readFileSync("./media/rpg_farming.jpg"), global.config.website, m)
   }, 20000)
 }
 

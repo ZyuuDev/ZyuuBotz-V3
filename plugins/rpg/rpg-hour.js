@@ -1,5 +1,6 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
+import fs from "fs"
 
 const rewards = {
   exp: 19,
@@ -16,10 +17,11 @@ let handler = async (m, { senderKey, conn }) => {
   let text = ""
   for (let reward of Object.keys(rewards)) {
     if (!(reward in user)) continue
-    user[reward] += rewards[reward]
-    text += `*+${rewards[reward]}* ${global.rpg.emoticon(reward)}${reward}\n`
+    let scaled = scaleReward(rewards[reward], user.level)
+    user[reward] += scaled
+    text += `*+${scaled}* ${global.rpg.emoticon(reward)}${reward}\n`
   }
-  conn.reply(m.chat, "*––––––『 HOUR 』––––––* \n\n" + text.trim(), m)
+  conn.adReply(m.chat, "*──────『 HOUR 』──────* \n\n" + text.trim(), "H O U R", "", fs.readFileSync("./media/rpg_daily.jpg"), global.config.website, m)
   user.lastclaim = Date.now()
 }
 handler.help = ["hourclaim"]

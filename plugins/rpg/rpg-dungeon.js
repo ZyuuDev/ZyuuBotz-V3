@@ -1,4 +1,4 @@
-import { msToDuration } from "../../lib/func.js"
+import { msToDuration, scaleReward } from "../../lib/func.js"
 import fs from "fs"
 
 let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
@@ -42,14 +42,14 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     m.reply(`*––––––『 DUNGEON 』––––––* \n ${lmao}`)
     if (room.game.player1 && room.game.player2 && room.game.player3 && room.game.player4) {
       // Hadiah ben do seneng :v
-      room.price.money += Math.floor(Math.random() * 10000) * 1
-      room.price.exp += Math.floor(Math.random() * 5001) * 1
+      room.price.money += scaleReward(Math.floor(Math.random() * 10000), user.level) * 1
+      room.price.exp += scaleReward(Math.floor(Math.random() * 5001), user.level) * 1
       room.price.iron += pickRandom([0, 1, 0, 0, 1, 1, 0, 0]) * 1
       room.game.diamond += pickRandom([0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]) * 1
-      room.game.trash += Math.floor(Math.random() * 1001) * 1
-      room.price.string += Math.floor(Math.random() * 5) * 1
-      room.price.wood += Math.floor(Math.random() * 10) * 1
-      room.price.rock += Math.floor(Math.random() * 10) * 1
+      room.game.trash += scaleReward(Math.floor(Math.random() * 1001), user.level) * 1
+      room.price.string += scaleReward(Math.floor(Math.random() * 5), user.level) * 1
+      room.price.wood += scaleReward(Math.floor(Math.random() * 10), user.level) * 1
+      room.price.rock += scaleReward(Math.floor(Math.random() * 10), user.level) * 1
       room.game.petfood += pickRandom([0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]) * 1
       room.game.common += pickRandom([0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0]) * 1
       room.game.uncommon += pickRandom([0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]) * 1
@@ -300,9 +300,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
         player4: "",
       },
       price: {
-        money: Math.floor(Math.random() * 1001) * 1,
-        exp: Math.floor(Math.random() * 3001) * 1,
-        sampah: Math.floor(Math.random() * 1001) * 1,
+        money: scaleReward(Math.floor(Math.random() * 1001), user.level) * 1,
+        exp: scaleReward(Math.floor(Math.random() * 3001), user.level) * 1,
+        sampah: scaleReward(Math.floor(Math.random() * 1001), user.level) * 1,
         potion: Math.floor(Math.random() * 5) * 1,
         diamond: pickRandom([0, 0, 0, 0, 1, 1, 1, 5, 3, 0, 0]) * 1,
         iron: Math.floor(Math.random() * 10) * 1,
