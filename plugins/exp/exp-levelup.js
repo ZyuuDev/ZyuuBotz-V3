@@ -7,12 +7,23 @@ let handler = async (m, { conn, senderKey }) => {
     let user = global.db.data.users
     if (!canLevelUp(user[senderKey].level, user[senderKey].exp, 38)) {
       let { min, xp, max } = xpRange(user[senderKey].level, 38)
+      let currentXp = user[senderKey].exp - min
+      let needed = max - user[senderKey].exp
+      let percent = Math.min(100, Math.floor((currentXp / xp) * 100))
+      let filled = Math.round(percent / 5)
+      let bar = "█".repeat(filled) + "░".repeat(20 - filled)
+      let bonusNow = Math.round((levelMultiplier(user[senderKey].level) - 1) * 100)
+      let bonusNext = Math.round((levelMultiplier(user[senderKey].level + 1) - 1) * 100)
       return m.reply(
-        `
-Level ${user[senderKey].level} 📊
-*${user[senderKey].exp - min} / ${xp}*
-Kurang *${max - user[senderKey].exp}* lagi! ✨
-`.trim(),
+        `*Level ${user[senderKey].level}* — ${user[senderKey].role}
+
+[${bar}] ${percent}%
+*${currentXp.toLocaleString("id")}* / *${xp.toLocaleString("id")}* XP
+
+Kurang *${needed.toLocaleString("id")}* XP lagi untuk naik level
+
+*Bonus hadiah RPG saat ini:* +${bonusNow}%
+*Bonus di level ${user[senderKey].level + 1}:* +${bonusNext}%`.trim(),
       )
     }
     await conn.loading(m, conn)
