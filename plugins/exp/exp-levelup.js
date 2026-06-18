@@ -9,8 +9,8 @@ let handler = async (m, { conn, senderKey }) => {
       let { min, xp, max } = xpRange(user[senderKey].level, 38)
       let currentXp = user[senderKey].exp - min
       let needed = max - user[senderKey].exp
-      let percent = Math.min(100, Math.floor((currentXp / xp) * 100))
-      let filled = Math.round(percent / 5)
+      let percent = xp > 0 ? Math.max(0, Math.min(100, Math.floor((currentXp / xp) * 100))) : 0
+      let filled = Math.max(0, Math.min(20, Math.round(percent / 5)))
       let bar = "█".repeat(filled) + "░".repeat(20 - filled)
       let bonusNow = Math.round((levelMultiplier(user[senderKey].level) - 1) * 100)
       let bonusNext = Math.round((levelMultiplier(user[senderKey].level + 1) - 1) * 100)
