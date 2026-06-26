@@ -74,7 +74,9 @@ export async function before(m, { senderKey, conn, setting }) {
           if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
           const media = await fetchData(global.API("ryhar", "/downloader/instagram", { url: link }, "apikey"))
-          await conn.sendFile(m.chat, media.data.link[0], false, link, m)
+          if (media && media.success) {
+            await conn.sendFile(m.chat, media.data.link[0], false, link, m)
+          }
         } catch (e) {
           console.log(e)
           return !0
@@ -93,7 +95,30 @@ export async function before(m, { senderKey, conn, setting }) {
           if (setting.delay > 0) await delay(setting.delay)
           await conn.loading(m, this)
           const media = await fetchData(global.API("ryhar", "/downloader/facebook", { url: link }, "apikey"))
-          await conn.sendFile(m.chat, media.data.data[0].link, false, link, m)
+          if (media && media.success) {
+            await conn.sendFile(m.chat, media.data.link[0], false, link, m)
+          }
+        } catch (e) {
+          console.log(e)
+          return !0
+        } finally {
+          await conn.loading(m, this, true)
+          delete conn.autodownload[senderKey]
+        }
+      }
+    }
+
+    if (/^https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)/i.test(link)) {
+      if (!(senderKey in conn.autodownload)) {
+        try {
+          conn.autodownload[senderKey] = true
+          await conn.readAndComposing(m)
+          if (setting.delay > 0) await delay(setting.delay)
+          await conn.loading(m, this)
+          const media = await fetchData(global.API("ryhar", "/downloader/twitter", { url: link }, "apikey"))
+          if (media && media.success) {
+            await conn.sendFile(m.chat, media.data.link[0], false, link, m)
+          }
         } catch (e) {
           console.log(e)
           return !0
