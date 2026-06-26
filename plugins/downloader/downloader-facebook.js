@@ -12,14 +12,30 @@ const handler = async (m, { conn, usedPrefix, command, args }) => {
       return await conn.sendFile(m.chat, args[0], "", "", m)
     }
     const response = await fetchData(global.API("ryhar", "/downloader/facebook", { url: args[0] }, "apikey"))
+
+    if (!response.success) {
+      return m.reply(response.message || "Gagal mengunduh media dari Facebook.")
+    }
+
     const result = response.data
-    if (result.length > 1) {
-      const list = result.map((v, i) => {
-        return [`${usedPrefix}facebook-download ${v.link}`, (i + 1).toString(), v.quality]
+
+    const caption = `
+*Facebook Downloader*
+
+Likes: ${result.like}
+Comments: ${result.comment}
+Uploaded: ${result.uploaded}
+
+${result.caption}
+    `.trim()
+
+    if (result.details && result.details.length > 1) {
+      const list = result.details.map((v, i) => {
+        return [`${usedPrefix}facebook-download ${v.rawLink}`, (i + 1).toString(), `Result ke ${i + 1} (${v.size})`]
       })
-      await conn.textList(m.chat, `Terdapat *${result.length} Hasil* \nSilahkan pilih salah satu!`, result[0].link, list, m)
+      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.details.length} Hasil* \nSilahkan pilih salah satu!`, result.details[0].rawLink, list, m)
     } else {
-      await conn.sendFile(m.chat, result[0].link, null, "*Facebook Downloader*", m)
+      await conn.sendFile(m.chat, result.link[0], null, caption, m)
     }
   } finally {
     await conn.loading(m, conn, true)
