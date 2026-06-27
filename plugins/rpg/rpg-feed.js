@@ -12,7 +12,7 @@ ${global.rpg.emoticon("fox")} Fox
 ${global.rpg.emoticon("robo")} Robo
 
 Contoh : 
-${usedPrefix}feed cat
+${usedPrefix}feed cat 2
 `.trim()
 
   let pesan = pickRandom(["nyummm~", "thanks", "thankyou ^-^", "...", "thank you~", "arigatou ^-^"])
@@ -20,6 +20,9 @@ ${usedPrefix}feed cat
   let user = global.db.data.users[senderKey]
 
   if (!petTypes.includes(type)) return m.reply(info)
+
+  let count = args[1] && args[1].length > 0 ? Math.max(parseInt(args[1]), 1) : 1
+  if (isNaN(count)) count = 1
 
   let pet = type
   let petName = pet.charAt(0).toUpperCase() + pet.slice(1)
@@ -32,20 +35,24 @@ ${usedPrefix}feed cat
   let timeRemaining = 60000 - timeSinceLastFeed
 
   if (timeSinceLastFeed > 60000) {
-    if (user.petfood > 0) {
-      user.petfood -= 1
-      user[`${pet}exp`] += 20
+    if (user.petfood >= count) {
+      user.petfood -= count
+      user[`${pet}exp`] += 20 * count
       user[`${pet}lastfeed`] = new Date() * 1
 
-      m.reply(`Feeding your ${petName}...\n${petEmoji} ${petName}: ${pesan}`)
+      m.reply(`Feeding your ${petName} ${count}x...\n${petEmoji} ${petName}: ${pesan}`)
 
-      if (user[pet] > 0 && user[`${pet}exp`] > user[pet] * 100 - 1) {
-        user[pet] += 1
+      let leveledUp = false
+      while (user[pet] > 0 && user[`${pet}exp`] >= user[pet] * 100 && user[pet] <= 10) {
         user[`${pet}exp`] -= user[pet] * 100
-        m.reply(`Congratulations! Your ${petName} leveled up!`)
+        user[pet] += 1
+        leveledUp = true
+      }
+      if (leveledUp) {
+        m.reply(`Congratulations! Your ${petName} leveled up to level ${user[pet]}!`)
       }
     } else {
-      m.reply(`Your pet food is not enough`)
+      m.reply(`Your pet food is not enough. You need ${count} but only have ${user.petfood}.`)
     }
   } else {
     m.reply(`Your ${petName} is full, try feeding it again in\n➞ ${msToDuration(timeRemaining)}`)
