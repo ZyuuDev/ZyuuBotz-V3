@@ -1,18 +1,15 @@
-import { iNewsTV } from '../../lib/scrape.js'
+import { fetchData } from "../../lib/func.js"
 
 let handler = async (m, { conn }) => {
-    let api = await iNewsTV()
-    let res = api.slice(0, 10)
-    let caption = res.map(v => {
-    return `
-*${v.berita} ( ${v.berita_jenis} )*
-di upload ${v.berita_diupload}
-_silahkan baca di ${v.berita_url}_
-`.trim()
-}).join('\n\n')
-    conn.adReply(m.chat, caption, res[0].berita, `di upload ${res[0].berita_diupload}`, res[0].berita_thumb, res[0].berita_url, m)
+  let url = global.API("ryhar", "/news/inews", {}, "apikey")
+  let json = await fetchData(url)
+  if (!json.success) return m.reply(json.message || "Error")
+
+  let res = json.data.slice(0, 10)
+  let caption = res.map((v) => `*${(v.berita || "").replace(/\n\s*\n/g, "\n").trim()}*\n_silahkan baca di ${v.berita_url}_`).join("\n\n")
+  conn.adReply(m.chat, caption, (res[0].berita || "").replace(/\n\s*\n/g, " ").trim(), "iNews", "", res[0].berita_url, m)
 }
-handler.help = ['inewstv']
-handler.tags = ['news']
+handler.help = ["inewstv"]
+handler.tags = ["news"]
 handler.command = /inewstv/i
 export default handler
