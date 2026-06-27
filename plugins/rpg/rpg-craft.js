@@ -1,148 +1,82 @@
-let handler = async (m, { senderKey, conn, command, args, usedPrefix, DevMode }) => {
-    let type = (args[0] || '').toLowerCase()
-    let _type = (args[0] || '').toLowerCase()
-    let user = global.db.data.users[senderKey]
-    let { stock } = global.db.data.bots
+let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
+  let type = (args[0] || "").toLowerCase()
+  let user = global.db.data.users[senderKey]
+  let { stock } = global.db.data.bots
 
-    let caption = `
-█▀▀▀▀█▀▀▀▀█▀▀▀▀█
-█────█────█────█
-█▄▄▄▄█▄▄▄▄█▄▄▄▄█
-█▀▀▀▀█▀▀▀▀█▀▀▀▀█
-█────█────█────█
-█▄▄▄▄█▄▄▄▄█▄▄▄▄█
-█▀▀▀▀█▀▀▀▀█▀▀▀▀█
-█────█────█────█
-█▄▄▄▄█▄▄▄▄█▄▄▄▄█
+  let caption = `
+*⚒️ BENGKEL CRAFTING*
+▧ Pickaxe ⛏️  (10 Kayu, 5 Batu, 5 Iron, 20 String)
+▧ Sword 🗡️    (10 Kayu, 15 Iron)
+▧ Fishingrod 🎣(10 Kayu, 2 Iron, 20 String)
+▧ Armor 🥼    (30 Iron, 1 Emerald, 5 Diamond)
+▧ Atm 💳      (3 Emerald, 6 Diamond, 10k Money)
 
-*乂 List Yang Bisa Di Craft*
-▧ Pickaxe ⛏️
-▧ Sword ⚔️
-▧ Fishingrod 🎣
-▧ Armor 🥼
-▧ Atm 💳
+📌 *Peluang Bengkel:*
+- 75% Sukses normal.
+- 15% 💥 *GAGAL!* (Tangan melepuh, material hangus setengah, barang tak jadi).
+- 10% ✨ *GREAT SUCCESS!* (Tukang sihir baik hati, 50% material dikembalikan gratis!).
 
-*乂 Recipe*
-▧ Pickaxe ⛏️
-〉 10 Kayu
-〉 5 Batu
-〉 5 Iron
-〉 20 String
+Contoh: ${usedPrefix + command} pickaxe`
+  try {
+    if (/craft|Crafting/i.test(command)) {
+      const req = {
+        pickaxe: { wood: 10, rock: 5, iron: 5, string: 20 },
+        sword: { wood: 10, iron: 15 },
+        fishingrod: { wood: 10, iron: 2, string: 20 },
+        armor: { iron: 30, emerald: 1, diamond: 5 },
+        atm: { emerald: 3, diamond: 6, money: 10000 },
+      }
 
-▧ Sword ⚔️
-〉 10 Kayu
-〉 15 Iron
+      if (!req[type]) return m.reply(caption)
+      if (user[type] > 0) return m.reply("❌ Lo udah punya barang ini bang! Ngapain bikin dua, mubazir!")
 
-▧ Fishingrod 🎣
-〉 10 Kayu
-〉 2 Iron
-〉 20 String
+      let r = req[type]
+      let miss = []
+      for (let [item, amt] of Object.entries(r)) {
+        if ((user[item] || 0) < amt) miss.push(`-${amt - (user[item] || 0)} ${item}`)
+      }
+      if (miss.length > 0) return m.reply(`Bahan lu kurang woy!\nMinimal kumpulin dulu:\n${miss.join("\n")}`)
 
-▧ Armor 🥼
-〉 30 Iron
-〉 1 Emerald
-〉 5 Diamond
+      let rng = Math.random()
 
-▧ Atm 💳
-〉3 Emerald
-〉6 Diamond
-〉10k Money
-
-Contoh:
-${usedPrefix + command} pickaxe`
-    try {
-        if (/craft|Crafting/i.test(command)) {
-            const count = args[1] && args[1].length > 0 ? Math.min(99999999, Math.max(parseInt(args[1]), 1)): !args[1] || args.length < 3 ? 1: Math.min(1, count)
-            switch (type) {
-                case 'pickaxe':
-                    if (user.pickaxe > 0) return m.reply('Kamu sudah memilik ini')
-                    if (user.rock < 5 || user.wood < 10 || user.iron < 5 || user.string < 20) return m.reply(`Barang tidak cukup!\nUntuk membuat pickaxe. Kamu memerlukan : ${user.wood < 10 ? `\n${10 - user.wood} kayu🪵`: ''} ${user.iron < 5 ? `\n${5 - user.iron} iron⛓`: ''}${user.string < 20 ? `\n${20 - user.string} String🕸️`: ''}${user.rock < 5 ? `\n${5 - user.rock} Batu 🪨`: ''}`)
-                    user.wood -= 10
-                    stock.wood += 10
-
-                    user.iron -= 5
-                    stock.iron += 5
-
-                    user.rock -= 5
-                    stock.rock += 5
-
-                    user.string -= 20
-                    stock.string += 20
-
-                    user.pickaxe += 1
-                    user.pickaxedurability = 40
-                    m.reply("Sukses membuat 1 pickaxe 🔨")
-                    break
-                case 'sword':
-                    if (user.sword > 0) return m.reply('Kamu sudah memilik ini')
-                    if (user.wood < 10 || user.iron < 15) return m.reply(`Barang tidak cukup!\nUntuk membuat sword. Kamu memerlukan :${user.wood < 10 ? `\n${10 - user.wood} kayu🪵`: ''}${user.iron < 15 ? `\n${15 - user.iron} iron⛓️`: ''}`)
-                    user.wood -= 10
-                    stock.wood += 10
-
-                    user.iron -= 15
-                    stock.iron += 15
-
-                    user.sword += 1
-                    user.sworddurability = 40
-                    m.reply("Sukses membuat 1 sword 🗡️")
-                    break
-                case 'fishingrod':
-                    if (user.fishingrod > 0) return m.reply('Kamu sudah memilik ini')
-                    if (user.wood < 20 || user.iron < 5 || user.string < 20) return m.reply(`Barang tidak cukup!\nUntuk membuat pancingan. Kamu memerlukan :${user.wood < 20 ? `\n${20 - user.wood} kayu🪵`: ''}${user.iron < 5 ? `\n${5 - user.iron} iron⛓`: ''}${user.string < 20 ? `\n${20 - user.string} String🕸️`: ''}`)
-                    user.wood -= 10
-                    stock.wood += 10
-
-                    user.iron -= 2
-                    stock.iron += 2
-
-                    user.string -= 20
-                    stock.string += 20
-
-                    user.fishingrod += 1
-                    user.fishingroddurability = 40
-                    m.reply("Sukses membuat 1 Pancingan 🎣")
-                    break
-                case 'armor':
-                    if (user.armor > 0) return m.reply('Kamu sudah memilik ini')
-                    if (user.iron < 30 || user.emerald < 1 || user.diamond < 5) return m.reply(`Barang tidak cukup!\nUntuk membuat armor. Kamu memerlukan :${user.iron < 30 ? `\n${30 - user.iron} Iron ⛓️`: ''}${user.emerald < 1 ? `\n${1 - user.emerald} Emerald ❇️`: ''}${user.diamond < 5 ? `\n${5 - user.diamond} Diamond 💎`: ''}`)
-                    user.emerald -= 1
-                    stock.emerald += 1
-
-                    user.iron -= 30
-                    stock.iron += 30
-
-                    user.diamond -= 5
-                    stock.diamond += 5
-
-                    user.armor += 1
-                    user.armordurability = 50
-                    m.reply("Sukses membuat 1 Armor 🥼")
-                    break
-                case 'atm':
-                    if (user.atm > 0) return m.reply('Kamu sudah memilik ini')
-                    if (user.emerald < 3 || user.money < 10000 || user.diamond < 6) return m.reply(`Barang tidak cukup!\nUntuk membuat atm. Kamu memerlukan :${user.money < 10000 ? `\n${10000 - user.money} Money 💹`: ''}${user.emerald < 3 ? `\n${3 - user.emerald} Emerald ❇️`: ''}${user.diamond < 6 ? `\n${6 - user.diamond} Diamond 💎`: ''}`)
-                    user.emerald -= 3
-                    stock.emerald += 3
-
-                    user.diamond -= 6
-                    stock.diamond += 6
-
-                    user.money -= 10000
-                    user.atm += 1
-                    user.fullatm = 1000000000
-                    m.reply("Sukses membuat 1 Atm 💳")
-                    break
-                default:
-                    return await m.reply(caption)
-            }
+      if (rng < 0.15) {
+        // FAIL: Consume HALF materials, no item
+        for (let [item, amt] of Object.entries(r)) {
+          let cost = Math.max(1, Math.floor(amt / 2))
+          user[item] -= cost
+          stock[item] = (stock[item] || 0) + cost
         }
-    } catch (err) {
-        m.reply("Error\n\n\n" + err.stack)
+        return m.reply(`💥 *CRAFTING GAGAL TOTAL!*
+Las lu meledak! Tangan lu keseleo, barang ga jadi, dan sebagian material u hangus terbakar! Gws.`)
+      }
+
+      let isGreatSuccess = rng > 0.9
+
+      // SUCCESS OR GREAT SUCCESS
+      for (let [item, amt] of Object.entries(r)) {
+        let cost = isGreatSuccess ? Math.floor(amt / 2) : amt
+        user[item] -= cost
+        stock[item] = (stock[item] || 0) + cost
+      }
+
+      user[type] += 1
+      if (type !== "atm") user[`${type}durability`] = 40
+      else user.fullatm = 1000000000
+
+      if (isGreatSuccess) {
+        return m.reply(`✨ *GREAT SUCCESS!* ✨
+Lu dirasuki roh Blacksmith legendaris! Mengerjakan ${type.toUpperCase()} dengan sangat rapi sampai menghemat 50% material lu! Barang langsung masuk inventory.`)
+      } else {
+        return m.reply(`✅ Sukses merakit 1 buah *${type.toUpperCase()}*. Barang sudah masuk ke inventory!`)
+      }
     }
+  } catch (err) {
+    m.reply("Error\n\n\n" + String(err))
+  }
 }
 
-handler.help = ['craft']
-handler.tags = ['rpg']
+handler.help = ["craft"]
+handler.tags = ["rpg"]
 handler.command = /^(craft|crafting|chant)/i
 handler.register = true
 handler.group = true

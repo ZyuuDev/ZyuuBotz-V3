@@ -25,15 +25,27 @@ ${user.bibitapel < 100 ? `${global.rpg.emoticon("bibitapel")} BibitApel: ${100 -
     return conn.reply(m.chat, neededSeeds, m)
   }
 
-  let hasilPanen = {
-    pisang: scaleReward(Math.floor(Math.random() * 100), user.level),
-    anggur: scaleReward(Math.floor(Math.random() * 100), user.level),
-    mangga: scaleReward(Math.floor(Math.random() * 100), user.level),
-    jeruk: scaleReward(Math.floor(Math.random() * 100), user.level),
-    apel: scaleReward(Math.floor(Math.random() * 100), user.level),
+  let eventChance = Math.random()
+  let multiplier = 1
+  let eventMsg = "🌤️ *Cuaca Cerah!* Tanamanmu tumbuh normal tanpa kendala."
+
+  if (eventChance > 0.8) {
+    eventMsg = "🌧️ *Hujan Lebat!* Tanamanmu sangat subur, hasil panen melonjak drastis! (+50%)"
+    multiplier = 1.5
+  } else if (eventChance < 0.2) {
+    eventMsg = "🐛 *Serangan Hama!* Aduh, sebagian tanamanmu gagal panen. (-50%)"
+    multiplier = 0.5
   }
 
-  let hasilPanenMessage = `⌛ Hasil Panen Kamu
+  let hasilPanen = {
+    pisang: Math.floor(scaleReward(Math.floor(Math.random() * 100), user.level) * multiplier),
+    anggur: Math.floor(scaleReward(Math.floor(Math.random() * 100), user.level) * multiplier),
+    mangga: Math.floor(scaleReward(Math.floor(Math.random() * 100), user.level) * multiplier),
+    jeruk: Math.floor(scaleReward(Math.floor(Math.random() * 100), user.level) * multiplier),
+    apel: Math.floor(scaleReward(Math.floor(Math.random() * 100), user.level) * multiplier),
+  }
+
+  let hasilPanenMessage = `${eventMsg}\n\n⌛ Hasil Panen Kamu:
 ${global.rpg.emoticon("pisang")} Pisang: ${hasilPanen.pisang}
 ${global.rpg.emoticon("anggur")} Anggur: ${hasilPanen.anggur}
 ${global.rpg.emoticon("mangga")} Mangga: ${hasilPanen.mangga}

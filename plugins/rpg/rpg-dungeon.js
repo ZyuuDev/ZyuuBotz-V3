@@ -1,289 +1,127 @@
-import { msToDuration, scaleReward } from "../../lib/func.js"
+import { msToDuration, scaleReward, toRupiah } from "../../lib/func.js"
 import fs from "fs"
 
-let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
+let handler = async (m, { senderKey, conn, usedPrefix, command, args }) => {
   conn.dungeon = conn.dungeon ? conn.dungeon : {}
   let user = global.db.data.users[senderKey]
-  let SWORD = user.sword < 1
-  let ARMOR = user.armor < 1
-  let HEALT = user.health < 90
-  if (SWORD || ARMOR || HEALT) {
-    let lmao = item(user.sword * 1, user.armor * 1, user.health * 1, usedPrefix)
-    return conn.reply(m.chat, lmao, m) // nak durung menuhi syarat
-  }
-  if (Object.values(conn.dungeon).find((room) => room.id.startsWith("dungeon") && [room.game.player1, room.game.player2, room.game.player3, room.game.player4].includes(senderKey))) return m.reply("Kamu masih di dalam Dungeon") // nek iseh neng njero dungeon
-  let timing = (new Date() - user.lastdungeon * 1) * 1
-  if (timing < 600000) return m.reply(`*––––––『 COOLDOWN 』––––––*\nʏᴏᴜ ʜᴀᴠᴇ ɢᴏɴᴇ ᴛᴏ ᴛʜᴇ ᴅᴜɴɢᴇᴏɴ, please wait...\n➞ ${msToDuration(600000 - timing)}`) // Cooldown
-  let room = Object.values(conn.dungeon).find((room) => room.state === "WAITING" && (text ? room.name === text : true))
-  if (room) {
-    // Biar simple :v
-    let p1 = room.game.player1 || ""
-    let p2 = room.game.player2 || ""
-    let p3 = room.game.player3 || ""
-    let p4 = room.game.player4 || ""
-    let c1 = room.player1 || ""
-    let c2 = room.player2 || ""
-    let c3 = room.player3 || ""
-    let c4 = room.player4 || ""
 
-    if (!p2) {
+  // Persyaratan HP dan alat
+  if (user.sword < 1 || user.armor < 1 || user.health < 80) {
+    let miss = []
+    if (user.sword < 1) miss.push("🗡️ Sword (Ketik: .craft sword)")
+    if (user.armor < 1) miss.push("🥼 Armor (Ketik: .craft armor)")
+    if (user.health < 80) miss.push("❤️ Health kudu > 80 (Ketik: .heal)")
+    return m.reply(`Woila, mau mati konyol lu masuk dungeon tanpa persiapan?\nKurang syarat nih:\n${miss.join("\n")}`)
+  }
+
+  // Cek apakah user lg main
+  if (Object.values(conn.dungeon).find((room) => room.id.startsWith("dungeon") && [room.game.player1, room.game.player2, room.game.player3, room.game.player4].includes(senderKey))) {
+    return m.reply("Lu masih di dalam party dungeon lain. Selesain dulu lah ntu.")
+  }
+
+  let timePassed = new Date() - (user.lastdungeon || 0)
+  if (timePassed < 600000) return m.reply(`Nafas cuy, lu barusan abis dibantai goblin.\nTunggu cooldown kelar: ⏲️ ${msToDuration(600000 - timePassed)}!`)
+
+  let subCommand = args[0] ? args[0].toLowerCase() : ""
+  let isSolo = subCommand === "sendiri" || subCommand === "solo"
+
+  let dungimg = ["dungeon1.jpg", "dungeon2.jpg", "dungeon3.jpg"]
+
+  if (isSolo) {
+    // INSTANT SOLO DUNGEON
+    user.health -= Math.floor(Math.random() * 60) + 20 // solo = kena bacok lebih keras
+    if (user.health < 0) user.health = 0
+    user.sworddurability -= Math.floor(Math.random() * 20) + 10
+
+    if (user.sworddurability < 1) {
+      user.sword -= 1
+      user.sworddurability = 40
+      m.reply("🗡️ ⚠️ *SWORD LU PATAH BANG!* Awas, rajin-rajin repair!")
+    }
+
+    // Rewards untuk Solo (scale 1x)
+    let money = scaleReward(Math.floor(Math.random() * 10000), user.level)
+    let exp = scaleReward(Math.floor(Math.random() * 5000), user.level)
+    let rock = Math.floor(Math.random() * 25)
+    let iron = Math.floor(Math.random() * 10)
+    let common = Math.random() < 0.5 ? 2 : 0
+    let uncommon = Math.random() < 0.2 ? 1 : 0
+    let mythic = Math.random() < 0.05 ? 1 : 0 // 5% hoki mythic
+
+    user.money += money
+    user.exp += exp
+    user.rock += rock
+    user.iron += iron
+    user.common += common
+    user.uncommon += uncommon
+    user.mythic += mythic
+    user.lastdungeon = new Date() * 1
+
+    let report = `🔥 *SOLO DUNGEON CRAWL* 🔥\nLu nekat masuk ke dalem goa penuh moster buas sendirian! Lu dibaku hantam abis-abisan tapi lu berhasil bawa balik harta!\n\n*Health Sisa*: ${user.health}\n\n*—[ R E W A R D S ]—*\n💰 Money: +${toRupiah(money)}\n✨ Exp: +${toRupiah(exp)}\n🪨 Batu: +${rock}\n⛓️ Iron: +${iron}\n${mythic > 0 ? "🌟 MYTHIC CRATE: +1" : ""}`
+
+    return conn.adReply(m.chat, report, "- S O L O  D U N G E O N -", "", fs.readFileSync("./media/" + dungimg[Math.floor(Math.random() * dungimg.length)]), global.config.website, m)
+  }
+
+  // --- MULTIPLAYER ROOM MATCHMAKING ---
+  let room = Object.values(conn.dungeon).find((room) => room.state === "WAITING" && (subCommand ? room.name === subCommand : true))
+
+  if (room) {
+    if (!room.game.player2) {
       room.player2 = m.chat
       room.game.player2 = senderKey
-    } else if (!p3) {
+    } else if (!room.game.player3) {
       room.player3 = m.chat
       room.game.player3 = senderKey
-    } else if (!p4) {
+    } else if (!room.game.player4) {
       room.player4 = m.chat
       room.game.player4 = senderKey
       room.state = "PLAYING"
     }
 
-    let lmao = `${!room.game.player4 ? `[• • •] ᴡᴀɪᴛɪɴɢ ${!room.game.player3 && !room.game.player4 ? "2" : "1"} ᴘʟᴀʏᴇʀ ᴀɢᴀɪɴ... ${room.name ? `\n➞ ᴛʏᴘᴇ ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ғᴏʀ ᴊᴏɪɴ *${usedPrefix}${command} ${room.name}*` : ""}` : "ᴀʟʟ ᴘʟᴀʏᴇʀ ᴀʀᴇ ᴄᴏᴍᴘʟᴀᴛᴇ..."}`
-    m.reply(`*––––––『 DUNGEON 』––––––* \n ${lmao}`)
-    if (room.game.player1 && room.game.player2 && room.game.player3 && room.game.player4) {
-      // Hadiah ben do seneng :v
-      room.price.money += scaleReward(Math.floor(Math.random() * 10000), user.level) * 1
-      room.price.exp += scaleReward(Math.floor(Math.random() * 5001), user.level) * 1
-      room.price.iron += pickRandom([0, 1, 0, 0, 1, 1, 0, 0]) * 1
-      room.game.diamond += pickRandom([0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]) * 1
-      room.game.trash += scaleReward(Math.floor(Math.random() * 1001), user.level) * 1
-      room.price.string += scaleReward(Math.floor(Math.random() * 5), user.level) * 1
-      room.price.wood += scaleReward(Math.floor(Math.random() * 10), user.level) * 1
-      room.price.rock += scaleReward(Math.floor(Math.random() * 10), user.level) * 1
-      room.game.petfood += pickRandom([0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]) * 1
-      room.game.common += pickRandom([0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0]) * 1
-      room.game.uncommon += pickRandom([0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]) * 1
+    let pWait = !room.game.player4 ? `Kurang ${!room.game.player3 && !room.game.player4 ? "2" : "1"} Player party lagi. Atau kalau lu ga sabar panggil ketik: *.dungeon sendiri* buat solo run!` : "PARTY PENUH! GAS BERANGKAT!!"
 
-      let str = `
-➞ *ʀᴏᴏᴍ ɪᴅ:* ${room.id}
-👩‍🏫 *ᴘʟᴀʏᴇʀs:*
-▸ ${M(p1)}
-▸ ${M(p2)}
-▸ ${M(p3)}
-▸ ${M(p4)}`.trim()
+    m.reply(`*⚔️ LOBBY DUNGEON ⚔️*\n${pWait}`)
 
-      await m.reply(str, c1, {
-        contextInfo: {
-          mentionedJid: conn.parseMention(str),
-        },
-      })
-      if (![c1, c3, c4].includes(c2))
-        m.reply(str, c2, {
-          contextInfo: {
-            mentionedJid: conn.parseMention(str),
-          },
-        })
-      if (![c1, c2, c4].includes(c3))
-        m.reply(str, c3, {
-          contextInfo: {
-            mentionedJid: conn.parseMention(str),
-          },
-        })
-      if (![c1, c2, c3].includes(c4))
-        m.reply(str, c4, {
-          contextInfo: {
-            mentionedJid: conn.parseMention(str),
-          },
-        })
+    if (room.state === "PLAYING") {
+      // KASIH JEDA 3 DETIK BIAR KAYA MASUK PORTAL REALISTIS
+      setTimeout(async () => {
+        let partyMembers = [room.game.player1, room.game.player2, room.game.player3, room.game.player4]
 
-      setTimeout(
-        async () => {
-          let users = global.db.data.users
-          let player = [p1, p2, p3, p4]
-          let { health, sword } = room.less
-          let { exp, money, sampah, potion, diamond, iron, kayu, batu, string, common, uncommon, mythic, legendary, pet, petfood } = room.price
-          let str2 = `
-👩‍🏫 *ᴘʟᴀʏᴇʀs:*
-• *${M(p1)}*
-• *${M(p2)}*
-• *${M(p3)}*
-• *${M(p4)}*
-- - - - - - - - - - - -
-*ʜᴇᴀʟᴛʜ:* -${health * 1}
-*ᴅᴜʀᴀʙɪʟɪᴛʏ sᴡᴏʀᴅ:* -${sword * 1}
+        let damageHp = Math.floor(Math.random() * 40) + 10 // Party = dikeroyok = hp kurang dikit
+        let damageSword = Math.floor(Math.random() * 15)
 
-*- ʀ ᴇ ᴡ ᴀ ʀ ᴅ -*
-*➞ ᴇxᴘ:* ${exp * 4}
-*➞ ᴍᴏɴᴇʏ:* ${money * 4}
-*➞ ᴛʀᴀsʜ:* ${sampah * 4}${potion == 0 ? "" : "\n*➞ ᴘᴏᴛɪᴏɴ:* " + potion * 4}${petfood == 0 ? "" : "\n*➞ ғᴏᴏᴅᴘᴇᴛ:* " + petfood * 4}${kayu == 0 ? "" : "\n*➞ ᴡᴏᴏᴅ:* " + kayu * 4}${batu == 0 ? "" : "\n*➞ sᴛᴏɴᴇ:* " + batu * 4}${string == 0 ? "" : "\n*➞ sᴛʀɪɴɢ:* " + string * 4}${iron == 0 ? "" : "\n*➞ ɪʀᴏɴ:* " + iron * 4}${diamond == 0 ? "" : "\n*➞ ᴅɪᴀᴍᴏɴᴅ:* " + diamond * 4}${common == 0 ? "" : "\n*➞ ᴄᴏᴍᴍᴏɴ:* " + common * 4}${uncommon == 0 ? "" : "\n*➞ ᴜɴᴄᴏᴍᴍᴏɴ:* " + uncommon * 4}
-`.trim()
-          for (let i = 0; i < player.length; i++) {
-            let p = player[i]
-            setTimeout(
-              () => {
-                users[p].health -= health * 1
-                users[p].sworddurability -= sword * 1
-                users[p].money += money * 1
-                users[p].exp += exp * 1
-                users[p].trash += sampah * 1
-                users[p].potion += potion * 1
-                users[p].diamond += diamond * 1
-                users[p].iron += iron * 1
-                users[p].wood += kayu * 1
-                users[p].rock += batu * 1
-                users[p].string += string * 1
-                users[p].common += common * 1
-                users[p].uncommon += uncommon * 1
-                users[p].mythic += mythic * 1
-                users[p].legendary += legendary * 1
-                users[p].pet += pet * 1
-                users[p].petfood += petfood * 1
-                users[p].lastdungeon = new Date() * 1
+        let money = scaleReward(Math.floor(Math.random() * 50000), user.level)
+        let exp = scaleReward(Math.floor(Math.random() * 20000), user.level)
+        let iron = Math.floor(Math.random() * 30)
+        let diamond = Math.random() < 0.2 ? 1 : 0
 
-                if (users[p].health * 1 < 1) users[p].health = 0
-                if (users[p].sworddurability * 1 < 1) {
-                  users[p].sword -= 1
-                  users[p].sworddurability = users[p].sword * 1 * 50
-                }
-              },
-              i * 1 * 1500,
-            )
-          }
-          let dungimg = ["dungeon1.jpg", "dungeon2.jpg", "dungeon3.jpg"]
-          await conn.adReply(c1, str2, "- ᴅ ᴜ ɴ ɢ ᴇ ᴏ ɴ -", "", fs.readFileSync("./media/" + dungimg.getRandom()), global.config.website, m)
-          if (![c1, c3, c4].includes(c2))
-            m.reply(str2, c2, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str2),
-              },
-            })
-          if (![c1, c2, c4].includes(c3))
-            m.reply(str2, c3, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str2),
-              },
-            })
-          if (![c1, c2, c3].includes(c4))
-            m.reply(str2, c4, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str2),
-              },
-            })
+        let results = `🔥 *PARTY CLEARED THE DUNGEON!* 🔥\nBOS MONSTER MATI! Harta karun dibagi rata buat party members!\n\n*Damage Rate*: -${damageHp} HP, -${damageSword} Sword Dura\n\n*—[ R E W A R D S (Per Player) ]—*\n💰 Money: +${toRupiah(money)}\n✨ Exp: +${toRupiah(exp)}\n⛓️ Iron: +${iron}\n${diamond > 0 ? "💎 DIAMOND: +1 (HARTA RARE!!)" : ""}`
 
-          if (mythic > 0) {
-            let str3 = "🎉 *ᴄᴏɴɢʀᴀᴛs !* 🎉\n• " + M(p1) + "\n• " + M(p2) + "\n• " + M(p3) + "\n• " + M(p4) + "\nyou get as many Rare items as *" + mythic * 4 + "* ᴍʏᴛʜɪᴄ ᴄʀᴀᴛᴇs !"
-            await m.reply(str3, c1, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str3),
-              },
-            })
-            if (![c1, c3, c4].includes(c2))
-              m.reply(str3, c2, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c4].includes(c3))
-              m.reply(str3, c3, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c3].includes(c4))
-              m.reply(str3, c4, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
+        for (let p of partyMembers) {
+          let u = global.db.data.users[p]
+          if (!u) continue
+
+          u.health -= damageHp
+          if (u.health < 0) u.health = 0
+
+          u.sworddurability -= damageSword
+          if (u.sworddurability < 1) {
+            u.sword -= 1
+            u.sworddurability = 40
           }
 
-          if (legendary > 0 || pet > 0) {
-            let str3 = (mythic > 0 ? "ᴀɴᴅ " : "ᴄᴏɴɢʀᴀᴛs " + M(p1) + "\n• " + M(p2) + "\n• " + M(p3) + "\n• " + M(p4) + " ʏᴏᴜ") + "ɢᴇᴛ ᴀs ᴍᴀɴʏ ᴇᴘɪᴄ ɪᴛᴇᴍs ᴀs: " + (pet > 0 && legendary > 0 ? `\n➞ *${legendary * 4}* ʟᴇɢᴇɴᴅᴀʀʏ ᴄʀᴀᴛᴇs\n➞ *${pet * 4}* ᴘᴇᴛ ᴛᴏᴋᴇɴ` : pet > 0 && legendary < 1 ? `\n➞ *${pet * 4}* ᴘᴇᴛ ᴛᴏᴋᴇɴ` : legendary > 0 && pet < 1 ? `\n➞ *${legendary * 4}* ʟᴇɢᴇɴᴅᴀʀʏ ᴄʀᴀᴛᴇ` : "")
-            await m.reply(str3, c1, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str3),
-              },
-            })
-            if (![c1, c3, c4].includes(c2))
-              m.reply(str3, c2, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c4].includes(c3))
-              m.reply(str3, c3, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c3].includes(c4))
-              m.reply(str3, c4, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-          }
+          u.money += money
+          u.exp += exp
+          u.iron += iron
+          u.diamond += diamond
+          u.lastdungeon = new Date() * 1
+        }
 
-          // Biar lebih simple
-          let _1 = users[p1]
-          let _2 = users[p2]
-          let _3 = users[p3]
-          let _4 = users[p4]
-          let _H1 = _1.health * 1
-          let _H2 = _2.health * 1
-          let _H3 = _3.health * 1
-          let _H4 = _4.health * 1
-
-          // sd = SwordDurability :v
-          let _sd1 = _1.sworddurability * 1
-          let _sd2 = _2.sworddurability * 1
-          let _sd3 = _3.sworddurability * 1
-          let _sd4 = _4.sworddurability * 1
-
-          //Peringatan kalau health nya 0 ataupun sword durabilitynya 0
-          if ((_H1 || _H2 || _H3 || _H4 || _sd1 || _sd2 || _sd3 || _sd4) < 1) {
-            //Sama kek atas biar simple aja :v
-            let s1 = _sd1 * 1 < 1
-            let s2 = _sd2 * 1 < 1
-            let s3 = _sd3 * 1 < 1
-            let s4 = _sd4 * 1 < 1
-
-            //Buat nyimpen data sementara :v
-            let HEALT = [],
-              SDH = [],
-              SDM1L = []
-            for (let siapa in player) {
-              if (users[siapa].health * 1 < 1) HEALT.push(siapa)
-              if (users[siapa].sworddurability * 1 < 1 && users[siapa].sword * 1 == 1) SDH.push(siapa)
-              if (users[siapa].sworddurability * 1 < 1 && users[siapa].sword * 1 !== 1) SDM1L.push(siapa)
-            }
-
-            let sI = data(SDH)
-            let sH = data(SDM1L)
-            let H = data(HEALT)
-
-            let str3 = `${SDH || SDH.length > 0 || SDM1L || SDM1L.length > 0 ? `⚔️Sword ${(SDH || SDH.length > 0 ? sI + " Hancur, silahkan crafting ⚔️Sword kembali dengan mengetik *" + usedPrefix + "craft sword*" : "") + (SDM1L || SDM1L.length > 0 ? (SDH || SDH.length > 0 ? ", Sedangkan ⚔️Sword " : "") + sH + " Hancur, dan Menurun *1* Level" : "")}` : ""}${HEALT || HEALT.length > 0 ? `❤️Nyawa ${H} habis, silahkan isi ❤️Nyawa dengan mengetik ${usedPrefix}heal` : ""}`
-            await m.reply(str3, c1, {
-              contextInfo: {
-                mentionedJid: conn.parseMention(str3),
-              },
-            })
-            if (![c1, c3, c4].includes(c2))
-              m.reply(str3, c2, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c4].includes(c3))
-              m.reply(str3, c3, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-            if (![c1, c2, c3].includes(c4))
-              m.reply(str3, c4, {
-                contextInfo: {
-                  mentionedJid: conn.parseMention(str3),
-                },
-              })
-          }
-
-          //Hapus annunya biar bisa main dungeon lagi :V
-          delete conn.dungeon[room.id]
-        },
-        pickRandom([1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000]),
-      )
-      if (conn.dungeon && room.state == "PLAYING") delete conn.dungeon[room.id] //Pastiin lagi kalau masih ada bakal ilang :v
+        let mem1 = room.player1
+        await conn.adReply(mem1, results, "- P A R T Y  D U N G E O N -", "", fs.readFileSync("./media/" + dungimg[Math.floor(Math.random() * dungimg.length)]), global.config.website, m)
+        // Simplified, we just reply to the chat because this is typically sent in a whatsapp group.
+        delete conn.dungeon[room.id]
+      }, 3000)
     }
   } else {
     room = {
@@ -299,37 +137,9 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
         player3: "",
         player4: "",
       },
-      price: {
-        money: scaleReward(Math.floor(Math.random() * 1001), user.level) * 1,
-        exp: scaleReward(Math.floor(Math.random() * 3001), user.level) * 1,
-        sampah: scaleReward(Math.floor(Math.random() * 1001), user.level) * 1,
-        potion: Math.floor(Math.random() * 5) * 1,
-        diamond: pickRandom([0, 0, 0, 0, 1, 1, 1, 5, 3, 0, 0]) * 1,
-        iron: Math.floor(Math.random() * 10) * 1,
-        kayu: Math.floor(Math.random() * 12) * 1,
-        batu: Math.floor(Math.random() * 10) * 1,
-        string: Math.floor(Math.random() * 10) * 1,
-        common: pickRandom([0, 0, 0, 3, 2, 4, 1, 0, 0]) * 1,
-        uncommon: pickRandom([0, 0, 0, 1, 2, 1, 3, 0, 0, 0]) * 1,
-        mythic: pickRandom([0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0]) * 1,
-        legendary: pickRandom([0, 0, 0, 2, 3, 1, 0, 0, 0, 0, 0, 0, 0]) * 1,
-        pet: pickRandom([0, 0, 0, 1, 3, 5, 2, 4, 0, 0, 0, 0, 0, 0]) * 1,
-        petfood: pickRandom([0, 0, 0, 1, 4, 3, 6, 0, 0, 0, 0]) * 1,
-      },
-      less: {
-        health: Math.floor(Math.random() * 101) * 1,
-        sword: Math.floor(Math.random() * 50) * 1,
-      },
+      name: subCommand,
     }
-    if (text) room.name = text
-    let lmao =
-      "[ • • • ] ᴡᴀɪᴛɪɴɢ ᴘʟᴀʏᴇʀ " +
-      (text
-        ? `ᴛʏᴘᴇ ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ
-*${usedPrefix}${command} ${text}*`
-        : "") +
-      "\nᴏʀ ᴛʏᴘᴇ *sendiri* ᴛᴏ ᴘʟᴀʏ sᴏʟᴏ"
-    m.reply(`*––––––『 DUNGEON 』––––––* \n${lmao}`)
+    m.reply(`*⚔️ LOBBY DUNGEON DIBUAT ⚔️*\nNunggu 3 player lagi buat jalan!\n\nSaran: Kalau pingin langsung sikat tanpa babibu, ketik *${usedPrefix}dungeon solo* atau *${usedPrefix}dungeon sendiri* aja boss!`)
     conn.dungeon[room.id] = room
   }
 }
@@ -340,57 +150,3 @@ handler.level = 15
 handler.rpg = true
 handler.group = true
 export default handler
-
-/**
- * pickRandom from array
- * @param {Array} list
- * @returns *
- */
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)]
-}
-
-/**
- * Message if the conditions are not met
- * @param {Number} sword
- * @param {Number} armor
- * @param {Number} healt
- * @param {String} usedPrefix
- * @returns String
- */
-function item(sword, armor, health, usedPrefix) {
-  let sw = sword * 1 < 1
-  let a = armor * 1 < 1
-  let h = health * 1 < 90
-  let str = `
-${sw ? "➞ ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴀ sᴡᴏʀᴅ ʏᴇᴛ" : ""}${sw && a && h ? "," : sw && a ? " ᴀɴᴅ " : ""} ${a ? "ᴀʀᴍᴏʀ !" : ""}${sw && a && h ? "\n➞ ʏᴏᴜʀ ʜᴇᴀʟᴛʜ ᴍᴜsᴛ ʙᴇ ᴀᴛ ʟᴇᴀsᴛ 90" : h ? "\n➞ ʏᴏᴜʀ ʜᴇᴀʟᴛʜ ᴍᴜsᴛ ʙᴇ ᴀᴛ ʟᴇᴀsᴛ 90" : ""}\n- - - - - - - - - - - - - - - \n${sw ? `\n「🗡️」• ᴛᴏ ɢᴇᴛ sᴡᴏʀᴅ, ᴛʏᴘᴇ: *#craft sword*` : ""}${a ? `\n「🥼」• ᴛᴏ ɢᴇᴛ ᴀʀᴍᴏʀ, ᴛʏᴘᴇ: *#craft armor*` : ""}${h ? `\n「❤️」• ᴛᴏ ɪɴᴄʀᴇᴀsᴇ, ᴛʏᴘᴇ: *#heal*` : ""}
-`.trim()
-  return str
-}
-
-/**
- * To split jid
- * @param {String} jid
- * @returns String
- */
-function M(jid) {
-  return "@" + jid.split("@")[0]
-}
-
-/**
- * Get data in Array
- * @param {Array} DATA ( avaible array length is 4)
- * @returns String
- */
-function data(DATA) {
-  let panjang = DATA.length * 1
-  let msg = ""
-  DATA.forEach((player) => {
-    if (panjang == 1) msg += `*${M(player)}*`
-    else {
-      if (DATA.indexOf(player) !== panjang - 1) msg += `*${M(player)}*, `
-      else msg += `ᴀɴᴅ *${M(player)}*`
-    }
-  })
-  return msg
-}

@@ -3,85 +3,74 @@ import { getCooldown } from "../../lib/rpgCooldown.js"
 
 let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
   let type = (args[0] || "").toLowerCase()
-  let users = global.db.data.users[senderKey]
-  const cooldown = getCooldown(300000, users)
-  let time = users.lastkerja + cooldown
-  let __timers = new Date() - users.lastkerja
-  let _timers = 0 - __timers
-  let timers = msToDuration(_timers)
+  let user = global.db.data.users[senderKey]
+  const cooldown = getCooldown(300000, user)
+  let timePassed = new Date() - (user.lastkerja || 0)
 
-  let penumpan = ["mas mas", "bapak bapak", "cewe sma", "bocil epep", "emak emak"]
-  let penumpang = penumpan[Math.floor(Math.random() * penumpan.length)]
+  if (timePassed < cooldown) return m.reply(`Nafas dulu bos, kuli juga butuh ngudud.\nIstirahat 🕜 ${msToDuration(cooldown - timePassed)} lagi ya.`)
 
-  let daganga = ["wortel", "sawi", "selada", "tomat", "seledri", "cabai", "daging", "ikan", "ayam"]
-  let dagangan = daganga[Math.floor(Math.random() * daganga.length)]
+  let bonusUang = scaleReward(Math.floor(Math.random() * 100000) + 20000, user.level)
+  let roleMultiplier = 1 + (user.roleBonus || 0) / 100
+  bonusUang = Math.floor(bonusUang * roleMultiplier)
 
-  let pasie = ["sakit kepala", "cedera", "luka bakar", "patah tulang"]
-  let pasien = pasie[Math.floor(Math.random() * pasie.length)]
+  let eventKondisi = Math.random()
+  let modifierText = ""
 
-  let pane = ["Wortel", "Kubis", "stowbery", "teh", "padi", "jeruk", "pisang", "semangka", "durian", "rambutan"]
-  let panen = pane[Math.floor(Math.random() * pane.length)]
+  // 15% apes, 15% cuan ekstra
+  let isApes = eventKondisi < 0.15
+  let isCuan = eventKondisi > 0.85
 
-  let bengke = ["mobil", "motor", "becak", "bajai", "bus", "angkot", "becak", "sepeda"]
-  let bengkel = bengke[Math.floor(Math.random() * bengke.length)]
+  if (isApes) bonusUang = Math.floor(bonusUang * 0.2) // Diskon parah kalo sial
+  if (isCuan) bonusUang = Math.floor(bonusUang * 2.5) // Naik 2.5x kalo hoki
 
-  let ruma = ["Membangun Rumah", "Membangun Gedung", "Memperbaiki Rumah", "Memperbaiki Gedung", "Membangun Fasilitas Umum", "Memperbaiki Fasilitas Umum"]
-  let rumah = ruma[Math.floor(Math.random() * ruma.length)]
+  let resultMsg = ""
 
   if (/kerja/i.test(command)) {
     switch (type) {
       case "ojek":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja\nSaatnya istirahat selama ${msToDuration(time - new Date())}`)
-        let hasilojek = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`Kamu Sudah Mengantarkan *${penumpang}* 🚗\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilojek)} ${global.rpg.emoticon("money")}*`).then(() => {
-          users.money += hasilojek
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "👮 *DITILANG!* Lo masuk jalur busway, kena denda polisi cuk! Bayaran disunat habis."
+        else if (isCuan) modifierText = "🤑 *TIPS SULTAN!* Penumpang lo kebetulan artis, dikasih tips gede tanpa kembalian!"
+        else modifierText = "🛵 Baru aja markir dapet notif Goride. Langsung cabut antar bos."
+        resultMsg = `${modifierText}\n\nHasil Ngojek: *Rp ${toRupiah(bonusUang)}*`
         break
       case "pedagang":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasildagang = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`Ada pembeli yg membeli *${dagangan}* 🛒\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildagang)} ${global.rpg.emoticon("money")}*`).then(() => {
-          users.money += hasildagang
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "🍂 *SEPI PARAH!* Hujan seharian, sayuran pada busuk ga laku."
+        else if (isCuan) modifierText = "🔥 *VIRAL!* Barang lu direview influenser tiktok, sejam langsung sold out omset meledak!"
+        else modifierText = "🛒 Menggelar tiker lapak di pasar induk, jualan pelan tapi pasti dapet uang masuk."
+        resultMsg = `${modifierText}\n\nHasil Dagang: *Rp ${toRupiah(bonusUang)}*`
         break
       case "dokter":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasildokter = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`Kamu menyembuhkan pasien *${pasien}* 💉\nDan mendapatkan uang senilai *Rp ${toRupiah(hasildokter)}* ${global.rpg.emoticon("money")}`).then(() => {
-          users.money += hasildokter
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "🚑 *MALPRAKTEK!* Lo salah ngasih resep obat! Pasien kejang, lu kepotong duit damai buat nyabut laporan."
+        else if (isCuan) modifierText = "❤️ *MUKJIZAT!* Sukses operasi tumor ganas anak bupati, amplop gaji dari pemerintah tebel abis!"
+        else modifierText = "💉 Piket malam jaga UGD... Ada aja pasien tiap jam."
+        resultMsg = `${modifierText}\n\nHasil Medis: *Rp ${toRupiah(bonusUang)}*`
         break
       case "petani":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasiltani = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`${panen} Sudah Panen !🌽 Dan menjualnya 🧺\nDan mendapatkan uang senilai Rp *${toRupiah(hasiltani)} ${global.rpg.emoticon("money")}*`).then(() => {
-          users.money += hasiltani
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "🐛 *HAMA WERENG!* Tanaman lu abis dimakan hama semalem, panen gagal total."
+        else if (isCuan) modifierText = "🍉 *PANEN MASIF!* Cuaca idaman banget, padi sama buah numbuh mutan super gede, harga melonjak drastis!"
+        else modifierText = "🌽 Mengayun cangkul seharian di sawah ditemani terik matahari."
+        resultMsg = `${modifierText}\n\nHasil Pertanian: *Rp ${toRupiah(bonusUang)}*`
         break
       case "montir":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasilmontir = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`Kamu Baru saja mendapatkan pelanggan dan memperbaiki *${bengkel} 🔧*\nDan kamu mendapatkan uang senilai *Rp ${toRupiah(hasilmontir)}* ${global.rpg.emoticon("money")}`).then(() => {
-          users.money += hasilmontir
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "⚙️ *BAUT DOLL!* Tangan licin, baut kunci patah di dalem mesin mobil klien. Kepotong ganti rugi bengkel!"
+        else if (isCuan) modifierText = "🏎️ *MOBIL SPORT!* Nge-tune up lambo bos kartel, uang jasanya ga main-main sumpah."
+        else modifierText = "🔧 Badan cemong oli ketidur di bawah kolong mobil benerin knalpot bocor."
+        resultMsg = `${modifierText}\n\nHasil Bengkel: *Rp ${toRupiah(bonusUang)}*`
         break
       case "kuli":
-        if (new Date() - users.lastkerja < cooldown) return m.reply(`Kamu sudah bekerja,Saatnya istirahat selama\n🕜 ${msToDuration(time - new Date())}`)
-        let hasilkuli = scaleReward(Math.floor(Math.random() * 150000), users.level)
-        m.reply(`Kamu baru saja selesai ${rumah} 🔨\nDan mendapatkan uang senilai *Rp ${toRupiah(hasilkuli)} ${global.rpg.emoticon("money")}*`).then(() => {
-          users.money += hasilkuli
-          users.lastkerja = new Date() * 1
-        })
+        if (isApes) modifierText = "🧱 *KECELAKAAN KERJA!* Bata jatuh nimpa jempol kaki lu. Ongkos kerja hangus buat nebus minyak urut."
+        else if (isCuan) modifierText = "🏗️ *LEMBUR KERAJAAN!* Ngerjain proyek cepat istana kepresidenan. Gaji per harinya sultan abis!"
+        else modifierText = "🔨 Melahap semen, pasir dan bata jadi rutinitas demi sesuap nasi."
+        resultMsg = `${modifierText}\n\nUpah Mingguan Kuli: *Rp ${toRupiah(bonusUang)}*`
         break
       default:
-        return m.reply(`_*Pilih Pekerjaan Yang Kamu Inginkan*_\n\n_• Kuli_ \n_• Montir_ \n_• Petani_ \n_• Dokter_ \n_• Pedagang_ \n_• Ojek_ \n\nContoh Penggunaan :\n${usedPrefix}kerja Kuli`)
+        return m.reply(`_*Pilih Profesi Yang Kamu Inginkan*_\n\n_• kuli_ \n_• montir_ \n_• petani_ \n_• dokter_ \n_• pedagang_ \n_• ojek_ \n\nContoh Penggunaan :\n${usedPrefix}kerja ojek`)
     }
   }
+
+  user.money += bonusUang
+  user.lastkerja = new Date() * 1
+  m.reply(`${resultMsg}\n(+${user.roleBonus || 0}% Pangkat)`)
 }
 handler.help = ["kerja"]
 handler.tags = ["rpg"]

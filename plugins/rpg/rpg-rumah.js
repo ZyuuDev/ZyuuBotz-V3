@@ -22,7 +22,22 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
           if (item.seller == senderKey) return m.reply("Tidak bisa membeli rumah sendiri")
           if (user[senderKey].bank < item.harga) return m.reply(`Uang kamu tidak cukup untuk membeli rumah ini!`)
           if (typeof user[senderKey].rumah[item.id] !== "undefined") return m.reply("Tidak bisa membeli rumah yang sama!")
-          m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")} dari user @${item.seller.split("@")[0]}`, false, { mentions: [item.seller] })
+
+          let eventChance = Math.random()
+          let eventMsg = ""
+
+          if (eventChance > 0.9) {
+            let bonus = item.harga * 0.5
+            user[senderKey].money += bonus
+            eventMsg = `\n\n✨ *LUCKY!* Saat bersih-bersih, kamu menemukan brankas rahasia dari pemilik lama berisi uang tunai sebesar ${toRupiah(bonus)}!`
+          } else if (eventChance < 0.1) {
+            user[senderKey].health -= 50
+            if (user[senderKey].health < 0) user[senderKey].health = 0
+            eventMsg = `\n\n👻 *ZIAL!* Ternyata rumah ini berhantu. Kamu diserang roh jahat saat hari pertama pindah (Health -50)!`
+          }
+
+          m.reply(`Sukses membeli rumah *${item.nama}* seharga *${toRupiah(item.harga)} Bank* ${global.rpg.emoticon("bank")} dari user @${item.seller.split("@")[0]}${eventMsg}`, false, { mentions: [item.seller] })
+
           user[senderKey].rumah[item.id] = {
             id: item.id,
             harga: item.harga,

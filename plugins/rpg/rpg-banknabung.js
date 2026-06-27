@@ -1,20 +1,23 @@
 import { toRupiah } from "../../lib/func.js"
 
-const xpperlimit = 1
 let handler = async (m, { conn, command, args, senderKey }) => {
   let user = global.db.data.users[senderKey]
   let all = command.replace(/^atm/i, "")
   let count = all ? all : args[0]
-  count = count ? (/all/i.test(count) ? Math.floor(user.money / xpperlimit) : parseInt(count)) : args[0] ? parseInt(args[0]) : 1
+  count = count ? (/all/i.test(count) ? user.money : parseInt(count)) : args[0] ? parseInt(args[0]) : 1
   count = Math.max(1, count)
-  if (user.atm == 0) return m.reply("You don't have an ATM card yet")
-  if (user.bank > user.fullatm) return m.reply("The ATM is full of money!")
-  if (count > user.fullatm - user.bank) return m.reply("The money has reached the limit")
-  if (user.money >= xpperlimit * count) {
-    user.money -= xpperlimit * count
+
+  if (user.atm == 0) return m.reply("💳 Lu belum punya kartu ATM bang. Craft dulu sono (.craft atm)")
+  if (user.bank >= user.fullatm) return m.reply("🏦 Kapasitas bank lu udah mentok maksimal!")
+  if (count > user.fullatm - user.bank) return m.reply(`🏦 Limit nabung lu cuma sisa ${toRupiah(user.fullatm - user.bank)} lagi.`)
+
+  if (user.money >= count) {
+    user.money -= count
     user.bank += count
-    conn.reply(m.chat, `Successful saving amount ${toRupiah(count)} Money`, m)
-  } else conn.reply(m.chat, `There is not enough money in your bank to withdraw ${toRupiah(count)} Money`, m)
+    conn.reply(m.chat, `✅ *SETOR TUNAI SUKSES*\nBerhasil nabung uang lu sebesar *${toRupiah(count)} Money* ke rekening bank.`, m)
+  } else {
+    conn.reply(m.chat, `❌ Duit lu di dompet ga nyampe *${toRupiah(count)}* bos! Mending mulung dulu sana.`, m)
+  }
 }
 handler.help = ["atm"]
 handler.tags = ["rpg"]

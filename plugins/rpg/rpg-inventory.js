@@ -152,19 +152,7 @@ let handler = async (m, { senderKey, conn }) => {
 
   if (!(quotedKey in global.db.data.users)) return m.reply(`User ${quotedKey} not in database`)
 
-  let sortedlevel = Object.entries(global.db.data.users).sort((a, b) => b[1].level - a[1].level)
-  let userslevel = sortedlevel.map((v) => v[0])
-  let sortedchip = Object.entries(global.db.data.users).sort((a, b) => b[1].chip - a[1].chip)
-  let userschip = sortedchip.map((v) => v[0])
-  let sortedmoney = Object.entries(global.db.data.users).sort((a, b) => b[1].money - a[1].money)
-  let usersmoney = sortedmoney.map((v) => v[0])
-  let sorteddiamond = Object.entries(global.db.data.users).sort((a, b) => b[1].diamond - a[1].diamond)
-  let usersdiamond = sorteddiamond.map((v) => v[0])
-  let sortedbank = Object.entries(global.db.data.users).sort((a, b) => b[1].bank - a[1].bank)
-  let usersbank = sortedbank.map((v) => v[0])
-  let sortedgold = Object.entries(global.db.data.users).sort((a, b) => b[1].gold - a[1].gold)
-  let usersgold = sortedgold.map((v) => v[0])
-
+  // Removed heavy database sorting. Ranks should be viewed using a dedicated leaderboard command.
   const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
   const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
   const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
@@ -279,14 +267,8 @@ ${pets}`
     cooldowns
       ? `
 
-*List Archievement* :
-${global.rpg.emoticon("chip")} top chip *${toRupiah(userschip.indexOf(quotedKey) + 1)}* dari *${toRupiah(userschip.length)}*
-${global.rpg.emoticon("money")} top money *${toRupiah(usersmoney.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersmoney.length)}*
-${global.rpg.emoticon("bank")} top bank *${toRupiah(usersbank.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersbank.length)}*
-${global.rpg.emoticon("level")} top level *${toRupiah(userslevel.indexOf(quotedKey) + 1)}* dari *${toRupiah(userslevel.length)}*
-${global.rpg.emoticon("diamond")} top diamond *${toRupiah(usersdiamond.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersdiamond.length)}*
-${global.rpg.emoticon("gold")} top gold *${toRupiah(usersgold.indexOf(quotedKey) + 1)}* dari *${toRupiah(usersgold.length)}*
-
+*List Achievement* :
+Gunakan perintah .leaderboard untuk melihat peringkat.
 ♻️ *Collect Rewards* :
 ${cooldowns}`
       : ""

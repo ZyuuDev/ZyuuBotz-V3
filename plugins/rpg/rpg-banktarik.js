@@ -1,18 +1,20 @@
 import { toRupiah } from "../../lib/func.js"
 
-const xpperlimit = 1
 let handler = async (m, { conn, command, args, senderKey }) => {
   let user = global.db.data.users[senderKey]
   let all = command.replace(/^tarik/i, "")
   let count = all ? all : args[0]
-  count = count ? (/all/i.test(count) ? Math.floor(user.bank / xpperlimit) : parseInt(count)) : args[0] ? parseInt(args[0]) : 1
+  count = count ? (/all/i.test(count) ? user.bank : parseInt(count)) : args[0] ? parseInt(args[0]) : 1
   count = Math.max(1, count)
-  if (user.atm == 0) return m.reply("You don't have an ATM card yet")
-  if (user.bank >= xpperlimit * count) {
-    user.bank -= xpperlimit * count
+
+  if (user.atm == 0) return m.reply("💳 Lu belum punya kartu ATM bang. Ga bisa narik cash.")
+  if (user.bank >= count) {
+    user.bank -= count
     user.money += count
-    conn.reply(m.chat, `Successfully withdrew ${toRupiah(count)} Money`, m)
-  } else conn.reply(m.chat, `There is not enough money in your bank to withdraw ${toRupiah(count)} Money`, m)
+    conn.reply(m.chat, `✅ *TARIK TUNAI SUKSES*\nBerhasil narik uang dari ATM sebesar *${toRupiah(count)} Money*.`, m)
+  } else {
+    conn.reply(m.chat, `❌ Saldo ATM lu kaga cukup buat narik *${toRupiah(count)}* bos! Saldo u sisa: ${toRupiah(user.bank)}`, m)
+  }
 }
 handler.help = ["tarik"]
 handler.tags = ["rpg"]

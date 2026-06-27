@@ -50,13 +50,16 @@ let handler = async (m, { senderKey, conn, command, args, usedPrefix }) => {
     Hadiah = `-${total * 1}`
     WinOrLose = "YOU LOSE"
   }
-  m.reply(`
+  m.reply("🎰 *MEMAUSUKKAN KOIN...* Tuas ditarik dengan kencang!")
+  setTimeout(() => {
+    m.reply(`
 *🎰VIRTUAL SLOTS🎰*
 ${spins1}|${spins2}|${spins3}
 ${spins4}|${spins5}|${spins6} <<==
 ${spins7}|${spins8}|${spins9}
 *${WinOrLose}* *${toRupiah(Hadiah)}*
 `)
+  }, 2500)
 }
 handler.help = ["slot", "jackpot"]
 handler.tags = ["rpg"]

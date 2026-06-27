@@ -2,24 +2,36 @@ import { toRupiah } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
+
   let toolsList = Object.keys(tools)
     .map((tool) => {
-      if (user[tool]) {
+      if (user[tool] && user[tool] > 0) {
         let toolName = typeof tools[tool] === "object" ? tools[tool][user[tool]?.toString()] : `Level(s) ${toRupiah(user[tool])}`
-        return `*${global.rpg.emoticon(tool)} ${tool}:* ${toolName}
-Durability: ${toRupiah(user[tool + "durability"])}`
+        let dura = user[tool + "durability"] || 0
+
+        let prc = Math.min(100, Math.max(0, dura || 100))
+        let bar = "██████████"
+          .split("")
+          .map((v, i) => (i < Math.round(prc / 10) ? "█" : "░"))
+          .join("")
+        let warning = prc <= 20 ? " [⚠️ *KRITIS*]" : ""
+        let statusColor = prc <= 20 ? "🔴" : prc <= 50 ? "🟡" : "🟢"
+
+        return `*${global.rpg.emoticon(tool)} ${capitalize(tool)} :* ${toolName}\n└ ${statusColor} [${bar}] ${prc}% ${warning}`
       }
       return null
     })
     .filter((v) => v)
-    .join("\n")
+    .join("\n\n")
     .trim()
 
-  let text = `
-*LIST TOOLS KAMU:*
+  if (!toolsList) return m.reply("Kamu belum punya tools apa-apa. Silahkan craft di menu shop/craft.")
 
+  let text = `
+*🛠️ KONDISI TOOLS / ALAT KAMU:*\n
 ${toolsList}
-`.trim()
+
+_Pastikan untuk repair tools jika kondisi sudah kuning atau merah agar tidak hancur saat dipakai!_`.trim()
   m.reply(text)
 }
 
@@ -27,6 +39,10 @@ handler.help = ["cekdura"]
 handler.tags = ["rpg"]
 handler.command = /^(cekdura)$/i
 export default handler
+
+function capitalize(word) {
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
 
 const tools = {
   armor: {

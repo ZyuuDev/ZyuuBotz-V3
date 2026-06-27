@@ -113,17 +113,54 @@ ${lackMaterials.map((material) => `${emot(material)} ${material.charAt(0).toUppe
     user[material] -= required[material]
     stock[material] += required[material]
   })
-  if (type !== "atm") user[`${type}durability`] = user[type] * 50
-  if (type === "atm") user.fullatm = user.atm * 1000000000
-  m.reply(
-    `Sukses mengupgrade *${capitalize(type)}* ${emot(type)} ke level *${toRupiah(user[type])}* dan menambah ${type === "atm" ? "storage" : "durability"} sebanyak *${toRupiah(type === "atm" ? user.fullatm : user[`${type}durability`])}*
-${materials
-  .map((v) => {
-    return `*- ${toRupiah(required[v])} ${capitalize(v)} ${emot(v)}*`
-  })
-  .join("\n")}
-`.trim(),
-  )
+
+  let rng = Math.random()
+  let isCrit = false
+  let isFail = false
+
+  if (rng > 0.9) {
+    // CRIT! Double stats!
+    isCrit = true
+    if (type !== "atm") user[`${type}durability`] = user[type] * 100 // Double durability parameter
+    if (type === "atm") user.fullatm = user.atm * 2000000000 // Double storage
+  } else if (rng < 0.1) {
+    // FAIL! Item downgraded slightly or just no upgrades but material taken. Here we cancel the level upgrade.
+    isFail = true
+    user[type] -= total
+    // Keep durability same as whatever level they had
+    if (type !== "atm") user[`${type}durability`] = user[type] * 50
+    if (type === "atm") user.fullatm = user.atm * 1000000000
+  } else {
+    // Normal
+    if (type !== "atm") user[`${type}durability`] = user[type] * 50
+    if (type === "atm") user.fullatm = user.atm * 1000000000
+  }
+
+  if (isFail) {
+    m.reply(
+      `⚠️ *UPGRADE GAGAL!* Pandai Besi melakukan kesalahan. Material hangus tapi item kamu tertunda naiknya.\n${materials
+        .map((v) => {
+          return `*- ${toRupiah(required[v])} ${capitalize(v)} ${emot(v)}*`
+        })
+        .join("\n")}`.trim(),
+    )
+  } else if (isCrit) {
+    m.reply(
+      `✨ *CRITICAL SUCCESS!* Pandai Besi menemukan inspirasi! *${capitalize(type)}* ${emot(type)} kamu naik menakjubkan ke level *${toRupiah(user[type])}* dengan kapabilitas *(DOUBLE POWER)* bertambah jadi *${toRupiah(type === "atm" ? user.fullatm : user[`${type}durability`])}* storage/durability!\n${materials
+        .map((v) => {
+          return `*- ${toRupiah(required[v])} ${capitalize(v)} ${emot(v)}*`
+        })
+        .join("\n")}`.trim(),
+    )
+  } else {
+    m.reply(
+      `Sukses mengupgrade *${capitalize(type)}* ${emot(type)} ke level *${toRupiah(user[type])}* dan menambah ${type === "atm" ? "storage" : "durability"} sebanyak *${toRupiah(type === "atm" ? user.fullatm : user[`${type}durability`])}*\n${materials
+        .map((v) => {
+          return `*- ${toRupiah(required[v])} ${capitalize(v)} ${emot(v)}*`
+        })
+        .join("\n")}`.trim(),
+    )
+  }
 }
 handler.help = ["upgrade"]
 handler.tags = ["rpg"]

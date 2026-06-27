@@ -1,16 +1,22 @@
 import { toRupiah } from "../../lib/func.js"
+import { hargaPasar as hargaSampah } from "./rpg-pasar.js"
 
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
-  let { botol, kardus, kaleng, gelas, plastik } = global.db.data.users[senderKey]
+  let user = global.db.data.users[senderKey]
+
+  let val = (user.botol || 0) * hargaSampah.botol + (user.kardus || 0) * hargaSampah.kardus + (user.kaleng || 0) * hargaSampah.kaleng + (user.gelas || 0) * hargaSampah.gelas + (user.plastik || 0) * hargaSampah.plastik
 
   let caption = `
-乂 Isi Karung Mu
+乂 *ISI KARUNG PEMULUNG*
 
-❃ _Botol_ = ${toRupiah(botol)}
-❃ _Kardus_ = ${toRupiah(kardus)}
-❃ _Kaleng_ = ${toRupiah(kaleng)}
-❃ _Gelas_ = ${toRupiah(gelas)}
-❃ _Plastik_ = ${toRupiah(plastik)}
+❃ _Botol_ : ${toRupiah(user.botol || 0)}
+❃ _Kardus_ : ${toRupiah(user.kardus || 0)}
+❃ _Kaleng_ : ${toRupiah(user.kaleng || 0)}
+❃ _Gelas_ : ${toRupiah(user.gelas || 0)}
+❃ _Plastik_ : ${toRupiah(user.plastik || 0)}
+
+💵 *Potensi Jual Rongsokan:* ${toRupiah(val)} Money
+_Gunakan command .sell sampah untuk cuan._
  `.trim()
   m.reply(caption)
 }

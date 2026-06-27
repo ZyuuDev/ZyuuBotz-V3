@@ -2,51 +2,41 @@ import { msToDuration, toRupiah, scaleReward } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
-  let __timers = new Date() - user.lastmisi
+  let __timers = new Date() - (user.lastojek || 0)
   let _timers = 3600000 - __timers
   let order = isNaN(user.ojek) ? (user.ojek = 0) : user.ojek
   let timers = msToDuration(_timers)
   let name = await conn.getName(senderKey)
-  let id = senderKey
-  let kerja = "ojek"
-  conn.misi = conn.misi ? conn.misi : {}
-  if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
-  if (new Date() - user.lastmisi > 3600000) {
-    let randomaku4 = Math.floor(Math.random() * 10)
-    let randomaku5 = Math.floor(Math.random() * 10)
 
-    let rbrb4 = scaleReward(randomaku4 * 100000, user.level)
-    let rbrb5 = scaleReward(randomaku5 * 1000, user.level)
+  if (new Date() - (user.lastojek || 0) > 3600000) {
+    let rbrb4 = scaleReward(Math.floor(Math.random() * 150000) + 50000, user.level)
+    let rbrb5 = scaleReward(Math.floor(Math.random() * 5000) + 1000, user.level)
 
-    var hsl = `
-*—[ Hasil Ngojek ${name} ]—*
-➕ 💹 Uang = [ ${toRupiah(rbrb4)} ]
-➕ ✨ Exp = [ ${toRupiah(rbrb5)} ]
-➕ 😍 Order Selesai = +1
-➕ 📥Total Order Sebelumnya : ${toRupiah(order)}
-`.trim()
+    let eventChance = Math.random()
+    let eventMsg = "Mendapat pelanggan ojek standar. Lancar sampai tujuan."
+
+    if (eventChance < 0.2) {
+      rbrb4 = Math.floor(rbrb4 * 0.5)
+      eventMsg = "⚠️ *SIAL!* Ban motormu bocor kena paku panjang di tengah jalan. Sebagian bayaran ojek terpaksa dipakai untuk tambal ban darurat."
+    } else if (eventChance > 0.8) {
+      rbrb4 = Math.floor(rbrb4 * 2)
+      eventMsg = "✨ *HOKI PARAH!* Pelanggannya nyasar bule yang ngerti gojek dan ngasih tip dalam jumlah besar banget!"
+    }
 
     user.money += rbrb4
     user.exp += rbrb5
     user.ojek += 1
+    user.lastojek = new Date() * 1
 
-    setTimeout(() => {
-      m.reply("🔍 Mencari pelanggan...")
-    }, 0)
+    let hsl = `*—[ Hasil Ngojek ${name} ]—*\n${eventMsg}\n\n➕ 💹 Uang = [ ${toRupiah(rbrb4)} ]\n➕ ✨ Exp = [ ${toRupiah(rbrb5)} ]\n➕ 😍 Total Ngojek Selesai = ${toRupiah(user.ojek)}`
 
-    conn.misi[id] = [
-      kerja,
-      setTimeout(() => {
-        delete conn.misi[id]
-      }, 27000),
-    ]
-
+    m.reply("🛵 *Ngeeeng...* Menerima pesanan dan mengantar pelanggan...")
     setTimeout(() => {
       m.reply(hsl)
-    }, 27000)
-
-    user.lastmisi = new Date() * 1
-  } else m.reply(`Silahkan menunggu selama ${timers}, untuk bisa ${kerja} kembali`)
+    }, 4000)
+  } else {
+    m.reply(`Motormu overheat! Silahkan dinginkan mesin selama ${timers}, untuk ngojek kembali`)
+  }
 }
 handler.help = ["ojek"]
 handler.tags = ["rpg"]

@@ -1,124 +1,65 @@
 import { msToDuration, scaleReward } from "../../lib/func.js"
+import { getCooldown } from "../../lib/rpgCooldown.js"
 import fs from "fs"
 
-let handler = async (m, { senderKey, conn }) => {
-  let __timers = new Date() - global.db.data.users[senderKey].lastmisi
-  let _timers = 3600000 - __timers
-  let timers = msToDuration(_timers)
-
+let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
-  let id = senderKey
-  let kerja = "berburu"
-  conn.misi = conn.misi ? conn.misi : {}
-  if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
-  if (new Date() - user.lastmisi > 3600000) {
-    let hewan1 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan2 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan3 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan4 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan5 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan6 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan7 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan8 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan9 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan10 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan11 = scaleReward(Math.floor(Math.random() * 10), user.level)
-    let hewan12 = scaleReward(Math.floor(Math.random() * 10), user.level)
+  const cooldown = getCooldown(600000, user) // 10 menit
+  let timePassed = new Date() - (user.lastberburu || user.lastmisi || 0)
 
-    let hsl = `🕸 *Hasil buruan ${await conn.getName(senderKey)}*
-        ${
-          hewan1
-            ? `
-🐂 Banteng: ${hewan1}`
-            : ""
-        } ${
-          hewan2
-            ? `
-🐅 Harimau: ${hewan2}`
-            : ""
-        } ${
-          hewan3
-            ? `
-🐘 Gajah: ${hewan3}`
-            : ""
-        } ${
-          hewan4
-            ? `
-🐐 Kambing: ${hewan4}`
-            : ""
-        } ${
-          hewan5
-            ? `
-🐼 Panda: ${hewan5}`
-            : ""
-        } ${
-          hewan6
-            ? `
-🐊 Buaya: ${hewan6}`
-            : ""
-        } ${
-          hewan7
-            ? `
-🐃 Kerbau: ${hewan7}`
-            : ""
-        } ${
-          hewan8
-            ? `
-🐮 Sapi: ${hewan8}`
-            : ""
-        } ${
-          hewan9
-            ? `
-🐒 Monyet: ${hewan9}`
-            : ""
-        } ${
-          hewan10
-            ? `
-🐗 Babi Hutan: ${hewan10}`
-            : ""
-        } ${
-          hewan11
-            ? `
-🐖 Babi: ${hewan11}`
-            : ""
-        } ${
-          hewan12
-            ? `
-🐓 Ayam: ${hewan12}`
-            : ""
-        }
-`.trim()
+  if (timePassed < cooldown) return m.reply(`Nafas dulu bang, badan lu masih bau lumpur hutan. Tunggu ${msToDuration(cooldown - timePassed)} lagi untuk berburu.`)
 
-    user.banteng += hewan1
-    user.harimau += hewan2
-    user.gajah += hewan3
-    user.kambing += hewan4
-    user.panda += hewan5
-    user.buaya += hewan6
-    user.kerbau += hewan7
-    user.sapi += hewan8
-    user.monyet += hewan9
-    user.babihutan += hewan10
-    user.babi += hewan11
-    user.ayam += hewan12
+  let hewanTypes = ["banteng", "harimau", "gajah", "kambing", "panda", "buaya", "kerbau", "sapi", "monyet", "babihutan", "babi", "ayam"]
+  let tangkapan = {}
 
-    setTimeout(() => {
-      m.reply("Mulai berburu...")
-    }, 0)
+  for (let hewan of hewanTypes) {
+    if (Math.random() < 0.3) {
+      tangkapan[hewan] = scaleReward(Math.floor(Math.random() * 5) + 1, user.level)
+      user[hewan] = (user[hewan] || 0) + tangkapan[hewan]
+    }
+  }
 
-    conn.misi[id] = [
-      kerja,
-      setTimeout(() => {
-        delete conn.misi[id]
-      }, 20000),
-    ]
+  let eventMsg = "🕸️ *DOR DOR!* Peluru melesat menjatuhkan hewan liar!"
+  let r = Math.random()
 
-    setTimeout(() => {
-      conn.adReply(m.chat, hsl, "B E R B U R U", "", fs.readFileSync("./media/rpg_berburu.jpg"), global.config.website, m)
-    }, 20000)
+  let rareMsg = ""
+  if (r < 0.0005) {
+    // 0.05%
+    user.naga = (user.naga || 0) + 1
+    rareMsg = "\n\n🌋 *MUKJIZAT ALAM SEMESTA!!* Langit mendung merah, lo berhasil membunuh *NAGA (Legenda)* 😱 Sejarah mencatat namamu!"
+    eventMsg = ""
+  } else if (r < 0.005) {
+    // 0.5%
+    user.dinosaurus = (user.dinosaurus || 0) + 1
+    rareMsg = "\n\n🦖 *APAKAH INI JURASSIC?!* Ya Tuhan peluru lu nembus kulit *Dinosaurus*!! Lu dapet 1 ekor buat dijual 😱"
+    eventMsg = ""
+  } else if (r < 0.02) {
+    // 2%
+    user.singaputih = (user.singaputih || 0) + 1
+    rareMsg = "\n\n🌟 *SUPER LANGKA!* Lo nangkep primadona hutan *Singa Putih* hidup-hidup. Mantep abis!"
+    eventMsg = ""
+  } else if (r > 0.8 && r < 0.85) {
+    eventMsg = "⚠️ *DIKEJAR INDUKNYA!* Peluru meleset, lo dikejar kawanannya sampai kecapean. (Health -20)"
+    user.health -= 20
+    if (user.health < 0) user.health = 0
+  } else if (r > 0.95) {
+    eventMsg = "✨ *AMBUSH SUKSES!* Gaya berburumu mulus tanpa suara, lo hoki nemu brankas tua sisa penjajah. +2 Diamond!"
+    user.diamond = (user.diamond || 0) + 2
+  }
 
-    user.lastmisi = new Date() * 1
-  } else m.reply(`Silahkan menunggu selama ${timers}, untuk bisa ${kerja} kembali`)
+  let mapEmoji = { banteng: "🐃", harimau: "🐅", gajah: "🐘", kambing: "🐐", panda: "🐼", buaya: "🐊", kerbau: "🐃", sapi: "🐂", monyet: "🐒", babihutan: "🐗", babi: "🐖", ayam: "🐔" }
+
+  let hslText = ""
+  for (let [k, v] of Object.entries(tangkapan)) {
+    hslText += `\n${mapEmoji[k]} ${k.charAt(0).toUpperCase() + k.slice(1)}: ${v}`
+  }
+  if (hslText === "") hslText = "\nZONK! Peluru habis ga dapet buruan satupun wkwkwk."
+
+  user.lastmisi = new Date() * 1
+  user.lastberburu = new Date() * 1
+
+  let fullMsg = `${eventMsg}${rareMsg}\n\n*📮 Hasil Berburu Mu:${hslText}*`
+  conn.adReply(m.chat, fullMsg, "B E R B U R U", "", fs.readFileSync("./media/rpg_berburu.jpg"), global.config.website, m)
 }
 handler.help = ["berburu"]
 handler.tags = ["rpg"]

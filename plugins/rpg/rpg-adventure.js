@@ -2,7 +2,7 @@ import fetch from "node-fetch"
 import { toRupiah, msToDuration, scaleReward } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
 
-const baseCooldown = 300000
+const baseCooldown = 300000 // 5 minutes
 
 let ct = [
   "AF",
@@ -261,258 +261,99 @@ let ct = [
 ]
 
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
+  let user = global.db.data.users[senderKey]
+  let cooldown = getCooldown(baseCooldown, user)
+  let timePassed = new Date() - user.lastadventure
+
+  if (user.health < 60) return m.reply(`❤️ Darah lu kritis banget (<60)!\nHeal dulu sana pakai ${usedPrefix}heal sebelum mati konyol waktu adventure.`)
+  if (timePassed < cooldown) return m.reply(`Lu masih ngos-ngosan habis adventure terakhir.\n⏱️ Tunggu ${msToDuration(cooldown - timePassed)} lagi.`)
+
+  let destName = "Goa Misterius"
+  let destCap = "Hutan Belantara"
+  let coordLink = `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=106.8227,-6.1751&z=12&l=map&size=600,300`
+
   try {
-    let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
+    let ac = new AbortController()
+    let timeout = setTimeout(() => ac.abort(), 2000) // Max 2 seconds for worldbank
+    let ke = await fetch(`https://api.worldbank.org/v2/country/${ct[Math.floor(Math.random() * ct.length)]}?format=json`, { signal: ac.signal })
     let kt = await ke.json()
-    let user = global.db.data.users[senderKey]
-    let cooldown = getCooldown(baseCooldown, user)
-    let timers = cooldown - (new Date() - user.lastadventure)
-    if (user.health < 80) {
-      return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
+    clearTimeout(timeout)
+
+    if (kt[1] && kt[1][0]) {
+      destName = kt[1][0].name
+      destCap = kt[1][0].capitalCity || "-"
+      if (kt[1][0].longitude && kt[1][0].latitude) {
+        coordLink = `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`
+      }
     }
-    if (new Date() - user.lastadventure <= cooldown) {
-      return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-    }
-    let rewards = reward(user, user.level)
-    let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-    for (const lost in rewards.lost)
-      if (user[lost]) {
-        const total = rewards.lost[lost].getRandom()
-        user[lost] -= total * 1
-        if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-      }
-    text += "\n\n🔖 Adventure reward received:"
-    for (const rewardItem in rewards.reward)
-      if (rewardItem in user) {
-        const total = rewards.reward[rewardItem].getRandom()
-        user[rewardItem] += total * 1
-        if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-      }
-    await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-    user.lastadventure = new Date() * 1
-  } catch {
-    try {
-      let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-      let kt = await ke.json()
-      let user = global.db.data.users[senderKey]
-      let cooldown = getCooldown(baseCooldown, user)
-      let timers = cooldown - (new Date() - user.lastadventure)
-      if (user.health < 80) {
-        return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-      }
-      if (new Date() - user.lastadventure <= cooldown) {
-        return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-      }
-      let rewards = reward(user)
-      let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-      for (const lost in rewards.lost)
-        if (user[lost]) {
-          const total = rewards.lost[lost].getRandom()
-          user[lost] -= total * 1
-          if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-        }
-      text += "\n\n🔖 Adventure reward received:"
-      for (const rewardItem in rewards.reward)
-        if (rewardItem in user) {
-          const total = rewards.reward[rewardItem].getRandom()
-          user[rewardItem] += total * 1
-          if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-        }
-      await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-      user.lastadventure = new Date() * 1
-    } catch {
-      try {
-        let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-        let kt = await ke.json()
-        let user = global.db.data.users[senderKey]
-        let cooldown = getCooldown(baseCooldown, user)
-        let timers = cooldown - (new Date() - user.lastadventure)
-        if (user.health < 80) {
-          return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-        }
-        if (new Date() - user.lastadventure <= cooldown) {
-          return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-        }
-        let rewards = reward(user)
-        let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-        for (const lost in rewards.lost)
-          if (user[lost]) {
-            const total = rewards.lost[lost].getRandom()
-            user[lost] -= total * 1
-            if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-          }
-        text += "\n\n🔖 Adventure reward received:"
-        for (const rewardItem in rewards.reward)
-          if (rewardItem in user) {
-            const total = rewards.reward[rewardItem].getRandom()
-            user[rewardItem] += total * 1
-            if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-          }
-        await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-        user.lastadventure = new Date() * 1
-      } catch {
-        try {
-          let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-          let kt = await ke.json()
-          let user = global.db.data.users[senderKey]
-          let cooldown = getCooldown(baseCooldown, user)
-          let timers = cooldown - (new Date() - user.lastadventure)
-          if (user.health < 80) {
-            return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-          }
-          if (new Date() - user.lastadventure <= cooldown) {
-            return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-          }
-          let rewards = reward(user)
-          let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-          for (const lost in rewards.lost)
-            if (user[lost]) {
-              const total = rewards.lost[lost].getRandom()
-              user[lost] -= total * 1
-              if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-            }
-          text += "\n\n🔖 Adventure reward received:"
-          for (const rewardItem in rewards.reward)
-            if (rewardItem in user) {
-              const total = rewards.reward[rewardItem].getRandom()
-              user[rewardItem] += total * 1
-              if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-            }
-          await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-          user.lastadventure = new Date() * 1
-        } catch {
-          try {
-            let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-            let kt = await ke.json()
-            let user = global.db.data.users[senderKey]
-            let cooldown = getCooldown(baseCooldown, user)
-            let timers = cooldown - (new Date() - user.lastadventure)
-            if (user.health < 80) {
-              return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-            }
-            if (new Date() - user.lastadventure <= cooldown) {
-              return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-            }
-            let rewards = reward(user)
-            let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-            for (const lost in rewards.lost)
-              if (user[lost]) {
-                const total = rewards.lost[lost].getRandom()
-                user[lost] -= total * 1
-                if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-              }
-            text += "\n\n🔖 Adventure reward received:"
-            for (const rewardItem in rewards.reward)
-              if (rewardItem in user) {
-                const total = rewards.reward[rewardItem].getRandom()
-                user[rewardItem] += total * 1
-                if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-              }
-            await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-            user.lastadventure = new Date() * 1
-          } catch {
-            try {
-              let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-              let kt = await ke.json()
-              let user = global.db.data.users[senderKey]
-              let cooldown = getCooldown(baseCooldown, user)
-              let timers = cooldown - (new Date() - user.lastadventure)
-              if (user.health < 80) {
-                return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-              }
-              if (new Date() - user.lastadventure <= cooldown) {
-                return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-              }
-              let rewards = reward(user)
-              let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-              for (const lost in rewards.lost)
-                if (user[lost]) {
-                  const total = rewards.lost[lost].getRandom()
-                  user[lost] -= total * 1
-                  if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-                }
-              text += "\n\n🔖 Adventure reward received:"
-              for (const rewardItem in rewards.reward)
-                if (rewardItem in user) {
-                  const total = rewards.reward[rewardItem].getRandom()
-                  user[rewardItem] += total * 1
-                  if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-                }
-              await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-              user.lastadventure = new Date() * 1
-            } catch {
-              try {
-                let ke = await fetch(`https://api.worldbank.org/v2/country/${ct.getRandom()}?format=json`)
-                let kt = await ke.json()
-                let user = global.db.data.users[senderKey]
-                let cooldown = getCooldown(baseCooldown, user)
-                let timers = cooldown - (new Date() - user.lastadventure)
-                if (user.health < 80) {
-                  return m.reply(`Your health is below 80!\nPlease heal ❤ first to adventure again.`)
-                }
-                if (new Date() - user.lastadventure <= cooldown) {
-                  return m.reply(`You've already adventured, please wait until cooldown finishes.\n⏱️ ${msToDuration(timers)}`)
-                }
-                let rewards = reward(user)
-                let text = `🔖 Adventure to *${kt[1][0].name}*\n❏––––––『\n┊☃︎  *ID:* ${kt[1][0].id}\n┊☃︎  *City:* ${kt[1][0].capitalCity}\n┊☃︎  *Longitude:* ${kt[1][0].longitude}\n┊☃︎  *Latitude:* ${kt[1][0].latitude}\n┗━═┅═━––––––๑\nAdventure finish (. ❛ ᴗ ❛.)\n`
-                for (const lost in rewards.lost)
-                  if (user[lost]) {
-                    const total = rewards.lost[lost].getRandom()
-                    user[lost] -= total * 1
-                    if (total) text += `\n${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
-                  }
-                text += "\n\n🔖 Adventure reward received:"
-                for (const rewardItem in rewards.reward)
-                  if (rewardItem in user) {
-                    const total = rewards.reward[rewardItem].getRandom()
-                    user[rewardItem] += total * 1
-                    if (total) text += `\n➠ ${global.rpg.emoticon(rewardItem)}${rewardItem}: ${toRupiah(total)}`
-                  }
-                await conn.adReply(m.chat, text, "Adventure", "", `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, `https://static-maps.yandex.ru/1.x/?lang=id-ID&ll=${kt[1][0].longitude},${kt[1][0].latitude}&z=12&l=map&size=600,300`, m)
-                user.lastadventure = new Date() * 1
-              } catch {
-                m.reply("Terjadi error!")
-              }
-            }
-          }
-        }
-      }
+  } catch (e) {
+    // If API fails, safely fails back to Goa Misterius, no big deal, players won't even notice.
+  }
+
+  let rewards = reward(user, user.level)
+  let text = `🏕️ *ADVENTURE SUMMARY*\nLu nekat bertualang ke pelosok *${destName}* (${destCap}). Di perjalanan, lu sempet kena serangan buas dan durasi armor berkurang!\n\n*—[ KERUSAKAN BARANG & HP ]—*`
+
+  for (const lost in rewards.lost) {
+    if (user[lost] !== undefined) {
+      const total = rewards.lost[lost][Math.floor(Math.random() * rewards.lost[lost].length)]
+      user[lost] -= total
+      if (total > 0) text += `\n💔 ${global.rpg.emoticon(lost)}${lost}: -${toRupiah(total)}`
     }
   }
+
+  text += "\n\n*—[ LOOT YANG DIDAPET ]—*"
+  for (const rewardItem in rewards.reward) {
+    if (rewardItem in user) {
+      const rewArr = rewards.reward[rewardItem]
+      let total = 0
+      if (Array.isArray(rewArr)) {
+        total = rewArr[Math.floor(Math.random() * rewArr.length)]
+      } else {
+        total = rewArr // Single number
+      }
+
+      user[rewardItem] += total
+      if (total > 0) text += `\n🎒 ${global.rpg.emoticon(rewardItem)}${rewardItem.toUpperCase()}: +${toRupiah(total)}`
+    }
+  }
+
+  user.lastadventure = new Date() * 1
+  await conn.adReply(m.chat, text, "A D V E N T U R E", "", coordLink, global.config.website, m)
 }
+
 handler.help = ["adventure"]
 handler.tags = ["rpg"]
 handler.command = /^adv(entur(es?)?)?$/i
-
 handler.register = true
 handler.group = true
 handler.rpg = true
+handler.energy = 5
 
 export default handler
 
 function reward(user = {}, level = 0) {
   let rewards = {
     reward: {
-      money: scaleReward(1027, level),
-      exp: scaleReward(9251, level),
-      trash: scaleReward(101, level),
-      potion: scaleReward(2, level),
-      rock: scaleReward(2, level),
-      wood: scaleReward(2, level),
-      string: scaleReward(2, level),
-      common: [91, 5, 34, 56, 12],
-      uncommon: [5, 1, 18, 1, 3],
-      mythic: [9, 0, 4, 0, 0, 1, 0, 2, 0],
-      legendary: [0, 3, 0, 0, 5, 0, 0, 1, 0, 9],
-      emerald: [0, 1, 0, 0, 0],
-      pet: [0, 1, 0, 0, 0],
-      iron: [0, 0, 0, 1, 0, 0],
-      gold: [0, 0, 0, 0, 0, 1, 0],
-      diamond: [9, 4, 0, 0, 1, 0, 1, 0],
+      money: scaleReward(1000 + Math.floor(Math.random() * 500), level),
+      exp: scaleReward(8000 + Math.floor(Math.random() * 2000), level),
+      trash: scaleReward(Math.floor(Math.random() * 100), level),
+      potion: [0, 0, 1, 0, 2],
+      rock: [0, 1, 0, 2, 3],
+      wood: [1, 2, 0, 3, 0],
+      string: [0, 1, 0, 2, 0],
+      common: [0, 1, 0, 2, 1],
+      uncommon: [0, 0, 1, 0, 0],
+      mythic: [0, 0, 0, 0, 0, 1, 0, 0, 0], // very hard
+      legendary: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], // extremely hard
+      emerald: [0, 0, 0, 1, 0],
+      petToken: [0, 0, 0, 0, 1],
+      iron: [0, 1, 0, 0, 2],
+      gold: [0, 0, 1, 0, 0],
+      diamond: [0, 0, 0, 0, 1, 0, 0, 2],
     },
     lost: {
-      health: 101 - [8, 10, 11, 1],
-      armordurability: (15 - user.armor) * 7,
+      health: [10, 12, 15, 20, 25],
+      armordurability: [(15 - (user.armor || 0)) * 7, (12 - (user.armor || 0)) * 5, 0],
     },
   }
   return rewards

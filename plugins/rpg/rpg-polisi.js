@@ -1,52 +1,46 @@
-import { msToDuration, toRupiah } from "../../lib/func.js"
+import { msToDuration, toRupiah, scaleReward } from "../../lib/func.js"
 
 let handler = async (m, { senderKey, conn }) => {
   let user = global.db.data.users[senderKey]
-  let __timers = new Date() - user.lastmisi
+  let __timers = new Date() - (user.lastpolisi || 0)
   let _timers = 3600000 - __timers
   let order = isNaN(user.polisi) ? (user.polisi = 0) : user.polisi
   let timers = msToDuration(_timers)
   let name = await conn.getName(senderKey)
-  let id = senderKey
-  let kerja = "polisi"
-  conn.misi = conn.misi ? conn.misi : {}
-  if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
-  if (new Date() - user.lastmisi > 3600000) {
-    let randomaku1 = Math.floor(Math.random() * 10)
-    let randomaku2 = Math.floor(Math.random() * 10)
 
-    let rbrb1 = randomaku1 * 100000
-    let rbrb2 = randomaku2 * 1000
+  if (new Date() - (user.lastpolisi || 0) > 3600000) {
+    let baseUang = scaleReward(Math.floor(Math.random() * 200000) + 50000, user.level)
+    let baseExp = scaleReward(Math.floor(Math.random() * 5000) + 1000, user.level)
 
-    var hsl = `
-*—[ Hasil Polisi ${name} ]—*
-➕ 💹 Uang = [ ${toRupiah(rbrb1)} ]
-➕ ✨ Exp = [ ${toRupiah(rbrb2)} ]
-➕ 😍 Order Selesai = +1
-➕ 📥Total Order Sebelumnya : ${toRupiah(order)}
-`.trim()
+    let roleMultiplier = 1 + (user.roleBonus || 0) / 100
+    let rbrb1 = Math.floor(baseUang * roleMultiplier)
+    let rbrb2 = Math.floor(baseExp * roleMultiplier)
+
+    let eventChance = Math.random()
+    let eventMsg = "🚓 *PATROLI AMAN*\nSuasana kota terkendali. Kamu mengamankan beberapa pemabuk jalanan."
+
+    if (eventChance < 0.2) {
+      rbrb1 = Math.floor(rbrb1 * 0.4)
+      eventMsg = "🚨 *ADU TEMBAK DENGAN BANDIT!*\nKamu terkena peluru nyasar dari perampok bank! Uang tunjangan kepolisian habis dipakai biaya rumah sakit."
+      user.health -= 30
+      if (user.health < 0) user.health = 0
+    } else if (eventChance > 0.8) {
+      rbrb1 = Math.floor(rbrb1 * 2.5)
+      eventMsg = "✨ *KASUS BESAR PECAH!*\nKamu berhasil menangkap gembong narkoba buronan intelijen internasional! Negara memberimu medali dan bonus uang tunai yang sangat besar!"
+    }
 
     user.money += rbrb1
     user.exp += rbrb2
     user.polisi += 1
+    user.lastpolisi = new Date() * 1
 
-    setTimeout(() => {
-      m.reply("🔍 Sedang berpatroli mencari maling...")
-    }, 0)
+    let hsl = `${eventMsg}\n\n*—[ Hasil Patroli ${name} ]—*\n➕ 💹 Uang = [ ${toRupiah(rbrb1)} ] _(+${user.roleBonus || 0}% Pangkat)_\n➕ ✨ Exp = [ ${toRupiah(rbrb2)} ]\n➕ 😍 Total Tangkapan = ${toRupiah(user.polisi)}`
 
-    conn.misi[id] = [
-      kerja,
-      setTimeout(() => {
-        delete conn.misi[id]
-      }, 27000),
-    ]
-
+    m.reply("🚓 *Menyalakan sirine...* Sedang berpatroli keliling kota untuk mencari pelanggar hukum...")
     setTimeout(() => {
       m.reply(hsl)
-    }, 27000)
-
-    user.lastmisi = new Date() * 1
-  } else m.reply(`Silahkan menunggu selama ${timers}, untuk bisa ${kerja} kembali`)
+    }, 4000)
+  } else m.reply(`Shift mu sudah selesai, Ndan! Silahkan istirahat selama ${timers} sebelum patroli kembali.`)
 }
 handler.help = ["polisi"]
 handler.tags = ["rpg"]

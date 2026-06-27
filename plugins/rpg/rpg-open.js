@@ -133,19 +133,19 @@ type *${usedPrefix}buy ${type} ${toRupiah(count - user[type])}* to buy
       }
   user[type] -= count * 1
   stock[type] += count * 1
-  m.reply(
-    `
-You have opened *${toRupiah(count)}* ${capitalize(type)} ${global.rpg.emoticon(type)} Crate and got:
+  m.reply(`📦 *Sedang membuka ${toRupiah(count)} ${capitalize(type)} Crate...* Kretek... Kretek...`)
+  let superJackpotHighlight = crateReward["legendary"] || crateReward["pet"] || crateReward["mythic"] ? "\n✨ *JACKPOT PARAH!* Lu dapet item super SSS tier!\n" : ""
+
+  setTimeout(() => {
+    m.reply(
+      `${superJackpotHighlight}📦 *HASIL BUKA CRATE*
 ${Object.keys(crateReward)
   .filter((v) => v && crateReward[v] && !/hai/i.test(v))
-  .map((reward) =>
-    `
-*${global.rpg.emoticon(reward)} ${reward}:* ${toRupiah(crateReward[reward])}
-`.trim(),
-  )
+  .map((reward) => `*${global.rpg.emoticon(reward)} ${reward}:* ${toRupiah(crateReward[reward])}`.trim())
   .join("\n")}
-`.trim(),
-  )
+    `.trim(),
+    )
+  }, 3000)
 }
 handler.help = ["open"]
 handler.tags = ["rpg"]

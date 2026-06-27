@@ -1,6 +1,6 @@
 import { toRupiah, isNumber, capitalize } from "../../lib/func.js"
 
-let items = {
+export const shopItems = {
   buy: {
     limit: {
       exp: 10000,
@@ -243,7 +243,7 @@ let handler = async (m, { senderKey, conn, command, usedPrefix, args }) => {
   let user = global.db.data.users[senderKey]
   if (bank && user.atm < 10) return m.reply("Minimal level atm 10, untuk menggunakan fitur ini")
   let { stock } = global.db.data.bots
-  let listItems = Object.fromEntries(Object.entries(items[command]).filter(([v]) => v))
+  let listItems = Object.fromEntries(Object.entries(shopItems[command]).filter(([v]) => v))
   let header = command == "buy" ? "*––––––『 𝙱𝚄𝚈𝙸𝙽𝙶 』––––––*\n\n" : "*––––––『 𝚂𝙴𝙻𝙻𝙸𝙽𝙶 』––––––*\n\n"
   let footer = `
 

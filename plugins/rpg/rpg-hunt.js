@@ -1,5 +1,5 @@
 import { getCooldown } from "../../lib/rpgCooldown.js"
-import { scaleReward } from "../../lib/func.js"
+import { scaleReward, toRupiah } from "../../lib/func.js"
 import fs from "fs"
 
 let handler = async (m, { senderKey, conn, text }) => {
@@ -46,43 +46,75 @@ let handler = async (m, { senderKey, conn, text }) => {
   ]
 
   let player = global.db.data.users[senderKey]
-  let cooldown = getCooldown(120000, player)
+  let cooldown = getCooldown(120000, player) // 2 menit
   let timeSinceLastHunt = new Date() - player.lasthunt
 
   if (timeSinceLastHunt > cooldown) {
     let areaMonster = monsters[Math.floor(Math.random() * monsters.length)]
-    let monster = areaMonster.name
-    let monsterName = monster.toUpperCase()
+    let monsterName = areaMonster.name.toUpperCase()
     let coins = scaleReward(Math.floor(Math.random() * 401), player.level)
     let exp = scaleReward(Math.floor(Math.random() * 601), player.level)
     let sum = 82
     let damage = player.sword * 5 + player.armor * 5 - sum
+
+    if (player.skill === "swordmaster") damage += 20 // Plus indicates less damage taken
+    if (player.skill === "magicswordmaster") damage += 35
+
     damage = damage < 0 ? Math.abs(damage) : 0
+
+    let isEvade = false
+    if (player.skill === "archer" && Math.random() < 0.2) {
+      damage = 0
+      isEvade = true
+    }
 
     player.health -= damage
     player.lasthunt = new Date().getTime()
 
     if (player.health < 0) {
-      player.health = 100
-      player.level = Math.max(0, player.level - 1)
-      let deathMessage = `*@${senderKey.split("@")[0]}* Anda Mati Dibunuh Oleh ${monsterName}`
-      if (player.level > 0) {
-        deathMessage += `\nLevel Anda Turun 1 Karena Mati Saat Berburu!`
+      if (player.skill === "necromancer") {
+        player.health = 30 // Revive with 30 HP
+        m.reply(`💀 *NECROMANCER REVIVE!*\nKamu diremukkan oleh *${monsterName}*, tapi kekuatan sihir gelap membangkitkan ragamu dari kamatian (Restored 30 HP). Pertarungan berlanjut!`)
+      } else {
+        player.health = 100
+        player.level = Math.max(0, player.level - 1)
+        let deathMessage = `💀 *@${senderKey.split("@")[0]}* TEWAS!\nKamu diremukkan oleh *${monsterName}* saat berburu.`
+        if (player.level > 0) {
+          deathMessage += `\n📉 Level Anda Turun 1 Karena Kematian Ini!`
+        }
+        return m.reply(deathMessage)
       }
-      m.reply(deathMessage)
-      return
     }
 
     player.money += coins
     player.exp += exp
 
-    let message = `*@${senderKey.split("@")[0]}* Menemukan Dan Membunuh *${monsterName}*\nMendapatkan ${new Intl.NumberFormat("en-US").format(coins)} coins & ${new Intl.NumberFormat("en-US").format(exp)} XP\nBerkurang -${damage}Hp, Tersisa ${player.health}/100`
+    let bonusText = ""
+    if (isEvade) bonusText += "\n🏹 *Evade!* Kecepatan Archer menghindari damage musuh (0 HP lost)!"
+    if (player.skill === "witch") {
+      exp = Math.floor(exp * 1.5)
+      bonusText += "\n🔮 *Mystic Knowledge!* Witch Exp ter-buff +50%!"
+    }
+    if (player.skill === "magicswordmaster") {
+      player.health -= 10
+      bonusText += "\n🩸 *Blood Sacrifice!* MSwordmaster recoil (-10 HP)."
+    }
+
+    // 10% chance for rare drop
+    if (Math.random() < 0.1) {
+      let rareDrops = ["diamond", "emerald", "gold"]
+      let item = rareDrops[Math.floor(Math.random() * rareDrops.length)]
+      player[item] = (player[item] || 0) + 1
+      bonusText = `\n🎁 *RARE DROP!* Menemukan 1x ${global.rpg.emoticon(item)} ${item} di sarang monster!`
+    }
+
+    let message = `⚔️ *@${senderKey.split("@")[0]}* Bertarung melawan *${monsterName}*!\n\nSetelah pertarungan sengit:\n➕ ${toRupiah(coins)} Coins\n➕ ${toRupiah(exp)} XP${bonusText}\n\n🩸 Darah Berkuran: -${damage} HP\n❤️ Sisa Darah Kamu: ${player.health}/100`
     await conn.adReply(m.chat, message, "H U N T I N G", "", fs.readFileSync("./media/rpg_hunting.jpg"), global.config.website, m)
   } else {
     let remainingTimestamp = cooldown - timeSinceLastHunt
     let remainingMinutes = formatMinutes(remainingTimestamp)
     let remainingSeconds = formatSeconds(remainingTimestamp)
-    m.reply(`Silahkan tunggu *00:${remainingMinutes}:${remainingSeconds}* untuk hunting lagi.`)
+    m.reply(`Kamu masih keletihan setelah berburu. Tunggu *00:${remainingMinutes}:${remainingSeconds}* untuk hunting lagi.`)
   }
 }
 

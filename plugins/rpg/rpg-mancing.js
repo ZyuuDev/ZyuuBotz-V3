@@ -1,124 +1,69 @@
-import { msToDuration, scaleReward } from "../../lib/func.js"
+import { msToDuration, scaleReward, toRupiah } from "../../lib/func.js"
 import { getCooldown } from "../../lib/rpgCooldown.js"
 import fs from "fs"
 
 let handler = async (m, { senderKey, conn, usedPrefix }) => {
   let user = global.db.data.users[senderKey]
-  const cooldown = getCooldown(3600000, user)
-  let __timers = new Date() - user.lastmisi
-  let _timers = cooldown - __timers
-  let timers = msToDuration(_timers)
+  const cooldown = getCooldown(600000, user) // 10 menit mancing
+  let timePassed = new Date() - (user.lastmancing || 0)
 
-  let id = senderKey
-  let kerja = "memancing"
-  conn.misi = conn.misi ? conn.misi : {}
-  if (id in conn.misi) return conn.reply(m.chat, `Selesaikan misi ${conn.misi[id][0]} terlebih dahulu`, m)
-  if (user.umpan == 0) return m.reply("Kamu membutuhkan umpan 🪱 untuk uemancing!")
-  if (user.fishingrod == 0) return m.reply("Kamu harus mempunyai Fishingrod 🎣 terlebih dahulu jika ingin memancing")
-  if (new Date() - user.lastmisi > cooldown) {
-    let ikan1 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan2 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan3 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan4 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan5 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan6 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan7 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan8 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan9 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan10 = scaleReward(Math.floor(Math.random() * 5), user.level)
-    let ikan11 = scaleReward(Math.floor(Math.random() * 5), user.level)
+  if (user.umpan == 0) return m.reply("Kamu membutuhkan Cacing Umpan 🪱 untuk memancing! Beli di shop.")
+  if (user.fishingrod == 0) return m.reply("Tangan kosong? Kamu harus punya Joran Pancing 🎣 dulu bang.")
+  if (timePassed < cooldown) return m.reply(`Lengan lu masih pegal narik joran. Tunggu ${msToDuration(cooldown - timePassed)} lagi.`)
 
-    let hsl = `
-*📮 Hasil tangkapan Mu*
-${
-  ikan1
-    ? `
-🦀 Kepiting: ${ikan1}`
-    : ""
-} ${
-      ikan2
-        ? `
-🦞 Lobster: ${ikan2}`
-        : ""
-    } ${
-      ikan3
-        ? `
-🦐 Udang: ${ikan3}`
-        : ""
-    } ${
-      ikan4
-        ? `
-🦑 Cumi: ${ikan4}`
-        : ""
-    } ${
-      ikan5
-        ? `
-🐙 Gurita: ${ikan5}`
-        : ""
-    } ${
-      ikan6
-        ? `
-🐡 Buntal: ${ikan6}`
-        : ""
-    } ${
-      ikan7
-        ? `
-🐠 Dory: ${ikan7}`
-        : ""
-    } ${
-      ikan8
-        ? `
-🐳 Orca: ${ikan8}`
-        : ""
-    } ${
-      ikan9
-        ? `
-🐬 Lumba: ${ikan9}`
-        : ""
-    } ${
-      ikan10
-        ? `
-🐋 Paus: ${ikan10}`
-        : ""
-    } ${
-      ikan11
-        ? `
-🦈 Hiu: ${ikan11}`
-        : ""
+  let ikanTypes = ["kepiting", "lobster", "udang", "cumi", "gurita", "buntal", "dory", "orca", "lumba", "paus", "hiu"]
+  let tangkapan = {}
+
+  for (let ikan of ikanTypes) {
+    if (Math.random() < 0.3) {
+      tangkapan[ikan] = scaleReward(Math.floor(Math.random() * 5) + 1, user.level)
+      user[ikan] = (user[ikan] || 0) + tangkapan[ikan]
     }
-`.trim()
+  }
 
-    user.kepiting += ikan1
-    user.lobster += ikan2
-    user.udang += ikan3
-    user.cumi += ikan4
-    user.gurita += ikan5
-    user.buntal += ikan6
-    user.dory += ikan7
-    user.orca += ikan8
-    user.lumba += ikan9
-    user.paus += ikan10
-    user.hiu += ikan11
-    user.fishingroddurability -= 10
-    user.umpan -= 1
+  let eventMsg = "🎣 *TARIIIIKKK TERUSS!!* Umpanmu dimakan gerombolan ikan!"
+  let r = Math.random()
 
-    setTimeout(() => {
-      m.reply("🎣 Mulai memancing...")
-    }, 0)
+  // Rare drops mechanics
+  let rareMsg = ""
+  if (r < 0.0005) {
+    // 0.05%
+    user.kraken = (user.kraken || 0) + 1
+    rareMsg = "\n\n🌊 *TSUNAMI LOKAL!!* Sumpah demi apapun lo berhasil narik *KRAKEN (Legenda Laut)* 😱 Jual ke pasar sultan!"
+    eventMsg = ""
+  } else if (r < 0.005) {
+    // 0.5%
+    user.megalodon = (user.megalodon || 0) + 1
+    rareMsg = "\n\n🦈 *MONSTER PURBA!!* Ya Tuhan umpan lo ditarik *Megalodon*! Pancingan almost patah, tapi lo sukses dapet 1 😱"
+    eventMsg = ""
+  } else if (r < 0.02) {
+    // 2%
+    user.hiuputih = (user.hiuputih || 0) + 1
+    rareMsg = "\n\n🌟 *SUPER LANGKA!* Lo nangkep peliharaan dewa laut *Hiu Putih*. Mantep abis!"
+    eventMsg = ""
+  } else if (r > 0.8 && r < 0.85) {
+    eventMsg = "🍃 *LAH NYANGKUT!* Joranmu sangkut ke tumpukan sampah plastik."
+    user.plastik = (user.plastik || 0) + 10
+    user.botol = (user.botol || 0) + 5
+  } else if (r > 0.95) {
+    eventMsg = "🔱 *HARTA KARUN BAWAH LAUT!* Lo mancing peti harta karun bocor. Hoki +2 Diamond!"
+    user.diamond = (user.diamond || 0) + 2
+  }
 
-    conn.misi[id] = [
-      kerja,
-      setTimeout(() => {
-        delete conn.misi[id]
-      }, 20000),
-    ]
+  let mapEmoji = { kepiting: "🦀", lobster: "🦞", udang: "🦐", cumi: "🦑", gurita: "🐙", buntal: "🐡", dory: "🐠", orca: "🐳", lumba: "🐬", paus: "🐋", hiu: "🦈" }
 
-    setTimeout(() => {
-      conn.adReply(m.chat, hsl, "M A N C I N G", "", fs.readFileSync("./media/rpg_fishing.jpg"), global.config.website, m)
-    }, 20000)
+  let hslText = ""
+  for (let [k, v] of Object.entries(tangkapan)) {
+    hslText += `\n${mapEmoji[k]} ${k.charAt(0).toUpperCase() + k.slice(1)}: ${v}`
+  }
+  if (hslText === "") hslText = "\nBoncos bandar! Ga dapet ikan satupun wkwkwk."
 
-    user.lastmisi = new Date() * 1
-  } else m.reply(`Silahkan menunggu selama ${timers}, untuk bisa ${kerja} kembali`)
+  user.fishingroddurability -= 5
+  user.umpan -= 1
+  user.lastmancing = new Date() * 1
+
+  let fullMsg = `${eventMsg}${rareMsg}\n\n*📮 Hasil Tangkapan Mu:${hslText}*`
+  conn.adReply(m.chat, fullMsg, "M A N C I N G", "", fs.readFileSync("./media/rpg_fishing.jpg"), global.config.website, m)
 }
 handler.help = ["mancing"]
 handler.tags = ["rpg"]
@@ -126,6 +71,5 @@ handler.command = /^(mancing|fishing|memancing)$/i
 handler.register = true
 handler.group = true
 handler.rpg = true
-handler.level = 10
 handler.energy = 5
 export default handler
