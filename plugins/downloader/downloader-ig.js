@@ -29,11 +29,11 @@ Uploaded: ${result.uploaded}
 ${result.caption}
     `.trim()
 
-    if (result.details && result.details.length > 1) {
-      const list = result.details.map((v, i) => {
-        return [`${usedPrefix}instagram-download ${v.rawLink}`, (i + 1).toString(), `Result ke ${i + 1} (${v.size})`]
+    if (result.link && result.link.length > 1) {
+      const list = result.link.map((v, i) => {
+        return [`${usedPrefix}instagram-download ${v}`, (i + 1).toString(), `Result ke ${i + 1}`]
       })
-      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.details.length} Hasil* \nSilahkan pilih salah satu!`, result.details[0].rawLink, list, m)
+      await conn.textList(m.chat, `${caption}\n\nTerdapat *${result.link.length} Hasil* \nSilahkan pilih salah satu!`, result.link[0], list, m)
     } else {
       await conn.sendFile(m.chat, result.link[0], "", caption, m)
     }
