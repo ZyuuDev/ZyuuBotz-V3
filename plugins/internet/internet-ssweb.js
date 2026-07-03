@@ -24,4 +24,4 @@ handler.command = /^(screenshot(web(site)?)|ss(web(site)?))$/i
 handler.limit = true
 export default handler
 
-const type = ["mobile", "tablet", "dekstop"]
+const type = ["mobile", "tablet", "desktop"]
