@@ -29,7 +29,7 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
     await conn.loading(m, conn)
     let tags
     let teks = `${args[0]}`.toLowerCase()
-    let arrayMenu = ["all", "main", "topup", "ai", "game", "film", "rpg", "xp", "sticker", "kerang", "quotes", "fun", "anime", "group", "premium", "stalking", "jadibot", "nsfw", "internet", "genshin", "news", "downloader", "search", "tools", "primbon", "nulis", "audio", "maker", "database", "quran", "owner", "mods", "info", "sound"]
+    let arrayMenu = ["all", "main", "topup", "ai", "game", "film", "rpg", "xp", "sticker", "kerang", "quotes", "fun", "anime", "group", "premium", "stalking", "nsfw", "internet", "genshin", "news", "downloader", "search", "tools", "primbon", "nulis", "audio", "maker", "database", "quran", "owner", "mods", "info", "sound"]
     if (!arrayMenu.includes(teks)) teks = "404"
     if (teks == "all")
       tags = {
@@ -49,7 +49,6 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
         store: "Store",
         premium: "Premium",
         stalking: "Stalking",
-        jadibot: "Jadi Bot",
         nsfw: "Nsfw",
         internet: "Internet",
         genshin: "Genshin",
@@ -131,10 +130,6 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
     if (teks == "stalking")
       tags = {
         stalking: "Stalking",
-      }
-    if (teks == "jadibot")
-      tags = {
-        jadibot: "Jadi Bot",
       }
     if (teks == "nsfw")
       tags = {

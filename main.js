@@ -23,8 +23,6 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler } from "./lib/jadibot.js"
-import { connectJadibot } from "./lib/connectJadibot.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 
@@ -277,9 +275,6 @@ if (!opts["test"]) {
         await runForAllConns(checkSholat)
       } catch (e) { console.error("[CRON] checkSholat error:", e) }
       try {
-        await ensureScheduler()
-      } catch (e) { console.error("[CRON] ensureScheduler error:", e) }
-      try {
         await runForAllConns(checkPengingat)
       } catch (e) { console.error("[CRON] checkPengingat error:", e) }
     },
@@ -400,5 +395,3 @@ async function _quickTest() {
 _quickTest()
   .then(() => console.success(chalk.greenBright(`\n  Semua resources siap dikerahkan!\n`)))
   .catch(console.error)
-
-await connectJadibot()

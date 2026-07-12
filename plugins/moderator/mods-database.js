@@ -9,8 +9,7 @@ const ALLOWED_ITEMS = [
   "anggur", "mangga", "pisang", "apel", "jeruk",
   "bibitanggur", "bibitmangga", "bibitpisang", "bibitapel", "bibitjeruk",
   "common", "uncommon", "mythic", "legendary", "pet",
-  "steak", "ayam_goreng", "ribs", "roti", "udang_goreng", "bacon",
-  "gandum", "minyak", "garam", "limit", "limitjb"
+  "gandum", "minyak", "garam", "limit"
 ]
 
 const ACTIONS = {
