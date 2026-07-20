@@ -13,7 +13,7 @@ import "./config.js"
 import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -265,9 +265,7 @@ if (!opts["test"]) {
       try {
         await checkPremium()
       } catch (e) { console.error("[CRON] checkPremium error:", e) }
-      try {
-        if (global.features.panel) await cekExpiredPanel()
-      } catch (e) { console.error("[CRON] cekExpiredPanel error:", e) }
+
       try {
         await runForAllConns(openAndCloseGC)
       } catch (e) { console.error("[CRON] openAndCloseGC error:", e) }

@@ -1,13 +1,7 @@
 import { toRupiah, msToDuration, capitalize, msToTime } from "../../lib/func.js"
 import fs from "fs"
 
-let panelPrice = []
-try {
-  panelPrice = JSON.parse(fs.readFileSync("./json/panelPrice.json", "utf-8"))
-} catch (error) {
-  console.error("Error loading panelPrice.json:", error)
-  panelPrice = []
-}
+
 
 let sewaPrice = []
 try {
@@ -28,7 +22,6 @@ try {
 let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) => {
   const user = global.db.data.users[senderKey]
   const bot = global.db.data.bots
-  const panelData = bot.panel
 
   const [type, data] = text.split("|").map((s) => s?.trim())
 
@@ -120,69 +113,6 @@ let handler = async (m, { conn, text, usedPrefix, senderKey, command, isMods }) 
       break
     }
 
-    case "panel": {
-      if (!panelData || panelData.length === 0) {
-        return m.reply("Belum ada data panel di sistem.")
-      }
-
-      if (panelPrice.length === 0) {
-        return m.reply("Gagal memuat daftar harga panel. Hubungi admin.")
-      }
-
-      if (data) {
-        // data is serverId — find the server only in sender's accounts
-        const myAccounts = panelData.filter((v) => v.owner === senderKey)
-        let targetServer = null
-        let targetAccount = null
-        for (const acc of myAccounts) {
-          const srv = (acc.servers || []).find((s) => s.serverId == data)
-          if (srv) {
-            targetServer = srv
-            targetAccount = acc
-            break
-          }
-        }
-
-        if (!targetServer) return m.reply(`Server dengan ID "${data}" tidak ditemukan.`)
-
-        const panelP = panelPrice.find((p) => p.title === targetServer.serverName)
-        if (!panelP) return m.reply(`Paket "${targetServer.serverName}" tidak ditemukan.`)
-
-        const caption = [`Perpanjang ${panelP.title}`, "", `Username: ${targetAccount.username}`, `Server: ${targetServer.serverName}`, `Harga: Rp ${toRupiah(panelP.price)}`, "", "Silakan pilih metode pembayaran."].join("\n")
-
-        await conn.textList(
-          m.chat,
-          caption,
-          false,
-          [
-            [`${usedPrefix}pembayaran panelppj${targetServer.serverId}|${senderKey}|${panelP.price}|Perpanjang ${panelP.title}|qris`, "1", "QRIS"],
-            [`${usedPrefix}pembayaran panelppj${targetServer.serverId}|${senderKey}|${panelP.price}|Perpanjang ${panelP.title}|deposit`, "2", "Deposit"],
-          ],
-          m,
-        )
-      } else {
-        // Show all servers owned by the user
-        const myAccounts = panelData.filter((v) => v.owner === senderKey)
-        if (!myAccounts.length) return m.reply("Anda belum memiliki panel.")
-
-        const allServers = []
-        for (const acc of myAccounts) {
-          for (const srv of acc.servers || []) {
-            allServers.push({ account: acc, server: srv })
-          }
-        }
-
-        if (allServers.length === 0) return m.reply("Anda belum memiliki server.")
-
-        const list = allServers.map((item, i) => {
-          const panelP = panelPrice.find((p) => p.title === item.server.serverName)
-          const price = panelP ? toRupiah(panelP.price) : "-"
-          return [`${usedPrefix}${command} panel|${item.server.serverId}`, (i + 1).toString(), `Akun: ${item.account.username} - ${item.server.serverName}\nHarga: Rp ${price}\nExpired: ${msToDuration(item.server.expired - Date.now())}`]
-        })
-        return conn.textList(m.chat, "Silakan pilih server yang ingin diperpanjang.", false, list, m)
-      }
-      break
-    }
 
     default: {
       const list = perpanjangan.map((v, i) => {
@@ -199,4 +129,4 @@ handler.command = /^(perpanjang|renew|extend)$/i
 handler.botUtama = true
 export default handler
 
-const perpanjangan = ["sewa", "premium", "panel"]
+const perpanjangan = ["sewa", "premium"]
