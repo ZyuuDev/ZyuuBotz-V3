@@ -261,8 +261,8 @@ export async function handler(chatUpdate) {
           return conn.textInput(m.chat, `Nomor kamu belum ada didatabase, silahkan masukan terlebih dahulu! \n\nSilahkan Reply/Balas pesan ini dengan Nomor WhatsApp kamu!`, false, `!setnumber INPUT`, m)
         }
 
-        if (!/main-setnumber|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
-        if (!/main-setnumber|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
+        if (!/main-setnumber|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
+        if (!/main-setnumber|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
           this.readAndComposing(m)
           return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, THUMBNAIL_IMG, global.config.group, m).then(() => {
             user.pc = Date.now()
