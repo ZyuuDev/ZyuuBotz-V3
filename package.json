@@ -21,7 +21,7 @@
   "dependencies": {
     "@aqul/akinator-api": "^3.0.1",
     "@google/genai": "^1.29.0",
-    "@whiskeysockets/baileys": "github:RyHarJr/baileys",
+    "@whiskeysockets/baileys": "^7.0.0-rc13",
     "@zanixongroup/uploader": "^1.11.6",
     "archiver": "^7.0.1",
     "async-mutex": "^0.5.0",
