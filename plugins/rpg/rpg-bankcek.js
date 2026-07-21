@@ -10,10 +10,9 @@ let handler = async (m, { senderKey, conn }) => {
 
   const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
   const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
-  const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
   const isMods = devs.includes(quotedKey)
-  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(quotedKey) || jadibotOwner.includes(quotedKey)
+  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(quotedKey)
   const isPrems = isOwner || Date.now() < (global.db.data.users[quotedKey] || { premiumTime: 0 }).premiumTime
 
   let lockStatus = new Date() - (user.lockBankCD || 0) < 36000000 ? "🔒 TERKUNCI" : "🔓 Terbuka"

@@ -16,7 +16,6 @@ import { USER_DEFAULTS, NEW_USER_OVERRIDES, CHAT_DEFAULTS, NEW_CHAT_OVERRIDES, M
 const printMessage = (await import("./lib/print.js")).default
 
 if (!global.conns) global.conns = []
-if (!global.jadibotMap) global.jadibotMap = new Map()
 
 const DENIED_IMG = fs.readFileSync("./media/denied.jpg")
 const THUMBNAIL_IMG = fs.readFileSync("./media/thumbnail.jpg")
@@ -125,10 +124,9 @@ export async function handler(chatUpdate) {
 
     const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
     const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
-    const jadibotOwner = Object.values(global.db.data.bots?.jadibot || {}).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
     const isMods = devs.includes(senderKey)
-    const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
+    const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey)
 
     const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
@@ -263,8 +261,8 @@ export async function handler(chatUpdate) {
           return conn.textInput(m.chat, `Nomor kamu belum ada didatabase, silahkan masukan terlebih dahulu! \n\nSilahkan Reply/Balas pesan ini dengan Nomor WhatsApp kamu!`, false, `!setnumber INPUT`, m)
         }
 
-        if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
-        if (!/main-setnumber|jadibot|topup|tool-panelsetting|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
+        if (!/main-setnumber|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc < 21600000) return
+        if (!/main-setnumber|topup|exp-login|exp-logout|_orderProses|fun-suitpvp_ans|_cekVerifCode|game-werewolf_ans|rpg-referal|main-sewa|main-premium|info-owner|exp-daftar|exp-verif/i.test(name) && opts["gconly"] && !m.isGroup && !isPrems && Date.now() - user.pc > 21600000) {
           this.readAndComposing(m)
           return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, THUMBNAIL_IMG, global.config.group, m).then(() => {
             user.pc = Date.now()

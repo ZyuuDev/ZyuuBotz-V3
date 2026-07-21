@@ -13,7 +13,7 @@ import "./config.js"
 import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { cekExpiredPanel, openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -23,8 +23,6 @@ import pino from "pino"
 import { mongoDB, mongoDBV2 } from "./lib/mongoDB.js"
 import cloudDBAdapter from "./lib/cloudDBAdapter.js"
 import { loadPluginFiles, pluginFolder, pluginFilter } from "./lib/plugins.js"
-import { ensureScheduler } from "./lib/jadibot.js"
-import { connectJadibot } from "./lib/connectJadibot.js"
 const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = await import("@whiskeysockets/baileys")
 const { chain } = lodash
 
@@ -267,18 +265,13 @@ if (!opts["test"]) {
       try {
         await checkPremium()
       } catch (e) { console.error("[CRON] checkPremium error:", e) }
-      try {
-        if (global.features.panel) await cekExpiredPanel()
-      } catch (e) { console.error("[CRON] cekExpiredPanel error:", e) }
+
       try {
         await runForAllConns(openAndCloseGC)
       } catch (e) { console.error("[CRON] openAndCloseGC error:", e) }
       try {
         await runForAllConns(checkSholat)
       } catch (e) { console.error("[CRON] checkSholat error:", e) }
-      try {
-        await ensureScheduler()
-      } catch (e) { console.error("[CRON] ensureScheduler error:", e) }
       try {
         await runForAllConns(checkPengingat)
       } catch (e) { console.error("[CRON] checkPengingat error:", e) }
@@ -400,5 +393,3 @@ async function _quickTest() {
 _quickTest()
   .then(() => console.success(chalk.greenBright(`\n  Semua resources siap dikerahkan!\n`)))
   .catch(console.error)
-
-await connectJadibot()

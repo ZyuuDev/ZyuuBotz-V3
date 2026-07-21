@@ -155,10 +155,9 @@ let handler = async (m, { senderKey, conn }) => {
   // Removed heavy database sorting. Ranks should be viewed using a dedicated leaderboard command.
   const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
   const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
-  const jadibotOwner = Object.values(global.db.data.bots.jadibot).map((v) => v.owner.replace(/[^0-9]/g, "") + "@s.whatsapp.net")
 
   const isMods = devs.includes(senderKey)
-  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(senderKey) || jadibotOwner.includes(senderKey)
+  const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.includes(senderKey)
 
   const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 

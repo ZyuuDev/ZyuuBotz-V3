@@ -17,14 +17,8 @@ const handler = async (m, { conn, text, senderKey }) => {
     const devs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => normalizeJid(num)))
     const nonDevs = new Set(global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => normalizeJid(num)))
 
-    const jadibotOwner = new Set(
-      Object.values(global.db.data.bots?.jadibot || {})
-        .filter((v) => v?.owner)
-        .map((v) => normalizeJid(v.owner)),
-    )
-
     const isMods = devs.has(quotedKey)
-    const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey) || jadibotOwner.has(quotedKey)
+    const isOwner = this?.__isSubBot || m.fromMe || isMods || nonDevs.has(quotedKey)
 
     const userData = global.db.data.users?.[quotedKey]
     const premiumTime = userData?.premiumTime || 0
