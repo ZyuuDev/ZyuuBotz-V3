@@ -8,6 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const { data: result } = await fetchData(apiurl)
     if (!result || result.length === 0) throw new Error("Video tidak ditemukan")
     let { title, uploaded, duration, views, url, thumbnail } = result[0]
+    thumbnail = thumbnail.split("?")[0]
     let caption = `
 *Youtube Player*
 

@@ -11,7 +11,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     let list = result.map((v, i) => {
       return [`${usedPrefix}play ${v.title}`, (i + 1).toString(), `${v.title} \nDuration : ${v.duration} \nUploaded : ${v.uploaded}`]
     })
-    const contextInfo = await getAdReply(conn, result[0].title, global.config.watermark, result[0].thumbnail, null, null)
+    const contextInfo = await getAdReply(conn, result[0].title, global.config.watermark, result[0].thumbnail.split("?")[0], null, null)
     await conn.textList(m.chat, `Terdapat *${result.length} Result* \nSilahkan pilih mana Video/Audio yang Kamu cari`, false, list, m, {
       ...contextInfo,
     })

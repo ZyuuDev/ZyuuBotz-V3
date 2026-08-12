@@ -7,7 +7,8 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     const apiurl = global.API("ryhar", "/internet/yt-search", { query: text }, "apikey")
     const { data: searchResult } = await fetchData(apiurl)
     if (!searchResult || searchResult.length === 0) throw new Error("Video tidak ditemukan")
-    const { title, uploaded, duration, views, url, thumbnail } = searchResult[0]
+    let { title, uploaded, duration, views, url, thumbnail } = searchResult[0]
+    thumbnail = thumbnail.split("?")[0]
     const caption = `
 *Youtube Player*
 
