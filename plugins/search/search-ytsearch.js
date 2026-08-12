@@ -1,11 +1,13 @@
-import { ytSearch } from "../../lib/scrape.js"
-import { getAdReply } from "../../lib/func.js"
+import { fetchData, getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} Alan walker faded`)
   try {
     await conn.loading(m, conn)
-    let result = await ytSearch(text)
+    const url = global.API("ryhar", "/internet/yt-search", { query: text }, "apikey")
+    const { data: result } = await fetchData(url)
+    if (!result || result.length === 0) throw new Error("Video tidak ditemukan")
+    
     let list = result.map((v, i) => {
       return [`${usedPrefix}play ${v.title}`, (i + 1).toString(), `${v.title} \nDuration : ${v.duration} \nUploaded : ${v.uploaded}`]
     })

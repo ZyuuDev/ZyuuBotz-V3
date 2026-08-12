@@ -1,11 +1,13 @@
-import { ytSearch } from "../../lib/scrape.js"
-import { toRupiah, getAdReply } from "../../lib/func.js"
+import { fetchData, toRupiah, getAdReply } from "../../lib/func.js"
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`Masukan query! \n\nContoh: \n${usedPrefix + command} mantra hujan`)
   try {
     await conn.loading(m, conn)
-    let { title, uploaded, duration, views, url, thumbnail } = (await ytSearch(text))[0]
+    const apiurl = global.API("ryhar", "/internet/yt-search", { query: text }, "apikey")
+    const { data: result } = await fetchData(apiurl)
+    if (!result || result.length === 0) throw new Error("Video tidak ditemukan")
+    let { title, uploaded, duration, views, url, thumbnail } = result[0]
     let caption = `
 *Youtube Player*
 
