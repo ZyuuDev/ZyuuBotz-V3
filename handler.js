@@ -3,7 +3,6 @@ import { format } from "util"
 import { fileURLToPath } from "url"
 import path, { join } from "path"
 import { unwatchFile, watchFile } from "fs"
-import chalk from "chalk"
 import fs from "fs"
 import Helper from "./lib/helper.js"
 import canvafy from "canvafy"
@@ -142,8 +141,10 @@ export async function handler(chatUpdate) {
       setTimeout(waitForPrevious, time)
     }
 
-    if (this?.__isSubBot && m.chat == this.decodeJid(global.conn.user.id)) return
-    if (this?.__isSubBot && senderKey == this.decodeJid(global.conn.user.jid)) return
+    if (m.isGroup && !isOwner) {
+      let chat = global.db.data.chats[m.chat]
+      if (chat && !chat.expired) return
+    }
 
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
