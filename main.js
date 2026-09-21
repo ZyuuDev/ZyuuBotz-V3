@@ -13,7 +13,7 @@ import "./config.js"
 import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, autoRestockRPG, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -195,6 +195,7 @@ if (!opts["test"]) {
       setTimeout(
         async () => {
           await resetAll()
+          await autoRestockRPG()
           await resetCryptoPrice()
           await resetSahamPrice()
           await resetVolumeSaham()
