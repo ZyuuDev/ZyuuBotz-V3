@@ -189,9 +189,12 @@ if (!opts["test"]) {
     }
   }, 10000)
 
+  const cronTimezone = process.env.TIMEZONE || "Asia/Jakarta"
+
   cron.schedule(
     "0 0 * * *",
     async () => {
+      console.log("[CRON] Menjalankan jadwal reset harian dan auto-restock jam 12 malam...")
       setTimeout(
         async () => {
           await resetAll()
@@ -205,7 +208,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 20000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -219,7 +222,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 15000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -235,7 +238,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 10000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -251,7 +254,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 5000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -277,7 +280,7 @@ if (!opts["test"]) {
         await runForAllConns(checkPengingat)
       } catch (e) { console.error("[CRON] checkPengingat error:", e) }
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 }
 
