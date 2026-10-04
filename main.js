@@ -17,6 +17,9 @@ import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, c
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
+import readline from "readline"
+import qrcode from "qrcode"
+import PhoneNumber from "awesome-phonenumber"
 import { makeWASocket, protoType, serialize } from "./lib/simple.js"
 import { Low, JSONFile } from "lowdb"
 import pino from "pino"
@@ -114,7 +117,6 @@ const connectionOptions = {
   logger: pino({
     level: "silent",
   }),
-  // printQRInTerminal: !global.config.pairingAuth,
   auth: {
     creds: state.creds,
     keys: makeCacheableSignalKeyStore(
@@ -131,33 +133,62 @@ const connectionOptions = {
 global.conn = makeWASocket(connectionOptions)
 conn.isInit = false
 
-if (global.config.pairingAuth && !conn.authState.creds.registered) {
-  let phoneNumber
-  const PHONE_CC = await (await fetch("https://raw.githubusercontent.com/clicknetcafe/json-db/refs/heads/main/data/countryphonecode.json")).json()
-  if (!!global.config.pairingNumber) {
-    phoneNumber = global.config.pairingNumber.replace(/[^0-9]/g, "")
+const isPairing = opts["pairing"] ? true : opts["qr"] ? false : !!global.config.pairingAuth
 
-    if (!Object.keys(PHONE_CC).some((v) => phoneNumber.startsWith(v))) {
-      console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
-      process.exit(0)
-    }
-  } else {
-    phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
-    phoneNumber = phoneNumber.replace(/[^0-9]/g, "")
-
-    if (!Object.keys(PHONE_CC).some((v) => phoneNumber.startsWith(v))) {
-      console.log(chalk.bgBlack(chalk.redBright("Start with your country's WhatsApp code, Example : 62xxx")))
-
-      phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number : `)))
-      phoneNumber = phoneNumber.replace(/[^0-9]/g, "")
+function askQuestion(query) {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  })
+  return new Promise((resolve) => {
+    rl.question(query, (answer) => {
       rl.close()
+      resolve(answer.trim())
+    })
+  })
+}
+
+async function getValidatedPairingNumber() {
+  let number = (opts["pairing-number"] || opts["pairingNumber"] || global.config.pairingNumber || "").toString().replace(/\D/g, "")
+
+  while (!number) {
+    console.log(chalk.yellow("Nomor WhatsApp pairing belum ditentukan di config.js"))
+    const input = await askQuestion(chalk.cyanBright("Masukkan nomor WhatsApp (contoh: 628xxx): "))
+    number = input.replace(/\D/g, "")
+    if (!number) {
+      console.log(chalk.red("Nomor tidak boleh kosong!"))
     }
   }
 
-  setTimeout(async () => {
-    let code = await conn.requestPairingCode(phoneNumber)
+  if (number.startsWith("0")) {
+    number = "62" + number.slice(1)
+  }
+
+  const pn = PhoneNumber("+" + number)
+  if (!pn.isValid()) {
+    console.log(chalk.yellow(`Peringatan: Format nomor +${number} mungkin tidak valid.`))
+  }
+
+  return number
+}
+
+async function requestPairing(targetConn, number) {
+  if (!number || targetConn.authState.creds.registered) return
+  try {
+    let code = await targetConn.requestPairingCode(number)
     code = code?.match(/.{1,4}/g)?.join("-") || code
-    console.success(`Your Pairing Code : ${code}`)
+    console.log(chalk.black(chalk.bgGreen(" KODE PAIRING ")), chalk.bold.greenBright(code))
+    console.log(chalk.gray("Buka WhatsApp > Perangkat Tertaut > Tautkan dengan nomor telepon, lalu masukkan kode di atas."))
+  } catch (err) {
+    console.error("Gagal meminta kode pairing:", err)
+  }
+}
+
+let pairingNumber = ""
+if (isPairing && !conn.authState.creds.registered) {
+  pairingNumber = await getValidatedPairingNumber()
+  setTimeout(async () => {
+    await requestPairing(conn, pairingNumber)
   }, 3000)
 }
 
@@ -283,7 +314,16 @@ if (!opts["test"]) {
 if (opts["server"]) await import("./server.js")
 
 async function connectionUpdate(update) {
-  const { receivedPendingNotifications, connection, lastDisconnect, isOnline, isNewLogin } = update
+  const { receivedPendingNotifications, connection, lastDisconnect, isOnline, isNewLogin, qr } = update
+  if (qr && !isPairing) {
+    try {
+      const qrTerminal = await qrcode.toString(qr, { type: "terminal", small: true })
+      console.log(chalk.cyanBright("\nScan QR Code di bawah menggunakan WhatsApp Anda:\n"))
+      console.log(qrTerminal)
+    } catch (err) {
+      console.error("Gagal menampilkan QR Code:", err)
+    }
+  }
   if (isNewLogin) conn.isInit = true
   if (connection == "connecting") console.log(chalk.redBright("Mengaktifkan Bot, Mohon tunggu sebentar..."))
   if (connection == "open") console.log(chalk.green("Tersambung"))
@@ -294,7 +334,7 @@ async function connectionUpdate(update) {
     const statusCode = lastDisconnect?.error?.output?.statusCode
     console.log(chalk.red(`Koneksi terputus (code: ${statusCode || 'unknown'})`))
     if (statusCode === DisconnectReason.loggedOut) {
-      console.log(chalk.red("Bot logged out! Silakan scan ulang QR/pairing code."))
+      console.log(chalk.red("Bot logged out! Silakan scan ulang QR atau gunakan kode pairing."))
     } else {
       console.log(chalk.yellow("Mencoba menyambung ulang..."))
       await global.reloadHandler(true)
@@ -333,6 +373,11 @@ global.reloadHandler = async function (restatConn) {
       chats: oldChats,
     })
     isInit = true
+    if (isPairing && !global.conn.authState.creds.registered && pairingNumber) {
+      setTimeout(async () => {
+        await requestPairing(global.conn, pairingNumber)
+      }, 3000)
+    }
   }
 
   if (!isInit) {

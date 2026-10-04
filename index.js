@@ -1,20 +1,14 @@
-import { setupCustomLogger, rawLog } from "./lib/customLogger.js"
+import { setupCustomLogger } from "./lib/customLogger.js"
 setupCustomLogger()
 
 import { join, dirname } from "path"
-import { createRequire } from "module"
 import { fileURLToPath } from "url"
 import { setupMaster, fork } from "cluster"
 import { watchFile, unwatchFile } from "fs"
-import { createInterface } from "readline"
-import yargs from "yargs"
+import chalk from "chalk"
 import "dotenv/config"
 
-// https://stackoverflow.com/a/50052194
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const rl = createInterface(process.stdin, process.stdout)
-import chalk from "chalk"
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function runLoadingAnimation() {
@@ -37,11 +31,8 @@ async function runLoadingAnimation() {
   console.log(`\n  ${chalk.greenBright("Semua resources siap digunakan!")}\n`)
 }
 
-var isRunning = false
-/**
- * Start a js file
- * @param {String} file `path/to/file`
- */
+let isRunning = false
+
 async function start(file) {
   if (isRunning) return
   isRunning = true
@@ -55,6 +46,7 @@ async function start(file) {
   setupMaster({
     exec: args[0],
     args: args.slice(1),
+    stdio: ["inherit", "inherit", "inherit", "ipc"],
   })
   let p = fork()
   p.on("message", (data) => {
@@ -80,12 +72,6 @@ async function start(file) {
       start(file)
     })
   })
-  let opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
-  if (!opts["test"])
-    if (!rl.listenerCount())
-      rl.on("line", (line) => {
-        p.emit("message", line.trim())
-      })
 }
 
 start("main.js")

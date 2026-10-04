@@ -1,39 +1,46 @@
 import { delay } from "../../lib/func.js"
+
 export async function before(m, { senderKey, conn, setting }) {
+  if (m.isGroup || m.fromMe) return
   if (!/lid|@s.whatsapp.net/.test(senderKey)) return
-  if (!conn.verif) conn.verif = {}
-  if (!(senderKey in conn.verif) || m.fromMe) return
+  if (!conn.verif || !(senderKey in conn.verif)) return
 
-  const user = global.db.data.users
-  const bot = global.db.data.bots.users
+  const inputCode = (m.text || "").trim()
+  const verifData = conn.verif[senderKey]
+  if (!verifData?.codeEmail || inputCode !== verifData.codeEmail) return
 
-  if (conn.verif[senderKey].codeEmail && m.text === conn.verif[senderKey].codeEmail) {
-    await conn.readAndComposing(m)
-    if (setting.delay > 0) await delay(setting.delay)
+  await conn.readAndComposing(m)
+  if (setting.delay > 0) await delay(setting.delay)
 
-    if (Date.now() - conn.verif[senderKey].lastCode > 180000) {
-      return m.reply("Kode verifikasi telah Expired!")
-    }
-
-    if (conn.verif[senderKey].login) {
-      const dataUser = Object.keys(user).find((v) => user[v].email === conn.verif[senderKey].login)
-      const dataBot = Object.keys(bot).find((v) => bot[v].email === conn.verif[senderKey].login)
-
-      if (dataUser) {
-        user[senderKey] = { ...user[dataUser], verif: true }
-        delete user[dataUser]
-      } else if (dataBot) {
-        user[senderKey] = { ...bot[dataBot], verif: true }
-        delete bot[dataBot]
-      }
-      m.reply("Login berhasil! Email terverifikasi dan akun berhasil dipindahkan.")
-      delete conn.verif[senderKey]
-    } else {
-      m.reply(`Email telah terverifikasi!\n\nEmail: ${conn.verif[senderKey].email}`)
-      user[senderKey].verif = true
-      user[senderKey].email = conn.verif[senderKey].email
-      // user[senderKey].commandLimit = 1000
-    }
+  if (Date.now() - verifData.lastCode > 180000) {
     delete conn.verif[senderKey]
+    return m.reply("Kode verifikasi telah kedaluwarsa. Silakan minta kode baru.")
   }
+
+  const users = global.db.data.users || {}
+  const botUsers = global.db.data.bots?.users || {}
+
+  if (verifData.login) {
+    const targetEmail = verifData.login.toLowerCase()
+    const dataUser = Object.keys(users).find((v) => users[v]?.email?.toLowerCase() === targetEmail)
+    const dataBot = Object.keys(botUsers).find((v) => botUsers[v]?.email?.toLowerCase() === targetEmail)
+
+    if (dataUser) {
+      users[senderKey] = { ...users[dataUser], verif: true }
+      delete users[dataUser]
+      m.reply("Login berhasil. Akun Anda berhasil dipindahkan ke nomor ini.")
+    } else if (dataBot) {
+      users[senderKey] = { ...botUsers[dataBot], verif: true }
+      delete botUsers[dataBot]
+      m.reply("Login berhasil. Akun Anda berhasil dipulihkan ke nomor ini.")
+    } else {
+      m.reply("Data akun dengan email tersebut tidak ditemukan.")
+    }
+  } else {
+    users[senderKey].verif = true
+    users[senderKey].email = verifData.email
+    m.reply(`Email berhasil diverifikasi.\n\nEmail: ${verifData.email}`)
+  }
+
+  delete conn.verif[senderKey]
 }

@@ -2,32 +2,36 @@ import nodemailer from "nodemailer"
 
 let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
   if (!conn.verif) conn.verif = {}
-  if (!text) {
-    return m.reply(`Masukkan Gmail! \n\nContoh: \n${usedPrefix + command} contoh@gmail.com`)
+
+  const email = (text || "").trim().toLowerCase()
+  if (!email) {
+    return m.reply(`Masukkan alamat email.\n\nContoh:\n${usedPrefix + command} contoh@gmail.com`)
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
-    return m.reply("Format email tidak valid!")
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return m.reply("Format email tidak valid.")
   }
 
-  let user = global.db.data.users
-  let bot = global.db.data.bots.users
-  let dataUser = Object.keys(user).find((v) => user[v].email == text)
-  let dataBot = Object.keys(bot).find((v) => bot[v].email == text)
+  const users = global.db.data.users || {}
+  const botUsers = global.db.data.bots?.users || {}
+  const currentUser = users[senderKey]
 
-  if (user[senderKey].email && !user[senderKey].verif) {
-    return m.reply("Kamu sudah terdaftar!")
+  if (currentUser?.verif) {
+    return m.reply("Akun kamu sudah terverifikasi.")
   }
 
-  if (dataUser || dataBot) {
-    return m.reply(`Email tersebut sudah digunakan!`)
+  const isEmailUsedByUsers = Object.keys(users).some((v) => users[v]?.email?.toLowerCase() === email)
+  const isEmailUsedByBot = Object.keys(botUsers).some((v) => botUsers[v]?.email?.toLowerCase() === email)
+
+  if (isEmailUsedByUsers || isEmailUsedByBot) {
+    return m.reply("Email tersebut sudah digunakan.")
   }
 
   if (senderKey in conn.verif && Date.now() - conn.verif[senderKey].lastCode < 60000) {
-    return m.reply(`Silahkan tunggu 1 menit untuk meminta kode lagi`)
+    return m.reply("Silakan tunggu 1 menit untuk meminta kode kembali.")
   }
 
-  let transport = nodemailer.createTransport({
+  const transport = nodemailer.createTransport({
     service: "gmail",
     auth: {
       user: process.env.GOOGLE_EMAIL,
@@ -35,46 +39,49 @@ let handler = async (m, { conn, usedPrefix, command, text, senderKey }) => {
     },
   })
 
-  let code = generateVerificationCode()
-  let mailOptions = createMailOptions(text, conn.user.name, code, conn.user.jid.split("@")[0])
+  const code = generateVerificationCode()
+  const mailOptions = createMailOptions(email, conn.user.name, code, conn.user.jid.split("@")[0])
 
   try {
     await transport.sendMail(mailOptions)
-    await m.reply(`Email terkirim! \nKode akan expired dalam 3 menit \n\n_jika email tidak ada, silahkan cek ke folder spam atau cek kembali email yang kamu kirim!_`)
+    await m.reply("Email verifikasi berhasil dikirim.\nKode berlaku selama 3 menit. Silakan periksa inbox atau spam.")
     conn.verif[senderKey] = {
       codeEmail: code,
       login: false,
-      email: text,
+      email: email,
       lastCode: Date.now(),
     }
   } catch (err) {
-    m.reply("Error! \n_Cek kembali email yang kamu masukkan_")
+    console.error(err)
+    m.reply("Gagal mengirim email verifikasi. Pastikan email valid dan konfigurasi bot sudah benar.")
   }
 }
 
 handler.help = ["verif"]
 handler.tags = ["xp"]
-handler.command = /^(verif)$/i
+handler.command = /^(verif|verifemail)$/i
 handler.register = true
 handler.disabled = !global.features.google
+
 export default handler
 
 function generateVerificationCode(length = 6) {
-  let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
   let verificationCode = ""
   for (let i = 0; i < length; i++) {
-    let randomIndex = Math.floor(Math.random() * characters.length)
+    const randomIndex = Math.floor(Math.random() * characters.length)
     verificationCode += characters[randomIndex]
   }
   return verificationCode
 }
 
 function createMailOptions(email, botName, code, waLink) {
+  const senderEmail = process.env.GOOGLE_EMAIL || "no-reply@gmail.com"
   return {
-    from: "botryhar@gmail.com",
+    from: senderEmail,
     to: email,
-    subject: `${botName} Email Verification Code!`,
-    text: "",
+    subject: `${botName} Email Verification Code`,
+    text: `Kode verifikasi Anda: ${code}`,
     html: `<!DOCTYPE html>
 <html lang="en">
 <head>
