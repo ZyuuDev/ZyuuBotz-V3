@@ -394,6 +394,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
         return
       }
       bot.autoRestock = isEnable
+      if (global.db?.data?.bots) global.db.data.bots.autoRestock = isEnable
       break
     case "autoread":
       isAll = true
@@ -479,6 +480,7 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, args, isOwner, i
             ["textloading", bot.loadingText, "Text Loading\nTampilkan teks loading"],
             ["smlcap", bot.smlcap, "Smlcap\nUbah teks menjadi small caps"],
             ["button", bot.button, "Button\nAktifkan fitur button"],
+            ["autorestock", global.db?.data?.bots?.autoRestock ?? true, "Auto Restock\nRestock toko RPG otomatis jam 12 malam"],
           ]
         : []
 

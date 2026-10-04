@@ -13,7 +13,7 @@ import "./config.js"
 import { checkEnv } from "./lib/envCheck.js"
 import cron from "node-cron"
 import { addProduk } from "./lib/digiflazz.js"
-import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
+import { openAndCloseGC, cekSaldoDG, newChartCrypto, newChartSaham, checkSewa, checkPremium, resetSahamPrice, resetCryptoPrice, resetAll, autoRestockRPG, Backup, resetVolumeSaham, resetVolumeCrypto, checkGempa, updateSaham, clearTmp, updateCrypto, checkSholat, checkPembayaran, checkPengingat, checkBackupSC, checkBackupDB, cleanupOldMarketData } from "./lib/autoScedule.js"
 import { spawn } from "child_process"
 import lodash from "lodash"
 import chalk from "chalk"
@@ -220,12 +220,16 @@ if (!opts["test"]) {
     }
   }, 10000)
 
+  const cronTimezone = process.env.TIMEZONE || "Asia/Jakarta"
+
   cron.schedule(
     "0 0 * * *",
     async () => {
+      console.log("[CRON] Menjalankan jadwal reset harian dan auto-restock jam 12 malam...")
       setTimeout(
         async () => {
           await resetAll()
+          await autoRestockRPG()
           await resetCryptoPrice()
           await resetSahamPrice()
           await resetVolumeSaham()
@@ -235,7 +239,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 20000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -249,7 +253,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 15000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -265,7 +269,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 10000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -281,7 +285,7 @@ if (!opts["test"]) {
         global.config.botKe * 2500 + 5000,
       )
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 
   cron.schedule(
@@ -307,7 +311,7 @@ if (!opts["test"]) {
         await runForAllConns(checkPengingat)
       } catch (e) { console.error("[CRON] checkPengingat error:", e) }
     },
-    { scheduled: true, timezone: process.env.TIMEZONE },
+    { scheduled: true, timezone: cronTimezone },
   )
 }
 

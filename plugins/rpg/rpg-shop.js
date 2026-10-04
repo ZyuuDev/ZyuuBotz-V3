@@ -99,22 +99,22 @@ export const shopItems = {
       money: 1500,
     },
     steak: {
-      money: 10000,
+      money: 12500,
     },
     ayam_goreng: {
-      money: 10000,
+      money: 13750,
     },
     ribs: {
-      money: 8000,
+      money: 12500,
     },
     roti: {
-      money: 5000,
+      money: 1875,
     },
     udang_goreng: {
-      money: 10000,
+      money: 11250,
     },
     bacon: {
-      money: 5000,
+      money: 11250,
     },
   },
   sell: {
@@ -215,22 +215,22 @@ export const shopItems = {
       money: 750,
     },
     steak: {
-      money: 5000,
+      money: 6250,
     },
     ayam_goreng: {
-      money: 5000,
+      money: 6875,
     },
     ribs: {
-      money: 4000,
+      money: 6250,
     },
     roti: {
-      money: 2500,
+      money: 938,
     },
     udang_goreng: {
-      money: 5000,
+      money: 5625,
     },
     bacon: {
-      money: 2500,
+      money: 5625,
     },
   },
 }

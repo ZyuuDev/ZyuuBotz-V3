@@ -1,71 +1,74 @@
 import fs from "fs"
+import fetch from "node-fetch"
 import canvafy from "canvafy"
 import { toRupiah, capitalize, isNumber } from "../../lib/func.js"
-import uploadFile from "../../lib/uploadFile.js"
 
 const leaderboards = ["atm", "level", "exp", "money", "iron", "gold", "diamond", "emerald", "trash", "potion", "wood", "rock", "string", "umpan", "petfood", "common", "uncommon", "mythic", "legendary", "pet", "bank", "chip", "skata", "donasi", "deposit", "garam", "minyak", "gandum", "steak", "ayam_goreng", "ribs", "roti", "udang_goreng", "bacon"]
 
 leaderboards.sort((a, b) => a.localeCompare(b))
 
-const handler = async (m, { senderKey, conn, data, args, participants, usedPrefix, command }) => {
-  const users = Object.entries(global.db.data.users).map(([key, value]) => {
-    return {
-      ...value,
-      jid: key,
-    }
-  })
-  const leaderboard = leaderboards.filter((v) => v && users.filter((user) => user && user[v]).length)
+const leaderboardBg = fs.readFileSync("./media/leaderboard.jpg")
+const defaultAvatar = fs.readFileSync("./src/avatar_contact.png")
+
+const handler = async (m, { senderKey, conn, args, participants, usedPrefix, command }) => {
   const type = (args[0] || "").toLowerCase()
-  const getPage = (item) => Math.ceil(users.filter((user) => user && user[item]).length / 5)
-  const wrong = `🔖 type list :
-${leaderboard
-  .map((v) =>
-    `
-⮕ ${global.rpg.emoticon(v)} - ${v}
-`.trim(),
-  )
-  .join("\n")}
-––––––––––––––––––––––––
-💁🏻‍♂ tip :
-⮕ to view different leaderboard:
-${usedPrefix}${command} [type]
-★ Example:
-${usedPrefix}${command} legendary`.trim()
-  if (!leaderboard.includes(type)) return conn.adReply(m.chat, "*––––『 𝙻𝙴𝙰𝙳𝙴𝚁𝙱𝙾𝙰𝚁𝙳 』––––*\n" + wrong, "L E A D E R B O A R D", "", flaImg.getRandom() + "LEADERBOARD", global.config.website, m)
-  const page = isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 0), getPage(type)) : 0
-  const sortedItem = users.map(toNumber(type)).sort(sort(type))
-  const userItem = sortedItem.map(enumGetKey)
-  const pp = async (who) => await conn.getProfileImage(who)
-  const dataUser = await Promise.all(
-    sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
+  if (!leaderboards.includes(type)) {
+    const wrong = `🔖 type list :\n${leaderboards.map((v) => `⮕ ${global.rpg.emoticon(v)} - ${v}`).join("\n")}\n––––––––––––––––––––––––\n💁🏻‍♂ tip :\n⮕ to view different leaderboard:\n${usedPrefix}${command} [type]\n★ Example:\n${usedPrefix}${command} legendary`
+    return conn.adReply(m.chat, "*––––『 𝙻𝙴𝙰𝙳𝙴𝚁𝙱𝙾𝙰𝚁𝙳 』––––*\n" + wrong, "L E A D E R B O A R D", "", flaImg.getRandom() + "LEADERBOARD", global.config.website, m)
+  }
+
+  const allUsers = global.db?.data?.users || {}
+  const usersWithType = []
+  for (const [jid, val] of Object.entries(allUsers)) {
+    if (val && typeof val[type] === "number" && val[type] > 0) {
+      usersWithType.push({ jid, score: val[type], lid: val.lid })
+    }
+  }
+  usersWithType.sort((a, b) => b.score - a.score)
+
+  const maxPage = Math.max(Math.ceil(usersWithType.length / 5) - 1, 0)
+  const page = isNumber(args[1]) ? Math.min(Math.max(parseInt(args[1]), 0), maxPage) : 0
+  const topFive = usersWithType.slice(page * 5, page * 5 + 5)
+  const participantIds = new Set((participants || []).map((p) => p.phoneNumber || p.id))
+
+  const resolvedUsers = await Promise.all(
+    topFive.map(async (user, i) => {
+      const [avatar, name] = await Promise.all([
+        getUserAvatar(conn, user.jid),
+        conn.getName(user.jid),
+      ])
+      const userLidOrJid = conn.decodeJid(user.jid.endsWith("@s.whatsapp.net") ? user.jid : user.lid || user.jid)
+      const isInGroup = participantIds.has(userLidOrJid)
       return {
-        top: i + 1,
-        avatar: await pp(user.jid),
-        tag: await conn.getName(user.jid),
-        score: parseInt(user[type]),
+        top: i + 1 + page * 5,
+        avatar,
+        tag: name || user.jid.split("@")[0],
+        score: parseInt(user.score),
+        name: name || user.jid.split("@")[0],
+        isInGroup,
+        jid: user.jid,
       }
     }),
   )
-  const imageUrl = await uploadFile(fs.readFileSync("./media/leaderboard.jpg"))
-  const imageLb = await topRank(type, imageUrl, dataUser)
 
-  const leaderboardLines = await Promise.all(
-    sortedItem.slice(page * 5, page * 5 + 5).map(async (user, i) => {
-      const name = await conn.getName(user.jid)
-      const isInGroup = participants.some((p) => (p.phoneNumber || p.id) === conn.decodeJid((p.phoneNumber || p.id).endsWith("@s.whatsapp.net") ? user.jid : user.lid))
-      return `${i + 1 + page * 5}.*﹙${toRupiah(user[type])}﹚*- ${isInGroup ? `${name} \nwa.me/` : "from other group\n @"}${user.jid.split`@`[0]}`
-    }),
-  )
+  const imageLb = await topRank(type, leaderboardBg, resolvedUsers)
+  const leaderboardLines = resolvedUsers.map((user) => {
+    return `${user.top}.*﹙${toRupiah(user.score)}﹚*- ${user.isInGroup ? `${user.name} \nwa.me/` : "from other group\n @"}${user.jid.split("@")[0]}`
+  })
+
+  const userRank = usersWithType.findIndex((u) => u.jid === senderKey) + 1
+  const rankStr = userRank > 0 ? toRupiah(userRank) : "-"
 
   const text = `
-🏆 rank: ${toRupiah(userItem.indexOf(senderKey) + 1)} out of ${toRupiah(userItem.length)}
+🏆 rank: ${rankStr} out of ${toRupiah(usersWithType.length)}
 
                 *• ${global.rpg.emoticon(type)} ${type} •*
 
-${leaderboardLines.join(`\n\n`)}
+${leaderboardLines.join("\n\n")}
 `.trim()
-  await conn.sendFile(m.chat, imageLb, "", text, m, false, { contextInfo: { mentionedJid: conn.parseMention(text) } })
+  await conn.sendFile(m.chat, imageLb, "leaderboard.png", text, m, false, { contextInfo: { mentionedJid: conn.parseMention(text) } })
 }
+
 handler.help = ["leaderboard"]
 handler.tags = ["xp"]
 handler.command = /^(leaderboard|lb)$/i
@@ -74,21 +77,23 @@ handler.group = true
 handler.rpg = true
 export default handler
 
-function sort(property, ascending = true) {
-  if (property) return (...args) => args[ascending & 1][property] - args[!ascending & 1][property]
-  else return (...args) => args[ascending & 1] - args[!ascending & 1]
-}
-
-function toNumber(property, _default = 0) {
-  if (property)
-    return (a, i, b) => {
-      return { ...b[i], [property]: a[property] === undefined ? _default : a[property] }
+async function getUserAvatar(conn, jid) {
+  try {
+    const pUrl = await Promise.race([
+      conn.profilePictureUrl(jid).catch(() => null),
+      new Promise((res) => setTimeout(() => res(null), 1200)),
+    ])
+    if (pUrl) {
+      const imgBuffer = await Promise.race([
+        fetch(pUrl).then((r) => r.arrayBuffer()).then((ab) => Buffer.from(ab)).catch(() => null),
+        new Promise((res) => setTimeout(() => res(null), 1500)),
+      ])
+      if (imgBuffer) return imgBuffer
     }
-  else return (a) => (a === undefined ? _default : a)
-}
-
-function enumGetKey(a) {
-  return a.jid
+  } catch (e) {
+    console.error(e)
+  }
+  return defaultAvatar
 }
 
 const flaImg = [

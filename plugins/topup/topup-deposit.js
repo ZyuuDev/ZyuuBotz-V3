@@ -65,9 +65,14 @@ _Jangan lebih atau kurang dari nominal yang tertera._
     time: Date.now(),
     expired: setTimeout(
       async () => {
-        await m.reply("Transaksi telah Expired!")
-        await conn.sendMessage(m.chat, { delete: sent.key })
-        delete conn.pembayaran[senderKey]
+        try {
+          await m.reply("Transaksi telah Expired!")
+          await conn.sendMessage(m.chat, { delete: sent.key })
+        } catch (err) {
+          console.error("Error handling expired deposit transaction:", err)
+        } finally {
+          if (conn.pembayaran) delete conn.pembayaran[senderKey]
+        }
       },
       15 * 60 * 1000,
     ),
@@ -75,6 +80,7 @@ _Jangan lebih atau kurang dari nominal yang tertera._
 
   global.db.data.bots.transaksi[refID] = {
     status: qris.transaction_status,
+    time: Date.now(),
   }
 }
 
