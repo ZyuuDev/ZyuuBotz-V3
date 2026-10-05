@@ -202,17 +202,12 @@ if (!opts["test"]) {
     if (global.db.data) await global.db.write().catch(console.error)
   }, 30 * 1000)
 
-  async function runForAllConns(fn) {
-    await fn(global.conn)
-    for (const c of global.conns) await fn(c)
-  }
-
   let checkBayar = false
   setInterval(async () => {
     if (checkBayar) return
     try {
       checkBayar = true
-      await runForAllConns(checkPembayaran)
+      if (global.conn) await checkPembayaran(global.conn).catch(console.error)
     } catch (e) {
       console.error(e)
     } finally {
@@ -280,7 +275,7 @@ if (!opts["test"]) {
           await updateSaham()
           await newChartCrypto()
           await newChartSaham()
-          await runForAllConns(checkGempa)
+          if (global.conn) await checkGempa(global.conn).catch(console.error)
         },
         global.config.botKe * 2500 + 5000,
       )
@@ -295,20 +290,20 @@ if (!opts["test"]) {
         await updateCrypto()
       } catch (e) { console.error("[CRON] updateCrypto error:", e) }
       try {
-        await runForAllConns(checkSewa)
+        if (global.conn) await checkSewa(global.conn).catch(console.error)
       } catch (e) { console.error("[CRON] checkSewa error:", e) }
       try {
         await checkPremium()
       } catch (e) { console.error("[CRON] checkPremium error:", e) }
 
       try {
-        await runForAllConns(openAndCloseGC)
+        if (global.conn) await openAndCloseGC(global.conn).catch(console.error)
       } catch (e) { console.error("[CRON] openAndCloseGC error:", e) }
       try {
-        await runForAllConns(checkSholat)
+        if (global.conn) await checkSholat(global.conn).catch(console.error)
       } catch (e) { console.error("[CRON] checkSholat error:", e) }
       try {
-        await runForAllConns(checkPengingat)
+        if (global.conn) await checkPengingat(global.conn).catch(console.error)
       } catch (e) { console.error("[CRON] checkPengingat error:", e) }
     },
     { scheduled: true, timezone: cronTimezone },

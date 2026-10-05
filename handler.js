@@ -14,8 +14,6 @@ import { USER_DEFAULTS, NEW_USER_OVERRIDES, CHAT_DEFAULTS, NEW_CHAT_OVERRIDES, M
 
 const printMessage = (await import("./lib/print.js")).default
 
-if (!global.conns) global.conns = []
-
 const DENIED_IMG = fs.readFileSync("./media/denied.jpg")
 const THUMBNAIL_IMG = fs.readFileSync("./media/thumbnail.jpg")
 
@@ -556,69 +554,79 @@ export async function handler(chatUpdate) {
 }
 
 export async function participantsUpdate({ id, participants, action }) {
-  if (global.db.data == null) await global.loadDatabase()
-  let chat = global.db.data.chats[id] || {}
-  let text = ""
+  try {
+    if (global.db.data == null) await global.loadDatabase()
+    let chat = global.db.data.chats[id] || {}
+    let text = ""
 
-  switch (action) {
-    case "add": {
-      if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
-      for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
-        if (!senderKey) continue
-        if (chat.member[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
-        if (senderKey === this.decodeJid(this.user.jid)) continue
+    switch (action) {
+      case "add": {
+        if (!chat.welcome) return
+        let groupMetadata = (await this.groupMetadata(id).catch(() => null)) || (this.chats[id] || {}).metadata || {}
+        for (let user of participants) {
+          const senderKey = await checkUser(this, user.phoneNumber || user.id)
+          if (!senderKey) continue
+          if (chat.member?.[senderKey] && !chat.member[senderKey].joined) chat.member[senderKey].joined = Date.now()
+          if (senderKey === this.decodeJid(this.user.jid)) continue
 
-        if (chat.blacklist.includes(senderKey)) {
-          await this.groupParticipantsUpdate(id, [senderKey], "remove")
-          continue
+          if (chat.blacklist?.includes(senderKey)) {
+            await this.groupParticipantsUpdate(id, [senderKey], "remove").catch(console.error)
+            continue
+          }
+
+          let name = await this.getName(senderKey)
+          let pp = await this.getProfileImage(senderKey)
+          let img = await welcomeBanner(pp, name, await this.getName(id), "welcome").catch(() => null)
+          text = chat.sWelcome || this.welcome || "Welcome, @user"
+          text = text
+            .replace("@subject", await this.getName(id))
+            .replace("@desc", groupMetadata?.desc?.toString() || "unknow")
+            .replace("@user", await this.tagUser(senderKey))
+          if (img) {
+            await this.sendFile(id, img, "welcome.jpg", text.trim()).catch(console.error)
+          } else {
+            await this.reply(id, text.trim(), false).catch(console.error)
+          }
         }
-
-        let name = await this.getName(senderKey)
-        let pp = await this.getProfileImage(senderKey)
-        let img = await welcomeBanner(pp, name, await this.getName(id), "welcome")
-        text = chat.sWelcome || this.welcome || "Welcome, @user"
-        text = text
-          .replace("@subject", await this.getName(id))
-          .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", await this.tagUser(senderKey))
-        this.sendFile(id, img, "welcome.jpg", text.trim())
-        // this.adReply(id, text.trim(), "W E L C O M E  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
+        break
       }
-      break
-    }
-    case "remove": {
-      if (!chat.welcome) return
-      let groupMetadata = (await this.groupMetadata(id)) || (this.chats[id] || {}).metadata
-      for (let user of participants) {
-        const senderKey = await checkUser(this, user.phoneNumber || user.id)
-        if (!senderKey) continue
-        if (senderKey === this.decodeJid(this.user.jid)) continue
+      case "remove": {
+        if (!chat.welcome) return
+        let groupMetadata = (await this.groupMetadata(id).catch(() => null)) || (this.chats[id] || {}).metadata || {}
+        for (let user of participants) {
+          const senderKey = await checkUser(this, user.phoneNumber || user.id)
+          if (!senderKey) continue
+          if (senderKey === this.decodeJid(this.user.jid)) continue
 
-        let name = await this.getName(senderKey)
-        let pp = await this.getProfileImage(senderKey)
-        let img = await welcomeBanner(pp, name, await this.getName(id), "bye")
-        text = chat.sBye || this.bye || "Bye @user"
-        text = text
-          .replace("@subject", await this.getName(id))
-          .replace("@desc", groupMetadata.desc?.toString() || "unknow")
-          .replace("@user", await this.tagUser(senderKey))
-        this.sendFile(id, img, "bye.jpg", text.trim())
-        // this.adReply(id, text.trim(), "S A Y O N A R A  U S E R", global.config.watermark, img, global.config.website, false, true, false, { smlcap: false })
+          let name = await this.getName(senderKey)
+          let pp = await this.getProfileImage(senderKey)
+          let img = await welcomeBanner(pp, name, await this.getName(id), "bye").catch(() => null)
+          text = chat.sBye || this.bye || "Bye @user"
+          text = text
+            .replace("@subject", await this.getName(id))
+            .replace("@desc", groupMetadata?.desc?.toString() || "unknow")
+            .replace("@user", await this.tagUser(senderKey))
+          if (img) {
+            await this.sendFile(id, img, "bye.jpg", text.trim()).catch(console.error)
+          } else {
+            await this.reply(id, text.trim(), false).catch(console.error)
+          }
+        }
+        break
       }
-      break
-    }
-    case "promote":
-      text = chat.sPromote || this.spromote || this.spromote || "@user ```is now Admin```"
-    case "demote":
-      if (!text) text = chat.sDemote || this.sdemote || this.sdemote || "@user ```is no longer Admin```"
-      const senderKey = await checkUser(this, participants[0].phoneNumber || participants[0].id)
-      if (!senderKey) return
+      case "promote":
+        text = chat.sPromote || this.spromote || "@user ```is now Admin```"
+      case "demote":
+        if (!text) text = chat.sDemote || this.sdemote || "@user ```is no longer Admin```"
+        const senderKey = await checkUser(this, participants[0]?.phoneNumber || participants[0]?.id)
+        if (!senderKey) return
 
-      text = text.replace("@user", await this.tagUser(senderKey))
-      if (chat.detect) this.reply(id, text, false)
-      break
+        text = text.replace("@user", await this.tagUser(senderKey))
+        if (chat.detect) await this.reply(id, text, false).catch(console.error)
+        break
+    }
+  } catch (e) {
+    console.error(e)
   }
 }
 
