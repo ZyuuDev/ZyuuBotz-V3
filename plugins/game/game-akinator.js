@@ -17,6 +17,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
     case "end":
       if (!(senderKey in room)) return m.reply("Anda tidak sedang dalam sesi Akinator.")
       clearTimeout(room[senderKey]?.waktu)
+      room[senderKey]?.destroy?.()
       delete conn.akinator[senderKey]
       m.reply("Berhasil keluar dari sesi Akinator.")
       break
@@ -41,6 +42,7 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
 
         room[senderKey].waktu = setTimeout(() => {
           conn.reply(m.chat, "Waktu memilih Akinator telah habis.", room[senderKey]?.chat)
+          room[senderKey]?.destroy?.()
           delete conn.akinator[senderKey]
         }, 5 * 60000)
       } catch (err) {

@@ -40,6 +40,7 @@ let handler = async (m, { conn, usedPrefix, args, senderKey }) => {
 
     aki.waktu = setTimeout(() => {
       conn.reply(m.chat, "Waktu memilih Akinator telah habis.", aki?.chat)
+      aki?.destroy?.()
       delete conn.akinator[senderKey]
     }, 5 * 60000)
   } catch (err) {
