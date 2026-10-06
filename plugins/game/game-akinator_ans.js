@@ -1,3 +1,5 @@
+import fs from "fs"
+
 const ANSWER_LIST = (usedPrefix) => [
   [`${usedPrefix}answer 0`, "0", "Ya"],
   [`${usedPrefix}answer 1`, "1", "Tidak"],
@@ -27,14 +29,22 @@ let handler = async (m, { conn, usedPrefix, args, senderKey }) => {
 
     aki.currentStep += 1
 
-    aki.chat = await conn.textList(m.chat, `*Akinator*\n\n_Step ${aki.currentStep} (${aki.progress.toFixed(2)}%)_\n\n${aki.question}\n\n_Pilih jawaban di bawah:_`, false, ANSWER_LIST(usedPrefix), m)
+    const textMsg = `*Akinator*\n\n_Step ${aki.currentStep} (${aki.progress.toFixed(2)}%)_\n\n${aki.question}\n\n_Pilih jawaban di bawah:_`
+    const thumb = fs.existsSync("./media/akinator.jpg") ? fs.readFileSync("./media/akinator.jpg") : false
+
+    try {
+      aki.chat = await conn.textList(m.chat, textMsg, thumb, ANSWER_LIST(usedPrefix), m)
+    } catch {
+      aki.chat = await conn.reply(m.chat, textMsg, m)
+    }
 
     aki.waktu = setTimeout(() => {
       conn.reply(m.chat, "Waktu memilih Akinator telah habis.", aki?.chat)
       delete conn.akinator[senderKey]
     }, 5 * 60000)
   } catch (err) {
-    conn.reply(m.chat, "Terjadi kesalahan saat memproses jawaban. Silakan coba lagi.", m)
+    console.error(err)
+    conn.reply(m.chat, `Terjadi kesalahan saat memproses jawaban: ${err.message || "Silakan coba lagi."}`, m)
   }
 }
 

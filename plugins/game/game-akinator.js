@@ -24,21 +24,29 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
     case "start":
       if (senderKey in room) return conn.reply(m.chat, "Anda masih berada dalam sesi Akinator.", m)
       try {
-        room[senderKey] = new Akinator({ region: "id" })
-        await room[senderKey].start()
+        const aki = new Akinator({ region: "id" })
+        await aki.start()
 
-        const { question } = room[senderKey]
+        room[senderKey] = aki
         room[senderKey].currentStep = 1
 
-        room[senderKey].chat = await conn.textList(m.chat, `*Akinator*\n\n${question}\n\n_Step 1 — pilih jawaban di bawah:_`, false, ANSWER_LIST(usedPrefix), m)
+        const textMsg = `*Akinator*\n\n${aki.question}\n\n_Step 1 — pilih jawaban di bawah:_`
+        const thumb = fs.existsSync("./media/akinator.jpg") ? fs.readFileSync("./media/akinator.jpg") : false
+
+        try {
+          room[senderKey].chat = await conn.textList(m.chat, textMsg, thumb, ANSWER_LIST(usedPrefix), m)
+        } catch {
+          room[senderKey].chat = await conn.reply(m.chat, textMsg, m)
+        }
 
         room[senderKey].waktu = setTimeout(() => {
           conn.reply(m.chat, "Waktu memilih Akinator telah habis.", room[senderKey]?.chat)
           delete conn.akinator[senderKey]
         }, 5 * 60000)
       } catch (err) {
+        console.error(err)
         delete room[senderKey]
-        conn.reply(m.chat, "Gagal memulai sesi Akinator. Silakan coba lagi.", m)
+        conn.reply(m.chat, `Gagal memulai sesi Akinator: ${err.message || "Silakan coba lagi."}`, m)
       }
       break
 
@@ -48,7 +56,10 @@ let handler = async (m, { conn, usedPrefix, command, args, senderKey }) => {
         [`${usedPrefix + command} start`, "1", "Mulai Game\nMulai sesi Akinator baru"],
         [`${usedPrefix + command} end`, "2", "Keluar Sesi\nKeluar dari sesi Akinator"],
       ]
-      await conn.textList(m.chat, caption, fs.readFileSync("./media/akinator.jpg"), list, m)
+      const thumb = fs.existsSync("./media/akinator.jpg") ? fs.readFileSync("./media/akinator.jpg") : false
+      await conn.textList(m.chat, caption, thumb, list, m).catch(async () => {
+        await conn.reply(m.chat, caption, m)
+      })
       break
     }
   }
