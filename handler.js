@@ -268,7 +268,7 @@ export async function handler(chatUpdate) {
         }
 
         if (m.isGroup && !isOwner && (!chat?.expired || (chat.expired > 0 && Date.now() > chat.expired))) {
-          const isAllowedCommand = /main-sewa|topup-pembayaran|topup-perpanjang|topup-deposit/i.test(name)
+          const isAllowedCommand = /main-sewa|main-premium|topup-pembayaran|topup-perpanjang|topup-deposit/i.test(name)
           if (!isAllowedCommand) {
             const oneHour = 3600000
             const lastNotif = chat?.lastSewaNotif || 0
