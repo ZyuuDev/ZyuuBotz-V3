@@ -21,7 +21,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
     const screenshot = global.API("ryhar", "/internet/ssweb", { url: `https://enka.network/u/${text}`, device: "desktop" }, "apikey")
     const { filename } = await conn.getFile(screenshot, true)
     const image = await Jimp.read(filename)
-    const crop = image.crop({ x: 310, y: 350, w: 1300, h: 535 }).getBuffer("image/png")
+    const crop = await image.crop({ x: 310, y: 350, w: 1300, h: 535 }).getBuffer("image/png")
     await conn.sendFile(m.chat, crop, "profilgenshin.jpg", teks, m)
   } finally {
     await conn.loading(m, conn, true)

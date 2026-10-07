@@ -4,6 +4,7 @@ let handler = async(m, { conn, text, usedPrefix, command }) => {
         if (!text) return m.reply(`Masukan Nama Character!\n\nContoh :\n${usedPrefix + command} Hu Tao`)
         await conn.loading(m, conn)
         let { data } = await axios.get(API("https://genshin-db-api.vercel.app", "/api/v5/characters", { query: text }, false))
+        if (!data || !data.name) return m.reply("Karakter tidak ditemukan!")
         let txt = `
 ❃ Name: ${data.name}
 ❃ Title: ${data.title}

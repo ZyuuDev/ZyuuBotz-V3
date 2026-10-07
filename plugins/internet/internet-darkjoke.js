@@ -1,19 +1,20 @@
-import fetch from 'node-fetch'
+import { pinterest } from "../../lib/scrape.js"
 
 let handler = async (m, { conn }) => {
-    try {
-        await conn.loading(m, conn)
-        let res = await(await fetch('https://raw.githubusercontent.com/tegarpryd/merlynkurnia/d367f3f359df10c09f35d4b3cb9ec384eafb1b47/fun/darkjoke.json')).json()
-        let img = res.getRandom()
-        conn.sendFile(m.chat, img.image, null, null, m)
-    } catch (e) {
-        throw e
-    } finally {
-        await conn.loading(m, conn, true)
-    }
+  try {
+    await conn.loading(m, conn)
+    let res = await pinterest("dark joke indonesia")
+    if (!res || !res.length) return m.reply("Tidak dapat menemukan dark joke.")
+    let img = res.getRandom()
+    conn.sendFile(m.chat, img.imageURL, "darkjoke.jpg", null, m)
+  } catch (e) {
+    throw e
+  } finally {
+    await conn.loading(m, conn, true)
+  }
 }
-handler.help = ['darkjoke']
-handler.tags = ['internet']
+handler.help = ["darkjoke"]
+handler.tags = ["internet"]
 handler.command = /^(darkjoke|darkjokes)$/i
 handler.limit = true
 export default handler
