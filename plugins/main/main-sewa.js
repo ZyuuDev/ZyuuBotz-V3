@@ -1,39 +1,61 @@
-import fs from 'fs'
-let handler = async (m, { conn }) => {
-    try {
-        await conn.loading(m, conn)
-        let teks = `
-❏ *_Harga Sewa_*
-❃ _10 Hari 5k / Group_
-❃ _20 Hari 10k / Group_
-❃ _30 Hari 15k / Group_
-❃ _40 Hari 20k / Group_
+import fs from "fs"
+import { toRupiah, msToDuration } from "../../lib/func.js"
 
-❏ *_Fitur_*
-❃ _Antilink_
-❃ _Welcome_
-❃ _Enable_
-❃ _Store List_
-❃ _Promote/Demote_
-❃ _HideTag_
-❃ _Dan Lain Lain_
+let sewaPrice = []
+try {
+  sewaPrice = JSON.parse(fs.readFileSync("./json/sewaPrice.json", "utf-8"))
+} catch (error) {
+  console.error("Error loading sewaPrice.json:", error)
+}
 
-Minat? Silahkan Chat Nomor Owner Dibawah
-${global.config.owner.map(([jid, name]) => {
-    return `
-Name : ${name}
-https://wa.me/${jid}
-`.trim()
-}).join('\n\n')
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  if (!m.isGroup) {
+    const ownerList = global.config.owner.map(([jid, name]) => `*${name}*: https://wa.me/${jid}`).join("\n")
+    return m.reply(`Untuk menyewa bot:\n1. Masukkan bot ke grup kamu.\n2. Ketik *${usedPrefix + command}* di dalam grup tersebut.\n3. Pilih paket dan metode pembayaran (QRIS / Deposit).\n\nJika butuh bantuan, hubungi owner:\n${ownerList}`)
+  }
+
+  if (sewaPrice.length === 0) {
+    return m.reply("Daftar harga sewa sedang tidak tersedia. Silakan hubungi owner.")
+  }
+
+  const chat = global.db.data.chats[m.chat]
+  const arg = text?.trim()
+
+  if (!arg) {
+    const isRented = chat?.expired && chat.expired > Date.now()
+    const statusText = isRented ? `Masa aktif grup tersisa: *${msToDuration(chat.expired - Date.now())}*` : "Status: *Bot saat ini belum disewa di grup ini*"
+
+    const list = sewaPrice.map((v) => [
+      `${usedPrefix + command} ${v.index}`,
+      v.index.toString(),
+      `Sewa ${v.durasi} Hari\nRp ${toRupiah(v.price)}`,
+    ])
+
+    const caption = `*SEWA BOT*\n\n${statusText}\n\nSilakan pilih paket sewa di bawah untuk melanjutkan:`
+    return await conn.textList(m.chat, caption, false, list, m)
+  }
+
+  const parsedArg = parseInt(arg)
+  const sewa = sewaPrice.find((v) => v.index === parsedArg || v.durasi === parsedArg)
+  if (!sewa) {
+    return m.reply(`Paket sewa "${arg}" tidak ditemukan.\nKetik *${usedPrefix + command}* untuk melihat daftar paket.`)
+  }
+
+  const caption = `*Sewa Bot ${sewa.durasi} Hari*\n\nDurasi: ${sewa.durasi} Hari\nHarga: Rp ${toRupiah(sewa.price)}\n\nSilakan pilih metode pembayaran:`
+
+  await conn.textList(
+    m.chat,
+    caption,
+    false,
+    [
+      [`${usedPrefix}pembayaran sewappj${sewa.durasi}|${m.chat}|${sewa.price}|Sewa Bot ${sewa.durasi} Hari|qris`, "1", "QRIS"],
+      [`${usedPrefix}pembayaran sewappj${sewa.durasi}|${m.chat}|${sewa.price}|Sewa Bot ${sewa.durasi} Hari|deposit`, "2", "Deposit"],
+    ],
+    m,
+  )
 }
-`.trim()
-        await conn.adReply(m.chat, teks, 'S E W A - B O T', '', fs.readFileSync('./media/thumbnail.jpg'), global.config.website, m)
-    } finally {
-        await conn.loading(m, conn, true)
-    }
-}
-handler.help = ['sewabot']
-handler.tags = ['main']
+handler.help = ["sewabot"]
+handler.tags = ["main"]
 handler.command = /^sewa(bot)?$/i
 
 export default handler

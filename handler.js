@@ -139,11 +139,6 @@ export async function handler(chatUpdate) {
       setTimeout(waitForPrevious, time)
     }
 
-    if (m.isGroup && !isOwner) {
-      let chat = global.db.data.chats[m.chat]
-      if (chat && !chat.expired) return
-    }
-
     let usedPrefix
     let _user = global.db.data && global.db.data.users && global.db.data.users[senderKey]
 
@@ -207,6 +202,10 @@ export async function handler(chatUpdate) {
               : [[[], new RegExp()]]
       ).find((p) => p[1])
       if (typeof plugin.before === "function") {
+        if (m.isGroup && !isOwner) {
+          let chatData = global.db.data.chats[m.chat]
+          if ((!chatData?.expired || (chatData.expired > 0 && Date.now() > chatData.expired)) && !/_replyTextNew|_handleLid/i.test(name)) continue
+        }
         if (
           await plugin.before.call(this, m, {
             match,
@@ -266,6 +265,20 @@ export async function handler(chatUpdate) {
           return this.adReply(m.chat, `Hallo Kak, ${await this.getName(senderKey)} \n\nMohon maaf saat ini ${this.user.name} sedang didalam mode *Group Only*, untuk menggunakan ${this.user.name} di Private Chat anda harus menjadi *User Premium*\nUntuk menjadi *User Premium* silahkan ketik *#premium* \n\nAtau kamu bisa join Group dibawah ini:\n${global.config.group}`, global.config.watermark, null, THUMBNAIL_IMG, global.config.group, m).then(() => {
             user.pc = Date.now()
           })
+        }
+
+        if (m.isGroup && !isOwner && (!chat?.expired || (chat.expired > 0 && Date.now() > chat.expired))) {
+          const isAllowedCommand = /main-sewa|topup-pembayaran|topup-perpanjang|topup-deposit/i.test(name)
+          if (!isAllowedCommand) {
+            const oneHour = 3600000
+            const lastNotif = chat?.lastSewaNotif || 0
+            if (Date.now() - lastNotif >= oneHour) {
+              if (chat) chat.lastSewaNotif = Date.now()
+              this.readAndComposing(m)
+              return m.reply(`Bot saat ini belum disewa, silahkan lakukan sewa terlebih dahulu untuk menggunakan bot.\n\nKetik *${usedPrefix}sewa* untuk melihat daftar paket sewa.`)
+            }
+            return
+          }
         }
 
         if (m.chat in global.db.data.chats || senderKey in global.db.data.users) {

@@ -11,13 +11,15 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
     return m.reply("Code dan produk harus diisi!")
   }
 
+  const targetNumber = (number || senderKey).split("@")[0]
+
   switch (payment) {
     case "qris":
-      await processQrisPayment(m, conn, usedPrefix, command, code, number.split("@")[0], harga, produk, cancel, senderKey)
+      await processQrisPayment(m, conn, usedPrefix, command, code, targetNumber, harga, produk, cancel, senderKey)
       break
 
     case "deposit":
-      await processDepositPayment(m, conn, usedPrefix, senderKey, code, number.split("@")[0], harga, produk)
+      await processDepositPayment(m, conn, usedPrefix, senderKey, code, targetNumber, harga, produk)
       break
 
     default:
