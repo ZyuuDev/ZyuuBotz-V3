@@ -14,7 +14,9 @@ Views: ${result.views}
 Likes: ${result.likes}
 Comments: ${result.comments}
 `.trim()
-    await conn.sendFile(m.chat, result.download[1].link, null, caption, m)
+    const dlLink = result.download?.[1]?.link || result.download?.[0]?.link
+    if (!dlLink) return m.reply("Gagal menemukan link download!")
+    await conn.sendFile(m.chat, dlLink, null, caption, m)
   } finally {
     await conn.loading(m, conn, true)
   }

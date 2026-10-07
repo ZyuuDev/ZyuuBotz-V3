@@ -1,19 +1,19 @@
-import fetch from 'node-fetch'
-let handler = async (m, { conn, usedPrefix }) => {
+import fs from "fs"
+
+let handler = async (m, { conn }) => {
   try {
     await conn.loading(m, conn)
-    let res = await fetch('https://api.waifu.pics/sfw/waifu')
-    if (!res.ok) throw await res.text()
-    let json = await res.json()
-    conn.sendFile(m.chat, json.url, 'waifu.jpeg', 'Waifunya Kak...', m, false)
+    const data = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
+    const randomUrl = data[Math.floor(Math.random() * data.length)]
+    await conn.sendFile(m.chat, randomUrl, "waifu.jpeg", "Waifunya Kak...", m, false)
   } catch (e) {
     throw e
   } finally {
     await conn.loading(m, conn, true)
   }
 }
-handler.help = ['waifu']
-handler.tags = ['anime']
+handler.help = ["waifu"]
+handler.tags = ["anime"]
 handler.command = /^(waifu)$/i
 handler.limit = true
 export default handler

@@ -2,21 +2,25 @@ import axios from "axios"
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
-    if (!text) return m.reply(`Silahkan masukan nama character! \n\nContoh: \n${usedPrefix + command} Shiroko`)
+    if (!text) return m.reply(`Silakan masukkan nama character!\n\nContoh:\n${usedPrefix + command} Shiroko`)
     await conn.loading(m, conn)
-    const { data } = await axios.get(API("https://api-blue-archive.vercel.app", "/api/characters/students", { name: text }))
-    if (data.data.length === 0) return m.reply("Nama tidak ditemukan")
-    const { names, age, birthday, school, hobbies, height, weapon, background, image, photoUrl } = data.data[0]
+    const { data } = await axios.get("https://raw.githubusercontent.com/SchaleDB/SchaleDB/main/data/en/students.json")
+    const student = data.find((v) => v.Name.toLowerCase().includes(text.toLowerCase()) || (v.PersonalName && v.PersonalName.toLowerCase().includes(text.toLowerCase())))
+    if (!student) return m.reply("Karakter tidak ditemukan.")
+    const image = `https://raw.githubusercontent.com/SchaleDB/SchaleDB/main/images/student/portrait/${student.Id}.webp`
     const characterInfo = `*[ CHARA BLUE ARCHIVE INFO ]*
-*• Name :* ${names.japanName} *[ ${names.firstName} ${names.lastName} ]*
-*• Age :* ${age} TH
-*• Birthday :* ${birthday}
-*• Study In :* ${school}
-*• Hobbies :* ${hobbies.join(", ")}
-*• Height:* ${height}
-*• Use Weapon :* ${weapon}
-${background}`.trim()
-    await conn.sendFile(m.chat, image || photoUrl, "", characterInfo, m)
+*• Name :* ${student.Name} (${student.FamilyName || ""} ${student.PersonalName || ""})
+*• Age :* ${student.CharacterAge || "-"}
+*• Birthday :* ${student.Birthday || student.BirthDay || "-"}
+*• School :* ${student.School || "-"}
+*• Club :* ${student.Club || "-"}
+*• Hobbies :* ${student.Hobby || "-"}
+*• Height :* ${student.CharHeightMetric || "-"}
+*• Weapon :* ${student.WeaponType || "-"}
+*• Role :* ${student.TacticRole || "-"}
+
+${student.ProfileIntroduction || ""}`.trim()
+    await conn.sendFile(m.chat, image, "", characterInfo, m)
   } catch (e) {
     throw e
   } finally {

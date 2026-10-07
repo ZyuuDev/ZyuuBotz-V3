@@ -16,7 +16,7 @@ _*${v.rank}. ${v.title}*_
 `.trim()
     })
     .join("\n\n")
-  m.reply("_*Top Anime Menurut MyAnimeList*_\n\n" + caption)
+  m.reply("_*Top Manga Menurut MyAnimeList*_\n\n" + caption)
 }
 handler.help = ["topmanga"]
 handler.tags = ["anime"]

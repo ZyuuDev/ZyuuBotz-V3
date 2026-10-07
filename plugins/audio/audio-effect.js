@@ -22,7 +22,7 @@ let handler = async (m, { conn, args, __dirname, usedPrefix, command }) => {
       audio8d: '-af apulsator=hz=0.125:amount=1',
       echo: '-af aecho=0.8:0.9:1000:0.3',
       distortion: '-af "acompressor=threshold=0.1:ratio=20:attack=1:release=10,acrusher=level_in=8:level_out=18:bits=8:mode=log:aa=1"',
-      pitch: '-af "reverb=80:100:100:100:0:0"',
+      pitch: '-af "asetrate=44100*1.25,atempo=0.8"',
       reverb: '-af "aecho=0.8:0.9:1000:0.3, aecho=0.8:0.9:500:0.5, aecho=0.8:0.9:250:0.7"',
       flanger: '-af "asetrate=48000*1.5,atempo=1.5,asetrate=48000,equalizer=f=8000:width_type=h:width=50:g=6,apulsator=hz=0.125:amount=1"',
       apulsator: '-af apulsator=hz=0.125',
@@ -37,11 +37,12 @@ let handler = async (m, { conn, args, __dirname, usedPrefix, command }) => {
       await conn.loading(m, conn)
       let filename = join(__dirname, `../tmp/${getRandom('.mp3')}`)
       let media = await q.download(true)
-      exec(`ffmpeg -i ${media} ${set} ${filename}`, async (err, stderr, stdout) => {
-        unlinkSync(media)
+      exec(`ffmpeg -y -i "${media}" ${set} "${filename}"`, async (err) => {
+        try { unlinkSync(media) } catch (e) {}
         if (err) return m.reply(`_*Error!*_`)
         let buff = readFileSync(filename)
         await conn.sendFile(m.chat, buff, filename, false, m, false, { mimetype: 'audio/mpeg' })
+        try { unlinkSync(filename) } catch (e) {}
       })
     } else {
       m.reply(`*[INFO] respond to the audio or voice note which will be modified, use the command ${usedPrefix + command}*`)

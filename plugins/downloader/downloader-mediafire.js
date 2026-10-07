@@ -5,7 +5,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, senderKey })
 
   if (!args[0]) return m.reply(`Masukan Url!\n\nContoh:\n${usedPrefix + command} https://www.mediafire.com/file/941xczxhn27qbby/GBWA_V12.25FF-By.SamMods-.apk/file`)
   if (senderKey in conn.mediafire) return m.reply('Kamu Masih Mendownload!')
-  if (!/https:\/\/www.mediafire.com\//i.test(args[0])) return m.reply('InvalsenderKey Url!')
+  if (!/https?:\/\/(www\.)?mediafire\.com\//i.test(args[0])) return m.reply("URL MediaFire tidak valid!")
 
   try {
     conn.mediafire[senderKey] = true
