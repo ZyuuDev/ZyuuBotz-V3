@@ -37,8 +37,9 @@ let handler = async (m, { args, user, usedPrefix, command, isOwner, isMods }) =>
   await m.reply(`Sinyal daya *${action.toUpperCase()}* berhasil dikirimkan ke server *${serverId}*.`)
 }
 
-handler.help = ["panelpower <id> <action>"]
+handler.help = ["panelpower"]
 handler.tags = ["topup"]
 handler.command = /^(panelpower|powerpanel)$/i
+handler.disabled = !global.features?.panelStore
 
 export default handler

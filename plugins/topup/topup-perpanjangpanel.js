@@ -28,6 +28,7 @@ let handler = async (m, { conn, args, user, usedPrefix, command, isOwner, isMods
   const price = pkg.price
   const code = `panelppj_${serverId}`
   const productName = `Perpanjang ${serverName}`
+  const panelUrl = global.config.panel
 
   const caption = [
     `*KONFIRMASI PERPANJANGAN SERVER*`,
@@ -36,6 +37,7 @@ let handler = async (m, { conn, args, user, usedPrefix, command, isOwner, isMods
     `Nama Server: *${serverName}*`,
     `Durasi: *1 Bulan*`,
     `Harga: *Rp ${toRupiah(price)}*`,
+    `Link Panel: *${panelUrl}*`,
     ``,
     `Silakan pilih metode pembayaran:`,
   ].join("\n")
@@ -48,9 +50,10 @@ let handler = async (m, { conn, args, user, usedPrefix, command, isOwner, isMods
   await conn.textList(m.chat, caption, false, buttons, m)
 }
 
-handler.help = ["perpanjangpanel <id>"]
+handler.help = ["perpanjangpanel"]
 handler.tags = ["topup"]
 handler.command = /^(perpanjangpanel|renewpanel)$/i
 handler.botUtama = true
+handler.disabled = !global.features?.panelStore
 
 export default handler

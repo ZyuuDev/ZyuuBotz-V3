@@ -6,9 +6,11 @@ const isValidEmail = (email) => {
 }
 
 const formatPackageCatalog = (packages, deposit) => {
+  const panelUrl = global.config.panel
   const lines = [
     `*KATALOG PANEL PTERODACTYL*`,
     `Saldo Deposit: *Rp ${toRupiah(deposit || 0)}*`,
+    `Link Panel: *${panelUrl}*`,
     ``,
     `Pilih paket server yang tersedia di bawah ini:`,
   ]
@@ -78,6 +80,7 @@ const showInputPrompt = async (conn, m, usedPrefix, pkg, node, egg) => {
 const showOrderConfirmation = async (conn, m, usedPrefix, pkg, serverName, email, nodeName, eggName, senderKey) => {
   const code = `panel_${pkg.id}`
   const targetNumber = senderKey.split("@")[0]
+  const panelUrl = global.config.panel
   const caption = [
     `*KONFIRMASI PEMESANAN SERVER*`,
     ``,
@@ -89,6 +92,7 @@ const showOrderConfirmation = async (conn, m, usedPrefix, pkg, serverName, email
     `Email Klien: *${email}*`,
     `Durasi: *1 Bulan*`,
     `Total Harga: *Rp ${toRupiah(pkg.price)}*`,
+    `Link Panel: *${panelUrl}*`,
     ``,
     `Silakan pilih metode pembayaran di bawah:`,
   ].join("\n")
@@ -206,5 +210,6 @@ handler.help = ["panel", "orderpanel"]
 handler.tags = ["topup"]
 handler.command = /^(panel|orderpanel|belipanel)$/i
 handler.botUtama = true
+handler.disabled = !global.features?.panelStore
 
 export default handler

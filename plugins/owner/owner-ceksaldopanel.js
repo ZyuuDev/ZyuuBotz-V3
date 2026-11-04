@@ -33,5 +33,6 @@ handler.help = ["ceksaldopanel"]
 handler.tags = ["owner"]
 handler.command = /^(ceksaldopanel|saldopanel)$/i
 handler.owner = true
+handler.disabled = !global.features?.panelStore
 
 export default handler

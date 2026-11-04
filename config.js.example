@@ -36,7 +36,7 @@ global.config = {
 
   APIKeys: {
     "https://api.ryhar.my.id": "",
-    "https://api.ryhar-panel.my.id/api/v1": process.env.PANEL_STORE_API_KEY || "",
+    "https://api.ryhar-panel.my.id/api/v1": "",
   },
 
   /*============== TEXT ==============*/
