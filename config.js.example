@@ -12,6 +12,7 @@ global.config = {
   group: "",
   website: "",
   idch: "",
+  panel: "https://panel.ryhar.my.id",
 
   /*============== PAYMENT ==============*/
   dana: "",

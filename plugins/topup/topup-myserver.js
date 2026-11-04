@@ -28,7 +28,7 @@ let handler = async (m, { user, usedPrefix, text }) => {
       return m.reply(`Server dengan ID *${text.trim()}* tidak ditemukan pada daftar server Anda.`)
     }
     const card = formatServerCard(target, 0, usedPrefix)
-    return m.reply(`*DETAIL SERVER PTERODACTYL*\n\n${card}\n\nLink Panel: *https://panel.ryhar-panel.my.id*`)
+    return m.reply(`*DETAIL SERVER PTERODACTYL*\n\n${card}\n\nLink Panel: *https://panel.ryhar.my.id*`)
   }
 
   const listCards = servers.map((s, i) => formatServerCard(s, i, usedPrefix)).join("\n\n──────────────────\n\n")
@@ -38,7 +38,7 @@ let handler = async (m, { user, usedPrefix, text }) => {
     ``,
     listCards,
     ``,
-    `_Panel URL: https://panel.ryhar-panel.my.id_`,
+    `_Panel URL: https://panel.ryhar.my.id_`,
   ].join("\n")
 
   await m.reply(message)
