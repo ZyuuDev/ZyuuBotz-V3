@@ -12,14 +12,15 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   }
 
   const targetNumber = (number || senderKey).split("@")[0]
+  const panelDetails = global.db?.data?.bots?.panelOrders?.[senderKey] || null
 
   switch (payment) {
     case "qris":
-      await processQrisPayment(m, conn, usedPrefix, command, code, targetNumber, harga, produk, cancel, senderKey)
+      await processQrisPayment(m, conn, usedPrefix, command, code, targetNumber, harga, produk, cancel, senderKey, panelDetails)
       break
 
     case "deposit":
-      await processDepositPayment(m, conn, usedPrefix, senderKey, code, targetNumber, harga, produk)
+      await processDepositPayment(m, conn, usedPrefix, senderKey, code, targetNumber, harga, produk, panelDetails)
       break
 
     default:

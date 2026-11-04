@@ -25,13 +25,24 @@ if (!global.features || !global.features.midtrans) {
     }
 
     const bot = global.db.data.bots
-    const key = Object.keys(bot.transaksi).find((v) => v === body.order_id)
+    const targetKey = Object.keys(bot.transaksi || {}).find((v) => v === body.order_id)
 
-    if (!key) {
+    if (!targetKey) {
       return res.status(200).json({ success: true })
     }
 
-    bot.transaksi[key].status = body.transaction_status
+    const currentTrx = bot.transaksi[targetKey]
+    if (currentTrx.harga && Math.round(Number(body.gross_amount)) !== Math.round(Number(currentTrx.harga))) {
+      return res.status(400).json({ error: "Gross amount mismatch" })
+    }
+
+    if (body.fraud_status && body.fraud_status !== "accept") {
+      bot.transaksi[targetKey].status = "fraud"
+      return res.status(200).json({ success: true })
+    }
+
+    bot.transaksi[targetKey].status = body.transaction_status
+    bot.transaksi[targetKey].lastUpdate = Date.now()
     return res.status(200).json({ success: true })
   })
 
