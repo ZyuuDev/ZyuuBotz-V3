@@ -37,6 +37,6 @@ let handler = async (m, { senderKey, conn, usedPrefix, command, text }) => {
   }
 }
 
-handler.command = /(pembayaran)/i
+handler.command = /^(pembayaran)$/i
 handler.botUtama = true
 export default handler

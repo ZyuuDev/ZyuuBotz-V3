@@ -46,6 +46,7 @@ let handler = async (m, { conn, text, usedPrefix, command, senderKey, user }) =>
   }
 
   const packages = res.data
+  packages.sort((a, b) => Number(a.price) - Number(b.price) || (a.name || "").localeCompare(b.name || ""))
 
   if (!text) {
     const caption = formatPackageCatalog(packages, user.deposit)

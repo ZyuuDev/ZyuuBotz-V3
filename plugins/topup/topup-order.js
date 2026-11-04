@@ -83,6 +83,6 @@ _Pastikan ID/Nomor sudah benar sebelum melanjutkan._
   }
 }
 
-handler.command = /(order)/i
+handler.command = /^(order)$/i
 handler.botUtama = true
 export default handler

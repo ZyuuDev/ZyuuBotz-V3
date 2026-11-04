@@ -18,6 +18,6 @@ Deskripsi : ${item.desc}
   let button = /Voucher/i.test(item.category) ? [[`${usedPrefix}pembayaran ${text}|${senderKey.split("@")[0]}|${item.price}|${item.product_name}`, "Order"]] : [[`${usedPrefix}order ${text}`, "Order"]]
   await conn.textOptions(m.chat, caption, false, button, m)
 }
-handler.command = /(cekproduk)/i
+handler.command = /^(cekproduk)$/i
 handler.botUtama = true
 export default handler
