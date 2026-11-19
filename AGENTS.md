@@ -1,4 +1,4 @@
-# Elaina Bot — Project Structure & Agent Rules
+# ZyuuBotz — Project Structure & Agent Rules
 
 ## Agent Rules
 
@@ -139,7 +139,7 @@ Contoh: `topup-deposit.js`, `mods-backupsc.js`, `info-toperror.js`
 ## Struktur Folder & File
 
 ```
-elaina/
+zyuubotz/
 ├── .env                        # Variabel lingkungan (token, API key, timezone, dll)
 ├── .env.example                # Template .env
 ├── config.js                   # Konfigurasi global bot (owner, prefix, nama, dll)

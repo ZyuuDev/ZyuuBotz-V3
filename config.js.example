@@ -22,7 +22,7 @@ global.config = {
   qris: "",
 
   /*============== STAFF ==============*/
-  owner: [["62xxxxxx", "RyHar", false]],
+  owner: [["62xxxxxx", "ZyuuDev", false]],
 
   /*============= PAIRING =============*/
   pairingNumber: "62xxxxx",

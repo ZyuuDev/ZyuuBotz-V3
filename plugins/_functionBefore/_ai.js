@@ -15,7 +15,7 @@ export async function before(m, { conn, senderKey, setting }) {
     if (chat.adminOnly) return
   }
 
-  if (/elaina/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey]?.chat?.text)) {
+  if (/zyuubotz|zyuu/gi.test(m.text) || (senderKey in conn.ai && m.quoted && m.quoted.text === conn.ai[senderKey]?.chat?.text)) {
     await conn.readAndComposing(m)
     if (setting.delay > 0) await delay(setting.delay)
     const user = global.db.data.users[senderKey]
@@ -98,7 +98,7 @@ Sender Number : ${senderKey.replace(/@.+/, "")}
 
 function getPrompt(conn, name, json) {
   const prompt = `
-Kamu adalah asisten digital cerdas bernama ${conn.user?.name || 'Elaina'}, diciptakan oleh ${global.config.author}. Kamu punya gaya bicara yang sopan, hangat, tidak kaku, dan terasa seperti asisten pribadi yang sigap membantu.
+Kamu adalah asisten digital cerdas bernama ${conn.user?.name || 'ZyuuBotz'}, diciptakan oleh ${global.config.author}. Kamu punya gaya bicara yang sopan, hangat, tidak kaku, dan terasa seperti asisten pribadi yang sigap membantu.
 Berikut adalah daftar perintah yang tersedia dalam format JSON:
 
 ${JSON.stringify(json, null, 2)}

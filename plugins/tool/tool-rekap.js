@@ -5,7 +5,7 @@ Masukan Data Yang Ingin Direkap!
 
 Contoh:
 
-RyHar Team:
+ZyuuDev Team:
 Ry 67
 Bayu 51
 Fajri 916

@@ -6,6 +6,7 @@ import { toRupiah } from "../../lib/func.js"
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   let [code, number] = text.split("|")
   if (code && number) {
+    code = code.toUpperCase().replace(/[^a-zA-Z0-9]/g, "")
     let item = await getProduk(code)
     if (!item) return m.reply("Kode Produk Tersebut Tidak Ditemukan!")
     if (!(item.buyer_product_status && item.seller_product_status)) return m.reply("Status item ini Tidak Ready!")
@@ -16,16 +17,48 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     if (/MOBILE LEGENDS/i.test(item.brand)) {
       try {
         let numbers = number.match(/\d+/g)
-        if (numbers.length < 2) return m.reply(`ID Mobile Legends tidak valid!`).then(() => (replyText.input = false))
-        head = `ID : ${number}`
+        if (!numbers || numbers.length < 2) return m.reply(`ID Mobile Legends tidak valid! Pastikan formatnya ID(Server), contoh: 1234567(1234)`).then(() => (replyText.input = false))
+        let id_game = numbers[0]
+        let zone = numbers[1]
         number = numbers.join("")
+
+        let nickname = ""
+        try {
+          let req = await fetch(`https://vipayment.net/api/game/ml?id=${id_game}&zone=${zone}`)
+          let res = await req.json()
+          if (res.result && res.data && res.data.nickname) {
+            nickname = res.data.nickname
+          }
+        } catch (e) {}
+
+        if (nickname) {
+          head = `Nickname : *${nickname}*\nID : ${id_game}(${zone})`
+        } else {
+          head = `ID : ${id_game}(${zone})`
+        }
       } catch (error) {
         console.error(error)
         return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => (replyText.input = false))
       }
     } else if (/FREE FIRE/i.test(item.brand)) {
       try {
-        head = `ID : ${number}`
+        let id_game = number.match(/\d+/g)?.join("") || number
+        number = id_game
+
+        let nickname = ""
+        try {
+          let req = await fetch(`https://vipayment.net/api/game/ff?id=${id_game}`)
+          let res = await req.json()
+          if (res.result && res.data && res.data.nickname) {
+            nickname = res.data.nickname
+          }
+        } catch (e) {}
+
+        if (nickname) {
+          head = `Nickname : *${nickname}*\nID : ${id_game}`
+        } else {
+          head = `ID : ${id_game}`
+        }
       } catch (error) {
         console.error(error)
         return m.reply(`Terjadi kesalahan saat memeriksa ID ${item.brand}`).then(() => (replyText.input = false))

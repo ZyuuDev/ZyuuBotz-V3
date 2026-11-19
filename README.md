@@ -1,6 +1,6 @@
-# Elaina — WhatsApp Multi-purpose Bot
+# ZyuuBotz — WhatsApp Multi-purpose Bot
 
-A feature-rich, plugin-driven WhatsApp bot (fork of `ryhar-bot`) with many utilities, games, media tools, and integrations.
+A feature-rich, plugin-driven WhatsApp bot maintained by `ZyuuDev` with many utilities, games, media tools, and integrations.
 
 **Quick summary**: this repository runs a WhatsApp bot based on Baileys, with a plugin system under `plugins/`, session persistence under `sessions/`, and various helper modules in `lib/`.
 
@@ -98,4 +98,4 @@ Pull requests welcome. Please:
 
 ## Credits
 
-Originally maintained by RyHar — this repository contains many community-contributed integrations and plugins.
+Maintained by ZyuuDev — this repository contains many community-contributed integrations and plugins.

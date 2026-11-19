@@ -1,7 +1,7 @@
 import { fetchData } from "../../lib/func.js"
 
 let handler = async (m, { conn, command, usedPrefix, text }) => {
-  if (!text) return m.reply(`Masukan username tiktok!\n\nContoh:\n${usedPrefix + command} ryhar_123`)
+  if (!text) return m.reply(`Masukan username tiktok!\n\nContoh:\n${usedPrefix + command} zyuudev`)
 
   try {
     await conn.loading(m, conn)

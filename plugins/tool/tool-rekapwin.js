@@ -7,7 +7,7 @@ Contoh:
 
 Laga = Tugu Wismana
 
-RyHar Team:
+ZyuuDev Team:
 Ry 67
 Bayu 51
 Fajri 916

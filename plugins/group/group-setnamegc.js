@@ -1,5 +1,5 @@
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-  if (!args) return m.reply(`Mau Diganti Pakai Nama Apa?\n\nContoh ${usedPrefix + command} Elaina Official`)
+  if (!args) return m.reply(`Mau Diganti Pakai Nama Apa?\n\nContoh ${usedPrefix + command} ZyuuBotz Official`)
   await conn.groupUpdateSubject(m.chat, `${args.join(" ")}`)
   m.reply("📮Sukses mengganti nama group")
 }
