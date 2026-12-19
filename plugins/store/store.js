@@ -155,7 +155,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
 
 handler.help = ["store"]
 handler.tags = ["store"]
-handler.command = /^store|list$/i
+handler.command = /^(store(?:list)?|list)$/i
 handler.group = true
 handler.admin = true
 

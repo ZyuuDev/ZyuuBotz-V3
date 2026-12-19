@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZyuuBotz — SaaS Control Plane</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 2rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; }
+    .brand span {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--primary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      border: 1px solid var(--card-border);
+    }
+    .status-badge.connected { background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: rgba(16, 185, 129, 0.3); }
+    .status-badge.disconnected { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--card-border); color: var(--text); }
+    .btn-secondary:hover { background: #374151; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-success:hover { background: var(--success); color: #fff; }
+    .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.775rem; }
+
+    /* Metrics Grid */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 1.25rem;
+      border-radius: 8px;
+    }
+    .metric-card .title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .metric-card .value { font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; }
+
+    /* Notice Banner */
+    .banner {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+      color: #93c5fd;
+    }
+    .banner strong { color: #fff; }
+
+    /* Section & Table */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .section-header h2 { font-size: 1.15rem; font-weight: 600; }
+
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+    th {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--card-border);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--card-border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.015); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .tag-RUNNING { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .tag-STARTING { background: rgba(59, 130, 246, 0.15); color: var(--primary); }
+    .tag-RESTARTING { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .tag-FAILED { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .tag-STOPPED { background: rgba(156, 163, 175, 0.15); color: var(--text-muted); }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      max-width: 500px; width: 90%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .pairing-modal { max-width: 540px; }
+    .qr-container {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      margin: 1rem 0;
+      color: #111827;
+      text-align: center;
+    }
+    .pairing-code-display {
+      font-family: var(--mono);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-align: center;
+      color: var(--success);
+      padding: 1rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px dashed rgba(16, 185, 129, 0.4);
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+    .pairing-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+    }
+    .pairing-tab {
+      padding: 0.5rem 1rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .pairing-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .state-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .state-banner.idle { background: rgba(156, 163, 175, 0.1); border: 1px solid rgba(156, 163, 175, 0.2); color: var(--text-muted); }
+    .state-banner.connecting { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .state-banner.connected { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: var(--success); }
+    .state-banner.qr_ready, .state-banner.pairing_code_ready { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .state-banner.expired { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .state-banner.disconnected { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .modal-header h3 { font-size: 1.15rem; font-weight: 600; }
+    .close-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.6rem 0.85rem;
+      background: #1f2937; border: 1px solid var(--card-border);
+      border-radius: 6px; color: #fff; font-size: 0.875rem;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .form-help { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+
+    /* Log Viewer Modal */
+    .log-modal { max-width: 800px; }
+    .log-terminal {
+      background: #050811;
+      border: 1px solid #1f2937;
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      height: 380px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ZyuuBotz Control Plane</h1>
+        <span>SaaS MVP</span>
+      </div>
+      <div class="header-actions">
+        <div id="connStatus" class="status-badge disconnected">
+          <span class="dot"></span> <span id="connText">Checking API...</span>
+        </div>
+        <button id="authBtn" class="btn btn-secondary btn-sm" onclick="openAuthModal()">Admin Key</button>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" onclick="handleLogout()" style="display: none;">Log Out</button>
+      </div>
+    </header>
+
+    <div class="banner">
+      <strong>Architecture & Security Status:</strong> Workers execute as managed child processes with application-level data isolation (<code>data/tenants/&lt;tenant_id&gt;</code>). Note: Sibling host processes sharing an OS user do not provide kernel sandbox boundaries against malicious plugins. Browser-based QR/pairing code delivery is pending Baileys IPC pipeline integration.
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="title">Total Tenants</div>
+        <div class="value" id="mTotalTenants">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">Active Workers</div>
+        <div class="value" id="mActiveWorkers" style="color: var(--success);">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">Stopped Workers</div>
+        <div class="value" id="mStoppedWorkers" style="color: var(--text-muted);">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">Failed / Alert</div>
+        <div class="value" id="mFailedWorkers" style="color: var(--danger);">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="title">CP Uptime</div>
+        <div class="value" id="mUptime">0s</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Tenant Bot Instances</h2>
+      <button class="btn btn-primary" onclick="openCreateModal()">+ Create New Tenant</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tenant ID</th>
+            <th>Name & Plan</th>
+            <th>Worker State</th>
+            <th>PID</th>
+            <th>Uptime</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tenantsTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+              Loading tenant registry...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create Tenant Modal -->
+  <div id="createModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Register New Tenant</h3>
+        <button class="close-btn" onclick="closeCreateModal()">&times;</button>
+      </div>
+      <form id="createForm" onsubmit="handleCreateTenant(event)">
+        <div class="form-group">
+          <label>Tenant ID (Permanent)</label>
+          <input type="text" id="newTenantId" required pattern="^[a-zA-Z0-9_-]{1,64}$" placeholder="e.g. client_omega_01">
+          <div class="form-help">Only alphanumeric, dashes, and underscores (max 64 chars).</div>
+        </div>
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="newName" placeholder="e.g. Omega Store Bot">
+        </div>
+        <div class="form-group">
+          <label>Subscription Plan</label>
+          <select id="newPlan">
+            <option value="standard">Standard Plan</option>
+            <option value="pro">Pro Plan</option>
+            <option value="enterprise">Enterprise Plan</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Tenant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Key Modal -->
+  <div id="authModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Admin Authentication</h3>
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveKey(event)">
+        <div class="form-group">
+          <label>Control Plane API Base URL</label>
+          <input type="text" id="apiBaseInput" placeholder="http://127.0.0.1:4000">
+          <div class="form-help">Leave as <code>http://127.0.0.1:4000</code> when running locally.</div>
+        </div>
+        <div class="form-group">
+          <label>Platform Admin Key</label>
+          <input type="password" id="adminKeyInput" required placeholder="Enter CONTROL_PLANE_ADMIN_KEY">
+          <div class="form-help">Found in server environment or <code>data/control-plane/.admin_key</code>.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeAuthModal()">Close</button>
+          <button type="submit" class="btn btn-primary">Authenticate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Logs Modal -->
+  <div id="logModal" class="modal-overlay">
+    <div class="modal log-modal">
+      <div class="modal-header">
+        <h3 id="logTitle">Worker Logs</h3>
+        <button class="close-btn" onclick="closeLogModal()">&times;</button>
+      </div>
+      <div id="logTerminal" class="log-terminal">Loading logs...</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="fetchCurrentLogs()">Refresh Logs</button>
+        <button class="btn btn-primary" onclick="closeLogModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Pairing & QR Modal -->
+  <div id="pairingModal" class="modal-overlay">
+    <div class="modal pairing-modal">
+      <div class="modal-header">
+        <h3 id="pairingTitle">WhatsApp Pairing</h3>
+        <button class="close-btn" onclick="closePairingModal()">&times;</button>
+      </div>
+
+      <div id="pairingStateBanner" class="state-banner idle">
+        <span id="pairingStateText">Loading pairing state...</span>
+        <span id="pairingExpiryText" style="font-size: 0.75rem; font-family: var(--mono);"></span>
+      </div>
+
+      <div class="pairing-tabs">
+        <button class="pairing-tab active" id="tabQrBtn" onclick="switchPairingTab('qr')">Scan QR Code</button>
+        <button class="pairing-tab" id="tabCodeBtn" onclick="switchPairingTab('code')">Pair with Phone Number</button>
+      </div>
+
+      <!-- Tab: QR Code -->
+      <div id="tabQrContent">
+        <div id="qrBox" class="qr-container">
+          <div id="qrLoadingText" style="color: #4b5563; font-size: 0.875rem;">Waiting for QR Code from WhatsApp worker...</div>
+          <div id="qrVisualWrapper" style="display: none; width: 100%; text-align: center;">
+            <div id="qrSvgContainer" style="display: inline-block; margin-bottom: 0.5rem;"></div>
+            <div style="margin-top: 0.5rem; display: flex; justify-content: center; gap: 0.5rem;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRawQr()">Toggle Raw String</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="copyQrPayload()">Copy QR String</button>
+            </div>
+          </div>
+          <div id="qrRawWrapper" style="display: none; width: 100%; margin-top: 0.75rem;">
+            <div style="font-size: 0.75rem; color: #6b7280; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 700;">Live WhatsApp QR Payload</div>
+            <textarea id="qrRawText" readonly style="width: 100%; height: 75px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; font-family: var(--mono); font-size: 0.75rem; padding: 0.5rem; color: #111827; resize: none;"></textarea>
+          </div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.5rem;">
+          Open WhatsApp on your phone &gt; Settings &gt; Linked Devices &gt; Link a Device &gt; Scan this code.
+        </p>
+      </div>
+
+      <!-- Tab: Phone Number Pairing -->
+      <div id="tabCodeContent" style="display: none;">
+        <form id="pairingCodeForm" onsubmit="handleRequestPairingCode(event)" style="margin-bottom: 1rem;">
+          <div class="form-group">
+            <label>WhatsApp Phone Number (with Country Code)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="pairingPhoneInput" placeholder="e.g. 628123456789" required pattern="^[0-9]{7,16}$" style="flex: 1;">
+              <button type="submit" class="btn btn-primary" id="btnReqPairing">Get Code</button>
+            </div>
+            <div class="form-help">Enter digits only with country code (e.g. 628xxx for Indonesia). No + or spaces.</div>
+          </div>
+        </form>
+
+        <div id="pairingCodeContainer" style="display: none;">
+          <div class="pairing-code-display" id="pairingCodeValue">---- ----</div>
+          <div style="text-align: center; margin-bottom: 0.75rem;">
+            <button class="btn btn-secondary btn-sm" onclick="copyPairingCode()">Copy Pairing Code</button>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+            Open WhatsApp &gt; Linked Devices &gt; Link with phone number &gt; Enter this 8-digit code.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closePairingModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded pure JS QR Code SVG generator
+    const QRMode = { MODE_8BIT_BYTE: 1 << 2 };
+    const QRErrorCorrectLevel = { L: 1 };
+    const QRMaskPattern = { PATTERN000: 0, PATTERN001: 1, PATTERN010: 2, PATTERN011: 3, PATTERN100: 4, PATTERN101: 5, PATTERN110: 6, PATTERN111: 7 };
+    const QRUtil = {
+      PATTERN_POSITION_TABLE: [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]],
+      G15: (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+      G18: (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+      G15_MASK: (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1),
+      getBCHTypeInfo(data) {
+        let d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15)));
+        return ((data << 10) | d) ^ QRUtil.G15_MASK;
+      },
+      getBCHTypeNumber(data) {
+        let d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18)));
+        return (data << 12) | d;
+      },
+      getBCHDigit(data) {
+        let digit = 0;
+        while (data !== 0) { digit++; data >>>= 1; }
+        return digit;
+      },
+      getPatternPosition(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1] || [];
+      },
+      getMask(maskPattern, i, j) {
+        switch (maskPattern) {
+          case QRMaskPattern.PATTERN000: return (i + j) % 2 === 0;
+          case QRMaskPattern.PATTERN001: return i % 2 === 0;
+          case QRMaskPattern.PATTERN010: return j % 3 === 0;
+          case QRMaskPattern.PATTERN011: return (i + j) % 3 === 0;
+          case QRMaskPattern.PATTERN100: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+          case QRMaskPattern.PATTERN101: return ((i * j) % 2) + ((i * j) % 3) === 0;
+          case QRMaskPattern.PATTERN110: return (((i * j) % 2) + ((i * j) % 3)) % 2 === 0;
+          case QRMaskPattern.PATTERN111: return (((i * j) % 3) + ((i + j) % 2)) % 2 === 0;
+          default: throw new Error("bad maskPattern: " + maskPattern);
+        }
+      },
+      getLengthInBits(mode, type) { return (1 <= type && type < 10) ? 8 : 16; },
+      getLostPoint(qrCode) {
+        const moduleCount = qrCode.getModuleCount();
+        let lostPoint = 0;
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            let sameCount = 0;
+            const dark = qrCode.isDark(row, col);
+            for (let r = -1; r <= 1; r++) {
+              if (row + r < 0 || moduleCount <= row + r) continue;
+              for (let c = -1; c <= 1; c++) {
+                if (col + c < 0 || moduleCount <= col + c) continue;
+                if (r === 0 && c === 0) continue;
+                if (dark === qrCode.isDark(row + r, col + c)) sameCount++;
+              }
+            }
+            if (sameCount > 5) lostPoint += (3 + sameCount - 5);
+          }
+        }
+        return lostPoint;
+      },
+      getErrorCorrectPolynomial(errorCorrectLength) {
+        let a = new QRPolynomial([1], 0);
+        for (let i = 0; i < errorCorrectLength; i++) a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+        return a;
+      }
+    };
+    const QRMath = {
+      glog(n) { if (n < 1) throw new Error("glog(" + n + ")"); return QRMath.LOG_TABLE[n]; },
+      gexp(n) { while (n < 0) n += 255; while (n >= 255) n -= 255; return QRMath.EXP_TABLE[n]; },
+      EXP_TABLE: new Array(256),
+      LOG_TABLE: new Array(256)
+    };
+    for (let i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+    for (let i = 8; i < 256; i++) QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+    for (let i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+
+    function QRPolynomial(num, shift) {
+      let offset = 0;
+      while (offset < num.length && num[offset] === 0) offset++;
+      this.num = new Array(num.length - offset + shift);
+      for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+      for (let i = num.length - offset; i < this.num.length; i++) this.num[i] = 0;
+    }
+    QRPolynomial.prototype = {
+      get(index) { return this.num[index]; },
+      getLength() { return this.num.length; },
+      multiply(e) {
+        const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+        for (let i = 0; i < this.getLength(); i++) {
+          for (let j = 0; j < e.getLength(); j++) {
+            num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+          }
+        }
+        return new QRPolynomial(num, 0);
+      },
+      mod(e) {
+        if (this.getLength() - e.getLength() < 0) return this;
+        const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+        const num = new Array(this.getLength());
+        for (let i = 0; i < this.getLength(); i++) num[i] = this.get(i);
+        for (let i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+        return new QRPolynomial(num, 0).mod(e);
+      }
+    };
+
+    function QRRSBlock(totalCount, dataCount) {
+      this.totalCount = totalCount;
+      this.dataCount = dataCount;
+    }
+    QRRSBlock.RS_BLOCK_TABLE = [
+      [1, 26, 19], [1, 44, 34], [1, 70, 55], [1, 100, 80],
+      [1, 134, 108], [2, 86, 68], [2, 98, 78], [2, 121, 97],
+      [2, 146, 116], [2, 86, 68, 2, 87, 69], [4, 101, 81],
+      [2, 116, 92, 2, 117, 93], [4, 133, 107], [3, 145, 115, 1, 146, 116]
+    ];
+    QRRSBlock.getRSBlocks = function(typeNumber) {
+      const rsBlock = QRRSBlock.RS_BLOCK_TABLE[typeNumber - 1];
+      if (!rsBlock) throw new Error("Unsupported QR typeNumber: " + typeNumber);
+      const length = rsBlock.length / 3;
+      const list = [];
+      for (let i = 0; i < length; i++) {
+        const count = rsBlock[i * 3 + 0];
+        const totalCount = rsBlock[i * 3 + 1];
+        const dataCount = rsBlock[i * 3 + 2];
+        for (let j = 0; j < count; j++) list.push(new QRRSBlock(totalCount, dataCount));
+      }
+      return list;
+    };
+
+    function QRBitBuffer() { this.buffer = []; this.length = 0; }
+    QRBitBuffer.prototype = {
+      get(index) { return ((this.buffer[Math.floor(index / 8)] >>> (7 - index % 8)) & 1) === 1; },
+      put(num, length) { for (let i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) === 1); },
+      getLengthInBits() { return this.length; },
+      putBit(bit) {
+        const bufIndex = Math.floor(this.length / 8);
+        if (this.buffer.length <= bufIndex) this.buffer.push(0);
+        if (bit) this.buffer[bufIndex] |= (0x80 >>> (this.length % 8));
+        this.length++;
+      }
+    };
+
+    function QR8bitByte(data) {
+      this.mode = QRMode.MODE_8BIT_BYTE;
+      this.data = data;
+      this.parsedData = typeof TextEncoder !== "undefined"
+        ? Array.from(new TextEncoder().encode(data))
+        : Array.from(unescape(encodeURIComponent(data))).map(c => c.charCodeAt(0));
+    }
+    QR8bitByte.prototype = {
+      getLength() { return this.parsedData.length; },
+      write(buffer) { for (let i = 0; i < this.parsedData.length; i++) buffer.put(this.parsedData[i], 8); }
+    };
+
+    function QRCodeModel(typeNumber, errorCorrectLevel) {
+      this.typeNumber = typeNumber || 0;
+      this.errorCorrectLevel = errorCorrectLevel || QRErrorCorrectLevel.L;
+      this.modules = null;
+      this.moduleCount = 0;
+      this.dataCache = null;
+      this.dataList = [];
+    }
+    QRCodeModel.prototype = {
+      addData(data) { this.dataList.push(new QR8bitByte(data)); this.dataCache = null; },
+      isDark(row, col) { return this.modules[row][col]; },
+      getModuleCount() { return this.moduleCount; },
+      make() {
+        let minType = this.typeNumber;
+        if (minType < 1) {
+          let dataLen = 0;
+          for (let i = 0; i < this.dataList.length; i++) dataLen += this.dataList[i].getLength();
+          for (let t = 1; t <= QRRSBlock.RS_BLOCK_TABLE.length; t++) {
+            const rsBlocks = QRRSBlock.getRSBlocks(t);
+            let total = 0;
+            for (let i = 0; i < rsBlocks.length; i++) total += rsBlocks[i].dataCount;
+            if (dataLen <= total - 3) { minType = t; break; }
+          }
+          this.typeNumber = minType || 10;
+        }
+        this.makeImpl(false, this.getBestMaskPattern());
+      },
+      makeImpl(test, maskPattern) {
+        this.moduleCount = this.typeNumber * 4 + 17;
+        this.modules = new Array(this.moduleCount);
+        for (let row = 0; row < this.moduleCount; row++) {
+          this.modules[row] = new Array(this.moduleCount).fill(null);
+        }
+        this.setupPositionProbePattern(0, 0);
+        this.setupPositionProbePattern(this.moduleCount - 7, 0);
+        this.setupPositionProbePattern(0, this.moduleCount - 7);
+        this.setupPositionAdjustPattern();
+        this.setupTimingPattern();
+        this.setupTypeInfo(test, maskPattern);
+        if (this.typeNumber >= 7) this.setupTypeNumber(test);
+        if (this.dataCache === null) this.dataCache = QRCodeModel.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+        this.mapData(this.dataCache, maskPattern);
+      },
+      setupPositionProbePattern(row, col) {
+        for (let r = -1; r <= 7; r++) {
+          if (row + r <= -1 || this.moduleCount <= row + r) continue;
+          for (let c = -1; c <= 7; c++) {
+            if (col + c <= -1 || this.moduleCount <= col + c) continue;
+            if ((0 <= r && r <= 6 && (c === 0 || c === 6)) || (0 <= c && c <= 6 && (r === 0 || r === 6)) || (2 <= r && r <= 4 && 2 <= c && c <= 4)) {
+              this.modules[row + r][col + c] = true;
+            } else {
+              this.modules[row + r][col + c] = false;
+            }
+          }
+        }
+      },
+      getBestMaskPattern() {
+        let minLostPoint = 0;
+        let pattern = 0;
+        for (let i = 0; i < 8; i++) {
+          this.makeImpl(true, i);
+          const lostPoint = QRUtil.getLostPoint(this);
+          if (i === 0 || minLostPoint > lostPoint) { minLostPoint = lostPoint; pattern = i; }
+        }
+        return pattern;
+      },
+      setupTimingPattern() {
+        for (let r = 8; r < this.moduleCount - 8; r++) {
+          if (this.modules[r][6] !== null) continue;
+          this.modules[r][6] = (r % 2 === 0);
+        }
+        for (let c = 8; c < this.moduleCount - 8; c++) {
+          if (this.modules[6][c] !== null) continue;
+          this.modules[6][c] = (c % 2 === 0);
+        }
+      },
+      setupPositionAdjustPattern() {
+        const pos = QRUtil.getPatternPosition(this.typeNumber);
+        for (let i = 0; i < pos.length; i++) {
+          for (let j = 0; j < pos.length; j++) {
+            const row = pos[i];
+            const col = pos[j];
+            if (this.modules[row][col] !== null) continue;
+            for (let r = -2; r <= 2; r++) {
+              for (let c = -2; c <= 2; c++) {
+                if (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) this.modules[row + r][col + c] = true;
+                else this.modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      },
+      setupTypeInfo(test, maskPattern) {
+        const data = (this.errorCorrectLevel << 3) | maskPattern;
+        const bits = QRUtil.getBCHTypeInfo(data);
+        for (let i = 0; i < 15; i++) {
+          const mod = (!test && ((bits >> i) & 1) === 1);
+          if (i < 6) this.modules[i][8] = mod;
+          else if (i < 8) this.modules[i + 1][8] = mod;
+          else this.modules[this.moduleCount - 15 + i][8] = mod;
+          if (i < 8) this.modules[8][this.moduleCount - i - 1] = mod;
+          else if (i < 9) this.modules[8][15 - i - 1 + 1] = mod;
+          else this.modules[8][15 - i - 1] = mod;
+        }
+        this.modules[this.moduleCount - 8][8] = !test;
+      },
+      setupTypeNumber(test) {
+        const bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        for (let i = 0; i < 18; i++) {
+          const mod = (!test && ((bits >> i) & 1) === 1);
+          this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+          this.modules[i % 3 + this.moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+        }
+      },
+      mapData(data, maskPattern) {
+        let inc = -1;
+        let row = this.moduleCount - 1;
+        let bitIndex = 7;
+        let byteIndex = 0;
+        for (let col = this.moduleCount - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          while (true) {
+            for (let c = 0; c < 2; c++) {
+              if (this.modules[row][col - c] === null) {
+                let dark = false;
+                if (byteIndex < data.length) dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
+                const mask = QRUtil.getMask(maskPattern, row, col - c);
+                if (mask) dark = !dark;
+                this.modules[row][col - c] = dark;
+                bitIndex--;
+                if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+              }
+            }
+            row += inc;
+            if (row < 0 || this.moduleCount <= row) { row -= inc; inc = -inc; break; }
+          }
+        }
+      }
+    };
+    QRCodeModel.createData = function(typeNumber, errorCorrectLevel, dataList) {
+      const rsBlocks = QRRSBlock.getRSBlocks(typeNumber);
+      const buffer = new QRBitBuffer();
+      for (let i = 0; i < dataList.length; i++) {
+        const data = dataList[i];
+        buffer.put(data.mode, 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+        data.write(buffer);
+      }
+      let totalDataCount = 0;
+      for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+      if (buffer.getLengthInBits() > totalDataCount * 8) throw new Error("QR length overflow");
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) buffer.put(0, 4);
+      while (buffer.getLengthInBits() % 8 !== 0) buffer.putBit(false);
+      while (true) {
+        if (buffer.getLengthInBits() >= totalDataCount * 8) break;
+        buffer.put(0xec, 8);
+        if (buffer.getLengthInBits() >= totalDataCount * 8) break;
+        buffer.put(0x11, 8);
+      }
+      return QRCodeModel.createBytes(buffer, rsBlocks);
+    };
+    QRCodeModel.createBytes = function(buffer, rsBlocks) {
+      let offset = 0;
+      let maxDcCount = 0;
+      let maxEcCount = 0;
+      const dcdata = new Array(rsBlocks.length);
+      const ecdata = new Array(rsBlocks.length);
+      for (let r = 0; r < rsBlocks.length; r++) {
+        const dcCount = rsBlocks[r].dataCount;
+        const ecCount = rsBlocks[r].totalCount - dcCount;
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+        dcdata[r] = new Array(dcCount);
+        for (let i = 0; i < dcdata[r].length; i++) dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+        offset += dcCount;
+        const rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        const rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+        const modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (let i = 0; i < ecdata[r].length; i++) {
+          const modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0) ? modPoly.get(modIndex) : 0;
+        }
+      }
+      let totalCodeCount = 0;
+      for (let i = 0; i < rsBlocks.length; i++) totalCodeCount += rsBlocks[i].totalCount;
+      const data = new Array(totalCodeCount);
+      let index = 0;
+      for (let i = 0; i < maxDcCount; i++) {
+        for (let r = 0; r < rsBlocks.length; r++) {
+          if (i < dcdata[r].length) data[index++] = dcdata[r][i];
+        }
+      }
+      for (let i = 0; i < maxEcCount; i++) {
+        for (let r = 0; r < rsBlocks.length; r++) {
+          if (i < ecdata[r].length) data[index++] = ecdata[r][i];
+        }
+      }
+      return data;
+    };
+
+    function renderQrToSvg(qrText, targetSize = 240) {
+      if (!qrText || typeof qrText !== "string") {
+        throw new Error("Invalid QR text: must be non-empty string");
+      }
+      const qr = new QRCodeModel(0, QRErrorCorrectLevel.L);
+      qr.addData(qrText);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cellSize = targetSize / (count + 8);
+      const margin = cellSize * 4;
+      const rects = [];
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            const x = (margin + c * cellSize).toFixed(2);
+            const y = (margin + r * cellSize).toFixed(2);
+            const s = (cellSize + 0.05).toFixed(2);
+            rects.push(`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#111827"/>`);
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${targetSize} ${targetSize}" width="${targetSize}" height="${targetSize}" role="img" aria-label="WhatsApp QR Code" style="background:#ffffff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);"><rect width="100%" height="100%" fill="#ffffff"/>${rects.join("")}</svg>`;
+    }
+
+    let activeLogTenantId = null;
+
+    function getApiBase() {
+      if (window.location.port === "4000") return "";
+      return sessionStorage.getItem("cp_api_base") || "http://127.0.0.1:4000";
+    }
+
+    function setApiBase(url) {
+      sessionStorage.setItem("cp_api_base", url.trim());
+    }
+
+    function getAdminKey() {
+      return sessionStorage.getItem("cp_admin_key") || "";
+    }
+
+    function setAdminKey(key) {
+      sessionStorage.setItem("cp_admin_key", key.trim());
+      updateAuthUi();
+    }
+
+    function updateAuthUi() {
+      const key = getAdminKey();
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (logoutBtn) {
+        logoutBtn.style.display = key ? "inline-flex" : "none";
+      }
+    }
+
+    function handleLogout() {
+      if (pairingStreamAbortController) {
+        pairingStreamAbortController.abort();
+        pairingStreamAbortController = null;
+      }
+      sessionStorage.removeItem("cp_admin_key");
+      updateAuthUi();
+      renderAuthRequired();
+      updateMetrics([]);
+    }
+
+    function authHeaders() {
+      const key = getAdminKey();
+      return key ? { "Authorization": `Bearer ${key}` } : {};
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const base = getApiBase();
+      const fullUrl = endpoint.startsWith("http") ? endpoint : `${base}${endpoint}`;
+      const headers = {
+        "Content-Type": "application/json",
+        ...authHeaders(),
+        ...(options.headers || {})
+      };
+      const res = await fetch(fullUrl, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}: ${res.statusText}`);
+      }
+      return data;
+    }
+
+    async function checkHealth() {
+      try {
+        const health = await apiRequest("/api/health");
+        const statusEl = document.getElementById("connStatus");
+        const statusText = document.getElementById("connText");
+        statusEl.className = "status-badge connected";
+        statusText.textContent = "API Online";
+        document.getElementById("mUptime").textContent = formatUptime(health.uptime);
+      } catch (err) {
+        const statusEl = document.getElementById("connStatus");
+        const statusText = document.getElementById("connText");
+        statusEl.className = "status-badge disconnected";
+        statusText.textContent = "Disconnected";
+      }
+    }
+
+    function formatUptime(seconds) {
+      if (!seconds) return "0s";
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = Math.floor(seconds % 60);
+      return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    async function loadTenants() {
+      if (!getAdminKey()) {
+        renderAuthRequired();
+        return;
+      }
+      try {
+        const tenants = await apiRequest("/api/tenants");
+        renderTenants(tenants);
+        updateMetrics(tenants);
+      } catch (err) {
+        if (err.message.includes("401") || err.message.includes("403") || err.message.includes("Authentication required")) {
+          renderAuthRequired();
+        } else {
+          document.getElementById("tenantsTbody").innerHTML = `
+            <tr><td colspan="6" style="text-align: center; color: var(--danger); padding: 1.5rem;">
+              Failed to load tenants: ${escapeHtml(err.message)}
+            </td></tr>
+          `;
+        }
+      }
+    }
+
+    function updateMetrics(tenants) {
+      document.getElementById("mTotalTenants").textContent = tenants.length;
+      document.getElementById("mActiveWorkers").textContent = tenants.filter(t => t.state === "RUNNING").length;
+      document.getElementById("mStoppedWorkers").textContent = tenants.filter(t => t.state === "STOPPED").length;
+      document.getElementById("mFailedWorkers").textContent = tenants.filter(t => t.state === "FAILED").length;
+    }
+
+    function renderAuthRequired() {
+      document.getElementById("tenantsTbody").innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 2rem;">
+            <p style="color: var(--text-muted); margin-bottom: 0.75rem;">Authentication required to view and manage tenants.</p>
+            <button class="btn btn-primary btn-sm" onclick="openAuthModal()">Enter Admin Key</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderTenants(tenants) {
+      const tbody = document.getElementById("tenantsTbody");
+      if (tenants.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No tenants registered yet. Click '+ Create New Tenant' to start.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tenants.map(t => `
+        <tr>
+          <td><strong>${escapeHtml(t.tenantId)}</strong></td>
+          <td>
+            <div>${escapeHtml(t.name)}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">${escapeHtml(t.plan)}</div>
+          </td>
+          <td>
+            <span class="tag tag-${t.state}">
+              <span class="dot"></span> ${t.state}
+            </span>
+            ${t.crashCount > 0 ? `<span style="font-size: 0.7rem; color: var(--warning); margin-left: 0.3rem;">(${t.crashCount} crashes)</span>` : ''}
+          </td>
+          <td style="font-family: var(--mono); font-size: 0.8rem;">${t.pid ? t.pid : '—'}</td>
+          <td>${formatUptime(t.uptime)}</td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              ${t.state === 'RUNNING' || t.state === 'STARTING'
+                ? `<button class="btn btn-danger btn-sm" onclick="stopWorker('${escapeHtml(t.tenantId)}')">Stop</button>`
+                : `<button class="btn btn-success btn-sm" onclick="startWorker('${escapeHtml(t.tenantId)}')">Start</button>`
+              }
+              <button class="btn btn-primary btn-sm" onclick="openPairingModal('${escapeHtml(t.tenantId)}')">Pairing</button>
+              <button class="btn btn-secondary btn-sm" onclick="viewLogs('${escapeHtml(t.tenantId)}')">Logs</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function startWorker(tenantId) {
+      try {
+        await apiRequest(`/api/tenants/${encodeURIComponent(tenantId)}/start`, { method: "POST" });
+        await loadTenants();
+      } catch (err) {
+        alert(`Failed to start worker: ${err.message}`);
+      }
+    }
+
+    async function stopWorker(tenantId) {
+      try {
+        await apiRequest(`/api/tenants/${encodeURIComponent(tenantId)}/stop`, { method: "POST" });
+        await loadTenants();
+      } catch (err) {
+        alert(`Failed to stop worker: ${err.message}`);
+      }
+    }
+
+    async function viewLogs(tenantId) {
+      activeLogTenantId = tenantId;
+      document.getElementById("logTitle").textContent = `Worker Logs: ${tenantId}`;
+      document.getElementById("logTerminal").textContent = "Fetching logs...";
+      document.getElementById("logModal").classList.add("active");
+      await fetchCurrentLogs();
+    }
+
+    async function fetchCurrentLogs() {
+      if (!activeLogTenantId) return;
+      try {
+        const res = await apiRequest(`/api/tenants/${encodeURIComponent(activeLogTenantId)}/logs?limit=80`);
+        const terminal = document.getElementById("logTerminal");
+        terminal.textContent = res.logs && res.logs.length ? res.logs.join("\n") : "No output recorded yet for this worker.";
+        terminal.scrollTop = terminal.scrollHeight;
+      } catch (err) {
+        document.getElementById("logTerminal").textContent = `Error fetching logs: ${err.message}`;
+      }
+    }
+
+    function closeLogModal() {
+      document.getElementById("logModal").classList.remove("active");
+      activeLogTenantId = null;
+    }
+
+    function openCreateModal() { document.getElementById("createModal").classList.add("active"); }
+    function closeCreateModal() { document.getElementById("createModal").classList.remove("active"); }
+    function openAuthModal() {
+      document.getElementById("apiBaseInput").value = getApiBase() || "http://127.0.0.1:4000";
+      document.getElementById("adminKeyInput").value = getAdminKey();
+      document.getElementById("authModal").classList.add("active");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("active"); }
+
+    async function handleCreateTenant(e) {
+      e.preventDefault();
+      const tenantId = document.getElementById("newTenantId").value.trim();
+      const name = document.getElementById("newName").value.trim();
+      const plan = document.getElementById("newPlan").value;
+
+      try {
+        await apiRequest("/api/tenants", {
+          method: "POST",
+          body: JSON.stringify({ tenantId, name, plan })
+        });
+        closeCreateModal();
+        document.getElementById("createForm").reset();
+        await loadTenants();
+      } catch (err) {
+        alert(`Failed to create tenant: ${err.message}`);
+      }
+    }
+
+    function handleSaveKey(e) {
+      e.preventDefault();
+      const apiBase = document.getElementById("apiBaseInput").value.trim();
+      const key = document.getElementById("adminKeyInput").value.trim();
+      if (apiBase) setApiBase(apiBase);
+      setAdminKey(key);
+      closeAuthModal();
+      checkHealth();
+      loadTenants();
+    }
+
+    let activePairingTenantId = null;
+    let pairingStreamAbortController = null;
+    let pairingCountdownTimer = null;
+
+    function openPairingModal(tenantId) {
+      activePairingTenantId = tenantId;
+      document.getElementById("pairingTitle").textContent = `WhatsApp Pairing: ${tenantId}`;
+      document.getElementById("pairingPhoneInput").value = "";
+      document.getElementById("pairingCodeContainer").style.display = "none";
+      document.getElementById("qrVisualWrapper").style.display = "none";
+      document.getElementById("qrRawWrapper").style.display = "none";
+      document.getElementById("qrSvgContainer").innerHTML = "";
+      document.getElementById("qrLoadingText").style.display = "block";
+      document.getElementById("qrLoadingText").textContent = "Connecting to worker event stream...";
+      document.getElementById("pairingStateBanner").className = "state-banner idle";
+      document.getElementById("pairingStateText").textContent = "Loading pairing state...";
+      document.getElementById("pairingExpiryText").textContent = "";
+
+      switchPairingTab("qr");
+      document.getElementById("pairingModal").classList.add("active");
+
+      // Load initial state
+      fetchCurrentPairingState(tenantId);
+      // Connect live SSE stream
+      connectPairingStream(tenantId);
+    }
+
+    function closePairingModal() {
+      if (pairingStreamAbortController) {
+        pairingStreamAbortController.abort();
+        pairingStreamAbortController = null;
+      }
+      if (pairingCountdownTimer) {
+        clearInterval(pairingCountdownTimer);
+        pairingCountdownTimer = null;
+      }
+      activePairingTenantId = null;
+      document.getElementById("pairingModal").classList.remove("active");
+    }
+
+    function switchPairingTab(tab) {
+      const isQr = tab === "qr";
+      document.getElementById("tabQrBtn").className = isQr ? "pairing-tab active" : "pairing-tab";
+      document.getElementById("tabCodeBtn").className = !isQr ? "pairing-tab active" : "pairing-tab";
+      document.getElementById("tabQrContent").style.display = isQr ? "block" : "none";
+      document.getElementById("tabCodeContent").style.display = !isQr ? "block" : "none";
+    }
+
+    function toggleRawQr() {
+      const el = document.getElementById("qrRawWrapper");
+      el.style.display = (el.style.display === "none" || !el.style.display) ? "block" : "none";
+    }
+
+    async function fetchCurrentPairingState(tenantId) {
+      try {
+        const state = await apiRequest(`/api/tenants/${encodeURIComponent(tenantId)}/pairing`);
+        updatePairingUi(state);
+      } catch (err) {
+        document.getElementById("pairingStateText").textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function connectPairingStream(tenantId) {
+      if (pairingStreamAbortController) {
+        pairingStreamAbortController.abort();
+        pairingStreamAbortController = null;
+      }
+
+      const base = getApiBase();
+      const token = getAdminKey();
+      if (!token) {
+        document.getElementById("pairingStateText").textContent = "Authentication required. Please set Admin Key.";
+        return;
+      }
+
+      const streamUrl = `${base}/api/tenants/${encodeURIComponent(tenantId)}/pairing/stream`;
+      const controller = new AbortController();
+      pairingStreamAbortController = controller;
+
+      try {
+        const res = await fetch(streamUrl, {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          },
+          signal: controller.signal
+        });
+
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            document.getElementById("pairingStateText").textContent = "Authentication failed. Check Admin Key.";
+          } else {
+            document.getElementById("pairingStateText").textContent = `Stream error: HTTP ${res.status}`;
+          }
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop() || "";
+
+          for (const block of blocks) {
+            const line = block.trim();
+            if (line.startsWith("data:")) {
+              try {
+                const jsonStr = line.slice(5).trim();
+                const data = JSON.parse(jsonStr);
+                updatePairingUi(data);
+              } catch {}
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          return; // Clean intentional disconnect
+        }
+        console.error("Pairing stream error:", err);
+        // Automatic reconnection if modal is still open and not intentionally aborted
+        if (activePairingTenantId === tenantId && !controller.signal.aborted) {
+          setTimeout(() => {
+            if (activePairingTenantId === tenantId && pairingStreamAbortController === controller) {
+              connectPairingStream(tenantId);
+            }
+          }, 3000);
+        }
+      }
+    }
+
+    function updatePairingUi(state) {
+      if (!state || state.tenantId !== activePairingTenantId) return;
+
+      const banner = document.getElementById("pairingStateBanner");
+      const text = document.getElementById("pairingStateText");
+      const expiryText = document.getElementById("pairingExpiryText");
+
+      banner.className = `state-banner ${state.status}`;
+
+      if (pairingCountdownTimer) {
+        clearInterval(pairingCountdownTimer);
+        pairingCountdownTimer = null;
+      }
+
+      const updateCountdown = () => {
+        if (!state.expiresAt) {
+          expiryText.textContent = "";
+          return;
+        }
+        const diffMs = new Date(state.expiresAt).getTime() - Date.now();
+        if (diffMs <= 0) {
+          expiryText.textContent = "Expired";
+          if (state.status === "qr_ready" || state.status === "pairing_code_ready") {
+            state.status = "expired";
+            banner.className = "state-banner expired";
+            text.textContent = "⚠️ Code has expired. Waiting for refresh...";
+            document.getElementById("qrVisualWrapper").style.display = "none";
+            document.getElementById("qrRawWrapper").style.display = "none";
+            document.getElementById("qrLoadingText").style.display = "block";
+            document.getElementById("qrLoadingText").textContent = "QR Code expired. Waiting for worker to generate fresh QR...";
+          }
+        } else {
+          const sec = Math.ceil(diffMs / 1000);
+          expiryText.textContent = `Expires in: ${sec}s`;
+        }
+      };
+
+      updateCountdown();
+      if (state.expiresAt && Date.now() < new Date(state.expiresAt).getTime()) {
+        pairingCountdownTimer = setInterval(updateCountdown, 1000);
+      }
+
+      switch (state.status) {
+        case "connected":
+          text.textContent = "🟢 WhatsApp Connected! Bot is authenticated & online.";
+          document.getElementById("qrLoadingText").style.display = "block";
+          document.getElementById("qrLoadingText").textContent = "✓ Connected to WhatsApp. No active pairing required.";
+          document.getElementById("qrVisualWrapper").style.display = "none";
+          document.getElementById("qrRawWrapper").style.display = "none";
+          document.getElementById("pairingCodeContainer").style.display = "none";
+          break;
+        case "connecting":
+          text.textContent = "⏳ Connecting to WhatsApp service...";
+          break;
+        case "qr_ready":
+          text.textContent = "🟡 QR Code Ready. Scan with WhatsApp.";
+          if (state.qr) {
+            document.getElementById("qrLoadingText").style.display = "none";
+            document.getElementById("qrVisualWrapper").style.display = "block";
+            try {
+              const svg = renderQrToSvg(state.qr, 240);
+              document.getElementById("qrSvgContainer").innerHTML = svg;
+            } catch (err) {
+              document.getElementById("qrSvgContainer").innerHTML = `<div style="color:red;font-size:0.8rem;">Failed to render QR SVG: ${escapeHtml(err.message)}</div>`;
+            }
+            document.getElementById("qrRawText").value = state.qr;
+          }
+          break;
+        case "pairing_code_ready":
+          text.textContent = "🟡 Pairing Code Generated!";
+          if (state.pairingCode) {
+            document.getElementById("pairingCodeContainer").style.display = "block";
+            document.getElementById("pairingCodeValue").textContent = state.pairingCode;
+            switchPairingTab("code");
+          }
+          break;
+        case "expired":
+          text.textContent = "⚠️ Pairing Code / QR expired.";
+          document.getElementById("qrVisualWrapper").style.display = "none";
+          document.getElementById("qrRawWrapper").style.display = "none";
+          document.getElementById("qrLoadingText").style.display = "block";
+          document.getElementById("qrLoadingText").textContent = "QR Code expired. Worker will refresh shortly.";
+          break;
+        case "disconnected":
+          text.textContent = "🔴 Worker is stopped or disconnected.";
+          document.getElementById("qrVisualWrapper").style.display = "none";
+          document.getElementById("qrRawWrapper").style.display = "none";
+          document.getElementById("qrLoadingText").style.display = "block";
+          document.getElementById("qrLoadingText").textContent = "Worker is stopped. Start worker first.";
+          break;
+        default:
+          text.textContent = "⏳ Waiting for worker pairing event...";
+          document.getElementById("qrVisualWrapper").style.display = "none";
+          document.getElementById("qrRawWrapper").style.display = "none";
+          document.getElementById("qrLoadingText").style.display = "block";
+          document.getElementById("qrLoadingText").textContent = "Waiting for QR code from WhatsApp...";
+          break;
+      }
+    }
+
+    async function handleRequestPairingCode(e) {
+      e.preventDefault();
+      if (!activePairingTenantId) return;
+
+      const phone = document.getElementById("pairingPhoneInput").value.trim().replace(/\D/g, "");
+      const btn = document.getElementById("btnReqPairing");
+      btn.disabled = true;
+      btn.textContent = "Requesting...";
+
+      try {
+        await apiRequest(`/api/tenants/${encodeURIComponent(activePairingTenantId)}/pairing`, {
+          method: "POST",
+          body: JSON.stringify({ phoneNumber: phone })
+        });
+        document.getElementById("pairingStateText").textContent = "Pairing code requested. Awaiting worker response...";
+      } catch (err) {
+        alert(`Failed to request pairing code: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Get Code";
+      }
+    }
+
+    function copyPairingCode() {
+      const code = document.getElementById("pairingCodeValue").textContent;
+      if (code && code !== "---- ----") {
+        navigator.clipboard.writeText(code).then(() => {
+          alert("Pairing code copied to clipboard!");
+        });
+      }
+    }
+
+    function copyQrPayload() {
+      const text = document.getElementById("qrRawText").value;
+      if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("QR payload copied to clipboard!");
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Clean up active streams on page unload
+    window.addEventListener("beforeunload", () => {
+      if (pairingStreamAbortController) {
+        pairingStreamAbortController.abort();
+      }
+    });
+
+    // Auto-refresh poll every 5 seconds
+    setInterval(() => {
+      checkHealth();
+      if (getAdminKey()) loadTenants();
+    }, 5000);
+
+    // Initial load
+    updateAuthUi();
+    checkHealth();
+    loadTenants();
+  </script>
+</body>
+</html>

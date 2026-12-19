@@ -1,5 +1,5 @@
 .env
-config.js
+/config.js
 tmp/*
 !tmp/.gitkeep
 sessions
@@ -7,6 +7,9 @@ sessions-jadibot
 node_modules
 database.json
 package-lock.json
+/data/control-plane/
+/data/tenants/
+/data/test-regression-*/
 data.store.json
 store/image/*
 store/video/*

@@ -10,6 +10,7 @@ import { plugins } from "./lib/plugins.js"
 import { getAdReply, findAsync, ensureDefaults, isNumber, delay } from "./lib/func.js"
 import { checkUser } from "./lib/checkUser.js"
 import uploadFile from "./lib/uploadFile.js"
+import { isPlatformAdmin, isPlatformOwner, isTenantAdmin } from "./lib/security.js"
 import { USER_DEFAULTS, NEW_USER_OVERRIDES, CHAT_DEFAULTS, NEW_CHAT_OVERRIDES, MEMBER_DEFAULTS, SETTINGS_DEFAULTS, BOT_DEFAULTS, NEW_BOT_DEFAULTS, cachedSahamJson, cachedCryptoJson, cachedStockJson, cachedRumahJson } from "./lib/schema.js"
 
 const printMessage = (await import("./lib/print.js")).default
@@ -119,11 +120,12 @@ export async function handler(chatUpdate) {
       console.error(e)
     }
 
-    const devs = global.config.owner.filter(([_, __, isDeveloper]) => isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
-    const nonDevs = global.config.owner.filter(([_, __, isDeveloper]) => !isDeveloper).map(([num]) => num.replace(/\D/g, "") + "@s.whatsapp.net")
+    const isPlatformDev = isPlatformAdmin(senderKey, global.config)
+    const isPlatformOwn = isPlatformOwner(senderKey, global.config)
+    const isTenantOwn = isTenantAdmin(senderKey, m, global.config)
 
-    const isMods = devs.includes(senderKey)
-    const isOwner = m.fromMe || isMods || nonDevs.includes(senderKey)
+    const isMods = isPlatformDev
+    const isOwner = isTenantOwn
 
     const isPrems = isOwner || Date.now() < (global.db.data.users[senderKey] || { premiumTime: 0 }).premiumTime
 
@@ -348,6 +350,10 @@ export async function handler(chatUpdate) {
 
         if (setting.delay > 0) await delay(setting.delay)
 
+        if (plugin.platformOnly && !isPlatformDev) {
+          fail("mods", m, this)
+          continue
+        }
         if (plugin.mods && !isMods) {
           fail("mods", m, this)
           continue
@@ -440,6 +446,8 @@ export async function handler(chatUpdate) {
           senderKey,
           bot,
           isMods,
+          isPlatformAdmin: isPlatformDev,
+          isTenantOwner: isTenantOwn,
           isOwner,
           isRAdmin,
           isAdmin,

@@ -46,8 +46,20 @@ if (!global.features || !global.features.midtrans) {
     return res.status(200).json({ success: true })
   })
 
-  app.listen(port, () => {
-    console.success(`Callback API aktif di: http://localhost:${port}\n`)
+  const server = app.listen(port, () => {
+    if (typeof console.success === 'function') {
+      console.success(`Callback API aktif di: http://localhost:${port}\n`)
+    } else {
+      console.log(`Callback API aktif di: http://localhost:${port}\n`)
+    }
+  })
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Server] Port ${port} is already in use. Web callback server disabled for this worker instance.`)
+    } else {
+      console.error(`[Server] Web server error: ${err.message}`)
+    }
   })
 
   app.get("/ping", (req, res) => res.send("pong"))

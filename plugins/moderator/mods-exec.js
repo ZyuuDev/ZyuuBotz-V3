@@ -3,11 +3,15 @@ import { format } from "util"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
 import { createRequire } from "module"
+import { isHostExecEnabled } from "../../lib/security.js"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(__dirname)
 
 let handler = async (m, _2) => {
+  if (!isHostExecEnabled()) {
+    return m.reply("Security Alert: Dynamic host code execution is disabled.")
+  }
   let { conn, usedPrefix, noPrefix, args, groupMetadata } = _2
   let _return
   let _syntax = ""
@@ -57,6 +61,7 @@ handler.tags = ["mods"]
 handler.customPrefix = /^=?>> /
 handler.command = /(?:)/i
 handler.mods = true
+handler.platformOnly = true
 export default handler
 
 class CustomArray extends Array {

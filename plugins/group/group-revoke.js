@@ -3,7 +3,7 @@ let handler = async (m, { conn, senderKey }) => {
 }
 handler.help = ["revoke"]
 handler.tags = ["group"]
-handler.command = /^re(voke|new)(invite|link)?$/i
+handler.command = /^(revoke(?:invite|link)?|renew(?:invite|link))$/i
 handler.group = true
 handler.admin = true
 handler.botAdmin = true

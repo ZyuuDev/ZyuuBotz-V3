@@ -63,7 +63,7 @@ ${spins7}|${spins8}|${spins9}
 }
 handler.help = ["slot", "jackpot"]
 handler.tags = ["rpg"]
-handler.command = /^slot?|jac?kpot$/i
+handler.command = /^(slot?|jac?kpot)$/i
 handler.rpg = true
 handler.group = true
 export default handler

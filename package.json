@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "node . --test --self --server",
     "start": "node index.js --server --gconly",
+    "saas": "node --env-file-if-exists=.env control-plane/index.js",
     "test": "node test.js"
   },
   "author": {
@@ -21,6 +22,7 @@
   "dependencies": {
     "@aqul/akinator-api": "^3.0.1",
     "@google/genai": "^1.29.0",
+    "@napi-rs/canvas": "^1.1.1",
     "@whiskeysockets/baileys": "^7.0.0-rc13",
     "@zanixongroup/uploader": "^1.11.6",
     "archiver": "^7.0.1",

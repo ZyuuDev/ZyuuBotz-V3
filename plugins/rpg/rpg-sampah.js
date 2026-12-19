@@ -36,9 +36,9 @@ _Seluruh rongsokan sudah masuk ke dalam karungmu. Gunakan .karung untuk melihat 
 `.trim()
   conn.reply(m.chat, text, null, m)
 }
-handler.help = ["nyampah", "mulung"]
+handler.help = ["nyampah"]
 handler.tags = ["rpg"]
-handler.command = /^(nyampah|mulung)$/i
+handler.command = /^nyampah$/i
 handler.register = true
 handler.group = true
 handler.rpg = true

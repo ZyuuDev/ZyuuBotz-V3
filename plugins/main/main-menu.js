@@ -26,7 +26,7 @@ const defaultMenu = {
 }
 let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname, isOwner, isMods, isPrems, args }) => {
   try {
-    await conn.loading(m, conn)
+    await conn.loading?.(m, conn)
     let tags
     let teks = `${args[0]}`.toLowerCase()
     let arrayMenu = ["all", "main", "topup", "ai", "game", "film", "rpg", "xp", "sticker", "kerang", "quotes", "fun", "anime", "group", "premium", "stalking", "nsfw", "internet", "genshin", "news", "downloader", "search", "tools", "primbon", "nulis", "audio", "maker", "database", "quran", "owner", "mods", "info", "sound"]
@@ -200,7 +200,13 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
         sound: "Sound",
       }
     let wib = moment.tz(process.env.TIMEZONE).format("HH:mm:ss")
-    let _package = JSON.parse(await promises.readFile(join(__dirname, "../package.json")).catch((_) => ({}))) || {}
+    let _package = {}
+    try {
+      const pkgPath = join(__dirname, "../package.json")
+      if (fs.existsSync(pkgPath)) {
+        _package = JSON.parse(fs.readFileSync(pkgPath, "utf-8"))
+      }
+    } catch {}
 
     let { min, xp, max } = xpRange(user.level, global.multiplier)
     let tag = `@${senderKey.split("@")[0]}`
@@ -238,24 +244,39 @@ let handler = async (m, { user, senderKey, conn, usedPrefix, command, __dirname,
           setTimeout(resolve, 1000)
         })) * 1000
     }
-    let member = Object.keys(global.db.data.users)
-      .filter((v) => typeof global.db.data.users[v].commandTotal != "undefined" && v != conn.user.jid)
+    const users = global.db?.data?.users || {}
+    let member = Object.keys(users)
+      .filter((v) => typeof users[v]?.commandTotal != "undefined" && v != conn?.user?.jid)
       .sort((a, b) => {
-        const totalA = global.db.data.users[a].command
-        const totalB = global.db.data.users[b].command
+        const totalA = users[a]?.command || 0
+        const totalB = users[b]?.command || 0
         return totalB - totalA
       })
     let commandToday = 0
     for (let number of member) {
-      commandToday += global.db.data.users[number].command
+      commandToday += users[number]?.command || 0
     }
     let totalf = Object.values(plugins).filter((v) => v.help && v.tags).length
     let muptime = msToDuration(_muptime)
     let uptime = msToDuration(_uptime)
-    let totalreg = Object.keys(global.db.data.users).length
-    let rtotalreg = Object.values(global.db.data.users).filter((user) => user.registered == true).length
-    let listRate = Object.values(global.db.data.bots.rating).map((v) => v.rate)
-    let averageRating = listRate.reduce((sum, rating) => sum + rating, 0) / listRate.length
+    let totalreg = Object.keys(users).length
+    let rtotalreg = Object.values(users).filter((user) => user?.registered == true).length
+    let listRate = Object.values(global.db?.data?.bots?.rating || {}).map((v) => v.rate)
+    let averageRating = listRate.length ? listRate.reduce((sum, rating) => sum + rating, 0) / listRate.length : 0
+
+    let dbSize = 0
+    const resolvedDbPath = global.dbPath || (global.tenantId ? join("data", "tenants", global.tenantId, "database.json") : "./database.json")
+    try {
+      if (fs.existsSync(resolvedDbPath)) {
+        dbSize = fs.statSync(resolvedDbPath).size
+      } else if (global.db?.data) {
+        dbSize = Buffer.byteLength(JSON.stringify(global.db.data))
+      }
+    } catch {
+      if (global.db?.data) {
+        dbSize = Buffer.byteLength(JSON.stringify(global.db.data))
+      }
+    }
 
     let listCmd = `
 ${wish()}, ${name}
@@ -263,7 +284,7 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
 
 *INFO BOT*
 ▧ Name : ${conn.user.name}
-▧ Database : ${global.config.mongoDBV2 ? "MongoDB" : `Local ( ${bytesToMB(fs.readFileSync("./database.json").byteLength)} MB )`}
+▧ Database : ${global.config.mongoDBV2 ? "MongoDB" : `Local ( ${bytesToMB(dbSize)} MB )`}
 ▧ Total Fitur : ${totalf}
 ▧ Command Today : ${commandToday}
 ▧ Rating Bot : ${averageRating.toFixed(2)}/5.00 ( ${listRate.length} Users )
@@ -272,9 +293,15 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
     let lists = arrayMenu.map((v, i) => {
       return [`${usedPrefix + command} ${v}`, (i + 1).toString(), `Menu ${capitalize(v)} \nUntuk Membuka Menu ${capitalize(v)}`]
     })
-    let hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
+    let hwaifu = {}
+    try {
+      if (fs.existsSync("./json/hwaifu.json")) {
+        hwaifu = JSON.parse(fs.readFileSync("./json/hwaifu.json", "utf-8"))
+      }
+    } catch {}
     if (teks == "404") {
-      const contextInfo = await getAdReply(conn, wish() + " " + name, global.config.watermark, fs.readFileSync("./media/thumbnail.jpg"), null, null)
+      const thumbBuf = fs.existsSync("./media/thumbnail.jpg") ? fs.readFileSync("./media/thumbnail.jpg") : Buffer.alloc(0)
+      const contextInfo = await getAdReply(conn, wish() + " " + name, global.config.watermark, thumbBuf, null, null)
       await conn.textList(m.chat, listCmd, false, lists, m, {
         ...contextInfo,
       })
@@ -302,7 +329,9 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
     let header = conn.menu.header || defaultMenu.header
     let body = conn.menu.body || defaultMenu.body
     let footer = conn.menu.footer || defaultMenu.footer
-    let after = conn.menu.after || (conn.user.jid == global.conn.user.jid ? "" : `Powered by https://wa.me/${global.conn.user.jid.split`@`[0]}`) + defaultMenu.after
+    let isSelf = conn.user?.jid && global.conn?.user?.jid && conn.user.jid == global.conn.user.jid
+    let poweredBy = isSelf ? "" : (global.conn?.user?.jid ? `Powered by https://wa.me/${global.conn.user.jid.split`@`[0]}` : "")
+    let after = conn.menu.after || (poweredBy + defaultMenu.after)
     let _text = [
       before,
       ...Object.keys(tags).map((tag) => {
@@ -363,9 +392,10 @@ Perkenalkan, saya adalah ${conn.user.name}. Silakan lihat daftar menu di bawah i
     text = text.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length - a.length).join`|`})`, "g"), (_, name) => "" + replace[name])
 
     //await conn.sendFile(m.chat, fs.readFileSync('./media/thumbnail.jpg'), null, text.trim(), m)
-    await conn.adReply(m.chat, text.trim(), wish() + " " + name, "", fs.readFileSync("./media/thumbnail.jpg"), global.config.website, m)
+    const thumbBuf = fs.existsSync("./media/thumbnail.jpg") ? fs.readFileSync("./media/thumbnail.jpg") : Buffer.alloc(0)
+    await conn.adReply(m.chat, text.trim(), wish() + " " + name, "", thumbBuf, global.config.website, m)
   } finally {
-    await conn.loading(m, conn, true)
+    await conn.loading?.(m, conn, true)
   }
 }
 handler.help = ["menu"]
